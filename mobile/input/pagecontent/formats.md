@@ -43,6 +43,8 @@ These rules apply to every payload content entry, whatever its format and whiche
 | `native-recording-json` | Native Recording JSON | [Grove FHIR Sensor and Waveform](https://grovealliance.org/fhir/sensor/formats.html) | `application/json` |
 | `provider-response-json` | Provider Response JSON | [Grove FHIR Sensor and Waveform](https://grovealliance.org/fhir/sensor/formats.html) | `application/json` |
 | `photoplethysmogram-samples` | Photoplethysmogram Samples | [Grove FHIR Sensor and Waveform](https://grovealliance.org/fhir/sensor/formats.html) | `application/octet-stream` |
+| `device-motion-samples` | Device Motion Samples | [Grove FHIR Sensor and Waveform](https://grovealliance.org/fhir/sensor/formats.html) | `text/csv` |
+| `headphone-settings-samples` | Headphone Settings Samples | [Grove FHIR Sensor and Waveform](https://grovealliance.org/fhir/sensor/formats.html) | `text/csv` |
 
 The formats Mobile owns are defined below; every other format is defined on its owner's formats page.
 
