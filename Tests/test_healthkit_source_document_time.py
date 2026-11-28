@@ -74,6 +74,15 @@ class HealthKitSourceDocumentTimeTests(unittest.TestCase):
         validate_healthkit_source_document_time(zoned(), "zoned")
         validate_healthkit_source_document_time({"resourceType": "Provenance", "entity": [{"role": "source"}]}, "absent")
 
+    def test_a_bundle_admits_the_dates_only_inside_its_provenance(self):
+        validate_healthkit_source_document_time({"resourceType": "Bundle", "entry": [{"resource": provenance()}]}, "bundle")
+        extension = provenance()["entity"][0]["extension"][0]
+        outside = {"resourceType": "Bundle", "entry": [{"extension": [extension], "resource": {"resourceType": "Observation"}}]}
+        misplaced = {"resourceType": "Bundle", "entry": [{"resource": {"resourceType": "Observation", "extension": [extension]}}]}
+        for name, bundle in (("entry extension", outside), ("non-Provenance entry", misplaced)):
+            with self.subTest(name), self.assertRaises(ProducerValidationError):
+                validate_healthkit_source_document_time(bundle, name)
+
     def test_time_zone_is_on_both_endpoints_or_neither(self):
         validate_healthkit_source_document_time(zoned(), "both")
         validate_healthkit_source_document_time(zoned(None, None), "neither")

@@ -113,6 +113,19 @@ def validate_healthkit_source_document_time(resource: dict[str, Any], label: str
     total = _extension_count(resource, url)
     if not total:
         return
+    if resource.get("resourceType") == "Bundle":
+        # A Bundle carries the dates only inside its entry resources, each checked as its own resource.
+        entries = resource.get("entry", [])
+        inner = [
+            entry["resource"] for entry in entries if isinstance(entry, dict) and isinstance(entry.get("resource"), dict)
+        ] if isinstance(entries, list) else []
+        if sum(_extension_count(entry, url) for entry in inner) != total:
+            raise ProducerValidationError(
+                f"{label} HealthKit source document time belongs only to the source entity of a HealthKit conversion Provenance"
+            )
+        for index, entry in enumerate(inner):
+            validate_healthkit_source_document_time(entry, f"{label} entry[{index}].resource")
+        return
 
     def fail(reason: str) -> None:
         raise ProducerValidationError(f"{label} HealthKit source document time {reason}")
