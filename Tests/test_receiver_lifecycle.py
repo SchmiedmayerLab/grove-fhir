@@ -97,7 +97,7 @@ class ReceiverLifecycleTests(unittest.TestCase):
         lock = index["contractLock"]
         self.assertRegex(lock["baseSourceRevision"], r"^[0-9a-f]{40}$")
         self.assertNotEqual(lock["baseSourceRevision"], "928db16ef8bfd86d2a171727d2d1cb9f8979a442")
-        self.assertEqual(lock["releaseVersion"], "0.8.3")
+        self.assertEqual(lock["releaseVersion"], "0.9.0")
         self.assertEqual(lock["fhirVersion"], "4.0.1")
         self.assertEqual(lock["exchangeProtocolSHA256"], hashlib.sha256((ROOT / "catalog/exchange-protocol.json").read_bytes()).hexdigest())
         self.assertEqual(set(index["bundles"]), BUNDLES)
@@ -192,7 +192,7 @@ class ReceiverLifecycleTests(unittest.TestCase):
             "",
         )
         rules = json.dumps(protocol, sort_keys=True, separators=(",", ":")).encode()
-        self.assertEqual(hashlib.sha256(rules).hexdigest(), "860fd192e0164b867c63aa13408b21537da0fa3685d04f618e342dd5dd407223")
+        self.assertEqual(hashlib.sha256(rules).hexdigest(), "c58c5ac0d729e157d5e4bd87e323751b322a1d12e90e5e624159f30271bbe265")
         for name, digest in {
             "exchange-bundle.json": "62678f09d8288cbbbabf2f976750dd3dccf627fb6403ec96ec68ec66be918c12",
             "retraction-bundle.json": "02eef355417fcca1d8c0d6ed5def2f6349bae7fc8cf0625e7414b5c17461152b",
