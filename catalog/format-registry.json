@@ -2,7 +2,7 @@
   "$schema": "https://grovealliance.org/fhir/catalog/schemas/catalog-contracts.schema.json",
   "schemaVersion": 0,
   "fhirVersion": "4.0.1",
-  "version": "0.8.3",
+  "version": "0.9.0",
   "canonical": "https://grovealliance.org/fhir/mobile",
   "codeSystem": "https://grovealliance.org/fhir/mobile/CodeSystem/grove-payload-format",
   "valueSet": "https://grovealliance.org/fhir/mobile/ValueSet/grove-payload-format",

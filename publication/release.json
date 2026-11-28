@@ -1,9 +1,9 @@
 {
   "status": "draft",
   "sequence": "Releases",
-  "description": "Grove FHIR implementation guides 0.8.3, with a separate opt-in for readable HealthKit sync identifiers and clarified rules for withholding device facts.",
+  "description": "Grove FHIR implementation guides 0.9.0, with a new Clinical Records guide that carries provider-issued clinical records and the files attached to them, and the payload format codes moved to Mobile.",
   "previousPublication": {
-    "tag": "0.8.2",
-    "sha256": "cea73142e50f296e86093b92f1d120487890bf24137154cca23a5c5bbd9c7007"
+    "tag": "0.8.3",
+    "sha256": "34d00e8944a7ed268e6fc418ceb15ac3f52cf858087aafa4127f7f0197ec0161"
   }
 }

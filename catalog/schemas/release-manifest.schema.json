@@ -7,7 +7,7 @@
   "properties": {
     "$schema": {"const": "https://grovealliance.org/fhir/catalog/schemas/release-manifest.schema.json"},
     "schemaVersion": {"const": 0},
-    "releaseVersion": {"const": "0.8.3"},
+    "releaseVersion": {"const": "0.9.0"},
     "fhirVersion": {"const": "4.0.1"},
     "canonicalRoot": {"const": "https://grovealliance.org/fhir"},
     "toolchain": {

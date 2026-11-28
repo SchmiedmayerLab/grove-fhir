@@ -1,9 +1,9 @@
 {
   "$schema": "https://grovealliance.org/fhir/catalog/schemas/exchange-protocol.schema.json",
   "schemaVersion": 0,
-  "version": "0.8.3",
+  "version": "0.9.0",
   "protocolVersion": 0,
-  "releaseVersion": "0.8.3",
+  "releaseVersion": "0.9.0",
   "fhirVersion": "4.0.1",
   "profiles": {
     "activeBundle": "https://grovealliance.org/fhir/mobile/StructureDefinition/grove-mobile-exchange-bundle",
@@ -2398,9 +2398,9 @@
           "https://example.org/research/participant-id",
           "participant-001",
           "questionnaire-response",
-          "DW8iczQ0czx83jGCGtB7IeyvdM5WF7f4i5aZj2ExCH0"
+          "sDCh6lMK3xXUrEkc7Txh3eg_xnh2xH3QIPIwaPxyQR4"
         ],
-        "value": "v0:test-key:1:eRd0Kae044sRbftkFUk_EgeejmbIEzqNVKDnDcJgAUQ"
+        "value": "v0:test-key:1:BXff0qNdY83xY-WIg0kHzLJ_3MboJZaeAYgT2dT42NM"
       },
       {
         "id": "questionnaire-extraction-bundle-application-snapshot",
@@ -2419,9 +2419,9 @@
         "components": [
           "https://study.example.org/fhir/NamingSystem/grove-source-record-v0/test-key/1",
           "v0:test-key:1:7_7dmqTFxPH01QGTycmp8nIPty7WwphH2X0ZaV-p3wk",
-          "EzUle24iUyHAyJmrgF1jiQY12aVSWbycQbZbqmJUX2M"
+          "BgGNABgGMzdTjWFZtKoy0vJ6N5pei9cQrTT-ACI4mJM"
         ],
-        "value": "v0:test-key:1:pvJVCfeirXaQWh_DI1WEzw61l6MF-qc_iX6ib08LLgo"
+        "value": "v0:test-key:1:SBC9ck9A_MovtkONz3xdtKc6ILw42s47rM_J8nsXvPA"
       }
     ],
     "invalidIdentities": [
