@@ -117,13 +117,15 @@ def validate_healthkit_source_document_time(resource: dict[str, Any], label: str
         # A Bundle carries the dates only inside its entry resources, each checked as its own resource.
         entries = resource.get("entry", [])
         inner = [
-            entry["resource"] for entry in entries if isinstance(entry, dict) and isinstance(entry.get("resource"), dict)
+            (index, entry["resource"])
+            for index, entry in enumerate(entries)
+            if isinstance(entry, dict) and isinstance(entry.get("resource"), dict)
         ] if isinstance(entries, list) else []
-        if sum(_extension_count(entry, url) for entry in inner) != total:
+        if sum(_extension_count(entry, url) for _, entry in inner) != total:
             raise ProducerValidationError(
                 f"{label} HealthKit source document time belongs only to the source entity of a HealthKit conversion Provenance"
             )
-        for index, entry in enumerate(inner):
+        for index, entry in inner:
             validate_healthkit_source_document_time(entry, f"{label} entry[{index}].resource")
         return
 
