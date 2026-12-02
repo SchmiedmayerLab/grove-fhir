@@ -83,6 +83,19 @@ class HealthKitSourceDocumentTimeTests(unittest.TestCase):
             with self.subTest(name), self.assertRaises(ProducerValidationError):
                 validate_healthkit_source_document_time(bundle, name)
 
+    def test_bundle_diagnostic_uses_the_original_entry_index(self):
+        extension = provenance()["entity"][0]["extension"][0]
+        resource = {"resourceType": "Observation", "extension": [extension]}
+        bundle = {
+            "resourceType": "Bundle",
+            "entry": [
+                {"request": {"method": "DELETE", "url": "Observation/example"}},
+                {"resource": resource},
+            ],
+        }
+        with self.assertRaisesRegex(ProducerValidationError, r"bundle entry\[1\]\.resource"):
+            validate_healthkit_source_document_time(bundle, "bundle")
+
     def test_time_zone_is_on_both_endpoints_or_neither(self):
         validate_healthkit_source_document_time(zoned(), "both")
         validate_healthkit_source_document_time(zoned(None, None), "neither")
