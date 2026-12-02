@@ -42,6 +42,7 @@ OCCURRENCE_RULES = (
     "study-task-enrollment",
     "study-task-duplicate-occurrence",
     "study-task-cancellation-window",
+    "study-task-failure-window",
     "study-task-output",
     "study-task-completion-window",
     "study-task-occurrence-conflict",

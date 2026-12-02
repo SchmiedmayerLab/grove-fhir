@@ -166,8 +166,14 @@ class StudyGraphCaseTests(unittest.TestCase):
         failed = self.delivery("assigned")
         failed["entry"][0]["resource"]["status"] = "failed"
         failed["entry"][0]["resource"]["lastModified"] = "2026-08-19T09:30:00-07:00"
+        direct = self.receiver()
+        self.assertEqual(outcome(direct.apply(graph.resources_of(failed))), {"outcomes": {"occurrence-0001": "accepted"}})
+
         receiver = self.receiver()
+        assigned = self.delivery("assigned")
+        self.assertEqual(outcome(receiver.apply(graph.resources_of(assigned))), {"outcomes": {"occurrence-0001": "accepted"}})
         self.assertEqual(outcome(receiver.apply(graph.resources_of(failed))), {"outcomes": {"occurrence-0001": "accepted"}})
+        self.assertEqual(outcome(receiver.apply(graph.resources_of(failed))), {"outcomes": {"occurrence-0001": "replayed"}})
         reopened = self.delivery("assigned")
         self.assertEqual(
             outcome(receiver.apply(graph.resources_of(reopened))),
@@ -176,6 +182,7 @@ class StudyGraphCaseTests(unittest.TestCase):
         late = self.delivery("assigned")
         late["entry"][0]["resource"]["status"] = "failed"
         late["entry"][0]["resource"]["lastModified"] = "2026-08-20T00:00:01-07:00"
+        self.assertIn("study-task-failure-window", graph.OCCURRENCE_RULES)
         self.assertEqual(
             outcome(self.receiver().apply(graph.resources_of(late))),
             {"rejected": ["study-task-failure-window"]},

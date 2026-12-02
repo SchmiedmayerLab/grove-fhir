@@ -99,6 +99,6 @@ Both validation stages described on the [conformance page](conformance.html) run
 - [Publish the protocol](protocol.html) covers protocol and component revisions and how a questionnaire component pins its instrument.
 - [Assign an occurrence](occurrences.html) defines the base Task, the questionnaire Task, their inputs, and occurrence identity.
 - [Link the result](results.html) defines how an accepted response, and a correction of it, is linked to its questionnaire occurrence.
-- [Status](status.html) maps the assignment states to Task statuses and defines the completion projection to completed, excused, cancelled, missed, and open.
+- [Status](status.html) maps the assignment states to Task statuses and defines the completion projection to completed, failed, excused, cancelled, missed, and open.
 - [Conformance](conformance.html) defines structural validation and graph validation and what each one establishes.
 - [Artifacts](artifacts.html) lists the profiles, terminology, and examples.
