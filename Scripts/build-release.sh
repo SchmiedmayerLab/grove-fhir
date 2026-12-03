@@ -74,7 +74,8 @@ python3 Scripts/validate-fixtures.py \
   --package questionnaire=questionnaire/output/package.tgz \
   --package sensor=sensor/output/package.tgz \
   --package clinical-records=clinical-records/output/package.tgz \
-  --package healthkit=healthkit/output/package.tgz
+  --package healthkit=healthkit/output/package.tgz \
+  --package study=study/output/package.tgz
 python3 Scripts/check-publication.py \
   --site .build/pages \
   --repository-root . \

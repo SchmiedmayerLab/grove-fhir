@@ -41,11 +41,13 @@ class DraftGuideSelectionTests(unittest.TestCase):
             ],
         )
 
-    def test_sensor_change_builds_sensor_consumers_only(self) -> None:
+    def test_sensor_change_builds_consumers_and_their_prerequisites(self) -> None:
         self.assertEqual(
             MODULE.select(["sensor/input/fsh/profiles.fsh"]),
             [
+                "mobile",
                 "sensor",
+                "clinical-records",
                 "sensorkit",
                 "healthkit",
                 "providers",
@@ -58,11 +60,15 @@ class DraftGuideSelectionTests(unittest.TestCase):
     def test_adapter_and_questionnaire_changes_remain_scoped(self) -> None:
         self.assertEqual(
             MODULE.select(["catalog/health-connect-adapter.json"]),
-            ["health-connect"],
+            ["mobile", "health-connect"],
         )
         self.assertEqual(
             MODULE.select(["questionnaire/input/fsh/profiles.fsh"]),
-            ["questionnaire"],
+            ["questionnaire", "study"],
+        )
+        self.assertEqual(
+            MODULE.select(["study/fixtures/graph/cases.json"]),
+            ["questionnaire", "study"],
         )
 
     def test_shared_build_or_unknown_catalog_change_builds_all(self) -> None:
@@ -78,6 +84,7 @@ class DraftGuideSelectionTests(unittest.TestCase):
             "withings",
             "oura",
             "google-health",
+            "study",
         ]
         self.assertEqual(MODULE.select(["Scripts/build-guides.sh"]), all_guides)
         self.assertEqual(MODULE.select(["catalog/profile-claims.json"]), all_guides)
