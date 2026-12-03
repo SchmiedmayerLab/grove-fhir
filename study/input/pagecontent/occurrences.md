@@ -18,7 +18,7 @@ Every occurrence carries these elements:
 |---|---|
 | `identifier` | The occurrence identifier, with `system` and `value` |
 | `instantiatesCanonical` | The exact `url|version` of the component revision |
-| `status` | `ready`, `completed`, or `cancelled`, as [Status](status.html) defines |
+| `status` | `ready`, `completed`, `failed`, or `cancelled`, as [Status](status.html) defines |
 | `statusReason` | Only on a cancelled Task, where the reason changes how it counts |
 | `intent` | `order` |
 | `for` | The participant's Patient, by its complete identifier |

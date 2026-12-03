@@ -57,6 +57,7 @@ These rules apply to every occurrence:
 | `study-task-enrollment` | An enrollment identifier that resolves to no ResearchSubject, or to one for another participant |
 | `study-task-duplicate-occurrence` | Two Tasks with one occurrence identifier in one delivery |
 | `study-task-cancellation-window` | A cancelled Task last modified after its window ended |
+| `study-task-failure-window` | A failed Task last modified outside its performance window |
 | `study-task-output` | An output on an occurrence whose component defines no result in this guide |
 | `study-task-completion-window` | A completed occurrence whose component defines no result, last modified outside its performance window |
 | `study-task-occurrence-conflict` | A known occurrence identifier with different assignment facts |
