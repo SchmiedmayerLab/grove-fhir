@@ -12,7 +12,8 @@ from decimal import Decimal
 from typing import Any
 
 from .context import (
-    CATALOG_ROOT, HEALTHKIT_CLINICAL_RECORD_PROFILE,
+    CATALOG_ROOT, HEALTHKIT_CDA_PROFILE, HEALTHKIT_CLINICAL_ATTACHMENT_PROFILE,
+    HEALTHKIT_CLINICAL_RECORD_PROFILE,
     HEALTHKIT_ECG_AVERAGE_HEART_RATE_PROFILE, HEALTHKIT_ECG_PROFILE,
     HEALTHKIT_OBSERVATION_PROFILE, HEALTHKIT_RECORDING_PROFILE,
     HMAC_IDENTITY, SAMPLED_DATA_SEQUENCE,
@@ -104,7 +105,7 @@ def validate_healthkit_resource_claims(resource: dict[str, Any], label: str) -> 
     def require_claim(claim: dict[str, Any], name: str) -> None:
         expected = claim["profiles"]
         # The adapter-specific child is last; the first member may be the shared Sensor
-        # recording parent and therefore cannot identify which adapter claim applies.
+        # recording or Clinical Records parent and therefore cannot identify which adapter claim applies.
         if expected[-1] not in profiles:
             return
         if len(profiles) != claim["cardinality"] or set(profiles) != set(expected):
@@ -127,11 +128,18 @@ def validate_healthkit_resource_claims(resource: dict[str, Any], label: str) -> 
         claims["healthKitClinicalRecordDocumentClaim"],
         "HealthKit Clinical Record Document",
     )
+    require_claim(claims["healthKitCDADocumentClaim"], "HealthKit CDA Document")
+    require_claim(
+        claims["healthKitClinicalRecordAttachmentClaim"],
+        "HealthKit Clinical Record Attachment",
+    )
 
     catalog = read_json(CATALOG_ROOT / "healthkit-adapter.json")
     non_observation_profiles = {
         HEALTHKIT_RECORDING_PROFILE,
         HEALTHKIT_CLINICAL_RECORD_PROFILE,
+        HEALTHKIT_CDA_PROFILE,
+        HEALTHKIT_CLINICAL_ATTACHMENT_PROFILE,
         *(claim["profile"] for claim in claims["healthKitPlatformExclusiveResourceClaims"]),
     }
     matched_non_observation = set(profiles) & non_observation_profiles

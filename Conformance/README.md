@@ -62,6 +62,7 @@ python3 Scripts/validate-fixtures.py \
   --package mobile=mobile/output/package.tgz \
   --package questionnaire=questionnaire/output/package.tgz \
   --package sensor=sensor/output/package.tgz \
+  --package clinical-records=clinical-records/output/package.tgz \
   --package healthkit=healthkit/output/package.tgz \
   --package study=study/output/package.tgz
 ```
@@ -144,7 +145,7 @@ Every adapter output uses one of the permitted direct Grove profile-claim sets i
 - A SensorKit ECG Observation claims exactly the source-neutral Sensor ECG profile and the SensorKit ECG profile, and includes its required linked native Recording Document in the same graph.
 - A source-neutral Sensor Recording Document claims exactly its Sensor profile.
   A raw HealthKit, SensorKit, or Provider DocumentReference claims exactly that source-neutral profile and its adapter Recording Document profile.
-  A HealthKit clinical-record envelope claims only its exact child profile, which inherits the Sensor contract; HealthKit VisionPrescription, MedicationAdministration, and MedicationStatement outputs likewise claim only their exact adapter child.
+  A clinical-record envelope or CDA document claims the shared `grove-clinical-record-document` profile, and a clinical-record attachment the shared `grove-clinical-record-attachment` profile, alone from a source-neutral producer or beside its one HealthKit child profile; the attachment's media type is the one its source declares; HealthKit VisionPrescription, MedicationAdministration, and MedicationStatement outputs likewise claim only their exact adapter child.
 - Adapter conversion Provenance claims exactly its adapter conversion profile.
   Its targets close over every active output profile for that adapter, including child-only and non-Observation HealthKit outputs.
 

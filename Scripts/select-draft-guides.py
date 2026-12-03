@@ -20,17 +20,20 @@ ROOT = Path(__file__).resolve().parents[1]
 SHA = re.compile(r"^[0-9a-fA-F]{40}$")
 
 
-def package_graph() -> tuple[list[str], dict[str, set[str]]]:
+def package_graph() -> tuple[list[str], dict[str, set[str]], dict[str, set[str]]]:
     graph = json.loads((ROOT / "catalog/package-graph.json").read_text(encoding="utf-8"))
     order = [package["source"] for package in graph["packages"]]
     by_id = {package["packageId"]: package["source"] for package in graph["packages"]}
-    reverse: dict[str, set[str]] = {source: set() for source in order}
+    dependents: dict[str, set[str]] = {source: set() for source in order}
+    prerequisites: dict[str, set[str]] = {source: set() for source in order}
     for package in graph["packages"]:
+        source = package["source"]
         for dependency in package["dependencies"]:
             dependency_source = by_id.get(dependency.split("#", 1)[0])
             if dependency_source is not None:
-                reverse[dependency_source].add(package["source"])
-    return order, reverse
+                dependents[dependency_source].add(source)
+                prerequisites[source].add(dependency_source)
+    return order, dependents, prerequisites
 
 
 def seed_for_path(path: str, guides: set[str]) -> set[str]:
@@ -65,18 +68,20 @@ def seed_for_path(path: str, guides: set[str]) -> set[str]:
 
 
 def select(paths: list[str]) -> list[str]:
-    order, reverse = package_graph()
+    order, dependents, prerequisites = package_graph()
     all_guides = set(order)
     selected: set[str] = set()
     for path in paths:
         selected.update(seed_for_path(path, all_guides))
-    queue = list(selected)
-    while queue:
-        source = queue.pop()
-        for dependent in reverse[source]:
-            if dependent not in selected:
-                selected.add(dependent)
-                queue.append(dependent)
+    # Changes affect downstream guides. Fresh runners also need every local package
+    # required by those guides, without selecting unrelated consumers of prerequisites.
+    for edges in (dependents, prerequisites):
+        queue = list(selected)
+        while queue:
+            source = queue.pop()
+            for related in edges[source] - selected:
+                selected.add(related)
+                queue.append(related)
     return [guide for guide in order if guide in selected]
 
 
