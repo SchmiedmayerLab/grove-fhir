@@ -7,6 +7,8 @@
 #
 
 import base64
+import copy
+import importlib.util
 import json
 import re
 import subprocess
@@ -18,6 +20,12 @@ ROOT = Path(__file__).resolve().parent.parent
 REGISTRY = json.loads(
     (ROOT / "catalog/format-registry.json").read_text(encoding="utf-8")
 )
+RENDERER_SPEC = importlib.util.spec_from_file_location(
+    "render_format_registry", ROOT / "Scripts/render-format-registry.py"
+)
+assert RENDERER_SPEC and RENDERER_SPEC.loader
+RENDERER = importlib.util.module_from_spec(RENDERER_SPEC)
+RENDERER_SPEC.loader.exec_module(RENDERER)
 
 
 class FormatRegistryTests(unittest.TestCase):
@@ -376,6 +384,48 @@ class FormatRegistryTests(unittest.TestCase):
         # Both are HealthKit recording schemas rather than SensorKit streams: a beat-to-beat
         # interval series and a workout route are HealthKit series, so no SensorKit row cites them.
         self.assertEqual(cited, csv_codes - {"beat-interval-series", "location-track-samples"})
+
+    def test_previous_codings_name_only_codes_the_retired_system_had(self) -> None:
+        codes = REGISTRY["previousCodings"]["codes"]
+        # The retired Sensor system's codes: those of its last release plus `source-file`, which
+        # it carried on main after that release and which producers built against that unreleased
+        # state wrote.
+        self.assertEqual(
+            set(codes),
+            {
+                "heart-rate-samples",
+                "triaxial-acceleration-samples",
+                "ambient-light-samples",
+                "ambient-pressure-samples",
+                "pedometer-samples",
+                "wrist-temperature-samples",
+                "triaxial-rotation-samples",
+                "odometer-samples",
+                "beat-interval-series",
+                "location-track-samples",
+                "fhir-collection-bundle",
+                "fhir-resource",
+                "clinical-document",
+                "source-file",
+                "native-recording",
+                "provider-recording",
+                "photoplethysmogram-samples",
+            },
+        )
+        # Formats added after the move have no retired coding to map.
+        self.assertNotIn("device-motion-samples", codes.values())
+        self.assertNotIn("headphone-settings-samples", codes.values())
+        RENDERER.validate_previous_codings(REGISTRY)
+
+    def test_previous_codings_map_onto_distinct_registered_formats(self) -> None:
+        duplicate = copy.deepcopy(REGISTRY)
+        duplicate["previousCodings"]["codes"]["fhir-resource"] = "cda-document"
+        with self.assertRaisesRegex(SystemExit, "onto one current format"):
+            RENDERER.validate_previous_codings(duplicate)
+        unregistered = copy.deepcopy(REGISTRY)
+        unregistered["previousCodings"]["codes"]["fhir-resource"] = "fhir-resource"
+        with self.assertRaisesRegex(SystemExit, r"unregistered formats: \['fhir-resource'\]"):
+            RENDERER.validate_previous_codings(unregistered)
 
     def test_rendered_outputs_are_current(self) -> None:
         result = subprocess.run(

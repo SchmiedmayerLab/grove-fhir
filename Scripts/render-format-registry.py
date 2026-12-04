@@ -101,9 +101,17 @@ def validate_owners(registry: dict) -> None:
     for code, fmt in registry["formats"].items():
         if fmt.get("owner") not in declared:
             raise SystemExit(f"{code}: owner {fmt.get('owner')!r} is not a registry owner")
-    previous = registry["previousCodings"]["codes"]
-    if sorted(previous.values()) != sorted(registry["formats"]):
-        raise SystemExit("previousCodings.codes must map onto every current format exactly once")
+
+
+def validate_previous_codings(registry: dict) -> None:
+    # The retired system is frozen, so its code map names only codes it had; the catalog schema
+    # fixes the map. A format added since has no retired coding and is absent from the map.
+    mapped = list(registry["previousCodings"]["codes"].values())
+    if len(set(mapped)) != len(mapped):
+        raise SystemExit("previousCodings.codes maps two retired codes onto one current format")
+    unknown = set(mapped) - set(registry["formats"])
+    if unknown:
+        raise SystemExit(f"previousCodings.codes maps onto unregistered formats: {sorted(unknown)}")
 
 
 def render_mime_fsh(registry: dict) -> str:
@@ -493,6 +501,7 @@ def main() -> int:
 
     registry = json.loads(REGISTRY.read_text(encoding="utf-8"))
     validate_owners(registry)
+    validate_previous_codings(registry)
     outputs = {
         MOBILE_FSH_OUTPUT: render_mobile_fsh(registry),
         MOBILE_PAGE_OUTPUT: render_mobile_page(registry),
