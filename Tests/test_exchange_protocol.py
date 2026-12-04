@@ -221,6 +221,7 @@ class ExchangeProtocolTests(unittest.TestCase):
                 "mobile-exchange", "mobile-output", "mobile-retraction", "mobile-support",
                 "mobile-device", "mobile-input", "mobile-omission", "healthkit-clinical", "healthkit-ecg",
                 "healthkit-input", "healthkit-device", "health-connect-provenance", "sensor-recording-document",
+                "clinical-record",
             },
         )
         for row in rows:
@@ -678,8 +679,8 @@ class ExchangeProtocolTests(unittest.TestCase):
                     )
 
     def test_release_is_0_8_0_and_the_protocol_version_stays_0(self) -> None:
-        self.assertEqual(self.catalog["version"], "0.8.3")
-        self.assertEqual(self.catalog["releaseVersion"], "0.8.3")
+        self.assertEqual(self.catalog["version"], "0.9.0")
+        self.assertEqual(self.catalog["releaseVersion"], "0.9.0")
         self.assertEqual(self.catalog["protocolVersion"], 0)
         manifest = json.loads((ROOT / "catalog/release-manifest.json").read_text(encoding="utf-8"))
         self.assertEqual(self.catalog["releaseVersion"], manifest["releaseVersion"])
