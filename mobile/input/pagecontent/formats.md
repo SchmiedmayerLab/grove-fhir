@@ -81,5 +81,3 @@ Retired system: `https://grovealliance.org/fhir/sensor/CodeSystem/grove-recordin
 | `native-recording` | `native-recording-json` |
 | `provider-recording` | `provider-response-json` |
 | `photoplethysmogram-samples` | `photoplethysmogram-samples` |
-| `device-motion-samples` | `device-motion-samples` |
-| `headphone-settings-samples` | `headphone-settings-samples` |
