@@ -28,3 +28,5 @@ Description: "Every payload format the Sensor guide owns, drawn from the Mobile 
 * https://grovealliance.org/fhir/mobile/CodeSystem/grove-payload-format#native-recording-json "Native Recording JSON"
 * https://grovealliance.org/fhir/mobile/CodeSystem/grove-payload-format#provider-response-json "Provider Response JSON"
 * https://grovealliance.org/fhir/mobile/CodeSystem/grove-payload-format#photoplethysmogram-samples "Photoplethysmogram Samples"
+* https://grovealliance.org/fhir/mobile/CodeSystem/grove-payload-format#device-motion-samples "Device Motion Samples"
+* https://grovealliance.org/fhir/mobile/CodeSystem/grove-payload-format#headphone-settings-samples "Headphone Settings Samples"
