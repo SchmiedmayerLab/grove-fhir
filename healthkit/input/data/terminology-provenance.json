@@ -1,6 +1,6 @@
 {
   "schemaVersion": 0,
-  "package": "org.grovealliance.fhir.healthkit#0.8.3",
+  "package": "org.grovealliance.fhir.healthkit#0.9.0",
   "extractionDate": "2026-11-14",
   "source": {
     "framework": "Apple HealthKit",

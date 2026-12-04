@@ -97,7 +97,7 @@ class ReceiverLifecycleTests(unittest.TestCase):
         lock = index["contractLock"]
         self.assertRegex(lock["baseSourceRevision"], r"^[0-9a-f]{40}$")
         self.assertNotEqual(lock["baseSourceRevision"], "928db16ef8bfd86d2a171727d2d1cb9f8979a442")
-        self.assertEqual(lock["releaseVersion"], "0.8.3")
+        self.assertEqual(lock["releaseVersion"], "0.9.0")
         self.assertEqual(lock["fhirVersion"], "4.0.1")
         self.assertEqual(lock["exchangeProtocolSHA256"], hashlib.sha256((ROOT / "catalog/exchange-protocol.json").read_bytes()).hexdigest())
         self.assertEqual(set(index["bundles"]), BUNDLES)
@@ -162,8 +162,52 @@ class ReceiverLifecycleTests(unittest.TestCase):
         absent_shape = ", or, only where dataAbsentReferences admits it, a Reference that carries nothing but one data-absent-reason extension"
         self.assertIn(absent_shape, references["governedShape"])
         references["governedShape"] = references["governedShape"].replace(absent_shape, "")
+        # Clinical-record attachment documents are additive: a new graph rule, and a profile that
+        # is never primary. Remove exactly those to keep guarding every other rule.
+        attachment_profile = (
+            "https://grovealliance.org/fhir/healthkit/StructureDefinition/"
+            "healthkit-clinical-record-attachment"
+        )
+        diagnostics = protocol["producerDiagnostics"]
+        attachment_rules = [
+            rule for rule in diagnostics if rule["code"] == "clinical-record.attachment-graph"
+        ]
+        self.assertEqual(len(attachment_rules), 1)
+        diagnostics.remove(attachment_rules[0])
+        validation = protocol["governedSourceIdentifier"]["validation"]
+        # The never-primary attachment profile is the shared Clinical Records one, which every
+        # HealthKit attachment also claims.
+        validation["neverProfiles"].remove(
+            "https://grovealliance.org/fhir/clinical-records/StructureDefinition/"
+            "grove-clinical-record-attachment"
+        )
+        validation["designatedNode"]["adapterSelectors"]["healthkit"]["excludedProfiles"].remove(
+            attachment_profile
+        )
+        # The document-profile rule names the clinical record modes the Clinical Records guide
+        # added; the pinned text predates them.
+        document_rule = next(
+            rule for rule in diagnostics if rule["code"] == "mobile-output.document-profile"
+        )
+        self.assertEqual(
+            document_rule["reason"],
+            "Every active DocumentReference must directly claim exactly one admitted recording, "
+            "clinical record, or clinical record attachment profile mode.",
+        )
+        document_rule["reason"] = (
+            "Every active DocumentReference must directly claim exactly one admitted recording "
+            "or clinical-document profile mode."
+        )
+        self.assertIn(
+            "other than outputs of a neverProfiles profile, such as a clinical record's attachment documents",
+            validation["recordingDocumentRule"],
+        )
+        validation["recordingDocumentRule"] = validation["recordingDocumentRule"].replace(
+            " other than outputs of a neverProfiles profile, such as a clinical record's attachment documents",
+            "",
+        )
         rules = json.dumps(protocol, sort_keys=True, separators=(",", ":")).encode()
-        self.assertEqual(hashlib.sha256(rules).hexdigest(), "860fd192e0164b867c63aa13408b21537da0fa3685d04f618e342dd5dd407223")
+        self.assertEqual(hashlib.sha256(rules).hexdigest(), "c58c5ac0d729e157d5e4bd87e323751b322a1d12e90e5e624159f30271bbe265")
         for name, digest in {
             "exchange-bundle.json": "62678f09d8288cbbbabf2f976750dd3dccf627fb6403ec96ec68ec66be918c12",
             "retraction-bundle.json": "02eef355417fcca1d8c0d6ed5def2f6349bae7fc8cf0625e7414b5c17461152b",
