@@ -74,6 +74,15 @@ class ProviderTimePrecisionTests(unittest.TestCase):
         resource["effectiveDateTime"] = "2026-11-01T00:00:00.123456789000Z"
         mobile_semantic_projection(resource, vector, "same source instant")
 
+    def test_exact_provider_time_rejects_differences_beyond_decimal_context(self):
+        resource, vector = self.fixture()
+        for date in ("1969-12-31T23:59:59", "2026-11-01T00:00:00"):
+            with self.subTest(date=date):
+                vector["effective"]["value"] = date + ".123456789000000000001Z"
+                resource["effectiveDateTime"] = date + ".123456789000000000002Z"
+                with self.assertRaisesRegex(ProducerValidationError, "does not equal"):
+                    mobile_semantic_projection(resource, vector, "changed fraction")
+
     def test_oura_daily_activity_uses_the_source_activity_day(self):
         catalog = json.loads((Path(__file__).resolve().parents[1] / "catalog" / "providers-adapter.json").read_text(encoding="utf-8"))
         oura = next(provider for provider in catalog["providers"] if provider["measurementOwner"] == "oura")
