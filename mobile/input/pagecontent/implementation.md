@@ -60,6 +60,7 @@ java -jar validator_cli.jar Bundle-GroveMobileExchangeBundleExample.json \
 
 Validation checks base FHIR rules, required fields, supported datatypes, terminology bindings, complete identifier pairs, governed reference shapes, catalog-declared quantity value domains, and the rule requiring either a result (`value[x]`, `component`, or `hasMember`) or `dataAbsentReason`.
 It cannot prove that a source value was mapped to the correct clinical code or that a device truly recorded a value; implementations test those semantic mappings separately.
+The guide's JSON download and packaged exchange example preserve the embedded resource bodies used to derive their identifiers with the published test key.
 
 At minimum, test one valid example for every supported measurement mapping and one invalid example for each contract rule.
 Include identity collisions, missing results, point and interval timing, exact step-count intervals, source time zones, absent devices, gateway applications, study links, conversion provenance, and Bundles of several records that share their nodes.

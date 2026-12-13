@@ -416,6 +416,9 @@ def stage(*, output: Path, evidence: Path, publication_date: str) -> Path:
             text = page.read_text(encoding="utf-8")
             page.write_text(re.sub(r"<!--ReleaseHeader-->.*?<!--EndReleaseHeader-->",
                                   lambda _: notice, text, flags=re.S), encoding="utf-8")
+    mobile = web / by_source["mobile"]["canonicalPath"]
+    subprocess.run(["python3", "Scripts/check-mobile-exchange-example.py", str(mobile / version / "package.tgz"),
+                    "--site", str(mobile / "Bundle-GroveMobileExchangeBundleExample.json")], cwd=ROOT, check=True)
     # Validate producer corpora against the final published packages too.
     package_args = []
     for name in ("mobile", "questionnaire", "sensor", "clinical-records", "healthkit", "study"):

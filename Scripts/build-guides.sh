@@ -204,6 +204,9 @@ for guide in "${guides[@]}"; do
     --check-generated "$guide"
   if [[ "$guide" == "mobile" ]]; then
     python3 "$REPOSITORY_ROOT/Scripts/check-semantic-baseline.py"
+    python3 "$REPOSITORY_ROOT/Scripts/check-mobile-exchange-example.py" \
+      "$REPOSITORY_ROOT/mobile/output/package.tgz" \
+      --site "$REPOSITORY_ROOT/mobile/output/Bundle-GroveMobileExchangeBundleExample.json"
   fi
 done
 

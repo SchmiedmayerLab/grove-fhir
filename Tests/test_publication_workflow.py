@@ -307,6 +307,12 @@ class PublicationStagingTests(unittest.TestCase):
             self.assertEqual(len([c for c in calls if '-go-publish' in c]), len(guides))
             self.assertEqual(json.loads((archive.parent / 'mobile-semantic-snapshot-0.9.0.json').read_text()),
                              {"published": True})
+            self.assertTrue(any(
+                'Scripts/check-mobile-exchange-example.py' in command
+                and any(part.endswith('/mobile/0.9.0/package.tgz') for part in command)
+                and any(part.endswith('/mobile/Bundle-GroveMobileExchangeBundleExample.json') for part in command)
+                for command in calls
+            ))
             self.assertTrue(any('Scripts/validate-questionnaire-fhir.py' in c for c in calls))
             self.assertIn(archive.name, (archive.parent / 'SHA256SUMS').read_text())
             self.assertEqual((archive.parent / 'machine-contract-index-0.9.0.json').read_bytes(),
