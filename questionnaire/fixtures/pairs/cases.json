@@ -168,6 +168,55 @@
       "expected": true
     },
     {
+      "id": "date-time-with-time-after-earlier-day",
+      "sourceAnswer": {"valueDateTime": "2026-12-03T00:30:00+01:00"},
+      "operator": ">",
+      "conditionAnswer": {"answerDateTime": "2026-12-02"},
+      "expected": true
+    },
+    {
+      "id": "date-time-with-time-before-later-day",
+      "sourceAnswer": {"valueDateTime": "2026-12-01T23:30:00-08:00"},
+      "operator": "<",
+      "conditionAnswer": {"answerDateTime": "2026-12-02"},
+      "expected": true
+    },
+    {
+      "id": "date-time-with-time-on-the-same-day-is-indeterminate",
+      "sourceAnswer": {"valueDateTime": "2026-12-02T09:00:00Z"},
+      "operator": ">=",
+      "conditionAnswer": {"answerDateTime": "2026-12-02"},
+      "expected": null
+    },
+    {
+      "id": "date-time-with-time-not-equal-to-another-day",
+      "sourceAnswer": {"valueDateTime": "2026-12-03T09:00:00Z"},
+      "operator": "=",
+      "conditionAnswer": {"answerDateTime": "2026-12-02"},
+      "expected": false
+    },
+    {
+      "id": "date-time-with-time-within-a-stated-month-is-indeterminate",
+      "sourceAnswer": {"valueDateTime": "2026-12-03T09:00:00Z"},
+      "operator": ">",
+      "conditionAnswer": {"answerDateTime": "2026-12"},
+      "expected": null
+    },
+    {
+      "id": "date-time-with-time-after-a-stated-month",
+      "sourceAnswer": {"valueDateTime": "2026-12-03T09:00:00Z"},
+      "operator": ">",
+      "conditionAnswer": {"answerDateTime": "2026-11"},
+      "expected": true
+    },
+    {
+      "id": "date-time-without-time-before-a-later-day-with-time",
+      "sourceAnswer": {"valueDateTime": "2026-08-29"},
+      "operator": "<",
+      "conditionAnswer": {"answerDateTime": "2026-09-01T00:00:00Z"},
+      "expected": true
+    },
+    {
       "id": "time-fractional-precision-overlap",
       "sourceAnswer": {"valueTime": "12:00:00"},
       "operator": "<",
@@ -340,6 +389,20 @@
       "minimum": {"valueDateTime": "2026-01-01T00:00:00+14:00"},
       "maximum": {"valueDateTime": "2025-12-31T10:00:01Z"},
       "expectedValid": true
+    },
+    {
+      "id": "date-time-without-time-before-maximum-with-time",
+      "itemType": "dateTime",
+      "minimum": {"valueDateTime": "2026-01-01"},
+      "maximum": {"valueDateTime": "2026-12-31T23:59:59Z"},
+      "expectedValid": true
+    },
+    {
+      "id": "date-time-without-time-after-maximum-with-time",
+      "itemType": "dateTime",
+      "minimum": {"valueDateTime": "2027-01-01"},
+      "maximum": {"valueDateTime": "2026-12-31T23:59:59Z"},
+      "expectedValid": false
     },
     {
       "id": "date-time-leap-second-precedes-next-minute",

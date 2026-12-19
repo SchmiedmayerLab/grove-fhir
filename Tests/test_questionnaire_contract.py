@@ -1680,6 +1680,29 @@ class QuestionnaireContractTests(unittest.TestCase):
                 source = enabled_answers({"weight": [validator.TypedAnswerValue(*value)]}, item_type)
                 self.assertIs(validator.evaluate_enable_when(item, source), expected)
 
+    def test_a_condition_without_a_time_reads_the_day_of_a_date_time_answer(self) -> None:
+        def issues(answer: str) -> set[tuple[str, str]]:
+            return self.pair_issues(
+                [
+                    {"linkId": "onset", "text": "When did it start?", "type": "dateTime"},
+                    {
+                        "linkId": "note",
+                        "text": "Note",
+                        "type": "string",
+                        "required": True,
+                        "enableWhen": [{"question": "onset", "operator": ">", "answerDateTime": "2026-12-02"}],
+                    },
+                ],
+                [
+                    {"linkId": "onset", "answer": [{"valueDateTime": answer}]},
+                    self.string_answer("note"),
+                ],
+            )
+
+        self.assertEqual(issues("2026-12-03T00:30:00+01:00"), set())
+        self.assertEqual({rule for rule, _ in issues("2026-12-01T23:30:00-08:00")}, {"pair-item-disabled"})
+        self.assertEqual({rule for rule, _ in issues("2026-12-02T09:00:00Z")}, {"pair-enable-evaluation"})
+
     def test_an_open_choice_answer_of_the_other_type_is_not_equal_to_the_condition(self) -> None:
         def typed(key: str, value: object) -> object:
             return validator.TypedAnswerValue(key, value)

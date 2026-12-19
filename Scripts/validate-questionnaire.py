@@ -170,6 +170,8 @@ class TemporalInterval:
     family: str
     start: Decimal
     end: Decimal
+    # The calendar day a dateTime with a time states, in the offset it is written in.
+    day: TemporalInterval | None = None
 
 
 def extensions(element: dict[str, Any], url: str) -> list[dict[str, Any]]:
@@ -484,7 +486,12 @@ def temporal_interval(value_key: str, value: Any) -> TemporalInterval | None:
         # neighbours and makes offset-equivalent leap-second labels equal.
         if second == 60:
             width = Decimal(0)
-        return TemporalInterval("dateTime-instant", start, start + width)
+        return TemporalInterval(
+            "dateTime-instant",
+            start,
+            start + width,
+            day=date_interval(year, month, day, family="dateTime-civil"),
+        )
     if value_key == "valueTime":
         match = FHIR_TIME_VALUE.fullmatch(value)
         if match is None:
@@ -506,7 +513,13 @@ def compare_temporals(left: TemporalInterval, right: TemporalInterval) -> int | 
     """Return -1/0/1, or None when differing precision makes order unknown."""
 
     if left.family != right.family:
-        return None
+        # A dateTime without a time names no instant.  It compares with the
+        # calendar day the other value states; on that day the order is open.
+        left_day, right_day = left.day or left, right.day or right
+        if left_day.family != right_day.family:
+            return None
+        order = compare_temporals(left_day, right_day)
+        return order if order != 0 else None
     if left.start == right.start and left.end == right.end:
         return 0
     if left.end <= right.start:
