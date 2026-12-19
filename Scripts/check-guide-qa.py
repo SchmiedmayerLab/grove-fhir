@@ -6,7 +6,7 @@ that say its absent terminology client could not validate external codes. Those
 exceptions are deliberately narrower than Publisher suppressions: MIME errors
 must match a generated DocumentReference and the authoritative format registry;
 IANA time-zone errors must match a generated Observation's own timezone
-extension and name a zone the IANA time zone database knows;
+extension and name an exact Zone or Link in the pinned IANA catalog;
 no-service warnings must match a coding in the generated resource and Grove's
 pinned terminology evidence, and a value set's absent-LOINC warning must name an
 include whose every enumerated code is in that evidence. The default/online lane
@@ -29,13 +29,13 @@ import os
 import re
 import sys
 import tarfile
-import zoneinfo
 from pathlib import Path
 
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "Scripts"))
 from ucum_expression import UcumError, UcumTable  # noqa: E402
+from producer_validation.timezone_catalog import known_zone_names  # noqa: E402
 
 LOINC = "http://loinc.org"
 SNOMED = "http://snomed.info/sct"
@@ -391,12 +391,12 @@ def offline_timezone_error_count(guide: Path) -> int:
     as absent from the required timezones value set because its terminology client
     is null, where it otherwise says the code could not be validated. Every
     accepted row must name the generated Observation's own effectiveDateTime
-    timezone extension at that index, with the same code, and a zone the IANA
-    time zone database knows; anything else remains an unsuppressed error.
+    timezone extension at that index, with the same code, and a Zone or Link in the pinned IANA
+    catalog; anything else remains an unsuppressed error.
     """
 
     qa_html = (guide / "output/qa.html").read_text(encoding="utf-8")
-    zones = zoneinfo.available_timezones()
+    zones = known_zone_names()
     count = 0
     for section in re.split(r"<h2>", qa_html)[1:]:
         resource_match = re.match(
@@ -465,7 +465,7 @@ def offline_missing_core_system_error_count(
         r"in the ValueSet '(?P<vs>[^']+)': a definition for the CodeSystem "
         r"'(?P<system>[^']+)' it includes could not be found$"
     )
-    zones = zoneinfo.available_timezones()
+    zones = known_zone_names()
     count = 0
     for section in re.split(r"<h2>", qa_html)[1:]:
         source = re.match(r'\s*<a href="[^"]+">fsh-generated/resources/(?P<name>[^<]+)\.json</a>', section)
