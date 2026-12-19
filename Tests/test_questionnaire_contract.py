@@ -18,6 +18,7 @@ import tarfile
 import tempfile
 import unittest
 from datetime import datetime
+from decimal import Decimal
 from pathlib import Path
 from typing import Callable
 from unittest import mock
@@ -1658,6 +1659,26 @@ class QuestionnaireContractTests(unittest.TestCase):
                 item, validator.TypedAnswerValue("valueDateTime", "2026-08")
             )
         )
+
+    def test_integers_and_decimals_compare_by_value(self) -> None:
+        cases = [
+            ("=", {"answerDecimal": 80.0}, ("valueInteger", 80), "integer", True),
+            ("!=", {"answerDecimal": 80.0}, ("valueInteger", 80), "integer", False),
+            ("<", {"answerDecimal": 80.5}, ("valueInteger", 80), "integer", True),
+            (">=", {"answerDecimal": 80.5}, ("valueInteger", 80), "integer", False),
+            ("=", {"answerInteger": 80}, ("valueDecimal", 80.5), "decimal", False),
+            ("!=", {"answerInteger": 80}, ("valueDecimal", 80.5), "decimal", True),
+            (">", {"answerInteger": 80}, ("valueDecimal", 80.5), "decimal", True),
+            ("<=", {"answerInteger": 80}, ("valueDecimal", 80.0), "decimal", True),
+            # Every digit counts.
+            ("=", {"answerDecimal": Decimal("80.00000000000000000001")}, ("valueInteger", 80), "integer", False),
+            ("=", {"answerString": "80"}, ("valueInteger", 80), "integer", None),
+        ]
+        for operator, answer, value, item_type, expected in cases:
+            with self.subTest(operator=operator, answer=answer, value=value):
+                item = {"linkId": "note", "enableWhen": [{"question": "weight", "operator": operator, **answer}]}
+                source = enabled_answers({"weight": [validator.TypedAnswerValue(*value)]}, item_type)
+                self.assertIs(validator.evaluate_enable_when(item, source), expected)
 
     def test_an_open_choice_answer_of_the_other_type_is_not_equal_to_the_condition(self) -> None:
         def typed(key: str, value: object) -> object:

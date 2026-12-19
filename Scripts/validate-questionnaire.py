@@ -143,6 +143,7 @@ ANSWER_TYPES: dict[str, frozenset[str]] = {
     "attachment": frozenset({"valueAttachment"}),
     "quantity": frozenset({"valueQuantity"}),
 }
+NUMERIC_VALUE_KEYS = frozenset({"valueInteger", "valueDecimal"})
 ANSWER_VALUE_KEYS = frozenset().union(*ANSWER_TYPES.values(), {"valueReference"})
 
 
@@ -518,6 +519,13 @@ def compare_temporals(left: TemporalInterval, right: TemporalInterval) -> int | 
 def compare_typed_values(
     left: TypedAnswerValue, right: TypedAnswerValue
 ) -> int | None:
+    if {left.key, right.key} <= NUMERIC_VALUE_KEYS:
+        # An integer and a decimal compare by value, exactly.
+        left_decimal = decimal_value(left.value)
+        right_decimal = decimal_value(right.value)
+        if left_decimal is None or right_decimal is None:
+            return None
+        return (left_decimal > right_decimal) - (left_decimal < right_decimal)
     if left.key != right.key:
         return None
     if left.key in {"valueDate", "valueDateTime", "valueTime"}:
@@ -526,12 +534,6 @@ def compare_typed_values(
         if left_temporal is None or right_temporal is None:
             return None
         return compare_temporals(left_temporal, right_temporal)
-    if left.key in {"valueDecimal", "valueInteger"}:
-        left_decimal = decimal_value(left.value)
-        right_decimal = decimal_value(right.value)
-        if left_decimal is None or right_decimal is None:
-            return None
-        return (left_decimal > right_decimal) - (left_decimal < right_decimal)
     if left.key == "valueQuantity":
         left_quantity = comparable_quantity(left.value)
         right_quantity = comparable_quantity(right.value)
@@ -550,9 +552,9 @@ def compare_typed_values(
 def equal_typed_values(
     left: TypedAnswerValue, right: TypedAnswerValue
 ) -> bool | None:
-    if left.key != right.key:
+    if left.key != right.key and not {left.key, right.key} <= NUMERIC_VALUE_KEYS:
         return None
-    if left.key in {"valueDate", "valueDateTime", "valueTime"}:
+    if left.key in {"valueDate", "valueDateTime", "valueTime"} | NUMERIC_VALUE_KEYS:
         comparison = compare_typed_values(left, right)
         return comparison == 0 if comparison is not None else None
     return values_equal(left.value, right.value)
@@ -1387,7 +1389,7 @@ def selected_inline_option(
             (None, None),
         )
         if (
-            candidate_key is not None
+            candidate_key == value.key
             and equal_typed_values(
                 value, TypedAnswerValue(candidate_key, candidate)
             )
