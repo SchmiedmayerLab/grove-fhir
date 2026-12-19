@@ -17,7 +17,7 @@ import json
 import math
 import re
 from datetime import datetime, timezone
-from decimal import Decimal, InvalidOperation, ROUND_HALF_EVEN
+from decimal import Decimal, InvalidOperation, ROUND_HALF_EVEN, localcontext
 from typing import Any
 
 from .context import (
@@ -49,17 +49,13 @@ def parse_fhir_instant(value: Any, label: str) -> Decimal:
         raise ProducerValidationError(f"{label} is not a valid dateTime") from error
     if parsed.tzinfo is None or parsed.utcoffset() is None:
         raise ProducerValidationError(f"{label} must carry a UTC offset")
-    utc = parsed.astimezone(timezone.utc)
     epoch = datetime(1970, 1, 1, tzinfo=timezone.utc)
-    whole = utc - epoch
-    seconds = Decimal(whole.days) * Decimal(86_400) + Decimal(whole.seconds)
-    fraction_text = match.group("fraction")
-    fraction = (
-        Decimal(int(fraction_text)) / (Decimal(10) ** len(fraction_text))
-        if fraction_text is not None
-        else Decimal(0)
-    )
-    return (seconds + fraction) * Decimal(1000)
+    whole = parsed - epoch
+    seconds = whole.days * 86_400 + whole.seconds
+    fraction_text = match.group("fraction") or "0"
+    with localcontext() as context:
+        context.prec = len(str(abs(seconds))) + len(fraction_text) + 3
+        return (Decimal(seconds) + Decimal(f"0.{fraction_text}")) * 1000
 
 def round_mobile_epoch_milliseconds(value: Decimal) -> Decimal:
     """Round an exact epoch-millisecond value to a millisecond, ties to even."""
