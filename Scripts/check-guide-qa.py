@@ -582,7 +582,7 @@ def iso_11073_evidence() -> dict[str, object]:
     concepts = evidence.get("concepts")
     if evidence.get("system") != ISO_IEEE_11073 or not isinstance(concepts, dict):
         raise ValueError("invalid ISO/IEEE 11073 terminology evidence")
-    return concepts
+    return evidence
 
 
 PUBLISHER_RESOURCE_ANNOTATION = re.compile(
@@ -673,17 +673,65 @@ def coding_at_system_warning_path(
 
 
 def iso_11073_coding_is_ratified(
-    coding: object, concepts: dict[str, object]
+    resource: dict, path: str, evidence: dict
 ) -> bool:
-    """Require the exact ISO/IEEE system, pinned code, and any stated display."""
-    if not isinstance(coding, dict) or coding.get("system") != ISO_IEEE_11073:
+    """Check only the coding named by the warning, without assigning a sender edition."""
+    coding = coding_at_system_warning_path(resource, path)
+    if coding is None or coding.get("system") != ISO_IEEE_11073:
         return False
     code = coding.get("code")
-    row = concepts.get(code) if isinstance(code, str) else None
+    row = evidence["concepts"].get(code) if isinstance(code, str) else None
     if not isinstance(row, dict) or row.get("status") != "verified":
         return False
-    display = coding.get("display")
-    return display is None or display == row.get("display")
+    policy = evidence["deviceVersion"]
+    profiles = policy["profiles"]
+    if not any(code in profile["slices"].values() for profile in profiles.values()):
+        return coding.get("display") in (None, row["display"])
+    if "display" in coding and coding["display"] != row["display"]:
+        return False
+    if set(coding) - {"system", "code", "version", "display"}:
+        return False
+    if "version" in coding and coding["version"] != policy["edition"]:
+        return False
+
+    body = PUBLISHER_RESOURCE_ANNOTATION.sub("", FHIR_PATH_LOCATION.fullmatch(path).group("body"))
+    structure = STRUCTURE_DEFINITION_CODING_SYSTEM_PATH.fullmatch(body)
+    if structure:
+        url = resource.get("url")
+        profile = profiles.get(url) if isinstance(url, str) else None
+        element = resource[structure["section"]]["element"][int(structure["element"])]
+        return bool(profile and element["patternCodeableConcept"]["coding"] == [coding] and any(
+            element.get("id") == f"Device.version:{name}.type" and code == expected
+            for name, expected in profile["slices"].items()
+        ))
+
+    match = re.fullmatch(
+        r"(Device|Bundle\.entry\[[0-9]+\]\.resource)\.version\[[0-9]+\]\.type\.coding\[0\]\.system", body
+    )
+    if not match:
+        return False
+    device = resource if match[1] == "Device" else resolve_fhir_path(resource, match[1])
+    if not isinstance(device, dict) or device.get("resourceType") != "Device":
+        return False
+    meta = device.get("meta")
+    claims = meta.get("profile") if isinstance(meta, dict) else None
+    if not isinstance(claims, list) or len(claims) != 1 or not isinstance(claims[0], str):
+        return False
+    profile = profiles.get(claims[0])
+    if not profile or code not in profile["slices"].values():
+        return False
+    matched = False
+    for version in device["version"]:
+        concept = version.get("type") if isinstance(version, dict) else None
+        codings = concept.get("coding", []) if isinstance(concept, dict) else []
+        if not isinstance(codings, list):
+            return False
+        for item in codings:
+            if isinstance(item, dict) and item.get("system") == ISO_IEEE_11073 and item.get("code") == code:
+                if matched or codings != [coding]:
+                    return False
+                matched = True
+    return matched
 
 
 def ratified_external_code(
@@ -854,9 +902,7 @@ def offline_unknown_code_system_warning_count(guide: Path) -> int:
             if (
                 system == ISO_IEEE_11073
                 and diagnostic == "UNKNOWN_CODESYSTEM"
-                and iso_11073_coding_is_ratified(
-                    coding_at_system_warning_path(resource, path), iso_11073
-                )
+                and iso_11073_coding_is_ratified(resource, path, iso_11073)
             ):
                 count += 1
                 continue
