@@ -1217,39 +1217,63 @@ class ResponseOccurrences:
             None,
         )
 
+    def dependencies(self, index: int) -> list[int]:
+        """The occurrences whose enablement decides this one's: its enclosing item and the questions it reads."""
+        parent = self.parents[index]
+        needed = [] if parent is None else [parent]
+        definition = self.definitions[index]
+        if definition.get("linkId") not in self.cyclic:
+            for condition in definition.get("enableWhen", []):
+                source = self.source(str(condition.get("question", "")), index)
+                if source is not None:
+                    needed.append(source)
+        return needed
+
     def state(self, index: int) -> bool | None:
-        """Whether the occurrence is enabled, by its enclosing items and its own enablement."""
-        if index in self.states:
-            return self.states[index]
-        if index in self.evaluating:
-            return None
-        self.evaluating.add(index)
-        try:
-            parent = self.parents[index]
-            enclosing = True if parent is None else self.state(parent)
-            definition = self.definitions[index]
-            if definition.get("linkId") in self.cyclic:
-                # An item that depends on itself has no enablement of its own.
-                self.condition_states[index] = None
-                own = None
-            else:
-                condition = evaluate_enable_when(
-                    definition, lambda link_id: self.read(link_id, index)
-                )
-                self.condition_states[index] = condition
-                # FHIRPath enablement is not evaluated here, so such an item is an unknown source.
-                own = None if extensions(definition, ENABLE_EXPRESSION) else condition
-            state = all_tristate([enclosing, own])
-        finally:
-            self.evaluating.discard(index)
-        self.states[index] = state
-        return state
+        """Whether the occurrence is enabled, by its enclosing items and its own enablement.
+
+        Uses its own stack, so a long chain of conditions cannot exceed the recursion limit.
+        """
+        pending = [index]
+        while pending:
+            current = pending[-1]
+            if current in self.states:
+                pending.pop()
+                continue
+            if current not in self.evaluating:
+                self.evaluating.add(current)
+                needed = [
+                    dependency for dependency in self.dependencies(current)
+                    if dependency not in self.states and dependency not in self.evaluating
+                ]
+                if needed:
+                    pending.extend(needed)
+                    continue
+            self.states[current] = self.evaluate(current)
+            self.evaluating.discard(current)
+            pending.pop()
+        return self.states[index]
+
+    def evaluate(self, index: int) -> bool | None:
+        """The enablement of an occurrence whose dependencies are evaluated; one still open is a cycle and unknown."""
+        parent = self.parents[index]
+        enclosing = True if parent is None else self.states.get(parent)
+        definition = self.definitions[index]
+        if definition.get("linkId") in self.cyclic:
+            # An item that depends on itself has no enablement of its own.
+            self.condition_states[index] = None
+            return all_tristate([enclosing, None])
+        condition = evaluate_enable_when(definition, lambda link_id: self.read(link_id, index))
+        self.condition_states[index] = condition
+        # FHIRPath enablement is not evaluated here, so such an item is an unknown source.
+        own = None if extensions(definition, ENABLE_EXPRESSION) else condition
+        return all_tristate([enclosing, own])
 
     def read(self, link_id: str, occurrence: int) -> tuple[list[TypedAnswerValue], bool | None] | None:
         source = self.source(link_id, occurrence)
         if source is None:
             return None
-        return self.answers[source], self.state(source)
+        return self.answers[source], self.states.get(source)
 
     def condition_state(self, path: str) -> bool | None:
         """The outcome of the core enableWhen of the occurrence at a response path."""

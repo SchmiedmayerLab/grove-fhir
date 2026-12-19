@@ -2045,6 +2045,22 @@ class QuestionnaireContractTests(unittest.TestCase):
             {("pair-item-disabled", "QuestionnaireResponse.item[2]")},
         )
 
+    def test_enable_when_follows_a_long_chain_of_later_questions(self) -> None:
+        count = 2_000
+        items = [
+            {"linkId": f"q{index}", "text": f"Question {index}", "type": "boolean", "enableWhen": self.condition(f"q{index + 1}")}
+            for index in range(count - 1)
+        ]
+        items.append({"linkId": f"q{count - 1}", "text": "Last question", "type": "boolean"})
+        answered = [self.boolean_answer(f"q{index}", True) for index in range(count)]
+        self.assertEqual(self.pair_issues(items, answered), set())
+        answered[-1] = self.boolean_answer(f"q{count - 1}", False)
+        # Every question before the last is disabled in turn, so the one before a disabled question is disabled too.
+        self.assertEqual(
+            self.pair_issues(items, answered),
+            {("pair-item-disabled", f"QuestionnaireResponse.item[{index}]") for index in range(count - 1)},
+        )
+
     def test_enable_when_beneath_an_answer_reads_every_answer_of_the_question(self) -> None:
         items = [{
             "linkId": "site",
