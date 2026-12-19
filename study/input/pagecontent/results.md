@@ -26,7 +26,7 @@ The linked response agrees with its occurrence:
 | Response element | Agrees with |
 |---|---|
 | `questionnaire` | The Task's questionnaire input, exactly |
-| `subject` | The participant in `Task.for` |
+| `subject` | The participant in `Task.for`: by an identifier the `subject` states or its Patient carries, or, without one, by a reference to the same Patient as `Task.for` |
 | `status` | `completed` for the first accepted result; `amended` for a correction |
 | `authored` | Lies within the performance window for a `completed` response; an `amended` version records when the correction was made, which is never before the window opened or before the version it corrects |
 | `language` | The administration language: the instrument's base language or one of its translations |

@@ -384,6 +384,66 @@ class StudyGraphCaseTests(unittest.TestCase):
             {"rejected": ["pair-response-language"]},
         )
 
+    def test_a_changed_submission_identifier_does_not_make_an_accepted_response_a_new_one(self) -> None:
+        receiver = self.receiver()
+        receiver.apply(graph.resources_of(self.delivery("completed")))
+        altered = self.delivery("completed")
+        altered["entry"][1]["resource"]["identifier"]["value"] = "response-0009"
+        self.assertEqual(
+            outcome(receiver.apply(graph.resources_of(altered))),
+            {"rejected": ["study-task-altered-result"]},
+        )
+        other = self.delivery("completed")
+        for entry in other["entry"]:
+            entry["fullUrl"] = entry["fullUrl"].replace("occurrence-0001", "occurrence-0004")
+        other["entry"][0]["resource"]["id"] = "occurrence-0004"
+        other["entry"][0]["resource"]["identifier"][0]["value"] = "occurrence-0004"
+        other["entry"][1]["resource"]["identifier"]["value"] = "response-0009"
+        self.assertEqual(
+            outcome(receiver.apply(graph.resources_of(other))),
+            {"rejected": ["study-task-altered-result"]},
+        )
+        other["entry"][0]["resource"]["output"][0]["valueReference"]["reference"] = (
+            "QuestionnaireResponse/response-0001/_history/2"
+        )
+        other["entry"][1]["resource"]["meta"]["versionId"] = "2"
+        self.assertEqual(
+            outcome(receiver.apply(graph.resources_of(other))),
+            {"rejected": ["study-task-result-shared"]},
+        )
+
+    def test_a_subject_without_an_identifier_names_the_patient_of_the_task(self) -> None:
+        delivery = self.delivery("completed")
+        task, response = (entry["resource"] for entry in delivery["entry"])
+        response["subject"] = {"reference": "Patient/participant-001"}
+        self.assertEqual(
+            outcome(self.receiver().apply(graph.resources_of(delivery))),
+            {"rejected": ["study-task-result-subject"]},
+        )
+        for reference in ["Patient/participant-001", "https://example.org/fhir/Patient/participant-001"]:
+            with self.subTest(reference=reference):
+                task["for"]["reference"] = reference
+                self.assertEqual(
+                    outcome(self.receiver().apply(graph.resources_of(delivery))),
+                    {"outcomes": {"occurrence-0001": "accepted"}},
+                )
+        for reference in ["Patient/participant-002", "https://elsewhere.example.org/fhir/Patient/participant-001"]:
+            with self.subTest(reference=reference):
+                task["for"]["reference"] = reference
+                self.assertEqual(
+                    outcome(self.receiver().apply(graph.resources_of(delivery))),
+                    {"rejected": ["study-task-result-subject"]},
+                )
+        # An identifier the subject states decides, whatever it references.
+        task["for"]["reference"] = "Patient/participant-001"
+        response["subject"]["identifier"] = {
+            "system": "https://example.org/research/participant-id", "value": "participant-002",
+        }
+        self.assertEqual(
+            outcome(self.receiver().apply(graph.resources_of(delivery))),
+            {"rejected": ["study-task-result-subject"]},
+        )
+
     def test_an_absolute_result_link_resolves_against_the_entry_full_url(self) -> None:
         delivery = self.delivery("completed")
         output = delivery["entry"][0]["resource"]["output"][0]["valueReference"]

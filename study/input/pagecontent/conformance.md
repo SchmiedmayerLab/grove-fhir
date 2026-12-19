@@ -71,13 +71,13 @@ These rules apply to the questionnaire input, and to every questionnaire occurre
 |---|---|
 | `study-task-instrument` | A questionnaire occurrence whose questionnaire input is missing, differs from the instrument the component revision pins, or resolves to no Questionnaire, and a questionnaire input on any other occurrence |
 | `study-task-result-reference` | A completed Task without a result link, or with one that resolves to no response version in the delivery |
-| `study-task-result-subject` | A linked response about another participant |
+| `study-task-result-subject` | A linked response about another participant, or one whose subject states no identifier and does not reference the Patient in `Task.for` |
 | `study-task-result-instrument` | A linked response to another instrument or another instrument version |
 | `study-task-result-status` | A linked response that is not `completed` or `amended`, such as a pending response presented as a completion, or an `amended` response as the first accepted result |
 | `study-task-result-window` | A linked `completed` response authored outside the performance window, or an `amended` one authored before it opened |
 | `study-task-result-part-of` | A response whose `partOf` references a Task |
-| `study-task-result-shared` | One response linked by two occurrences |
-| `study-task-altered-result` | An accepted response version repeated with different content |
+| `study-task-result-shared` | One response, by its submission identifier or its address, linked by two occurrences |
+| `study-task-altered-result` | An accepted response version repeated with different content, including another submission identifier |
 | `study-task-completion-conflict` | A completed occurrence linked to a response with another submission identifier |
 | `study-task-correction` | A changed result link to a new version that does not carry the status `amended`, that names another response resource, or that is authored before the version it corrects |
 

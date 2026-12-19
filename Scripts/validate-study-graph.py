@@ -178,6 +178,21 @@ def typed_input(task: dict[str, Any], system: str, code: str) -> dict[str, Any]:
     return matches[0] if len(matches) == 1 else {}
 
 
+def server_base(full_url: str | None) -> str | None:
+    """The server base of a RESTful fullUrl, or None for any other fullUrl."""
+    match = re.fullmatch(r"(https?://.+)/[A-Za-z]+/[A-Za-z0-9\-.]{1,64}", full_url or "")
+    return match.group(1) if match else None
+
+
+def address(reference: Any, full_url: str | None) -> str | None:
+    """The address of a literal reference, resolved against the server its resource came from."""
+    literal = member(reference, "reference")
+    if not isinstance(literal, str) or not literal:
+        return None
+    base = server_base(full_url)
+    return f"{base}/{literal}" if base and re.fullmatch(r"[A-Za-z]+/[A-Za-z0-9\-.]{1,64}", literal) else literal
+
+
 def result_link(task: dict[str, Any]) -> str | None:
     outputs = members(task, "output")
     reference = member(outputs[0], "valueReference", "reference") if len(outputs) == 1 else None
@@ -211,6 +226,7 @@ class Occurrence:
     result_id: str | None
     result_version: str | None
     result_authored: Instant | None = None
+    result_content: str | None = None
 
 
 @dataclass
@@ -221,11 +237,25 @@ class TaskView:
     key: tuple[str, str]
     label: str
     questionnaire: bool = False
-    response: dict[str, Any] | None = None
+    result: Resolved | None = None
 
     @property
     def resource(self) -> dict[str, Any]:
         return self.task.resource
+
+    @property
+    def response(self) -> dict[str, Any] | None:
+        return self.result.resource if self.result else None
+
+    def response_names(self) -> list[tuple[str, ...]]:
+        """What names the linked response in every delivery: its submission identifier and its RESTful address."""
+        if self.result is None:
+            return []
+        submission = identifier_key(self.result.resource.get("identifier"))
+        names: list[tuple[str, ...]] = [("identifier", *submission)] if submission else []
+        if server_base(self.result.full_url):
+            names.append(("address", str(self.result.full_url)))
+        return names
 
     def facts(self) -> str:
         task = self.resource
@@ -290,7 +320,7 @@ class Definitions:
         return keys
 
 
-def resolve_result(view: TaskView, responses: Sequence[Resolved]) -> dict[str, Any] | None:
+def resolve_result(view: TaskView, responses: Sequence[Resolved]) -> Resolved | None:
     """The one response version a version-specific result link names in this delivery."""
     match = RESULT_REFERENCE.match(result_link(view.resource) or "")
     if match is None:
@@ -309,7 +339,7 @@ def resolve_result(view: TaskView, responses: Sequence[Resolved]) -> dict[str, A
         return full_url is None or not re.match(r"^https?://", full_url)
 
     candidates = [
-        item.resource
+        item
         for item in responses
         if item.resource.get("id") == identifier
         and member(item.resource, "meta", "versionId") == version
@@ -360,19 +390,19 @@ def check_delivery(
         if count > 1:
             issues.append(Issue("study-task-duplicate-occurrence", key[1], f"{count} Tasks carry this occurrence identifier"))
 
-    linked: dict[tuple[str, str], list[str]] = {}
+    linked: dict[tuple[str, ...], list[str]] = {}
     for view in views:
         issues.extend(check_task(view, index, responses))
-        if view.response is not None:
-            submission = identifier_key(view.response.get("identifier"))
-            if submission:
-                linked.setdefault(submission, []).append(view.label)
-    for submission, labels in sorted(linked.items()):
+        for name in view.response_names():
+            linked.setdefault(name, []).append(view.label)
+    shared: dict[str, str] = {}
+    for name, labels in sorted(linked.items(), reverse=True):
         if len(labels) > 1:
-            issues.append(Issue(
-                "study-task-result-shared", ", ".join(sorted(labels)),
-                f"response {submission[1]} is linked by more than one occurrence",
-            ))
+            shared[", ".join(sorted(labels))] = name[-1]
+    for occurrences, response in sorted(shared.items()):
+        issues.append(Issue(
+            "study-task-result-shared", occurrences, f"response {response} is linked by more than one occurrence",
+        ))
     return sorted(set(issues)), views
 
 
@@ -470,13 +500,21 @@ def check_questionnaire(
 
     if task.get("status") != "completed":
         return issues
-    response = resolve_result(view, responses)
-    if response is None:
+    result = resolve_result(view, responses)
+    if result is None:
         report("study-task-result-reference", f"result link {result_link(task)!r} resolves to no single response version in the delivery")
         return issues
-    view.response = response
-    if subject is None or subject not in index.subject_keys(response.get("subject")):
-        report("study-task-result-subject", "the linked response is about another participant")
+    view.result = result
+    response = result.resource
+    stated = index.subject_keys(response.get("subject"))
+    if stated:
+        same_participant = subject in stated
+    else:
+        # Without an identifier, the subject is the participant when it references the same Patient as the Task.
+        patient = address(response.get("subject"), result.full_url)
+        same_participant = patient is not None and patient == address(task.get("for"), view.task.full_url)
+    if not same_participant:
+        report("study-task-result-subject", "the linked response does not name the participant of the occurrence")
     if response.get("questionnaire") != questionnaire_canonical:
         report("study-task-result-instrument", f"the linked response answers {response.get('questionnaire')!r}")
     if response.get("status") not in ACCEPTED_RESPONSE_STATUSES:
@@ -510,8 +548,9 @@ class Receiver:
     def __init__(self, definitions: Sequence[Resolved]) -> None:
         self.definitions = list(definitions)
         self.occurrences: dict[tuple[str, str], Occurrence] = {}
-        self.responses: dict[tuple[tuple[str, str], str], str] = {}
-        self.linked_by: dict[tuple[str, str], tuple[str, str]] = {}
+        # Keyed by each name of a response, so a changed identifier does not make an accepted response a new one.
+        self.responses: dict[tuple[tuple[str, ...], str], str] = {}
+        self.linked_by: dict[tuple[str, ...], tuple[str, str]] = {}
 
     def apply(self, delivery: Sequence[Resolved]) -> DeliveryResult:
         issues, views = check_delivery(self.definitions, delivery)
@@ -519,29 +558,29 @@ class Receiver:
         if issues:
             return result
         occurrences: dict[tuple[str, str], Occurrence] = {}
-        responses: dict[tuple[tuple[str, str], str], str] = {}
-        linked_by: dict[tuple[str, str], tuple[str, str]] = {}
+        responses: dict[tuple[tuple[str, ...], str], str] = {}
+        linked_by: dict[tuple[str, ...], tuple[str, str]] = {}
         for view in views:
             submission = identifier_key(view.response.get("identifier")) if view.response else None
             version = member(view.response, "meta", "versionId")
             result_id = member(view.response, "id")
+            content = canonical_json(view.response) if view.response else None
             current = Occurrence(
                 view.facts(), str(view.resource.get("status", "")), view.content(), submission, result_id, version,
-                instant(member(view.response, "authored")),
+                instant(member(view.response, "authored")), content,
             )
             outcome, rule = self.transition(
                 self.occurrences.get(view.key), current, view.response, view.questionnaire
             )
-            if submission and version and not rule:
-                stored = self.responses.get((submission, version))
-                content = canonical_json(view.response)
-                owner = self.linked_by.get(submission)
-                if stored is not None and stored != content:
+            if content and version and not rule:
+                names = view.response_names()
+                if any(self.responses.get((name, version), content) != content for name in names):
                     outcome, rule = "an accepted response version repeats with different content", "study-task-altered-result"
-                elif owner is not None and owner != view.key:
+                elif any(self.linked_by.get(name, view.key) != view.key for name in names):
                     outcome, rule = "the response already completes another occurrence", "study-task-result-shared"
-                responses[(submission, version)] = content
-                linked_by[submission] = view.key
+                for name in names:
+                    responses[(name, version)] = content
+                    linked_by[name] = view.key
             if rule:
                 result.issues.append(Issue(rule, view.label, outcome))
             else:
@@ -572,6 +611,8 @@ class Receiver:
         if prior.facts != current.facts:
             return "the occurrence identifier is already assigned with other facts", "study-task-occurrence-conflict"
         if prior.content == current.content:
+            if prior.result_content != current.result_content:
+                return "an accepted response version repeats with different content", "study-task-altered-result"
             return "replayed", None
         if prior.status == "ready" and current.status in {"completed", "failed", "cancelled"}:
             return "accepted", None
