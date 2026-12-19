@@ -1,6 +1,6 @@
 {
   "schemaVersion": 0,
-  "purpose": "A HealthKit audiogram panel with two catalog LOINC components and one text-only component at 125 Hz, a frequency the catalog does not code. The official Validator must accept the control and reject, through healthkit-audiogram-panel-1, a component without a catalog coding at 250 Hz, which the catalog codes, whether it is text-only, written as 250.0 or coded in another code system, and a second component for the same ear and frequency.",
+  "purpose": "A HealthKit audiogram panel with two catalog LOINC components and three text-only components: one at 125 Hz, a frequency the catalog does not code, and two less than 1 mHz apart and beside the catalog's 250 Hz, which are different frequencies. The official Validator must accept the control and reject, through healthkit-audiogram-panel-1, a component without a catalog coding at 250 Hz, which the catalog codes, whether it is text-only, written as 250.0 or coded in another code system; a second component for the same ear and frequency; and a component without a catalog coding whose sensitivity is text, in another unit or absent. It must also reject a coded component whose sensitivity test names another ear or another frequency than its code, and a component without its sensitivity test.",
   "profile": "https://grovealliance.org/fhir/healthkit/StructureDefinition/healthkit-audiogram-panel",
   "control": "control.json",
   "cases": [
@@ -19,6 +19,40 @@
     {
       "path": "duplicate-ear-frequency.json",
       "expectedInvariant": "healthkit-audiogram-panel-1"
+    },
+    {
+      "path": "uncoded-text-value.json",
+      "expectedInvariant": "healthkit-audiogram-panel-1"
+    },
+    {
+      "path": "uncoded-other-unit.json",
+      "expectedInvariant": "healthkit-audiogram-panel-1"
+    },
+    {
+      "path": "uncoded-without-value.json",
+      "expectedInvariant": "healthkit-audiogram-panel-1"
+    },
+    {
+      "path": "coded-wrong-ear.json",
+      "expectedInvariant": "healthkit-audiogram-panel-1",
+      "alsoRejected": [
+        "Value is 'right' but is fixed to 'left' in the profile"
+      ]
+    },
+    {
+      "path": "coded-wrong-frequency.json",
+      "expectedInvariant": "healthkit-audiogram-panel-1",
+      "alsoRejected": [
+        "Value is '125' but is fixed to '500' in the profile"
+      ]
+    },
+    {
+      "path": "missing-sensitivity-test.json",
+      "expectedRequired": "Observation.component.extension",
+      "alsoRejected": [
+        "Observation.component:left-500.extension: minimum required = 1, but only found 0",
+        "extension:sensitivityTest' for extension 'https://grovealliance.org/fhir/healthkit/StructureDefinition/healthkit-audiogram-sensitivity-test': a matching slice is required, but not found"
+      ]
     }
   ]
 }

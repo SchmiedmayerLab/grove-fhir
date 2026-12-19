@@ -181,6 +181,84 @@
         "system": "http://unitsofmeasure.org",
         "code": "dB"
       }
+    },
+    {
+      "extension": [
+        {
+          "url": "https://grovealliance.org/fhir/healthkit/StructureDefinition/healthkit-audiogram-sensitivity-test",
+          "extension": [
+            {
+              "url": "frequency",
+              "valueQuantity": {
+                "value": 250.0004,
+                "unit": "Hz",
+                "system": "http://unitsofmeasure.org",
+                "code": "Hz"
+              }
+            },
+            {
+              "url": "ear",
+              "valueCode": "left"
+            },
+            {
+              "url": "conduction",
+              "valueCode": "air"
+            },
+            {
+              "url": "masked",
+              "valueBoolean": false
+            }
+          ]
+        }
+      ],
+      "code": {
+        "text": "Air conduction threshold, left ear, 250.0004 Hz"
+      },
+      "valueQuantity": {
+        "value": 20,
+        "unit": "dB",
+        "system": "http://unitsofmeasure.org",
+        "code": "dB"
+      }
+    },
+    {
+      "extension": [
+        {
+          "url": "https://grovealliance.org/fhir/healthkit/StructureDefinition/healthkit-audiogram-sensitivity-test",
+          "extension": [
+            {
+              "url": "frequency",
+              "valueQuantity": {
+                "value": 250.0008,
+                "unit": "Hz",
+                "system": "http://unitsofmeasure.org",
+                "code": "Hz"
+              }
+            },
+            {
+              "url": "ear",
+              "valueCode": "left"
+            },
+            {
+              "url": "conduction",
+              "valueCode": "air"
+            },
+            {
+              "url": "masked",
+              "valueBoolean": false
+            }
+          ]
+        }
+      ],
+      "code": {
+        "text": "Air conduction threshold, left ear, 250.0008 Hz"
+      },
+      "valueQuantity": {
+        "value": 20,
+        "unit": "dB",
+        "system": "http://unitsofmeasure.org",
+        "code": "dB"
+      }
     }
   ]
 }

@@ -152,6 +152,8 @@ class FormatRegistryTests(unittest.TestCase):
         for column in settings:
             if column["nullable"]:
                 self.assertIn("entire hearingAssistance object is absent", column["meaning"])
+            if column["name"].endswith("Enabled"):
+                self.assertIn("0 unsupported, 1 enabled, 2 disabled", column["meaning"])
 
     def test_csv_lexical_and_empty_field_rules_are_explicit(self) -> None:
         encoding = REGISTRY["encodings"]["csv"]

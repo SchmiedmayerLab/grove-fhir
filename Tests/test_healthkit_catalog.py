@@ -752,6 +752,13 @@ class HealthKitCatalogTests(unittest.TestCase):
                 {"status": "present", "min": 1, "max": "*"},
             ],
         )
+        # The claim names the one member that references no symptom as the adapter states it.
+        absent = graph["correlatedSymptoms"]["dataAbsentMember"]
+        unreadable = contract["correlatedSymptomEvidence"]["unreadableSymptoms"]
+        self.assertEqual(
+            (absent["status"], absent["extension"], absent["code"], absent["onlyMember"]),
+            (unreadable["symptomsStatus"], unreadable["extension"], unreadable["code"], True),
+        )
         examples = (ROOT / "healthkit/input/fsh/examples.fsh").read_text(
             encoding="utf-8"
         )

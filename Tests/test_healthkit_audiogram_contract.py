@@ -8,6 +8,7 @@
 
 """Audiogram source facts survive profile and example projection without review bypasses."""
 
+import copy
 import importlib.util
 import json
 from pathlib import Path
@@ -71,10 +72,23 @@ class AudiogramContractTests(unittest.TestCase):
         for component in self.row["components"]:
             ear, frequency = component["id"].split("-", 1)
             self.assertIn(f"'{component['code']}'", expression)
-            self.assertIn(f"'{int(frequency) * 1000}@{ear}'", expression)
-        # Both clauses use the same key, so frequency compares the same way in each.
-        self.assertEqual(expression.count("* 1000).truncate()"), 2)
-        self.assertIn(".isDistinct()", expression)
+            self.assertRegex(expression, rf"= '{ear}'\)\.where\([^()]*(\([^()]*\)[^()]*)*in \([0-9 |]*\b{frequency}\b")
+        # Frequencies compare by their exact value, once for each ear, and never as rounded text.
+        self.assertEqual(expression.count(".isDistinct()"), 2)
+        self.assertNotIn("truncate", expression)
+        self.assertNotIn("toString", expression)
+
+    def test_panel_invariant_requires_the_catalog_unit_of_uncoded_components(self):
+        units = {(component["quantity"]["system"], component["quantity"]["code"]) for component in self.row["components"]}
+        self.assertEqual(units, {("http://unitsofmeasure.org", "dB")})
+        self.assertIn(
+            "value.ofType(Quantity).where(system = 'http://unitsofmeasure.org' and code = 'dB' and value.exists()).exists()",
+            RENDERER.component_invariant(self.row),
+        )
+        mixed = copy.deepcopy(self.row)
+        mixed["components"][0]["quantity"]["code"] = "B"
+        with self.assertRaisesRegex(SystemExit, "one result unit"):
+            RENDERER.component_invariant(mixed)
 
     def test_range_and_frequency_constraints_keep_the_source_domain(self):
         extension = (ROOT / "healthkit/input/fsh/audiogram.fsh").read_text()
