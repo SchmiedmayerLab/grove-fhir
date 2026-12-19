@@ -82,9 +82,10 @@ def load_generated(filename: str) -> dict:
     return json.loads(path.read_text(encoding="utf-8"))
 
 
-def enabled_answers(answers: dict) -> Callable[[str], tuple[list, bool]]:
-    """Return an enableWhen source that reads enabled questions with the given answers."""
-    return lambda question: (answers.get(question, []), True)
+def enabled_answers(answers: dict, item_type: str = "") -> Callable[[str], tuple[list, bool, frozenset]]:
+    """Return an enableWhen source that reads enabled questions of one type with the given answers."""
+    types = validator.ANSWER_TYPES.get(item_type, frozenset())
+    return lambda question: (answers.get(question, []), True, types)
 
 
 class QuestionnaireContractTests(unittest.TestCase):
@@ -1658,6 +1659,32 @@ class QuestionnaireContractTests(unittest.TestCase):
             )
         )
 
+    def test_an_open_choice_answer_of_the_other_type_is_not_equal_to_the_condition(self) -> None:
+        def typed(key: str, value: object) -> object:
+            return validator.TypedAnswerValue(key, value)
+
+        def code(value: str) -> dict:
+            return {"system": "https://example.org/symptoms", "code": value}
+
+        cough, fever, headache = typed("valueCoding", code("cough")), typed("valueCoding", code("fever")), typed("valueString", "headache")
+        cases = [
+            ("!=", {"answerCoding": code("fever")}, [cough, headache], "open-choice", True),
+            ("=", {"answerCoding": code("fever")}, [cough, headache], "open-choice", False),
+            ("!=", {"answerCoding": code("fever")}, [fever, headache], "open-choice", False),
+            ("=", {"answerCoding": code("fever")}, [headache, fever], "open-choice", True),
+            ("!=", {"answerString": "headache"}, [cough], "open-choice", True),
+            ("!=", {"answerString": "headache"}, [headache, cough], "open-choice", False),
+            # A condition of a type the question never takes cannot be evaluated.
+            ("!=", {"answerCoding": code("fever")}, [headache], "string", None),
+            ("!=", {"answerDate": "2026-08-19"}, [typed("valueDateTime", "2026-08-19T09:00:00Z")], "dateTime", None),
+        ]
+        for operator, answer, answers, item_type, expected in cases:
+            with self.subTest(operator=operator, answer=answer, answers=answers, type=item_type):
+                item = {"linkId": "note", "enableWhen": [{"question": "symptoms", "operator": operator, **answer}]}
+                self.assertIs(
+                    validator.evaluate_enable_when(item, enabled_answers({"symptoms": answers}, item_type)), expected
+                )
+
     def test_enable_when_not_equal_requires_that_no_answer_is_equal(self) -> None:
         condition = {
             "enableWhen": [
@@ -1703,19 +1730,19 @@ class QuestionnaireContractTests(unittest.TestCase):
         self.assertTrue(
             validator.evaluate_enable_when(
                 condition,
-                lambda question: ([validator.TypedAnswerValue("valueCoding", expected)], False),
+                lambda question: ([validator.TypedAnswerValue("valueCoding", expected)], False, frozenset()),
             )
         )
         self.assertTrue(
             validator.evaluate_enable_when(
                 condition,
-                lambda question: ([validator.TypedAnswerValue("valueCoding", other)], None),
+                lambda question: ([validator.TypedAnswerValue("valueCoding", other)], None, frozenset()),
             )
         )
         self.assertIsNone(
             validator.evaluate_enable_when(
                 condition,
-                lambda question: ([validator.TypedAnswerValue("valueCoding", expected)], None),
+                lambda question: ([validator.TypedAnswerValue("valueCoding", expected)], None, frozenset()),
             )
         )
         date_condition = {

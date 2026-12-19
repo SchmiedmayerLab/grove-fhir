@@ -987,16 +987,26 @@ def all_tristate(outcomes: Sequence[bool | None]) -> bool | None:
 
 
 def condition_outcome(
-    operator: Any, expected: TypedAnswerValue, values: Sequence[TypedAnswerValue]
+    operator: Any,
+    expected: TypedAnswerValue,
+    values: Sequence[TypedAnswerValue],
+    answer_types: frozenset[str],
 ) -> bool | None:
+    def equal(value: TypedAnswerValue) -> bool | None:
+        # An open-choice question takes codes and free text: an answer of the type
+        # the condition does not name is not equal to it.
+        if value.key != expected.key and {value.key, expected.key} <= answer_types:
+            return False
+        return equal_typed_values(value, expected)
+
     if operator == "exists":
         return bool(values) is expected.value
     if operator == "=":
-        return any_tristate([equal_typed_values(value, expected) for value in values])
+        return any_tristate([equal(value) for value in values])
     if operator == "!=":
         # R5 states the R4 intent explicitly: true when no answer equals the
         # condition's answer, which includes a question without answers.
-        any_equal = any_tristate([equal_typed_values(value, expected) for value in values])
+        any_equal = any_tristate([equal(value) for value in values])
         return None if any_equal is None else not any_equal
     comparisons: list[bool | None] = []
     for value in values:
@@ -1014,15 +1024,16 @@ def condition_outcome(
     return any_tristate(comparisons)
 
 
-QuestionSource = Callable[[str], "tuple[list[TypedAnswerValue], bool | None] | None"]
+QuestionSource = Callable[[str], "tuple[list[TypedAnswerValue], bool | None, frozenset[str]] | None"]
 
 
 def evaluate_enable_when(item: dict[str, Any], source: QuestionSource) -> bool | None:
     """Evaluate the item's core enableWhen.
 
-    `source` returns the answers of the question occurrence a condition reads and
-    whether that occurrence is enabled, or None when the condition has no
-    occurrence to read. A disabled question counts as unanswered.
+    `source` returns the answers of the question occurrence a condition reads,
+    whether that occurrence is enabled, and the answer types of the question, or
+    None when the condition has no occurrence to read. A disabled question counts
+    as unanswered.
     """
     conditions = item.get("enableWhen", [])
     if not conditions:
@@ -1047,15 +1058,15 @@ def evaluate_enable_when(item: dict[str, Any], source: QuestionSource) -> bool |
         if question is None:
             outcomes.append(None)
             continue
-        answers, enabled = question
+        answers, enabled, answer_types = question
         if enabled is True:
-            outcomes.append(condition_outcome(operator, expected, answers))
+            outcomes.append(condition_outcome(operator, expected, answers, answer_types))
         elif enabled is False:
-            outcomes.append(condition_outcome(operator, expected, []))
+            outcomes.append(condition_outcome(operator, expected, [], answer_types))
         else:
             # The outcome is known when it does not depend on whether the question is enabled.
-            with_answers = condition_outcome(operator, expected, answers)
-            without_answers = condition_outcome(operator, expected, [])
+            with_answers = condition_outcome(operator, expected, answers, answer_types)
+            without_answers = condition_outcome(operator, expected, [], answer_types)
             outcomes.append(with_answers if with_answers == without_answers else None)
     behavior = item.get("enableBehavior", "all")
     return any_tristate(outcomes) if behavior == "any" else all_tristate(outcomes)
@@ -1269,11 +1280,14 @@ class ResponseOccurrences:
         own = None if extensions(definition, ENABLE_EXPRESSION) else condition
         return all_tristate([enclosing, own])
 
-    def read(self, link_id: str, occurrence: int) -> tuple[list[TypedAnswerValue], bool | None] | None:
+    def read(
+        self, link_id: str, occurrence: int
+    ) -> tuple[list[TypedAnswerValue], bool | None, frozenset[str]] | None:
         source = self.source(link_id, occurrence)
         if source is None:
             return None
-        return self.answers[source], self.states.get(source)
+        answer_types = ANSWER_TYPES.get(str(self.definitions[source].get("type")), frozenset())
+        return self.answers[source], self.states.get(source), answer_types
 
     def condition_state(self, path: str) -> bool | None:
         """The outcome of the core enableWhen of the occurrence at a response path."""
