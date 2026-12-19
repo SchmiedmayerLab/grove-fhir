@@ -346,6 +346,10 @@ class GuideQATests(unittest.TestCase):
                 return CHECK.offline_timezone_error_count(guide)
 
             self.assertEqual(write_case(qa_html()), 1)
+            for name, expected in (("US/Pacific", 1), ("us/pacific", 0)):
+                linked = json.loads(json.dumps(observation))
+                linked["_effectiveDateTime"]["extension"][0]["valueCode"] = name
+                self.assertEqual(write_case(qa_html(finding=message.replace("America/Los_Angeles", name)), linked), expected)
             # Another value set, failure, diagnostic, or path stays an error.
             near_misses = [
                 qa_html(finding=message.replace("timezones|4.0.1", "other|4.0.1")),

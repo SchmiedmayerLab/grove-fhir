@@ -109,6 +109,31 @@ class ProducerSensorkitProvidersTests(ProducerValidationTestCase):
         # The changed output and source record give the record a new version and fullUrl.
         exchange_bundle.validate_exchange_bundle(rekey_records(active), "Provider active Bundle")
 
+        # Recompute the record key for each exact source interval so identity validation
+        # cannot obscure the chronology check. Neither validation pass rewrites the lexemes.
+        for start, end, admitted in (
+            ("2026-08-19T10:30:00.251123-07:00", "2026-08-19T17:30:00.251122Z", False),
+            ("2026-08-19T17:30:00.251123Z", "2026-08-19T17:30:00.251122Z", False),
+            ("2026-08-19T17:30:00.251122Z", "2026-08-19T10:30:00.251123-07:00", True),
+            ("2026-08-19T10:30:00.2511220-07:00", "2026-08-19T17:30:00.251122Z", True),
+        ):
+            candidate = copy.deepcopy(active)
+            source = next(
+                entry["resource"] for entry in candidate["entry"]
+                if observation_entry["fullUrl"] == entry["fullUrl"]
+            )
+            source.pop("effectiveDateTime")
+            source["effectivePeriod"] = {"start": start, "end": end}
+            candidate = rekey_records(candidate)
+            original = json.dumps(candidate, sort_keys=True)
+            with self.subTest(start=start, end=end):
+                if admitted:
+                    exchange_bundle.validate_exchange_bundle(candidate, "Provider active Bundle")
+                else:
+                    with self.assertRaisesRegex(diagnostics.ProducerValidationError, "full source precision"):
+                        exchange_bundle.validate_exchange_bundle(candidate, "Provider active Bundle")
+                self.assertEqual(json.dumps(candidate, sort_keys=True), original)
+
         retraction = json.loads(
             (ROOT / "Conformance/corpora/mobile-exchange/retraction-bundle.json")
             .read_text(encoding="utf-8")

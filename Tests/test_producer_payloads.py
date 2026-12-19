@@ -28,6 +28,114 @@ from Tests.producer_validation_test_support import (
 )
 
 class ProducerPayloadsTests(ProducerValidationTestCase):
+    def test_source_period_order_uses_all_written_fraction_digits(self) -> None:
+        base = "https://grovealliance.org/fhir/mobile/StructureDefinition/"
+        earlier = "2026-08-19T17:30:00.251123456789012Z"
+        later = "2026-08-19T17:30:00.251123456789013Z"
+        earlier_offset = "2026-08-19T10:30:00.251123456789012-07:00"
+        later_offset = "2026-08-19T10:30:00.251123456789013-07:00"
+        for profile in ("grove-mobile-heart-rate", "grove-mobile-step-count", "grove-mobile-wheelchair-push-count"):
+            for start, end, positive_or_equal in (
+                (earlier, later, True), (earlier_offset, later, True),
+                (later, earlier, False), (later_offset, earlier, False),
+                (earlier, earlier_offset, profile == "grove-mobile-heart-rate"),
+                (earlier, earlier[:-1] + "0Z",
+                 profile == "grove-mobile-heart-rate"),
+            ):
+                with self.subTest(profile=profile, start=start, end=end):
+                    resource = {
+                        "resourceType": "Observation", "meta": {"profile": [base + profile]},
+                        "effectivePeriod": {"start": start, "end": end},
+                    }
+                    original = copy.deepcopy(resource)
+                    if positive_or_equal:
+                        payloads.validate_source_periods(resource, "Observation")
+                    else:
+                        with self.assertRaisesRegex(diagnostics.ProducerValidationError, "full source precision"):
+                            payloads.validate_source_periods(resource, "Observation")
+                    self.assertEqual(resource, original)
+
+    def test_source_period_order_at_calendar_boundaries(self) -> None:
+        for same_instant, other_offset in (
+            ("0001-01-01T00:00:00.123456789+01:00", "0001-01-01T01:00:00.123456789+02:00"),
+            ("9999-12-31T23:59:59.123456789-08:00", "9999-12-31T22:59:59.123456789-09:00"),
+        ):
+            later = same_instant.replace("123456789", "123456790")
+            later_offset = other_offset.replace("123456789", "123456790")
+            for start, end in ((same_instant, later), (same_instant, later_offset)):
+                with self.subTest(start=start, end=end):
+                    payloads.validate_period_order({"start": start, "end": end}, "Period", strict=True)
+                    with self.assertRaisesRegex(diagnostics.ProducerValidationError, "must not precede"):
+                        payloads.validate_period_order({"start": end, "end": start}, "Period")
+            with self.subTest(equal=same_instant):
+                equal = {"start": same_instant, "end": other_offset}
+                payloads.validate_period_order(equal, "Period")
+                with self.assertRaisesRegex(diagnostics.ProducerValidationError, "positive duration"):
+                    payloads.validate_period_order(equal, "Period", strict=True)
+
+    def test_source_period_order_refuses_uncomparable_full_bounds(self) -> None:
+        earlier = "2016-12-31T23:59:60.123456789Z"
+        later = "2016-12-31T23:59:60.123456790Z"
+        for start, end in (
+            (later, earlier), (earlier, later), (earlier, earlier),
+            ("0000-01-01T00:00:00Z", "0001-01-01T00:00:00Z"),
+            ("2026-02-30T00:00:00Z", "2026-03-01T00:00:00Z"),
+            ("2026-08-19T10:30:00", "2026-08-19T10:30:01Z"),
+            ("2026-08-19T10:30:01Z", "2026-08-19T10:30:00"),
+            ("2026-08-19T10:30:00+00:60", "2026-08-19T10:31:00Z"),
+            ("2026-08-19T10:30:00Z", "2026-08-19T10:30:00-14:01"),
+        ):
+            with self.subTest(start=start, end=end), self.assertRaisesRegex(
+                diagnostics.ProducerValidationError, r"Period\.(start|end)"
+            ):
+                payloads.validate_period_order({"start": start, "end": end}, "Period")
+
+    def test_source_period_order_is_scoped_and_leaves_other_fhir_obligations_to_validator(self) -> None:
+        prefix = "https://grovealliance.org/fhir/"
+        reversed_period = {
+            "start": "2026-08-19T17:30:00.251123Z",
+            "end": "2026-08-19T10:30:00.251122-07:00",
+        }
+        for resource_type, profile, fields, path in (
+            ("DocumentReference", "sensor/StructureDefinition/grove-sensor-recording-document",
+             {"context": {"period": reversed_period}}, "context.period"),
+            ("Provenance", "mobile/StructureDefinition/grove-mobile-conversion-provenance",
+             {"occurredPeriod": reversed_period}, "occurredPeriod"),
+            ("MedicationAdministration", "healthkit/StructureDefinition/healthkit-medication-dose-event",
+             {"effectivePeriod": reversed_period}, "effectivePeriod"),
+            ("MedicationStatement", "healthkit/StructureDefinition/healthkit-user-annotated-medication",
+             {"effectivePeriod": reversed_period}, "effectivePeriod"),
+            ("Specimen", "health-connect/StructureDefinition/health-connect-specimen",
+             {"collection": {"collectedPeriod": reversed_period}}, "collection.collectedPeriod"),
+            ("Observation", "sensorkit/StructureDefinition/sensorkit-visit-observation",
+             {"component": [{"valuePeriod": reversed_period}]}, "component[0].valuePeriod"),
+        ):
+            resource = {"resourceType": resource_type, "meta": {"profile": [prefix + profile]}, **fields}
+            with self.subTest(path=path), self.assertRaisesRegex(
+                diagnostics.ProducerValidationError, re.escape(path)
+            ):
+                payloads.validate_source_periods(resource, resource_type)
+
+        observation = {"resourceType": "Observation", "meta": {
+            "profile": [prefix + "mobile/StructureDefinition/grove-mobile-heart-rate"],
+        }}
+        # Partial, open and extension-only bounds retain their ordinary FHIR validation.
+        for period in (
+            {"start": "2026-08", "end": "2026-07"}, {"start": reversed_period["start"]},
+            {"_start": {"extension": [{"url": "https://example.org/extension", "valueString": "unknown"}]},
+             "end": reversed_period["end"]},
+        ):
+            payloads.validate_source_periods({**observation, "effectivePeriod": period}, "observation")
+        payloads.validate_source_periods({"resourceType": "Observation", "effectivePeriod": reversed_period}, "unclaimed")
+        payloads.validate_source_periods({
+            **observation, "extension": [{"url": "https://example.org/extension", "valuePeriod": reversed_period}],
+        }, "unrelated extension")
+        payloads.validate_source_periods({
+            "resourceType": "Task", "meta": {
+                "profile": [prefix + "study/StructureDefinition/grove-study-task"],
+            }, "executionPeriod": reversed_period,
+        }, "unrelated context")
+
     @staticmethod
     def inline(payload: bytes) -> dict[str, str]:
         return {"data": base64.b64encode(payload).decode("ascii")}
