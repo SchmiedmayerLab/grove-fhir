@@ -514,12 +514,11 @@ def compare_temporals(left: TemporalInterval, right: TemporalInterval) -> int | 
 
     if left.family != right.family:
         # A dateTime without a time names no instant.  It compares with the
-        # calendar day the other value states; on that day the order is open.
+        # calendar day the other value states, and equals any time on that day.
         left_day, right_day = left.day or left, right.day or right
         if left_day.family != right_day.family:
             return None
-        order = compare_temporals(left_day, right_day)
-        return order if order != 0 else None
+        return compare_temporals(left_day, right_day)
     if left.start == right.start and left.end == right.end:
         return 0
     if left.end <= right.start:
