@@ -106,6 +106,7 @@ The ECG groups the separately available observations with identifier-only `hasMe
 Distinct equal-type samples remain distinct; `present` requires at least one distinct member, while `none` and `notSet` require none.
 
 Symptom samples need their own HealthKit read authorization, separate from the ECG's, and HealthKit does not reveal a denied read: a `present` ECG whose symptom samples cannot be read returns none.
+HealthKit grants that authorization for each symptom type, so an app that may read only some of them gets an incomplete list that nothing marks as incomplete: a receiver does not read the listed symptoms as all symptoms of the ECG.
 The producer then states that the symptoms could not be read instead of withholding the ECG.
 It keeps the `present` status as HealthKit reports it and carries exactly one `hasMember` entry with only the standard [data-absent-reason](http://hl7.org/fhir/R4/extension-data-absent-reason.html) extension, code `unknown`, and no type, identifier or display.
 The waveform and the optional average heart rate are emitted as usual; `none` and `notSet` never carry the reason.
@@ -120,9 +121,11 @@ Each sensitivity test becomes its own component, retaining the supplied dB heari
 Use the catalog's ear-and-frequency LOINC code when it names that exact coordinate.
 For another frequency, retain the exact frequency and ear in the required `healthkit-audiogram-sensitivity-test` extension and use an explicit component text label; do not substitute the nearest catalog frequency.
 The same extension carries the air-conduction method, the masking state when the source API exposes it, and any source clamping bounds.
-Each ear retains its own masking state; a source sensitivity point has at most one test per ear.
+Each ear retains its own masking state.
+A source sensitivity point has at most one test per ear: the SDK headers don't state it, but the `HKAudiogramSensitivityPoint` initializer refuses a second test of the same ear, also when only one of the two is masked (observed on macOS 27.0).
 A coded component's extension fixes the frequency to the integer the catalog names, so write it without a fractional part (`250`, not `250.0`).
-Under `healthkit-audiogram-panel-1`, a component without one of the catalog's LOINC codings, whether text-only or coded in another system, never carries an ear and frequency that a catalog component names, and no two components carry the same ear and frequency. Both rules compare frequencies as whole millihertz (the value times 1000, truncated), so `250` and `250.0` are the same frequency.
+Under `healthkit-audiogram-panel-1`, a component without one of the catalog's LOINC codings, whether text-only or coded in another system, never carries an ear and frequency that a catalog component names, and no two components carry the same ear and frequency. Both rules compare frequencies by their exact value: `250` and `250.0` are the same frequency, `250` and `250.0004` are not.
+The same invariant requires a component without a catalog coding to state its sensitivity as a Quantity in UCUM `dB`, as the coded ones do.
 
 Clamping bounds describe the source's measurement limits.
 Preserve the supplied sensitivity without clamping it again or inventing a less-than or greater-than comparator.
@@ -293,6 +296,7 @@ An `HKCDADocumentSample` becomes one [HealthKit CDA Document](StructureDefinitio
 Use `effectiveDateTime` for a point result.
 Use `effectivePeriod` when HealthKit supplies a start and end that define an interval. Preserve fractional seconds and the numeric offset.
 Where the selected profile admits only `dateTime`, an interval sample states its `startDate` as `effectiveDateTime` and withholds its `endDate`.
+The two heart rate variability profiles differ here although HealthKit samples both alike: SDNN was reviewed as a result its sources timestamp and admits only `dateTime`, while the later RMSSD review admits a Period as well.
 Map an available IANA time-zone name to the standard FHIR `timezone` extension on the corresponding date-time value.
 
 For an `HKHeartbeatSeriesSample` or `HKWorkoutRoute`, set `DocumentReference.context.period` to the sample's `startDate` and `endDate`. Both endpoints use the same millisecond precision, half-even rounding, numeric-offset and IANA `timezone` rules as Observation effective times. Preserve the complete source interval, including equal endpoints; reject reversed or unrepresentable periods and invalid supplied time-zone names. Without a source time zone, serialize the endpoints in UTC without inventing a zone name. Do not substitute the conversion instant in `DocumentReference.date` for the recording period. A time zone represented on this period is not repeated in source metadata.

@@ -351,9 +351,11 @@ def component_invariant(measurement: dict) -> str | None:
     """Render the invariant that keeps components off the coordinates the catalog codes.
 
     A component without one of the catalog's codings must not carry the fixed extension
-    values of a catalog component, and no two components carry the same values. Quantity
-    members compare as whole thousandths of their unit (value * 1000, truncated), in both
-    clauses, so 250 and 250.0 are the same coordinate.
+    values of a catalog component, and no two components carry the same values. The rule is
+    stated once for each combination of code members the catalog fixes, and compares the one
+    quantity member by its exact value: 250 and 250.0 are the same, 250 and 250.0004 are not.
+    The profile's slices fix the result unit of the coded components only, so the invariant
+    requires the same unit of every other component.
     """
     extension = measurement.get("componentExtension")
     if not extension or not extension.get("invariant"):
@@ -362,45 +364,54 @@ def component_invariant(measurement: dict) -> str | None:
         raise SystemExit(f"{measurement['id']}: componentExtension.invariant must be listed in obeys")
     components = measurement["components"]
     members = [member["member"] for member in components[0]["extensionValues"]]
+    quantities = [member["member"] for member in components[0]["extensionValues"] if "valueQuantity" in member]
+    if len(quantities) != 1:
+        raise SystemExit(f"{measurement['id']}: a component invariant compares exactly one quantity member")
+    units = {(component["quantity"]["system"], component["quantity"]["code"]) for component in components}
+    if len(units) != 1:
+        raise SystemExit(f"{measurement['id']}: a component invariant needs one result unit for every component")
+    unit_system, unit_code = units.pop()
     url = extension["url"]
 
-    def member_key(member: dict) -> str:
-        if "valueQuantity" in member:
-            return str(int(member["valueQuantity"]["value"] * 1000))
-        return member["valueCode"]
+    def member_value(name: str) -> str:
+        return f"extension.where(url = '{url}').extension.where(url = '{name}').value.first()"
 
-    def member_expression(name: str, quantity: bool) -> str:
-        value = f"extension.where(url = '{url}').extension.where(url = '{name}').value"
-        if quantity:
-            return f"(({value}.value.first() * 1000).truncate().toString())"
-        return f"({value}.first().toString())"
-
-    quantity_members = {member["member"] for member in components[0]["extensionValues"] if "valueQuantity" in member}
-    key = " + '@' + ".join(member_expression(name, name in quantity_members) for name in members)
-    coordinates = []
+    coordinates: dict[tuple[tuple[str, str], ...], list[str]] = {}
+    catalog_codes: dict[str, list[str]] = {}
     for component in components:
-        values = {member["member"]: member for member in component["extensionValues"]}
         if [member["member"] for member in component["extensionValues"]] != members:
             raise SystemExit(f"{measurement['id']}: every component fixes the same extension members in order")
-        coordinates.append("@".join(member_key(values[name]) for name in members))
-    catalog_codes = {}
-    for component in components:
+        codes = tuple(
+            (member["member"], member["valueCode"])
+            for member in component["extensionValues"]
+            if "valueCode" in member
+        )
+        value = next(member for member in component["extensionValues"] if "valueQuantity" in member)
+        coordinates.setdefault(codes, []).append(str(value["valueQuantity"]["value"]))
         catalog_codes.setdefault(component["system"], []).append(component["code"])
     codings = " or ".join(
         f"(system = '{system}' and code in (" + " | ".join(f"'{code}'" for code in codes) + "))"
         for system, codes in catalog_codes.items()
     )
-    catalog_keys = " | ".join(f"'{coordinate}'" for coordinate in coordinates)
-    expression = (
-        f"component.where(code.coding.where({codings}).empty()).select({key}).intersect({catalog_keys}).empty()"
-        f" and component.select({key}).isDistinct()"
-    )
+    uncoded = f"code.coding.where({codings}).empty()"
+    quantity = f"{member_value(quantities[0])}.value"
+    clauses = [
+        f"component.where({uncoded}).all(value.ofType(Quantity)"
+        f".where(system = '{unit_system}' and code = '{unit_code}' and value.exists()).exists())"
+    ]
+    for codes, values in coordinates.items():
+        matches = " and ".join(f"{member_value(name)} = '{code}'" for name, code in codes)
+        clauses.append(
+            f"component.where({uncoded} and {matches})"
+            f".where({quantity} in ({' | '.join(values)})).empty()"
+            f" and component.where({matches}).select({quantity}).isDistinct()"
+        )
     names = " and ".join(members)
     return "\n".join([
         f"Invariant: {extension['invariant']}",
-        f'Description: "A component without a catalog coding does not carry the {names} of a catalog component, and no two components carry the same {names}; quantities compare as whole thousandths of their unit."',
+        f'Description: "A component without a catalog coding does not carry the {names} of a catalog component, and states its result in {unit_code}; no two components carry the same {names}. Quantities compare by their exact value."',
         "Severity: #error",
-        f'Expression: "{expression}"',
+        f'Expression: "{" and ".join(clauses)}"',
     ]) + "\n"
 
 

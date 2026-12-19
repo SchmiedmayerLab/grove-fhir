@@ -231,6 +231,13 @@
         {"status": "none", "min": 0, "max": 0},
         {"status": "present", "min": 1, "max": "*"}
       ],
+      "dataAbsentMember": {
+        "status": "present",
+        "extension": "http://hl7.org/fhir/StructureDefinition/data-absent-reason",
+        "code": "unknown",
+        "onlyMember": true,
+        "rule": "The one member that references no symptom: it states that the symptom samples could not be read and carries only this extension."
+      },
       "distinctIdentifiers": true,
       "preserveDuplicateSourceSamples": true
     },

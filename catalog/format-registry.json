@@ -1092,66 +1092,66 @@
           "name": "personalizedVolumeEnabled",
           "type": "integer",
           "nullable": false,
-          "meaning": "Exact SDK enum raw value; preserve unsupported, enabled and disabled as distinct states where defined."
+          "meaning": "Exact SRHeadphoneSettingsSettingEnablement raw value: 0 unsupported, 1 enabled, 2 disabled. Any other raw value is preserved unchanged and not mapped to a state."
         },
         {
           "name": "conversationAwarenessEnabled",
           "type": "integer",
           "nullable": false,
-          "meaning": "Exact SDK enum raw value; preserve unsupported, enabled and disabled as distinct states where defined."
+          "meaning": "Exact SRHeadphoneSettingsSettingEnablement raw value: 0 unsupported, 1 enabled, 2 disabled. Any other raw value is preserved unchanged and not mapped to a state."
         },
         {
           "name": "spatialAudioEnabled",
           "type": "integer",
           "nullable": false,
-          "meaning": "Exact SDK enum raw value; preserve unsupported, enabled and disabled as distinct states where defined."
+          "meaning": "Exact SRHeadphoneSettingsSettingEnablement raw value: 0 unsupported, 1 enabled, 2 disabled. Any other raw value is preserved unchanged and not mapped to a state."
         },
         {
           "name": "personalizedSpatialAudioEnabled",
           "type": "integer",
           "nullable": false,
-          "meaning": "Exact SDK enum raw value; preserve unsupported, enabled and disabled as distinct states where defined."
+          "meaning": "Exact SRHeadphoneSettingsSettingEnablement raw value: 0 unsupported, 1 enabled, 2 disabled. Any other raw value is preserved unchanged and not mapped to a state."
         },
         {
           "name": "hearingAidEnabled",
           "type": "integer",
           "nullable": true,
-          "meaning": "Exact hearing-assistance setting enum raw value. Empty only when the entire hearingAssistance object is absent.",
+          "meaning": "Exact SRHeadphoneSettingsSettingEnablement raw value: 0 unsupported, 1 enabled, 2 disabled. Any other raw value is preserved unchanged and not mapped to a state. Empty only when the entire hearingAssistance object is absent.",
           "nullableGroup": "hearingAssistance"
         },
         {
           "name": "mediaAssistEnabled",
           "type": "integer",
           "nullable": true,
-          "meaning": "Exact hearing-assistance setting enum raw value. Empty only when the entire hearingAssistance object is absent.",
+          "meaning": "Exact SRHeadphoneSettingsSettingEnablement raw value: 0 unsupported, 1 enabled, 2 disabled. Any other raw value is preserved unchanged and not mapped to a state. Empty only when the entire hearingAssistance object is absent.",
           "nullableGroup": "hearingAssistance"
         },
         {
           "name": "adjustMediaEnabled",
           "type": "integer",
           "nullable": true,
-          "meaning": "Exact hearing-assistance setting enum raw value. Empty only when the entire hearingAssistance object is absent.",
+          "meaning": "Exact SRHeadphoneSettingsSettingEnablement raw value: 0 unsupported, 1 enabled, 2 disabled. Any other raw value is preserved unchanged and not mapped to a state. Empty only when the entire hearingAssistance object is absent.",
           "nullableGroup": "hearingAssistance"
         },
         {
           "name": "adjustVoiceEnabled",
           "type": "integer",
           "nullable": true,
-          "meaning": "Exact hearing-assistance setting enum raw value. Empty only when the entire hearingAssistance object is absent.",
+          "meaning": "Exact SRHeadphoneSettingsSettingEnablement raw value: 0 unsupported, 1 enabled, 2 disabled. Any other raw value is preserved unchanged and not mapped to a state. Empty only when the entire hearingAssistance object is absent.",
           "nullableGroup": "hearingAssistance"
         },
         {
           "name": "hearingProtectionEnabled",
           "type": "integer",
           "nullable": true,
-          "meaning": "Exact hearing-assistance setting enum raw value. Empty only when the entire hearingAssistance object is absent.",
+          "meaning": "Exact SRHeadphoneSettingsSettingEnablement raw value: 0 unsupported, 1 enabled, 2 disabled. Any other raw value is preserved unchanged and not mapped to a state. Empty only when the entire hearingAssistance object is absent.",
           "nullableGroup": "hearingAssistance"
         },
         {
           "name": "conversationBoostEnabled",
           "type": "integer",
           "nullable": true,
-          "meaning": "Exact hearing-assistance setting enum raw value. Empty only when the entire hearingAssistance object is absent.",
+          "meaning": "Exact SRHeadphoneSettingsSettingEnablement raw value: 0 unsupported, 1 enabled, 2 disabled. Any other raw value is preserved unchanged and not mapped to a state. Empty only when the entire hearingAssistance object is absent.",
           "nullableGroup": "hearingAssistance"
         },
         {

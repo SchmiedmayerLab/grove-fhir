@@ -428,6 +428,31 @@ class ProducerPayloadsTests(ProducerValidationTestCase):
                     "Attachment",
                 )
 
+    def test_optional_column_groups_are_filled_or_empty_together(self) -> None:
+        registry = json.loads((context.CATALOG_ROOT / "format-registry.json").read_text(encoding="utf-8"))
+        settings = registry["formats"]["headphone-settings-samples"]
+        header = ",".join(column["name"] for column in settings["columns"]) + "\n"
+
+        def row(filled: set[str]) -> str:
+            """One row whose hearing-assistance columns are empty unless named."""
+            return ",".join(
+                "" if "nullableGroup" in column and column["name"] not in filled else "1"
+                for column in settings["columns"]
+            ) + "\n"
+
+        def validate(*rows: str) -> None:
+            payloads.validate_inline_recording_payload(
+                self.inline((header + "".join(rows)).encode()), "headphone-settings-samples", settings, "Attachment"
+            )
+
+        group = {column["name"] for column in settings["columns"] if "nullableGroup" in column}
+        validate(row(set()), row(group))
+        for filled in ({"hearingAidEnabled"}, group - {"ambientNoiseReduction"}):
+            with self.subTest(filled=sorted(filled)), self.assertRaisesRegex(
+                diagnostics.ProducerValidationError, "only part of the optional hearingAssistance group"
+            ):
+                validate(row(group), row(filled))
+
     def test_recording_format_validation_checks_inline_payload_syntax(self) -> None:
         resource = {
             "resourceType": "DocumentReference",

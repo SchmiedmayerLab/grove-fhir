@@ -321,7 +321,17 @@ def _validate_registered_csv(
     if canonical.getvalue() != text:
         raise ProducerValidationError(f"{label} registered CSV is not canonically quoted")
 
+    groups: dict[str, list[int]] = {}
+    for index, column in enumerate(columns):
+        if "nullableGroup" in column:
+            groups.setdefault(column["nullableGroup"], []).append(index)
+
     for row in parsed[1:]:
+        for group, members in groups.items():
+            if len({row[index] == "" for index in members}) > 1:
+                raise ProducerValidationError(
+                    f"{label} registered CSV row fills only part of the optional {group} group"
+                )
         for field, column in zip(row, columns, strict=True):
             if field == "":
                 if not column["nullable"]:
