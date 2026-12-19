@@ -73,6 +73,20 @@ See the [application example](Device-GroveApplicationDeviceExample.html).
 Operating-system and host-hardware facts belong on a separate host Device referenced through `Device.parent`; do not add them to the application-version slice.
 The host Device carries its own content `device-snapshot` identifier, with node role `host`; its operating-system name, version, and build occupy the typed `os-name`, `os-version`, and `os-build` version slices, and its hardware product type is `Device.modelNumber`.
 
+### Device version coding
+
+The `deviceVersion` entry in `catalog/terminology/iso-11073-10101-concepts.json` identifies the English designations and edition for these `Device.version.type.coding` slices.
+The recording device uses hardware (`531974`), software (`531975`) and firmware (`531976`) revisions.
+The mobile and HealthKit application profiles use `531975` for the application version.
+The [Personal Health Device ValueSet](https://hl7.org/fhir/uv/phd/2.0.1/en/ValueSet-MDCDeviceVersionTypes.html) release is 2.0.1. Its expansion identifies the MDC edition as `2024-12-05`.
+
+Grove producers selecting these codes from the catalog SHALL set `Coding.version` to that edition before computing the snapshot identifier.
+The device or application revision itself belongs in `Device.version.value`.
+FHIR R4 permits omission of the coding version and display. The versionless examples illustrate received records.
+Consumers SHALL preserve the original content and leave an omitted sender edition unknown.
+For a unique listed profile and slice with a single coding, a validator MAY verify a supplied English display by exact system, code and display match when the edition matches or is absent.
+A different edition, ambiguous coding, missing display or unsupported scope provides no such display evidence. Other content requires separate validation.
+
 ### Conversion provenance
 
 The gateway link records mediation when it occurred.
