@@ -7,6 +7,8 @@
 #
 
 import base64
+import copy
+import importlib.util
 import json
 import re
 import subprocess
@@ -18,6 +20,12 @@ ROOT = Path(__file__).resolve().parent.parent
 REGISTRY = json.loads(
     (ROOT / "catalog/format-registry.json").read_text(encoding="utf-8")
 )
+RENDERER_SPEC = importlib.util.spec_from_file_location(
+    "render_format_registry", ROOT / "Scripts/render-format-registry.py"
+)
+assert RENDERER_SPEC and RENDERER_SPEC.loader
+RENDERER = importlib.util.module_from_spec(RENDERER_SPEC)
+RENDERER_SPEC.loader.exec_module(RENDERER)
 
 
 class FormatRegistryTests(unittest.TestCase):
@@ -42,6 +50,8 @@ class FormatRegistryTests(unittest.TestCase):
                 "native-recording-json",
                 "provider-response-json",
                 "photoplethysmogram-samples",
+                "device-motion-samples",
+                "headphone-settings-samples",
             ],
         )
         for code, fmt in REGISTRY["formats"].items():
@@ -58,6 +68,13 @@ class FormatRegistryTests(unittest.TestCase):
             if "encoding" in fmt:
                 self.assertIn(fmt["encoding"], REGISTRY["encodings"], code)
                 self.assertTrue(fmt["columns"], code)
+
+    def test_optional_source_objects_have_complete_nullable_groups(self) -> None:
+        columns = REGISTRY["formats"]["headphone-settings-samples"]["columns"]
+        grouped = [column for column in columns if column.get("nullableGroup") == "hearingAssistance"]
+        self.assertEqual(len(grouped), 10)
+        self.assertTrue(all(column["nullable"] for column in grouped))
+        self.assertIn("all members", (ROOT / "sensor/input/pagecontent/formats.md").read_text().lower())
 
     def test_format_content_types_are_admitted_mime_codes(self) -> None:
         terminology = (ROOT / "sensor/input/fsh/generated-recording-mime-types.fsh").read_text(
@@ -90,6 +107,8 @@ class FormatRegistryTests(unittest.TestCase):
         self.assertEqual(
             set(schemas),
             {
+                "device-motion-samples",
+                "headphone-settings-samples",
                 "heart-rate-samples",
                 "triaxial-acceleration-samples",
                 "ambient-light-samples",
@@ -111,6 +130,28 @@ class FormatRegistryTests(unittest.TestCase):
                 self.assertTrue(column["meaning"], f"{stream}.{column['name']}")
                 if column["nullable"]:
                     self.assertIn("empty", column["meaning"].lower())
+
+    def test_motion_and_headphone_settings_preserve_source_facts(self) -> None:
+        motion = {column["name"]: column for column in REGISTRY["formats"]["device-motion-samples"]["columns"]}
+        self.assertEqual(len(motion), 37)
+        self.assertEqual(motion["timestamp"]["type"], "timestamp")
+        self.assertEqual(motion["storedTimestamp"]["type"], "timestamp")
+        settings = {column["name"]: column for column in REGISTRY["formats"]["headphone-settings-samples"]["columns"]}
+        self.assertEqual(next(iter(settings)), "storedTimestamp")
+        self.assertIn("SRFetchResult.timestamp", settings["storedTimestamp"]["meaning"])
+        self.assertNotIn("timestamp", settings)
+        self.assertEqual(motion["gravityX"]["unit"], "[g]")
+        self.assertEqual(motion["rotationRateX"]["unit"], "rad/s")
+        self.assertEqual(motion["magneticFieldX"]["unit"], "uT")
+        self.assertIn("quaternionW", motion)
+        self.assertIn("m33", motion)
+        self.assertIn("sensorLocation", motion)
+        settings = REGISTRY["formats"]["headphone-settings-samples"]["columns"]
+        self.assertEqual(len(settings), 18)
+        self.assertEqual(sum(column["nullable"] for column in settings), 10)
+        for column in settings:
+            if column["nullable"]:
+                self.assertIn("entire hearingAssistance object is absent", column["meaning"])
 
     def test_csv_lexical_and_empty_field_rules_are_explicit(self) -> None:
         encoding = REGISTRY["encodings"]["csv"]
@@ -343,6 +384,48 @@ class FormatRegistryTests(unittest.TestCase):
         # Both are HealthKit recording schemas rather than SensorKit streams: a beat-to-beat
         # interval series and a workout route are HealthKit series, so no SensorKit row cites them.
         self.assertEqual(cited, csv_codes - {"beat-interval-series", "location-track-samples"})
+
+    def test_previous_codings_name_only_codes_the_retired_system_had(self) -> None:
+        codes = REGISTRY["previousCodings"]["codes"]
+        # The retired Sensor system's codes: those of its last release plus `source-file`, which
+        # it carried on main after that release and which producers built against that unreleased
+        # state wrote.
+        self.assertEqual(
+            set(codes),
+            {
+                "heart-rate-samples",
+                "triaxial-acceleration-samples",
+                "ambient-light-samples",
+                "ambient-pressure-samples",
+                "pedometer-samples",
+                "wrist-temperature-samples",
+                "triaxial-rotation-samples",
+                "odometer-samples",
+                "beat-interval-series",
+                "location-track-samples",
+                "fhir-collection-bundle",
+                "fhir-resource",
+                "clinical-document",
+                "source-file",
+                "native-recording",
+                "provider-recording",
+                "photoplethysmogram-samples",
+            },
+        )
+        # Formats added after the move have no retired coding to map.
+        self.assertNotIn("device-motion-samples", codes.values())
+        self.assertNotIn("headphone-settings-samples", codes.values())
+        RENDERER.validate_previous_codings(REGISTRY)
+
+    def test_previous_codings_map_onto_distinct_registered_formats(self) -> None:
+        duplicate = copy.deepcopy(REGISTRY)
+        duplicate["previousCodings"]["codes"]["fhir-resource"] = "cda-document"
+        with self.assertRaisesRegex(SystemExit, "onto one current format"):
+            RENDERER.validate_previous_codings(duplicate)
+        unregistered = copy.deepcopy(REGISTRY)
+        unregistered["previousCodings"]["codes"]["fhir-resource"] = "fhir-resource"
+        with self.assertRaisesRegex(SystemExit, r"unregistered formats: \['fhir-resource'\]"):
+            RENDERER.validate_previous_codings(unregistered)
 
     def test_rendered_outputs_are_current(self) -> None:
         result = subprocess.run(
