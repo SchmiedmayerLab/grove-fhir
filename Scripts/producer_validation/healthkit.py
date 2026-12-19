@@ -104,6 +104,7 @@ def _extension_count(value: Any, url: str) -> int:
 
 
 TIMEZONE_EXTENSION = "http://hl7.org/fhir/StructureDefinition/timezone"
+CDA_DOCUMENT_CLASS = "HKCDADocumentSample"
 
 
 def validate_healthkit_source_document_time(resource: dict[str, Any], label: str) -> None:
@@ -200,6 +201,9 @@ def validate_healthkit_source_document_time(resource: dict[str, Any], label: str
             zones.append(zone_extensions[0]["valueCode"])
         if zones[0] != zones[1]:
             fail("time zone must be stated on both endpoints with the same name, or on neither")
+        source_class = next(item["sourceClass"] for item in contract["bases"] if item["code"] == basis["valueCode"])
+        if zones[0] is not None and source_class == CDA_DOCUMENT_CLASS:
+            fail("must not state a time zone for a CDA document, whose dates come from the document and not from the app")
     if found != total:
         fail("belongs only to the source entity of a HealthKit conversion Provenance")
 

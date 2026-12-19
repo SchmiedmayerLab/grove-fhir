@@ -871,8 +871,8 @@ class HealthKitCatalogTests(unittest.TestCase):
             {key: source_types for key, source_types in table.items() if source_types not in {every, devices}},
             {
                 "HKTimeZone": (
-                    "every type with an Observation output; heartbeat series, workout routes, "
-                    "clinical records and CDA documents"
+                    "every type with an Observation output; heartbeat series, workout routes "
+                    "and clinical records"
                 ),
                 "HKMetadataKeyHeartRateMotionContext": "HKQuantityTypeIdentifierHeartRate",
                 "HKHeartRateEventThreshold": (

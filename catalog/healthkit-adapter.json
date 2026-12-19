@@ -136,7 +136,7 @@
     "r4Element": "DocumentReference.context.period",
     "start": "HKSample.startDate",
     "end": "HKSample.endDate",
-    "rule": "Preserve the complete source interval with both endpoints, including equal endpoints. Apply the Mobile millisecond, half-even and numeric-offset rules; map a supplied valid IANA time-zone name to the standard timezone extension on both endpoints. Without a source zone, use UTC without a timezone extension. Refuse reversed or unrepresentable periods and invalid supplied time-zone names. Do not repeat the mapped time zone in source metadata or use DocumentReference.date as measurement time. Provider-issued clinical documents do not infer a service period from import or conversion timestamps; the sample dates of a clinical record or CDA document sample and a supplied time-zone name belong to sourceDocumentTimeExtension."
+    "rule": "Preserve the complete source interval with both endpoints, including equal endpoints. Apply the Mobile millisecond, half-even and numeric-offset rules; map a supplied valid IANA time-zone name to the standard timezone extension on both endpoints. Without a source zone, use UTC without a timezone extension. Refuse reversed or unrepresentable periods and invalid supplied time-zone names. Do not repeat the mapped time zone in source metadata or use DocumentReference.date as measurement time. Provider-issued clinical documents do not infer a service period from import or conversion timestamps; the sample dates of a clinical record or CDA document sample, and the time-zone name a clinical record supplies, belong to sourceDocumentTimeExtension."
   },
   "observationIssued": {
     "cardinality": "0..0",
@@ -3817,9 +3817,9 @@
         "meaning": "HKSample.startDate and HKSample.endDate of a clinical record state when the system downloaded the FHIR data to the device and added the sample to Health; they are not taken from the FHIR data."
       },
       {
-        "code": "cda-document-app-supplied",
+        "code": "cda-document-effective-time",
         "sourceClass": "HKCDADocumentSample",
-        "meaning": "HKSample.startDate and HKSample.endDate of a CDA document sample are the start and end dates that the app creating the sample supplied for the document; no clinical service or download-time meaning is inferred."
+        "meaning": "HKSample.startDate and HKSample.endDate of a CDA document sample are the effectiveTime the document states, which HealthKit stores in place of the dates that the creating app supplied. HealthKit reads a value without an offset as UTC, and keeps the dates of the app only when it cannot read the value; no clinical service or download-time meaning is inferred."
       }
     ],
     "members": [
@@ -3827,7 +3827,7 @@
       "period"
     ],
     "emissionRule": "Only the source entity of a HealthKit conversion Provenance carries it, at most once, and only for a clinical record or a CDA document sample. The basis follows the sample class. It describes the consumed source entity, not the care the original document describes.",
-    "periodRule": "valuePeriod carries HKSample.startDate and HKSample.endDate, both present, each a complete date-time with an offset, the end not before the start, under the HealthKit millisecond, half-even and numeric-offset rules. Equal endpoints are admitted. A supplied valid IANA time-zone name maps to the standard timezone extension on both endpoints, with the same name, and is not repeated in source metadata; a sample that carries HKTimeZone therefore emits this extension, so the zone always has a conformant place. Without one, neither endpoint carries a timezone extension.",
+    "periodRule": "valuePeriod carries HKSample.startDate and HKSample.endDate, both present, each a complete date-time with an offset, the end not before the start, under the HealthKit millisecond, half-even and numeric-offset rules. Equal endpoints are admitted. A valid IANA time-zone name that a clinical record supplies maps to the standard timezone extension on both endpoints, with the same name, and is not repeated in source metadata; a clinical record that carries HKTimeZone therefore emits this extension, so the zone always has a conformant place. Without one, neither endpoint carries a timezone extension. The dates of a CDA document sample come from the document, so a time zone that the creating app supplied does not describe them: the period uses UTC without a timezone extension, and HKTimeZone remains source metadata.",
     "prohibitions": "Never copy these dates into DocumentReference.context.period, DocumentReference.date, or the embedded source bytes, and never present them as the time of the care the document describes.",
     "identityRule": "The extension mints no identity and changes no source-record, source-output, or writer-record Identifier. It is part of the conversion Provenance, so adding or changing it changes the record version."
   },

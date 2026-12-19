@@ -235,11 +235,15 @@ Carry them in the [HealthKit Source Document Time](StructureDefinition-healthkit
 | Sample class | Basis | Meaning of the period |
 |---|---|---|
 | `HKClinicalRecord` | `clinical-record-download` | when the system downloaded the FHIR data to the device and added the sample to Health; not taken from the FHIR data |
-| `HKCDADocumentSample` | `cda-document-app-supplied` | the start and end dates that the app creating the sample supplied for the document; no clinical service or download time is inferred |
+| `HKCDADocumentSample` | `cda-document-effective-time` | the `effectiveTime` the document states; no clinical service or download time is inferred |
+
+HealthKit stores the `effectiveTime` of a CDA document as both sample dates, in place of the dates that the creating app supplied.
+It reads a value without an offset as UTC, so a day without a time is midnight UTC of that day, and keeps the dates of the app only when it cannot read the value.
 
 The period states both endpoints as complete date-times with an offset under the [time rules](#values-units-and-time), and equal endpoints are admitted.
-A supplied `HKTimeZone` maps to the `timezone` extension on both endpoints and is not repeated in source metadata.
-A sample that carries `HKTimeZone` therefore emits this extension, so the zone always has a conformant place; without one, neither endpoint carries a `timezone` extension.
+The `HKTimeZone` of a clinical record maps to the `timezone` extension on both endpoints and is not repeated in source metadata.
+A clinical record that carries `HKTimeZone` therefore emits this extension, so the zone always has a conformant place; without one, neither endpoint carries a `timezone` extension.
+The `HKTimeZone` of a CDA document is the zone of the creating app, which does not describe the time the document states: the period uses UTC without a `timezone` extension, and the key remains [source metadata](#supported-healthkit-metadata).
 Never copy these dates into `DocumentReference.context.period`, `DocumentReference.date`, or the embedded source bytes.
 The extension mints no identity; adding or changing it changes the record version.
 
@@ -287,7 +291,7 @@ Map an available IANA time-zone name to the standard FHIR `timezone` extension o
 
 For an `HKHeartbeatSeriesSample` or `HKWorkoutRoute`, set `DocumentReference.context.period` to the sample's `startDate` and `endDate`. Both endpoints use the same millisecond precision, half-even rounding, numeric-offset and IANA `timezone` rules as Observation effective times. Preserve the complete source interval, including equal endpoints; reject reversed or unrepresentable periods and invalid supplied time-zone names. Without a source time zone, serialize the endpoints in UTC without inventing a zone name. Do not substitute the conversion instant in `DocumentReference.date` for the recording period. A time zone represented on this period is not repeated in source metadata.
 
-Provider-issued clinical documents preserve their original bytes. Do not infer a clinical service period from import or conversion timestamps. The sample dates of a clinical record or CDA document sample, with a supplied `HKTimeZone`, belong to the [source document time](#clinical-fhir-records) extension and never to the document.
+Provider-issued clinical documents preserve their original bytes. Do not infer a clinical service period from import or conversion timestamps. The sample dates of a clinical record or CDA document sample, with the `HKTimeZone` of a clinical record, belong to the [source document time](#clinical-fhir-records) extension and never to the document.
 
 Step count preserves the source interval total with Grove `step-count-total` and UCUM `{steps}`.
 The effective Period must have both endpoints and a positive duration.
@@ -515,7 +519,7 @@ Use the clinical, device and other structured mappings in this guide first. The 
 
 | Runtime key | SDK constant | Source types | Element |
 |---|---|---|---|
-| `HKTimeZone` | `HKMetadataKeyTimeZone` | every type with an Observation output; heartbeat series, workout routes, clinical records and CDA documents | the `timezone` extension on each `effective[x]`, recording `context.period` or [source document time](#clinical-fhir-records) endpoint, as the [time rules](#values-units-and-time) define |
+| `HKTimeZone` | `HKMetadataKeyTimeZone` | every type with an Observation output; heartbeat series, workout routes and clinical records | the `timezone` extension on each `effective[x]`, recording `context.period` or [source document time](#clinical-fhir-records) endpoint, as the [time rules](#values-units-and-time) define |
 | `HKWasUserEntered` | `HKMetadataKeyWasUserEntered` | every type with an Observation output | the `grove-recording-method` extension, `manual-entry` when the key states `true`, as the [capture-mode rule](#capture-mode-and-performer) defines |
 | `HKMetadataKeySyncIdentifier` | `HKMetadataKeySyncIdentifier` | every type with an Observation or document output | the `writer-record` Identifier and, when disclosed, the [readable sync identifier](#readable-sync-identifier), as the [revision rules](#logical-identity-and-revisions) define |
 | `HKMetadataKeySyncVersion` | `HKMetadataKeySyncVersion` | every type with an Observation or document output | the Grove Writer Record Version extension beside the `writer-record` Identifier |

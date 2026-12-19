@@ -141,13 +141,14 @@ class HealthKitMetadataTests(unittest.TestCase):
         cda = copy.deepcopy(clinical)
         cda["meta"]["profile"] = ["https://grovealliance.org/fhir/healthkit/StructureDefinition/healthkit-recording-document"]
         cda["extension"].append({"url": "https://grovealliance.org/fhir/healthkit/StructureDefinition/healthkit-source-type", "valueCode": "HKDocumentTypeIdentifierCDA"})
-        for name, resource in {"clinical record": clinical, "CDA document": cda}.items():
-            with self.subTest(document=name), self.assertRaisesRegex(ProducerValidationError, key):
-                validate_healthkit_metadata(resource, name)
-            # The constant's name is not a runtime key, so an entry under it is an ordinary custom key.
-            constant_named = copy.deepcopy(resource)
-            constant_named["extension"][0] = record([entry("HKMetadataKeyTimeZone", "valueString", "America/Los_Angeles")])["extension"][0]
-            validate_healthkit_metadata(constant_named, f"{name} with a custom key")
+        with self.assertRaisesRegex(ProducerValidationError, key):
+            validate_healthkit_metadata(clinical, "clinical record")
+        # The constant's name is not a runtime key, so an entry under it is an ordinary custom key.
+        constant_named = copy.deepcopy(clinical)
+        constant_named["extension"][0] = record([entry("HKMetadataKeyTimeZone", "valueString", "America/Los_Angeles")])["extension"][0]
+        validate_healthkit_metadata(constant_named, "clinical record with a custom key")
+        # The creating app's zone does not describe the time a CDA document states, so it stays source metadata.
+        validate_healthkit_metadata(cda, "CDA document")
         heartbeat = copy.deepcopy(cda)
         heartbeat["extension"][-1]["valueCode"] = "HKDataTypeIdentifierHeartbeatSeries"
         validate_healthkit_metadata(heartbeat, "other recording document")

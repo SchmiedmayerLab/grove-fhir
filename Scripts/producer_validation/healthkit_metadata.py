@@ -23,8 +23,7 @@ TIME_ZONE_KEY = "HKTimeZone"
 
 def validate_healthkit_metadata(resource: dict[str, Any], label: str) -> None:
     """Keep source values typed without admitting arbitrary nested FHIR content."""
-    adapter = read_json(CATALOG_ROOT / "healthkit-adapter.json")
-    contract = adapter["metadataExtension"]
+    contract = read_json(CATALOG_ROOT / "healthkit-adapter.json")["metadataExtension"]
     url = contract["url"]
     extensions = extensions_with_url(resource, url)
     if not extensions:
@@ -64,8 +63,8 @@ def validate_healthkit_metadata(resource: dict[str, Any], label: str) -> None:
             fail("keys must be nonempty and unique")
         if key in contract["excludedKeys"]:
             fail(f"must not carry {key}, which the writer-record identity represents")
-        if key == TIME_ZONE_KEY and _is_source_document(resource, adapter):
-            fail(f"must not carry {TIME_ZONE_KEY} on a clinical record or CDA document; the source document time carries it")
+        if key == TIME_ZONE_KEY and _is_clinical_record(resource):
+            fail(f"must not carry {TIME_ZONE_KEY} on a clinical record; the source document time carries it")
         try:
             ordered_key = key.encode("utf-8", errors="strict")
         except UnicodeError:
@@ -108,13 +107,10 @@ def validate_healthkit_metadata(resource: dict[str, Any], label: str) -> None:
                 fail("quantity unit must be nonempty")
 
 
-def _is_source_document(resource: dict[str, Any], adapter: dict[str, Any]) -> bool:
-    """A clinical record or CDA document, whose time zone belongs to the source document time."""
+def _is_clinical_record(resource: dict[str, Any]) -> bool:
+    """A clinical record, whose time zone belongs to the source document time."""
     profiles = resource.get("meta", {}).get("profile", [])
-    if isinstance(profiles, list) and "https://grovealliance.org/fhir/healthkit/StructureDefinition/healthkit-clinical-record-document" in profiles:
-        return True
-    source_types = extensions_with_url(resource, adapter["sourceTypeExtension"]["url"])
-    return any(isinstance(item, dict) and item.get("valueCode") == "HKDocumentTypeIdentifierCDA" for item in source_types)
+    return isinstance(profiles, list) and "https://grovealliance.org/fhir/healthkit/StructureDefinition/healthkit-clinical-record-document" in profiles
 
 
 def _nonempty(value: Any) -> bool:
