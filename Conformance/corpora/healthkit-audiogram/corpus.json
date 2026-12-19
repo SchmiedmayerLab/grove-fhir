@@ -48,7 +48,11 @@
     },
     {
       "path": "missing-sensitivity-test.json",
-      "expectedRequired": "Observation.component.extension:sensitivityTest"
+      "expectedRequired": "Observation.component.extension",
+      "alsoRejected": [
+        "Observation.component:left-500.extension: minimum required = 1, but only found 0",
+        "extension:sensitivityTest' for extension 'https://grovealliance.org/fhir/healthkit/StructureDefinition/healthkit-audiogram-sensitivity-test': a matching slice is required, but not found"
+      ]
     }
   ]
 }
