@@ -237,7 +237,8 @@
       },
       "edgeRules": [
         "The effective Period has an exact start and end.",
-        "No rate conversion is admitted; value is total active energy for the Period."
+        "No rate conversion is admitted; value is total active energy for the Period.",
+        "An Oura activity day runs from 04:00 to 04:00, so the Oura projection's Period is the activity day in sourceEffective."
       ],
       "admittedSourceContext": {
         "healthkit": "healthkit.default",
@@ -245,6 +246,13 @@
         "google-health-api": "providers.default",
         "oura": "providers.default",
         "withings": "providers.default"
+      },
+      "sourceEffective": {
+        "oura": {
+          "type": "Period",
+          "start": "2026-08-20T04:00:00-07:00",
+          "end": "2026-08-21T04:00:00-07:00"
+        }
       }
     },
     {
@@ -1716,7 +1724,8 @@
       },
       "edgeRules": [
         "The result is distance over the exact Period, not speed.",
-        "HealthKit activity-specific source type remains adapter lineage and is not discarded from the full resource."
+        "HealthKit activity-specific source type remains adapter lineage and is not discarded from the full resource.",
+        "An Oura activity day runs from 04:00 to 04:00, so the Oura projection's Period is the activity day in sourceEffective."
       ],
       "admittedSourceContext": {
         "healthkit": "healthkit.default",
@@ -1724,6 +1733,13 @@
         "google-health-api": "providers.default",
         "oura": "providers.default",
         "withings": "providers.default"
+      },
+      "sourceEffective": {
+        "oura": {
+          "type": "Period",
+          "start": "2026-08-20T04:00:00-07:00",
+          "end": "2026-08-21T04:00:00-07:00"
+        }
       }
     },
     {
@@ -2485,7 +2501,8 @@
       },
       "edgeRules": [
         "The Period is non-zero.",
-        "A populated step count is non-negative and is the total for the exact source interval, never extrapolated to a longer one."
+        "A populated step count is non-negative and is the total for the exact source interval, never extrapolated to a longer one.",
+        "An Oura activity day runs from 04:00 to 04:00, so the Oura projection's Period is the activity day in sourceEffective."
       ],
       "admittedSourceContext": {
         "healthkit": "healthkit.default",
@@ -2493,6 +2510,13 @@
         "google-health-api": "providers.default",
         "oura": "providers.default",
         "withings": "providers.default"
+      },
+      "sourceEffective": {
+        "oura": {
+          "type": "Period",
+          "start": "2026-08-20T04:00:00-07:00",
+          "end": "2026-08-21T04:00:00-07:00"
+        }
       }
     },
     {

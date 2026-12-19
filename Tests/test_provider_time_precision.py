@@ -12,7 +12,7 @@ import unittest
 from pathlib import Path
 
 from Scripts.producer_validation.diagnostics import ProducerValidationError
-from Scripts.producer_validation.mobile_semantics import mobile_semantic_projection
+from Scripts.producer_validation.mobile_semantics import mobile_semantic_projection, vector_for_source
 
 
 class ProviderTimePrecisionTests(unittest.TestCase):
@@ -104,6 +104,28 @@ class ProviderTimePrecisionTests(unittest.TestCase):
                 self.assertIn("from 04:00 on its named date to 04:00 on the following date", element["effective"])
                 self.assertIn("midnight substitution is forbidden", element["effective"])
                 self.assertNotIn("civil day", element["effective"])
+
+    def test_oura_vectors_use_the_activity_day(self):
+        root = Path(__file__).resolve().parents[1]
+        corpus = json.loads((root / "Conformance/corpora/mobile-semantics/corpus.json").read_text(encoding="utf-8"))
+        vectors = {vector["id"]: vector for vector in corpus["vectors"]}
+        activity_day = {"start": "2026-08-20T04:00:00-07:00", "end": "2026-08-21T04:00:00-07:00"}
+        civil_day = {"start": "2026-08-20T00:00:00-07:00", "end": "2026-08-21T00:00:00-07:00"}
+        for identifier in ("active-energy", "distance", "step-count"):
+            vector = vectors[identifier]
+            for adapter, admitted, refused in (("oura", activity_day, civil_day), ("withings", civil_day, activity_day)):
+                with self.subTest(vector=identifier, adapter=adapter):
+                    code, result = vector["code"], vector["result"]
+                    resource = {
+                        "resourceType": "Observation",
+                        "meta": {"profile": [vector["profile"], f"https://grovealliance.org/fhir/{adapter}/StructureDefinition/{adapter}-observation"]},
+                        "code": {"coding": [{key: code[key] for key in ("system", "code")}, *code.get("requiredCodings", [])]},
+                        "valueQuantity": {key: item for key, item in result.items() if key != "type"},
+                    }
+                    selected = vector_for_source(vector, resource)
+                    mobile_semantic_projection({**resource, "effectivePeriod": admitted}, selected, "source day")
+                    with self.assertRaisesRegex(ProducerValidationError, "does not equal"):
+                        mobile_semantic_projection({**resource, "effectivePeriod": refused}, selected, "other day")
 
 
 if __name__ == "__main__":
