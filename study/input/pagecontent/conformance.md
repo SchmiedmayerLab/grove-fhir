@@ -59,7 +59,7 @@ These rules apply to every occurrence:
 | `study-task-cancellation-window` | A cancelled Task last modified after its window ended |
 | `study-task-failure-window` | A failed Task last modified outside its performance window |
 | `study-task-output` | An output on an occurrence whose component defines no result in this guide |
-| `study-task-completion-window` | A completed occurrence whose component defines no result, last modified outside its performance window |
+| `study-task-completion-window` | A completed occurrence whose component defines no result, finished outside its performance window: by `executionPeriod.end`, or by `lastModified` where the Task states no end |
 | `study-task-occurrence-conflict` | A known occurrence identifier with different assignment facts |
 | `study-task-status-transition` | A transition [Status](status.html) does not allow |
 | `study-task-altered-replay` | A known occurrence repeated with its accepted status and output but different content |

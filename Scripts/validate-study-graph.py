@@ -455,11 +455,14 @@ def check_task(view: TaskView, index: Definitions, responses: Sequence[Resolved]
             return issues
         if members(task, "output"):
             report("study-task-output", "the component revision defines no result, so the occurrence carries no output")
-        # Without a result, lastModified is when the status became completed.
+        # Without a result, executionPeriod.end is when the participant finished. The Task can be accepted later, for
+        # example after a device was offline, so lastModified counts only where the Task states no finish.
         if status == "completed":
-            completed = instant(task.get("lastModified"))
+            execution = task.get("executionPeriod")
+            stated = isinstance(execution, dict) and "end" in execution
+            completed = instant(execution["end"] if stated else task.get("lastModified"))
             if not valid_window or completed is None or completed < start or (end is not None and completed > end):
-                report("study-task-completion-window", "the occurrence was not completed within its performance window")
+                report("study-task-completion-window", "the participant did not finish the occurrence within its performance window")
         if any(
             isinstance(coding, dict) and coding.get("system") == SDC_SYSTEM and coding.get("code") == "questionnaire"
             for entry in members(task, "input") for coding in members(entry, "type", "coding")

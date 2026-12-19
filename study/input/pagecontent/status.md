@@ -35,7 +35,8 @@ A first transmission may already carry `completed`, `failed` or `cancelled`.
 A failed Task's `lastModified` lies within its performance window: an occurrence that lapsed is missed, not failed.
 
 A questionnaire occurrence is completed within its window when its response is authored within it, as [Link the result](results.html) states.
-An occurrence of a component without a result is completed when its status becomes `completed`, so its `lastModified` lies within its performance window.
+An occurrence of a component without a result is completed within its window when the participant finished it within it: its `executionPeriod.end` lies within the performance window, however late the Task was accepted.
+A Task that does not state when the participant finished is judged by its `lastModified`.
 
 ### Status reason
 

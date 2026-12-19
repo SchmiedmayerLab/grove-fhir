@@ -312,21 +312,31 @@ class StudyGraphCaseTests(unittest.TestCase):
         response["authored"] = "2026-01-01T00:00:00Z"
         self.assertIn("study-task-result-window", outcome(self.receiver().apply(graph.resources_of(delivery)))["rejected"])
 
-    def test_an_occurrence_without_a_result_is_completed_within_its_window(self) -> None:
-        for last_modified in ("2026-08-17T23:59:59-07:00", "2026-08-25T08:00:01-07:00"):
-            with self.subTest(last_modified=last_modified):
+    def test_an_occurrence_without_a_result_is_completed_when_the_participant_finished(self) -> None:
+        # The window runs from 2026-08-18T08:00:00-07:00 to 2026-08-25T08:00:00-07:00.
+        synced_late = "2026-09-03T11:00:00-07:00"
+        cases = [
+            ("finished at the end of the window", {"end": "2026-08-25T08:00:00-07:00"}, "2026-08-25T08:00:00-07:00", True),
+            ("finished in time, synced late", {"end": "2026-08-19T09:00:00-07:00"}, synced_late, True),
+            ("finished late", {"end": "2026-08-25T08:00:01-07:00"}, "2026-08-25T08:00:02-07:00", False),
+            ("finished before the window", {"end": "2026-08-18T07:59:59-07:00"}, "2026-08-18T08:05:12-07:00", False),
+            ("no finish, accepted in time", None, "2026-08-25T08:00:00-07:00", True),
+            ("no finish, accepted late", None, synced_late, False),
+            ("only a start, accepted late", {"start": "2026-08-19T09:00:00-07:00"}, synced_late, False),
+            ("unreadable finish", {"end": "2026-08-19"}, "2026-08-19T09:00:00-07:00", False),
+        ]
+        for name, execution, last_modified, accepted in cases:
+            with self.subTest(name):
                 delivery = self.delivery("informational-completed")
-                delivery["entry"][0]["resource"]["lastModified"] = last_modified
+                task = delivery["entry"][0]["resource"]
+                task["lastModified"] = last_modified
+                task.pop("executionPeriod")
+                if execution is not None:
+                    task["executionPeriod"] = execution
                 self.assertEqual(
                     outcome(self.receiver().apply(graph.resources_of(delivery))),
-                    {"rejected": ["study-task-completion-window"]},
+                    {"outcomes": {"welcome-0001": "accepted"}} if accepted else {"rejected": ["study-task-completion-window"]},
                 )
-        on_time = self.delivery("informational-completed")
-        on_time["entry"][0]["resource"]["lastModified"] = "2026-08-25T08:00:00-07:00"
-        self.assertEqual(
-            outcome(self.receiver().apply(graph.resources_of(on_time))),
-            {"outcomes": {"welcome-0001": "accepted"}},
-        )
 
     def test_a_base_task_of_a_questionnaire_component_carries_the_questionnaire_input(self) -> None:
         delivery = self.delivery("assigned")

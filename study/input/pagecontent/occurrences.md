@@ -24,7 +24,7 @@ Every occurrence carries these elements:
 | `for` | The participant's Patient, by its complete identifier |
 | `authoredOn` | When the occurrence was assigned |
 | `lastModified` | When the status or an output last changed |
-| `executionPeriod` | When the participant actually worked on the occurrence, where known |
+| `executionPeriod` | When the participant actually worked on the occurrence, where known; its `end` decides whether an occurrence without a result was completed within its window |
 | `input` | The three inputs below, and the inputs a derived profile adds |
 | `output` | Only on a completed Task, and only the result a derived profile defines |
 
