@@ -17,7 +17,9 @@ import io
 import json
 import os
 import platform
+import re
 import subprocess
+import sys
 import tarfile
 import tempfile
 from pathlib import Path
@@ -94,6 +96,83 @@ def package_metadata(path: Path) -> dict[str, object]:
     if not isinstance(metadata, dict):
         raise EvidenceError(f"{path} package/package.json is not an object")
     return metadata
+
+
+def public_bootstrap_inventory(tools_directory: Path) -> list[dict[str, str]]:
+    """Verify the exact public FHIR package archives admitted by the existing bootstrap."""
+    try:
+        listing = subprocess.check_output(
+            ["bash", str(ROOT / "Scripts/download-fhir-tools.sh"), "--list-bootstrap-packages"],
+            cwd=ROOT, text=True,
+        )
+    except (OSError, subprocess.CalledProcessError) as error:
+        raise EvidenceError("cannot read the pinned public bootstrap inventory") from error
+    rows = []
+    files = set()
+    for line in listing.splitlines():
+        match = re.fullmatch(r"([a-z0-9][a-z0-9.-]*)\|([A-Za-z0-9][A-Za-z0-9.+-]*)\|([0-9a-f]{64})", line)
+        if not match:
+            raise EvidenceError("invalid public bootstrap package pin")
+        package_id, version, expected = match.groups()
+        filename = f"{package_id}-{version}.tgz"
+        if filename in files:
+            raise EvidenceError(f"duplicate public bootstrap package: {filename}")
+        files.add(filename)
+        archive = tools_directory / filename
+        require_regular_file(archive)
+        if sha256(archive) != expected:
+            raise EvidenceError(f"public bootstrap archive checksum mismatch: {filename}")
+        metadata = package_metadata(archive)
+        if (metadata.get("name"), metadata.get("version")) != (package_id, version):
+            raise EvidenceError(f"public bootstrap archive identity mismatch: {filename}")
+        rows.append({"packageId": package_id, "version": version, "file": filename, "sha256": expected})
+    if not rows:
+        raise EvidenceError("public bootstrap package inventory is empty")
+    return sorted(rows, key=lambda row: row["file"])
+
+
+def public_timezone_evidence(tools_directory: Path, bootstrap_archives: list[dict[str, str]],
+                             index: dict[str, Any]) -> dict[str, Any]:
+    """Bind the regenerated timezone catalog to its verified public source archives."""
+    command = [sys.executable, "-B", str(ROOT / "Scripts/producer_validation/timezone_catalog.py")]
+    try:
+        wheel_name, _, wheel_digest, extension_name = subprocess.check_output(
+            [*command, "--bootstrap-pin"], cwd=ROOT, text=True,
+        ).strip().split("|")
+    except (OSError, ValueError, subprocess.CalledProcessError) as error:
+        raise EvidenceError("cannot read the pinned timezone bootstrap") from error
+    if (not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9_.+-]*\.whl", wheel_name)
+            or not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9_.+-]*\.tgz", extension_name)
+            or not re.fullmatch(r"[0-9a-f]{64}", wheel_digest)):
+        raise EvidenceError("invalid timezone bootstrap pin")
+    wheel = tools_directory / wheel_name
+    extension = tools_directory / extension_name
+    require_regular_file(wheel)
+    require_regular_file(extension)
+    try:
+        subprocess.run([*command, "--check", "--wheel", str(wheel.resolve()),
+                        "--extension-package", str(extension.resolve())], cwd=ROOT, check=True)
+    except (OSError, subprocess.CalledProcessError) as error:
+        raise EvidenceError("pinned timezone catalog verification failed") from error
+    catalog_path = "catalog/timezone-catalog.json"
+    catalog_file = ROOT / catalog_path
+    require_regular_file(catalog_file)
+    catalog_digest = sha256(catalog_file)
+    if index["artifacts"].get(catalog_path, {}).get("sha256") != catalog_digest:
+        raise EvidenceError("timezone catalog is missing from the exact machine-contract index")
+    catalog = json.loads(catalog_file.read_bytes())
+    observed = sha256(wheel)
+    if observed != wheel_digest or catalog["source"]["wheelSHA256"] != observed:
+        raise EvidenceError("timezone wheel checksum mismatch")
+    if not any(row["file"] == extension_name and row["sha256"] == catalog["extension"]["packageSHA256"]
+               for row in bootstrap_archives):
+        raise EvidenceError("timezone extension is missing from the verified public FHIR inventory")
+    return {
+        "catalog": catalog_path,
+        "catalogSha256": catalog_digest,
+        "wheel": {"file": wheel_name, "sha256": observed},
+        "extensionArchive": extension_name,
+    }
 
 
 def git_head() -> str:
@@ -421,6 +500,8 @@ def main() -> int:
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--source-revision", required=True)
     parser.add_argument("--lane", choices=sorted(ALLOWED_LANES), required=True)
+    parser.add_argument("--bootstrap-directory", type=Path, default=ROOT / ".build/fhir-tools",
+                        help="directory containing the checksum-pinned public FHIR package archives")
     parser.add_argument(
         "--terminology-evidence",
         type=Path,
@@ -533,6 +614,8 @@ def main() -> int:
         source = ROOT / path
         require_regular_file(source)
         dependency_inputs[path.as_posix()] = sha256(source)
+    bootstrap_archives = public_bootstrap_inventory(arguments.bootstrap_directory)
+    timezone_evidence = public_timezone_evidence(arguments.bootstrap_directory, bootstrap_archives, index)
     bundled_java = ROOT / ".build/jdk21/Contents/Home/bin/java"
     java_command = str(bundled_java) if os.access(bundled_java, os.X_OK) else "java"
 
@@ -578,7 +661,7 @@ def main() -> int:
         copied.append(terminology_report_target)
 
     provenance = {
-        "schemaVersion": 0,
+        "schemaVersion": 1,
         "releaseVersion": version,
         "fhirVersion": manifest["fhirVersion"],
         "sourceRevision": revision,
@@ -605,6 +688,8 @@ def main() -> int:
                 "FHIR Publisher -tx n/a -no-network",
             ],
             "lockSha256": dependency_inputs,
+            "publicFHIRArchives": bootstrap_archives,
+            "publicTimezone": timezone_evidence,
         },
         "toolchain": manifest["toolchain"],
         "runtime": {

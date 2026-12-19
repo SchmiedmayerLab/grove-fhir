@@ -402,6 +402,27 @@ jobs:
             GROVE_TIMEZONE_EXTENSION_PACKAGE="$GITHUB_WORKSPACE/.build/fhir-tools/$timezone_extension" \
             python3 -B -m unittest Tests.test_timezone_catalog
           npm run pages:build:parallel
+      - name: Collect checksum-bound source-build evidence
+        env:
+          SOURCE_REVISION: ${{ github.event.pull_request.head.sha || github.sha }}
+        run: |
+          python3 Scripts/collect-release-evidence.py --output .build/release-gate-evidence \
+            --source-revision "$SOURCE_REVISION" --lane offline-structural
+          version=$(python3 -c 'import json; print(json.load(open("catalog/release-manifest.json"))["releaseVersion"])')
+          mkdir .build/source-evidence-review
+          archive="grove-fhir-source-evidence-$version.tar.gz"
+          python3 Scripts/archive-source-evidence.py --evidence .build/release-gate-evidence \
+            --output ".build/source-evidence-review/$archive"
+          (cd .build/source-evidence-review && sha256sum "$archive" > SHA256SUMS)
+      - name: Retain exact public source evidence for review
+        uses: actions/upload-artifact@v7
+        with:
+          name: grove-fhir-source-evidence-${{ github.event.pull_request.head.sha || github.sha }}
+          path: .build/source-evidence-review/
+          if-no-files-found: error
+          include-hidden-files: true
+          compression-level: 0
+          retention-days: 14
       # The QA ledger is what the gate reads; without it a failure names a count and nothing else.
       - name: Upload the QA ledgers
         if: failure()

@@ -58,8 +58,20 @@ The collector requires a clean source tree, validates every input before copying
 - Publisher `qa.json` and `qa.html` for every guide;
 - the release manifest and Mobile semantic snapshot;
 - a deterministic `grove-fhir-machine-contracts-<version>.tar.gz` and its machine-readable index;
-- source revision, release/FHIR versions, pinned toolchain, observed runtime versions, lane, and raw QA metadata; and
+- source revision, release/FHIR versions, pinned toolchain, observed runtime versions, lane, raw QA metadata, and public bootstrap package archive identities and SHA-256 digests; and
 - `SHA256SUMS` over every evidence artifact.
+
+Build provenance schema version 1 records the public bootstrap inventory in `dependencyBootstrap.publicFHIRArchives`.
+The collector obtains the pins from `Scripts/download-fhir-tools.sh --list-bootstrap-packages` and verifies each archive's bytes and package identity before writing evidence.
+The public packages can be retrieved independently using those pins.
+`dependencyBootstrap.publicTimezone` binds the indexed timezone catalog to the verified public tzdata wheel and the standard extension archive in that inventory.
+Before collecting evidence, the collector reruns the existing offline catalog check against both archives.
+The catalog retains the canonical IANA edition, wheel source and extension pins.
+The wheel itself can be retrieved independently using the catalog pin.
+
+The Release Gate in Build and Test collects the successful offline build once and uploads `grove-fhir-source-evidence-<source-revision>`.
+It contains `grove-fhir-source-evidence-<version>.tar.gz` and its `SHA256SUMS` for review.
+Release Publication uses the same source-evidence archive writer for its own verified build.
 
 The machine-contract archive contains every JSON catalog and catalog schema (including every instance and schema listed by `normativeCatalogs` plus local terminology evidence), every Mobile exchange/semantic corpus index and base resource, and every Questionnaire structural/paired-validation index and base resource.
 Archive paths are sorted; tar ownership, modes, and timestamps and the gzip timestamp are fixed.

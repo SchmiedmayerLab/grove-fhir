@@ -11,7 +11,6 @@ release, or upstream registry is changed by this command.
 from __future__ import annotations
 
 import argparse
-import gzip
 import html
 import importlib.util
 import json
@@ -41,6 +40,9 @@ def load_module(name: str, filename: str):
 PREPARE = load_module("prepare_publication", "prepare-pages.py")
 CHECK = load_module("check_publication", "check-publication.py")
 PLAN = load_module("publication_plan", "guide-build-plan.py")
+ARCHIVES = load_module("source_evidence_archive", "archive-source-evidence.py")
+archive_site = ARCHIVES.archive_directory
+verify_evidence = ARCHIVES.verify_evidence
 
 
 def write_json(path: Path, value: object) -> None:
@@ -172,26 +174,6 @@ def sanitize_site(web: Path, source_url: str, public_urls: dict[str, str]) -> No
         path.write_text(text, encoding="utf-8")
 
 
-def verify_evidence(evidence: Path) -> None:
-    checksums = evidence / "SHA256SUMS"
-    if not checksums.is_file() or not checksums.read_text().strip():
-        raise ValueError("checksum-bound source-build evidence is required")
-    listed = set()
-    for line in checksums.read_text().splitlines():
-        match = re.fullmatch(r"([0-9a-f]{64})  ([A-Za-z0-9._-]+)", line)
-        if not match:
-            raise ValueError("invalid evidence checksum entry")
-        checksum, name = match.groups()
-        if name in listed or name == "SHA256SUMS":
-            raise ValueError(f"duplicate or self-referential evidence checksum: {name}")
-        listed.add(name)
-        asset = evidence / name
-        if asset.is_symlink() or not asset.is_file() or CHECK.digest(asset) != checksum:
-            raise ValueError(f"source evidence checksum mismatch: {name}")
-    if {path.name for path in evidence.iterdir()} != listed | {"SHA256SUMS"}:
-        raise ValueError("source evidence contains entries not covered by SHA256SUMS")
-
-
 def check_previous_publication(previous: dict | None, releases: list[dict]) -> None:
     """Never assemble a replacement website that silently drops published history."""
     published = []
@@ -236,21 +218,6 @@ def check_package_portability(package: Path) -> None:
                 except UnicodeDecodeError:
                     continue
                 PREPARE.validate_portable_text(text, f"{package}:{member.name}", PurePosixPath(member.name).suffix)
-
-
-def archive_site(web: Path, output: Path) -> None:
-    """Stable archive metadata; source content remains exactly as validated."""
-    with output.open("xb") as raw, gzip.GzipFile(fileobj=raw, mode="wb", filename="", mtime=0, compresslevel=9) as compressed:
-        with tarfile.open(fileobj=compressed, mode="w") as archive:
-            for path in sorted(web.rglob("*")):
-                if path.is_symlink():
-                    raise ValueError(f"publication contains a symlink: {path}")
-                if not path.is_file():
-                    continue
-                info = tarfile.TarInfo(path.relative_to(web).as_posix())
-                info.size, info.mode, info.mtime = path.stat().st_size, 0o644, 0
-                with path.open("rb") as content:
-                    archive.addfile(info, content)
 
 
 def stage(*, output: Path, evidence: Path, publication_date: str) -> Path:
@@ -473,7 +440,7 @@ def stage(*, output: Path, evidence: Path, publication_date: str) -> Path:
                                   if p.is_dir() and re.fullmatch(r"\d+\.\d+\.\d+", p.name)})
     # Keep source-build evidence separate: -go-publish has rebuilt the packages,
     # and the primary release assets must be the bytes served by the website.
-    archive_site(evidence, output / f"grove-fhir-source-evidence-{version}.tar.gz")
+    ARCHIVES.archive_source_evidence(evidence, output / f"grove-fhir-source-evidence-{version}.tar.gz")
     for name in (f"grove-fhir-machine-contracts-{version}.tar.gz", f"machine-contract-index-{version}.json",
                  f"release-manifest-{version}.json"):
         shutil.copy2(evidence / name, output / name)

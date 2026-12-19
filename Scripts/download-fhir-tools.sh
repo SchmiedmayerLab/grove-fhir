@@ -10,12 +10,16 @@
 set -euo pipefail
 
 offline=false
-if [[ "${1:-}" == "--offline" ]]; then
+list_bootstrap=false
+if [[ "${1:-}" == "--list-bootstrap-packages" ]]; then
+  list_bootstrap=true
+  shift
+elif [[ "${1:-}" == "--offline" ]]; then
   offline=true
   shift
 fi
-if (( $# > 1 )); then
-  echo "Usage: $0 [--offline] [tools-directory]" >&2
+if (( $# > 1 )) || [[ "$list_bootstrap" == "true" && $# != 0 ]]; then
+  echo "Usage: $0 [--offline] [tools-directory] | --list-bootstrap-packages" >&2
   exit 2
 fi
 
@@ -68,6 +72,13 @@ readonly FHIR_PACKAGE_ARCHIVES=(
   "hl7.terminology.r5|7.1.0|473303108b5607aad7b910581739e8bbf3e61a625ed9e739c66e0ca597d4aefe"
   "hl7.terminology.r5|7.5.0|cabae9ff7828c05173369bd2244ab6eabafe19d65b02c140a76638c1f3a56bf9"
 )
+
+# The public inventory is the same checked-in pin array used to download packages.
+# Each line is packageId|version|sha256; no cache creation, downloads or Node are needed.
+if [[ "$list_bootstrap" == "true" ]]; then
+  printf '%s\n' "${FHIR_PACKAGE_ARCHIVES[@]}" | LC_ALL=C sort
+  exit 0
+fi
 
 mkdir -p "$TOOLS_DIRECTORY" "$FHIR_PACKAGE_CACHE"
 
