@@ -134,7 +134,8 @@ The answers of a disabled question count as absent, also when an earlier occurre
 A condition with `!=` is true when no answer of the question equals the condition's answer, also when the question has no answer; a condition with `=`, `>`, `<`, `>=`, or `<=` is true when at least one answer satisfies it.
 In an `open-choice` question, free text is not equal to a code, and a code is not equal to free text.
 An integer and a decimal compare by their exact value: the integer `80` equals the decimal `80.0` and is less than `80.5`.
-An item whose enablement depends on itself, through its conditions or its enclosing items, cannot be evaluated.
+A condition whose value has a type its question never takes, such as a code for a date question, cannot be evaluated, whether or not the question has an answer.
+An item whose enablement depends on itself, through its conditions or its enclosing items, cannot be evaluated; a condition that cannot be evaluated creates no such dependency.
 For enabled items, `questionnaire-maxOccurs` always limits occurrences; `questionnaire-minOccurs` is enforced when the response is `completed` or `amended`.
 An option marked exclusive cannot be combined with another answer.
 

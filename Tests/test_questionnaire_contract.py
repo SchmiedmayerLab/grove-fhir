@@ -2208,6 +2208,77 @@ class QuestionnaireContractTests(unittest.TestCase):
             },
         )
 
+    def test_a_condition_without_an_outcome_closes_no_cycle(self) -> None:
+        def items(answer: dict) -> list[dict]:
+            return [
+                {
+                    "linkId": "first",
+                    "text": "First?",
+                    "type": "boolean",
+                    "enableWhen": [{"question": "second", "operator": "=", **answer}],
+                },
+                {
+                    "linkId": "second",
+                    "text": "Second?",
+                    "type": "boolean",
+                    "enableWhen": [{"question": "first", "operator": "exists", "answerBoolean": False}],
+                },
+            ]
+
+        def cyclic(answer: dict) -> set[str]:
+            return validator.cyclic_link_ids(items(answer))
+
+        self.assertEqual(cyclic({"answerBoolean": True}), {"first", "second"})
+        # A boolean question never has a code as its answer.
+        code = {"answerCoding": {"system": "https://example.org/codes", "code": "a"}}
+        self.assertEqual(cyclic(code), set())
+        self.assertEqual(cyclic({"answerBoolean": True, **code}), set())
+        # The second question is decided: the first has no answer, whether or not it is enabled.
+        response = [self.boolean_answer("second", True)]
+        self.assertEqual(self.pair_issues(items(code), response), {("pair-enable-evaluation", "QuestionnaireResponse.item")})
+        questionnaire = {"item": items(code)}
+        occurrences = validator.ResponseOccurrences(questionnaire, {"item": response})
+        self.assertIsNone(occurrences.condition_state('QuestionnaireResponse.item."first"'))
+        self.assertIs(occurrences.condition_state("QuestionnaireResponse.item[0]"), True)
+
+    def test_a_condition_of_a_type_the_question_never_takes_has_no_outcome(self) -> None:
+        code = {"answerCoding": {"system": "https://example.org/codes", "code": "a"}}
+        cases = [
+            ("=", code, "date", None),
+            ("!=", code, "date", None),
+            (">", {"answerString": "a"}, "string", None),
+            ("=", {"answerCoding": {"display": "No code"}}, "choice", None),
+            ("=", {"answerDate": "2026-02-29"}, "date", None),
+            ("=", code, "choice", False),
+            ("!=", {"answerString": "Other"}, "open-choice", True),
+            (">", {"answerDecimal": 1.5}, "integer", False),
+            ("exists", {"answerBoolean": False}, "date", True),
+        ]
+        for operator, answer, item_type, expected in cases:
+            with self.subTest(operator=operator, answer=answer, type=item_type):
+                item = {"linkId": "note", "enableWhen": [{"question": "source", "operator": operator, **answer}]}
+                self.assertIs(validator.evaluate_enable_when(item, enabled_answers({}, item_type)), expected)
+
+    def test_omitted_items_are_told_apart_when_a_link_id_looks_like_a_path(self) -> None:
+        def items(nested_first: bool) -> list[dict]:
+            never = [{"question": "gate", "operator": "=", "answerBoolean": True}]
+            group = {
+                "linkId": "a",
+                "text": "Group",
+                "type": "group",
+                "item": [{"linkId": "b", "text": "Nested", "type": "string", "required": True}],
+            }
+            lookalike = {"linkId": "a.item.b", "text": "Lookalike", "type": "string", "required": True, "enableWhen": never}
+            gate = {"linkId": "gate", "text": "Gate?", "type": "boolean"}
+            return [gate, group, lookalike] if nested_first else [gate, lookalike, group]
+
+        for nested_first in (True, False):
+            with self.subTest(nested_first=nested_first):
+                self.assertEqual(
+                    self.pair_issues(items(nested_first), [self.boolean_answer("gate", False)]),
+                    {("pair-required-item", "QuestionnaireResponse.item.a.item")},
+                )
+
     def test_occurrence_minima_apply_only_to_enabled_completed_items(self) -> None:
         questionnaire = load_json(PAIR_FIXTURES / "valid/questionnaire.json")
         completed = load_json(PAIR_FIXTURES / "valid/response.json")

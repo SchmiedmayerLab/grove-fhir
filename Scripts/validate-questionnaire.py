@@ -144,6 +144,8 @@ ANSWER_TYPES: dict[str, frozenset[str]] = {
     "quantity": frozenset({"valueQuantity"}),
 }
 NUMERIC_VALUE_KEYS = frozenset({"valueInteger", "valueDecimal"})
+TEMPORAL_VALUE_KEYS = frozenset({"valueDate", "valueDateTime", "valueTime"})
+ORDERED_VALUE_KEYS = NUMERIC_VALUE_KEYS | TEMPORAL_VALUE_KEYS | {"valueQuantity"}
 ANSWER_VALUE_KEYS = frozenset().union(*ANSWER_TYPES.values(), {"valueReference"})
 
 
@@ -1038,6 +1040,37 @@ def condition_outcome(
     return any_tristate(comparisons)
 
 
+def condition_value(condition: dict[str, Any]) -> TypedAnswerValue | None:
+    """The one answer[x] of an enableWhen condition, or None when it states none or several."""
+    values = [
+        TypedAnswerValue(key.replace("answer", "value", 1), value)
+        for key, value in condition.items()
+        if key.startswith("answer")
+    ]
+    return values[0] if len(values) == 1 else None
+
+
+def is_comparable(operator: Any, expected: TypedAnswerValue, answer_types: frozenset[str]) -> bool:
+    """Whether a condition has an outcome for a question with these answer types, whatever its answers are."""
+    if operator == "exists":
+        return expected.key == "valueBoolean" and isinstance(expected.value, bool)
+    if operator not in {"=", "!=", ">", "<", ">=", "<="}:
+        return False
+    if answer_types & NUMERIC_VALUE_KEYS:
+        answer_types = answer_types | NUMERIC_VALUE_KEYS
+    if expected.key not in answer_types or (operator not in {"=", "!="} and expected.key not in ORDERED_VALUE_KEYS):
+        return False
+    if expected.key in NUMERIC_VALUE_KEYS:
+        return decimal_value(expected.value) is not None
+    if expected.key in TEMPORAL_VALUE_KEYS:
+        return temporal_interval(expected.key, expected.value) is not None
+    if expected.key == "valueCoding":
+        return isinstance(expected.value, dict) and bool(expected.value.get("code"))
+    if expected.key == "valueQuantity":
+        return isinstance(expected.value, dict) and decimal_value(expected.value.get("value")) is not None
+    return True
+
+
 QuestionSource = Callable[[str], "tuple[list[TypedAnswerValue], bool | None, frozenset[str]] | None"]
 
 
@@ -1055,14 +1088,9 @@ def evaluate_enable_when(item: dict[str, Any], source: QuestionSource) -> bool |
     outcomes: list[bool | None] = []
     for condition in conditions:
         operator = condition.get("operator")
-        expected_pairs = [
-            (key.replace("answer", "value", 1), value)
-            for key, value in condition.items()
-            if key.startswith("answer")
-        ]
-        if len(expected_pairs) != 1:
+        expected = condition_value(condition)
+        if expected is None:
             return None
-        expected = TypedAnswerValue(*expected_pairs[0])
         if operator == "exists":
             if expected.key != "valueBoolean" or not isinstance(expected.value, bool):
                 return None
@@ -1073,6 +1101,9 @@ def evaluate_enable_when(item: dict[str, Any], source: QuestionSource) -> bool |
             outcomes.append(None)
             continue
         answers, enabled, answer_types = question
+        if answer_types and not is_comparable(operator, expected, answer_types):
+            outcomes.append(None)
+            continue
         if enabled is True:
             outcomes.append(condition_outcome(operator, expected, answers, answer_types))
         elif enabled is False:
@@ -1087,8 +1118,20 @@ def evaluate_enable_when(item: dict[str, Any], source: QuestionSource) -> bool |
 
 
 def cyclic_link_ids(items: Iterable[dict[str, Any]]) -> set[str]:
-    """Return the linkIds whose enablement depends on itself, through conditions or enclosing items."""
+    """Return the linkIds whose enablement depends on itself, through conditions or enclosing items.
+
+    A condition that has no outcome whatever its question's answers are never closes a cycle.
+    """
+    items = list(items)
+    types = {item.get("linkId"): ANSWER_TYPES.get(str(item.get("type")), frozenset()) for item, _ in iter_items(items)}
     dependencies: dict[str, set[str]] = {}
+
+    def has_outcome(condition: Any) -> bool:
+        if not isinstance(condition, dict) or not isinstance(condition.get("question"), str):
+            return False
+        expected = condition_value(condition)
+        answer_types = types.get(condition["question"])
+        return bool(answer_types) and expected is not None and is_comparable(condition.get("operator"), expected, answer_types)
 
     def collect(entries: Iterable[dict[str, Any]], parent: str | None) -> None:
         for item in entries:
@@ -1098,7 +1141,7 @@ def cyclic_link_ids(items: Iterable[dict[str, Any]]) -> set[str]:
                 bucket.update(
                     condition["question"]
                     for condition in item.get("enableWhen", [])
-                    if isinstance(condition, dict) and isinstance(condition.get("question"), str)
+                    if has_outcome(condition)
                 )
                 if parent is not None:
                     bucket.add(parent)
@@ -1118,6 +1161,11 @@ def cyclic_link_ids(items: Iterable[dict[str, Any]]) -> set[str]:
                 visited.add(current)
                 pending.extend(dependencies.get(current, ()))
     return cyclic
+
+
+def omitted_key(container: str, link_id: Any) -> str:
+    """The key of an occurrence the response omits: the quoted linkId keeps `a.item.b` apart from `b` within `a`."""
+    return f"{container}.{json.dumps(link_id)}"
 
 
 class ResponseOccurrences:
@@ -1169,7 +1217,7 @@ class ResponseOccurrences:
             link_id = definition.get("linkId")
             entries = found.get(link_id, [])
             repeating_group = definition.get("type") == "group" and definition.get("repeats") is True
-            instances: list[tuple[dict[str, Any] | None, str]] = list(entries) or [(None, f"{path}.{link_id}")]
+            instances: list[tuple[dict[str, Any] | None, str]] = list(entries) or [(None, omitted_key(path, link_id))]
             for position, (item, item_path) in enumerate(instances):
                 self.add(definition, item, item_path, parent, readable and (repeating_group or position == 0))
 
@@ -1304,7 +1352,7 @@ class ResponseOccurrences:
         return self.answers[source], self.states.get(source), answer_types
 
     def condition_state(self, path: str) -> bool | None:
-        """The outcome of the core enableWhen of the occurrence at a response path."""
+        """The outcome of the core enableWhen of the occurrence at a response path, or at the key of an omitted one."""
         index = self.by_path.get(path)
         return None if index is None else self.condition_states.get(index)
 
@@ -1656,7 +1704,10 @@ def validate_pair(
         expected_items: list[dict[str, Any]],
         actual_items: list[dict[str, Any]],
         path: str,
+        key: str | None = None,
     ) -> None:
+        # Below an omitted group, the reported path differs from the key of its occurrences.
+        key = path if key is None else key
         expected = {item.get("linkId"): item for item in expected_items}
         actual_by_link: dict[str, list[tuple[dict[str, Any], str]]] = {}
         for index, actual in enumerate(actual_items):
@@ -1682,7 +1733,7 @@ def validate_pair(
             # Every instance of an item in one container reads the same question
             # occurrences, so the first instance, or the omitted one, decides.
             enabled = response_occurrences.condition_state(
-                present[0][1] if present else f"{path}.{link_id}"
+                present[0][1] if present else omitted_key(key, link_id)
             )
             has_expression_enablement = bool(extensions(definition, ENABLE_EXPRESSION))
             if has_expression_enablement and completed:
@@ -1791,6 +1842,7 @@ def validate_pair(
                     definition.get("item", []),
                     [],
                     f"{path}.{link_id}.item",
+                    f"{omitted_key(key, link_id)}.item",
                 )
 
     check_container(
