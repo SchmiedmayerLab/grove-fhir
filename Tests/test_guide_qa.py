@@ -925,6 +925,19 @@ class GuideQATests(unittest.TestCase):
                     )
                     self.assertEqual(CHECK.offline_unknown_code_system_warning_count(guide), expected)
 
+    def test_device_patterns_require_the_exact_profile_and_slice(self) -> None:
+        evidence = CHECK.iso_11073_evidence()
+        path = ("StructureDefinition.snapshot.element[0].pattern."
+                "ofType(CodeableConcept).coding[0].system (l1/c1)")
+        for url, profile in evidence["deviceVersion"]["profiles"].items():
+            for name, code in profile["slices"].items():
+                coding = {"system": evidence["system"], "code": code}
+                element = {"id": f"Device.version:{name}.type", "patternCodeableConcept": {"coding": [coding]}}
+                resource = {"resourceType": "StructureDefinition", "url": url, "snapshot": {"element": [element]}}
+                self.assertTrue(CHECK.iso_11073_coding_is_ratified(resource, path, evidence))
+                element["id"] = "Device.version:other.type"
+                self.assertFalse(CHECK.iso_11073_coding_is_ratified(resource, path, evidence))
+
     def test_unknown_system_warnings_are_exact_and_resource_backed(self) -> None:
         message = (
             "A definition for CodeSystem '{system}' could not be found, so the "
@@ -1014,10 +1027,11 @@ class GuideQATests(unittest.TestCase):
             }
             self.assertEqual(write_case(observation, iso_resource, iso_html), 1)
             self.assertEqual(
-                set(CHECK.iso_11073_evidence()),
+                set(CHECK.iso_11073_evidence()["concepts"]),
                 {"131329", "150452", "531974", "531975", "531976"},
             )
 
+            recording = "https://grovealliance.org/fhir/mobile/StructureDefinition/grove-recording-device"
             bundle = "Bundle-example"
             bundle_resource = {
                 "resourceType": "Bundle",
@@ -1025,6 +1039,7 @@ class GuideQATests(unittest.TestCase):
                     "resource": {
                         "resourceType": "Device",
                         "id": "device-example",
+                        "meta": {"profile": [recording]},
                         "version": [{
                             "type": {"coding": [{
                                 "system": "urn:iso:std:iso:11073:10101",
@@ -1043,6 +1058,36 @@ class GuideQATests(unittest.TestCase):
                 "UNKNOWN_CODESYSTEM",
             )
             self.assertEqual(write_case(bundle, bundle_resource, bundle_html), 1)
+
+            device = bundle_resource["entry"][0]["resource"]
+            path = "Device.version[0].type.coding[0].system (l1/c1)"
+            evidence = CHECK.iso_11073_evidence()
+            codings = device["version"][0]["type"]["coding"]
+            original = codings[0]
+
+            def admitted():
+                return CHECK.iso_11073_coding_is_ratified(device, path, evidence)
+
+            self.assertNotIn("version", original)
+            codings[0] = dict(original, version="2024-12-05")
+            self.assertTrue(admitted())
+            del codings[0]["display"]
+            self.assertTrue(admitted())
+            for change in ({"version": "20250520"}, {"version": None}, {"display": "wrong"},
+                           {"display": None}, {"_version": {}}, {"code": "531977"}):
+                codings[0] = dict(original, **change)
+                self.assertFalse(admitted(), change)
+            codings[:] = [original, original]
+            self.assertFalse(admitted())
+            codings.pop()
+            device["version"] *= 2
+            self.assertFalse(admitted())
+            device["version"].pop()
+            for profiles in ([], [recording, recording], [recording.replace("recording", "application")]):
+                device["meta"]["profile"] = profiles
+                self.assertFalse(admitted())
+            device["meta"]["profile"] = [recording]
+            self.assertTrue(admitted())
 
             structure = "StructureDefinition-example"
             structure_resource = {
