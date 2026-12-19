@@ -98,7 +98,7 @@ class DeviceVersionTests(unittest.TestCase):
         raw = (ROOT / "catalog/terminology/iso-11073-10101-concepts.json").read_bytes()
         # Replay both published expansions with --mdc-stdin before updating the pin.
         self.assertEqual(hashlib.sha256(raw).hexdigest(),
-                         "d203b05ad8fc2e28ea02240c106289005051e2caa585f740f3cae08aa6ffc3dc")
+                         "2ddb572d993061833442dbab75e61cc5ea9ef71555768429c71f6dd8265e493a")
         catalog = json.loads(raw)
         profiles = catalog["deviceVersion"]["profiles"]
         self.assertEqual(len(profiles), 3)

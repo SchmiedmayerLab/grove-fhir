@@ -8,7 +8,7 @@
     "method": "Each system, code, and label was cross-checked against the cited HL7 FHIR R4 or HL7 Personal Health Device R4 material. This closed excerpt supports deterministic offline validation; it is not a republication of the ISO/IEEE terminology."
   },
   "deviceVersion": {
-    "path": "Device.version.type.coding",
+    "r4Path": "Device.version.type.coding",
     "edition": "2024-12-05",
     "language": "en",
     "producerRequiresVersion": true,
