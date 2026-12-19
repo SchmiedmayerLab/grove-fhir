@@ -1,9 +1,9 @@
 {
   "status": "draft",
   "sequence": "Releases",
-  "description": "Grove FHIR implementation guides 0.9.0, with a new Clinical Records guide that carries provider-issued clinical records and the files attached to them, and the payload format codes moved to Mobile.",
+  "description": "Grove FHIR implementation guides 0.10.0, with a new Study guide for exchanging study tasks, exact source times for records from connected providers, HealthKit and SensorKit contracts for the 27.2 SDK, and HealthKit audiogram test details, clinical document dates and unreadable ECG symptoms carried as the source states them.",
   "previousPublication": {
-    "tag": "0.8.3",
-    "sha256": "34d00e8944a7ed268e6fc418ceb15ac3f52cf858087aafa4127f7f0197ec0161"
+    "tag": "0.9.0",
+    "sha256": "d57dd45680afc7d5e6c23a511dd09aa8a57093177270a48090414b61cdbf12ab"
   }
 }
