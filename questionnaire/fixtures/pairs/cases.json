@@ -168,6 +168,76 @@
       "expected": true
     },
     {
+      "id": "date-time-with-time-after-earlier-day",
+      "sourceAnswer": {"valueDateTime": "2026-12-03T00:30:00+01:00"},
+      "operator": ">",
+      "conditionAnswer": {"answerDateTime": "2026-12-02"},
+      "expected": true
+    },
+    {
+      "id": "date-time-with-time-before-later-day",
+      "sourceAnswer": {"valueDateTime": "2026-12-01T23:30:00-08:00"},
+      "operator": "<",
+      "conditionAnswer": {"answerDateTime": "2026-12-02"},
+      "expected": true
+    },
+    {
+      "id": "date-time-with-time-equal-to-its-day",
+      "sourceAnswer": {"valueDateTime": "2026-12-02T09:00:00Z"},
+      "operator": "=",
+      "conditionAnswer": {"answerDateTime": "2026-12-02"},
+      "expected": true
+    },
+    {
+      "id": "date-time-with-time-not-unequal-to-its-day",
+      "sourceAnswer": {"valueDateTime": "2026-12-02T09:00:00Z"},
+      "operator": "!=",
+      "conditionAnswer": {"answerDateTime": "2026-12-02"},
+      "expected": false
+    },
+    {
+      "id": "date-time-with-time-on-or-after-its-day",
+      "sourceAnswer": {"valueDateTime": "2026-12-02T09:00:00Z"},
+      "operator": ">=",
+      "conditionAnswer": {"answerDateTime": "2026-12-02"},
+      "expected": true
+    },
+    {
+      "id": "date-time-with-time-not-after-its-day",
+      "sourceAnswer": {"valueDateTime": "2026-12-02T09:00:00Z"},
+      "operator": ">",
+      "conditionAnswer": {"answerDateTime": "2026-12-02"},
+      "expected": false
+    },
+    {
+      "id": "date-time-with-time-not-equal-to-another-day",
+      "sourceAnswer": {"valueDateTime": "2026-12-03T09:00:00Z"},
+      "operator": "=",
+      "conditionAnswer": {"answerDateTime": "2026-12-02"},
+      "expected": false
+    },
+    {
+      "id": "date-time-with-time-within-a-stated-month-is-indeterminate",
+      "sourceAnswer": {"valueDateTime": "2026-12-03T09:00:00Z"},
+      "operator": ">",
+      "conditionAnswer": {"answerDateTime": "2026-12"},
+      "expected": null
+    },
+    {
+      "id": "date-time-with-time-after-a-stated-month",
+      "sourceAnswer": {"valueDateTime": "2026-12-03T09:00:00Z"},
+      "operator": ">",
+      "conditionAnswer": {"answerDateTime": "2026-11"},
+      "expected": true
+    },
+    {
+      "id": "date-time-without-time-before-a-later-day-with-time",
+      "sourceAnswer": {"valueDateTime": "2026-08-29"},
+      "operator": "<",
+      "conditionAnswer": {"answerDateTime": "2026-09-01T00:00:00Z"},
+      "expected": true
+    },
+    {
       "id": "time-fractional-precision-overlap",
       "sourceAnswer": {"valueTime": "12:00:00"},
       "operator": "<",
@@ -231,13 +301,13 @@
       "expected": null
     },
     {
-      "id": "not-equal-unanswered-is-false",
+      "id": "not-equal-unanswered-is-true",
       "sourceAnswers": [],
       "operator": "!=",
       "conditionAnswer": {
         "answerCoding": {"system": "https://example.org/codes", "code": "a"}
       },
-      "expected": false
+      "expected": true
     },
     {
       "id": "not-equal-only-equal-is-false",
@@ -251,7 +321,7 @@
       "expected": false
     },
     {
-      "id": "not-equal-mixed-repeated-answers-is-true",
+      "id": "not-equal-mixed-repeated-answers-is-false",
       "sourceAnswers": [
         {"valueCoding": {"system": "https://example.org/codes", "code": "a"}},
         {"valueCoding": {"system": "https://example.org/codes", "code": "b"}}
@@ -260,7 +330,21 @@
       "conditionAnswer": {
         "answerCoding": {"system": "https://example.org/codes", "code": "a"}
       },
-      "expected": true
+      "expected": false
+    },
+    {
+      "id": "not-equal-partial-date-is-indeterminate",
+      "sourceAnswer": {"valueDate": "2026-08"},
+      "operator": "!=",
+      "conditionAnswer": {"answerDate": "2026-08-15"},
+      "expected": null
+    },
+    {
+      "id": "not-equal-equal-and-indeterminate-answers-is-false",
+      "sourceAnswers": [{"valueDate": "2026-08"}, {"valueDate": "2026-08-15"}],
+      "operator": "!=",
+      "conditionAnswer": {"answerDate": "2026-08-15"},
+      "expected": false
     },
     {
       "id": "quantity-equality-compares-the-value",
@@ -325,6 +409,27 @@
       "itemType": "dateTime",
       "minimum": {"valueDateTime": "2026-01-01T00:00:00+14:00"},
       "maximum": {"valueDateTime": "2025-12-31T10:00:01Z"},
+      "expectedValid": true
+    },
+    {
+      "id": "date-time-without-time-before-maximum-with-time",
+      "itemType": "dateTime",
+      "minimum": {"valueDateTime": "2026-01-01"},
+      "maximum": {"valueDateTime": "2026-12-31T23:59:59Z"},
+      "expectedValid": true
+    },
+    {
+      "id": "date-time-without-time-after-maximum-with-time",
+      "itemType": "dateTime",
+      "minimum": {"valueDateTime": "2027-01-01"},
+      "maximum": {"valueDateTime": "2026-12-31T23:59:59Z"},
+      "expectedValid": false
+    },
+    {
+      "id": "date-time-without-time-on-the-day-of-maximum-with-time",
+      "itemType": "dateTime",
+      "minimum": {"valueDateTime": "2026-12-31"},
+      "maximum": {"valueDateTime": "2026-12-31T23:59:59Z"},
       "expectedValid": true
     },
     {

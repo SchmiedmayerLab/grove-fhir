@@ -18,7 +18,9 @@ import tarfile
 import tempfile
 import unittest
 from datetime import datetime
+from decimal import Decimal
 from pathlib import Path
+from typing import Callable
 from unittest import mock
 
 
@@ -79,6 +81,12 @@ def load_generated(filename: str) -> dict:
     if not path.is_file():
         raise unittest.SkipTest("Questionnaire SUSHI output is not present")
     return json.loads(path.read_text(encoding="utf-8"))
+
+
+def enabled_answers(answers: dict, item_type: str = "") -> Callable[[str], tuple[list, bool, frozenset]]:
+    """Return an enableWhen source that reads enabled questions of one type with the given answers."""
+    types = validator.ANSWER_TYPES.get(item_type, frozenset())
+    return lambda question: (answers.get(question, []), True, types)
 
 
 class QuestionnaireContractTests(unittest.TestCase):
@@ -1534,7 +1542,9 @@ class QuestionnaireContractTests(unittest.TestCase):
                 self.assertIs(
                     validator.evaluate_enable_when(
                         condition,
-                        validator.questionnaire_answer_values(response),
+                        enabled_answers(
+                            {"source": validator.answer_values(answers)}
+                        ),
                     ),
                     case["expected"],
                 )
@@ -1650,7 +1660,79 @@ class QuestionnaireContractTests(unittest.TestCase):
             )
         )
 
-    def test_enable_when_not_equal_matches_any_repeated_answer(self) -> None:
+    def test_integers_and_decimals_compare_by_value(self) -> None:
+        cases = [
+            ("=", {"answerDecimal": 80.0}, ("valueInteger", 80), "integer", True),
+            ("!=", {"answerDecimal": 80.0}, ("valueInteger", 80), "integer", False),
+            ("<", {"answerDecimal": 80.5}, ("valueInteger", 80), "integer", True),
+            (">=", {"answerDecimal": 80.5}, ("valueInteger", 80), "integer", False),
+            ("=", {"answerInteger": 80}, ("valueDecimal", 80.5), "decimal", False),
+            ("!=", {"answerInteger": 80}, ("valueDecimal", 80.5), "decimal", True),
+            (">", {"answerInteger": 80}, ("valueDecimal", 80.5), "decimal", True),
+            ("<=", {"answerInteger": 80}, ("valueDecimal", 80.0), "decimal", True),
+            # Every digit counts.
+            ("=", {"answerDecimal": Decimal("80.00000000000000000001")}, ("valueInteger", 80), "integer", False),
+            ("=", {"answerString": "80"}, ("valueInteger", 80), "integer", None),
+        ]
+        for operator, answer, value, item_type, expected in cases:
+            with self.subTest(operator=operator, answer=answer, value=value):
+                item = {"linkId": "note", "enableWhen": [{"question": "weight", "operator": operator, **answer}]}
+                source = enabled_answers({"weight": [validator.TypedAnswerValue(*value)]}, item_type)
+                self.assertIs(validator.evaluate_enable_when(item, source), expected)
+
+    def test_a_condition_without_a_time_reads_the_day_of_a_date_time_answer(self) -> None:
+        def issues(answer: str, operator: str = ">") -> set[tuple[str, str]]:
+            return self.pair_issues(
+                [
+                    {"linkId": "onset", "text": "When did it start?", "type": "dateTime"},
+                    {
+                        "linkId": "note",
+                        "text": "Note",
+                        "type": "string",
+                        "required": True,
+                        "enableWhen": [{"question": "onset", "operator": operator, "answerDateTime": "2026-12-02"}],
+                    },
+                ],
+                [
+                    {"linkId": "onset", "answer": [{"valueDateTime": answer}]},
+                    self.string_answer("note"),
+                ],
+            )
+
+        self.assertEqual(issues("2026-12-03T00:30:00+01:00"), set())
+        self.assertEqual({rule for rule, _ in issues("2026-12-01T23:30:00-08:00")}, {"pair-item-disabled"})
+        # Any time on the day equals it.
+        self.assertEqual({rule for rule, _ in issues("2026-12-02T09:00:00Z")}, {"pair-item-disabled"})
+        for operator in (">=", "="):
+            self.assertEqual(issues("2026-12-02T09:00:00Z", operator), set())
+
+    def test_an_open_choice_answer_of_the_other_type_is_not_equal_to_the_condition(self) -> None:
+        def typed(key: str, value: object) -> object:
+            return validator.TypedAnswerValue(key, value)
+
+        def code(value: str) -> dict:
+            return {"system": "https://example.org/symptoms", "code": value}
+
+        cough, fever, headache = typed("valueCoding", code("cough")), typed("valueCoding", code("fever")), typed("valueString", "headache")
+        cases = [
+            ("!=", {"answerCoding": code("fever")}, [cough, headache], "open-choice", True),
+            ("=", {"answerCoding": code("fever")}, [cough, headache], "open-choice", False),
+            ("!=", {"answerCoding": code("fever")}, [fever, headache], "open-choice", False),
+            ("=", {"answerCoding": code("fever")}, [headache, fever], "open-choice", True),
+            ("!=", {"answerString": "headache"}, [cough], "open-choice", True),
+            ("!=", {"answerString": "headache"}, [headache, cough], "open-choice", False),
+            # A condition of a type the question never takes cannot be evaluated.
+            ("!=", {"answerCoding": code("fever")}, [headache], "string", None),
+            ("!=", {"answerDate": "2026-08-19"}, [typed("valueDateTime", "2026-08-19T09:00:00Z")], "dateTime", None),
+        ]
+        for operator, answer, answers, item_type, expected in cases:
+            with self.subTest(operator=operator, answer=answer, answers=answers, type=item_type):
+                item = {"linkId": "note", "enableWhen": [{"question": "symptoms", "operator": operator, **answer}]}
+                self.assertIs(
+                    validator.evaluate_enable_when(item, enabled_answers({"symptoms": answers}, item_type)), expected
+                )
+
+    def test_enable_when_not_equal_requires_that_no_answer_is_equal(self) -> None:
         condition = {
             "enableWhen": [
                 {
@@ -1666,28 +1748,57 @@ class QuestionnaireContractTests(unittest.TestCase):
         expected = {"system": "https://example.org/codes", "code": "a"}
         other = {"system": "https://example.org/codes", "code": "b"}
 
-        self.assertFalse(validator.evaluate_enable_when(condition, {}))
+        self.assertTrue(validator.evaluate_enable_when(condition, enabled_answers({})))
         self.assertFalse(
             validator.evaluate_enable_when(
                 condition,
-                {"choice": [validator.TypedAnswerValue("valueCoding", expected)]},
+                enabled_answers({"choice": [validator.TypedAnswerValue("valueCoding", expected)]}),
+            )
+        )
+        self.assertFalse(
+            validator.evaluate_enable_when(
+                condition,
+                enabled_answers(
+                    {
+                        "choice": [
+                            validator.TypedAnswerValue("valueCoding", expected),
+                            validator.TypedAnswerValue("valueCoding", other),
+                        ]
+                    }
+                ),
             )
         )
         self.assertTrue(
             validator.evaluate_enable_when(
                 condition,
-                {
-                    "choice": [
-                        validator.TypedAnswerValue("valueCoding", expected),
-                        validator.TypedAnswerValue("valueCoding", other),
-                    ]
-                },
+                enabled_answers({"choice": [validator.TypedAnswerValue("valueCoding", other)]}),
             )
         )
         self.assertTrue(
             validator.evaluate_enable_when(
                 condition,
-                {"choice": [validator.TypedAnswerValue("valueCoding", other)]},
+                lambda question: ([validator.TypedAnswerValue("valueCoding", expected)], False, frozenset()),
+            )
+        )
+        self.assertTrue(
+            validator.evaluate_enable_when(
+                condition,
+                lambda question: ([validator.TypedAnswerValue("valueCoding", other)], None, frozenset()),
+            )
+        )
+        self.assertIsNone(
+            validator.evaluate_enable_when(
+                condition,
+                lambda question: ([validator.TypedAnswerValue("valueCoding", expected)], None, frozenset()),
+            )
+        )
+        date_condition = {
+            "enableWhen": [{"question": "date", "operator": "!=", "answerDate": "2026-08-15"}]
+        }
+        self.assertIsNone(
+            validator.evaluate_enable_when(
+                date_condition,
+                enabled_answers({"date": [validator.TypedAnswerValue("valueDate", "2026-08")]}),
             )
         )
 
@@ -1748,6 +1859,425 @@ class QuestionnaireContractTests(unittest.TestCase):
             {issue.rule for issue in validator.validate_pair(questionnaire, invalid, value_sets)},
             {"pair-item-disabled"},
         )
+
+    def pair_issues(
+        self, items: list[dict], response_items: list[dict]
+    ) -> set[tuple[str, str]]:
+        """Validate a completed response against the base pair with replaced items."""
+        questionnaire = load_json(PAIR_FIXTURES / "valid/questionnaire.json")
+        response = load_json(PAIR_FIXTURES / "valid/response.json")
+        value_sets = [load_json(PAIR_FIXTURES / "valid/value-set.json")]
+        questionnaire["item"] = items
+        response["item"] = response_items
+        return {
+            (issue.rule, issue.path)
+            for issue in validator.validate_pair(questionnaire, response, value_sets)
+        }
+
+    @staticmethod
+    def boolean_answer(link_id: str, value: bool) -> dict:
+        return {"linkId": link_id, "answer": [{"valueBoolean": value}]}
+
+    @staticmethod
+    def string_answer(link_id: str, value: str = "Text") -> dict:
+        return {"linkId": link_id, "answer": [{"valueString": value}]}
+
+    @staticmethod
+    def condition(question: str, value: bool = True) -> list[dict]:
+        return [{"question": question, "operator": "=", "answerBoolean": value}]
+
+    def test_enable_when_reads_a_later_question_from_the_previous_repetition(self) -> None:
+        items = [{
+            "linkId": "visit",
+            "text": "Visit",
+            "type": "group",
+            "repeats": True,
+            "item": [
+                {
+                    "linkId": "note",
+                    "text": "Note",
+                    "type": "string",
+                    "required": True,
+                    "enableWhen": self.condition("attended"),
+                },
+                {"linkId": "attended", "text": "Attended?", "type": "boolean"},
+            ],
+        }]
+        # The first visit reads its own answer on the following axis; each later
+        # visit reads the answer of the visit before it on the preceding axis.
+        response = [
+            {"linkId": "visit", "item": [self.string_answer("note"), self.boolean_answer("attended", True)]},
+            {"linkId": "visit", "item": [self.string_answer("note"), self.boolean_answer("attended", False)]},
+            {"linkId": "visit", "item": [self.boolean_answer("attended", True)]},
+        ]
+        self.assertEqual(self.pair_issues(items, response), set())
+
+        invalid = copy.deepcopy(response)
+        invalid[2]["item"].insert(0, self.string_answer("note"))
+        self.assertEqual(
+            self.pair_issues(items, invalid),
+            {("pair-item-disabled", "QuestionnaireResponse.item[2].item[0]")},
+        )
+
+    def test_enable_when_after_a_repeating_group_reads_its_last_repetition(self) -> None:
+        items = [
+            {
+                "linkId": "episode",
+                "text": "Episode",
+                "type": "group",
+                "repeats": True,
+                "item": [{"linkId": "symptom", "text": "Symptom?", "type": "boolean"}],
+            },
+            {
+                "linkId": "summary",
+                "text": "Summary",
+                "type": "string",
+                "required": True,
+                "enableWhen": self.condition("symptom"),
+            },
+        ]
+
+        def episodes(*values: bool) -> list[dict]:
+            return [
+                {"linkId": "episode", "item": [self.boolean_answer("symptom", value)]}
+                for value in values
+            ]
+
+        self.assertEqual(
+            self.pair_issues(items, episodes(True, False) + [self.string_answer("summary")]),
+            {("pair-item-disabled", "QuestionnaireResponse.item[2]")},
+        )
+        self.assertEqual(self.pair_issues(items, episodes(True, False)), set())
+        self.assertEqual(
+            self.pair_issues(items, episodes(False, True)),
+            {("pair-required-item", "QuestionnaireResponse.item")},
+        )
+
+    def test_enable_when_reads_a_question_in_a_subgroup_of_the_same_repetition(self) -> None:
+        items = [{
+            "linkId": "visit",
+            "text": "Visit",
+            "type": "group",
+            "repeats": True,
+            "item": [
+                {
+                    "linkId": "attendance",
+                    "text": "Attendance",
+                    "type": "group",
+                    "item": [{"linkId": "attended", "text": "Attended?", "type": "boolean"}],
+                },
+                {
+                    "linkId": "details",
+                    "text": "Details",
+                    "type": "group",
+                    "item": [{
+                        "linkId": "note",
+                        "text": "Note",
+                        "type": "string",
+                        "enableWhen": self.condition("attended"),
+                    }],
+                },
+            ],
+        }]
+
+        def visit(attended: bool, note: bool) -> dict:
+            group = [{"linkId": "attendance", "item": [self.boolean_answer("attended", attended)]}]
+            if note:
+                group.append({"linkId": "details", "item": [self.string_answer("note")]})
+            return {"linkId": "visit", "item": group}
+
+        self.assertEqual(self.pair_issues(items, [visit(True, True), visit(False, False)]), set())
+        self.assertEqual(
+            self.pair_issues(items, [visit(True, True), visit(False, True)]),
+            {("pair-item-disabled", "QuestionnaireResponse.item[1].item[1].item[0]")},
+        )
+
+    def test_enable_when_reads_an_omitted_question_in_its_own_repetition(self) -> None:
+        # A question the response omits in a repetition is still an occurrence
+        # there, without answers, so the condition does not read another repetition.
+        items = [{
+            "linkId": "round",
+            "text": "Round",
+            "type": "group",
+            "repeats": True,
+            "item": [
+                {"linkId": "played", "text": "Played?", "type": "boolean"},
+                {
+                    "linkId": "score",
+                    "text": "Score",
+                    "type": "string",
+                    "enableWhen": self.condition("played"),
+                },
+            ],
+        }]
+        response = [
+            {"linkId": "round", "item": [self.boolean_answer("played", True), self.string_answer("score")]},
+            {"linkId": "round", "item": [self.string_answer("score")]},
+        ]
+        self.assertEqual(
+            self.pair_issues(items, response),
+            {("pair-item-disabled", "QuestionnaireResponse.item[1].item[0]")},
+        )
+
+    def test_enable_when_in_nested_repeating_groups_reads_the_nearest_occurrence(self) -> None:
+        items = [{
+            "linkId": "outer",
+            "text": "Outer",
+            "type": "group",
+            "repeats": True,
+            "item": [
+                {"linkId": "flag", "text": "Flag?", "type": "boolean"},
+                {
+                    "linkId": "inner",
+                    "text": "Inner",
+                    "type": "group",
+                    "repeats": True,
+                    "item": [
+                        {
+                            "linkId": "flag-note",
+                            "text": "Flag note",
+                            "type": "string",
+                            "enableWhen": self.condition("flag"),
+                        },
+                        {
+                            "linkId": "late-note",
+                            "text": "Late note",
+                            "type": "string",
+                            "enableWhen": self.condition("late"),
+                        },
+                    ],
+                },
+                {"linkId": "late", "text": "Late?", "type": "boolean"},
+            ],
+        }]
+
+        def inner(*link_ids: str) -> dict:
+            return {"linkId": "inner", "item": [self.string_answer(link_id) for link_id in link_ids]}
+
+        response = [
+            {
+                "linkId": "outer",
+                "item": [
+                    self.boolean_answer("flag", True),
+                    inner("flag-note", "late-note"),
+                    inner("flag-note", "late-note"),
+                    self.boolean_answer("late", True),
+                ],
+            },
+            {
+                # `flag` precedes the inner groups in this repetition; `late`
+                # follows them and is read from the first repetition.
+                "linkId": "outer",
+                "item": [
+                    self.boolean_answer("flag", False),
+                    inner("late-note"),
+                    self.boolean_answer("late", False),
+                ],
+            },
+        ]
+        self.assertEqual(self.pair_issues(items, response), set())
+
+        invalid = copy.deepcopy(response)
+        invalid[1]["item"][1] = inner("flag-note", "late-note")
+        self.assertEqual(
+            self.pair_issues(items, invalid),
+            {("pair-item-disabled", "QuestionnaireResponse.item[1].item[1].item[0]")},
+        )
+
+    def test_enable_when_does_not_skip_a_disabled_nearest_occurrence(self) -> None:
+        items = [
+            {
+                "linkId": "round",
+                "text": "Round",
+                "type": "group",
+                "repeats": True,
+                "item": [
+                    {"linkId": "played", "text": "Played?", "type": "boolean"},
+                    {
+                        "linkId": "score",
+                        "text": "Score",
+                        "type": "string",
+                        "enableWhen": self.condition("played"),
+                    },
+                ],
+            },
+            {
+                "linkId": "summary",
+                "text": "Summary",
+                "type": "string",
+                "enableWhen": [{"question": "score", "operator": "exists", "answerBoolean": True}],
+            },
+        ]
+        # The last score is disabled, so the summary does not read the first round's score.
+        response = [
+            {"linkId": "round", "item": [self.boolean_answer("played", True), self.string_answer("score")]},
+            {"linkId": "round", "item": [self.boolean_answer("played", False)]},
+            self.string_answer("summary"),
+        ]
+        self.assertEqual(
+            self.pair_issues(items, response),
+            {("pair-item-disabled", "QuestionnaireResponse.item[2]")},
+        )
+
+    def test_enable_when_follows_a_long_chain_of_later_questions(self) -> None:
+        count = 2_000
+        items = [
+            {"linkId": f"q{index}", "text": f"Question {index}", "type": "boolean", "enableWhen": self.condition(f"q{index + 1}")}
+            for index in range(count - 1)
+        ]
+        items.append({"linkId": f"q{count - 1}", "text": "Last question", "type": "boolean"})
+        answered = [self.boolean_answer(f"q{index}", True) for index in range(count)]
+        self.assertEqual(self.pair_issues(items, answered), set())
+        answered[-1] = self.boolean_answer(f"q{count - 1}", False)
+        # Every question before the last is disabled in turn, so the one before a disabled question is disabled too.
+        self.assertEqual(
+            self.pair_issues(items, answered),
+            {("pair-item-disabled", f"QuestionnaireResponse.item[{index}]") for index in range(count - 1)},
+        )
+
+    def test_enable_when_beneath_an_answer_reads_every_answer_of_the_question(self) -> None:
+        items = [{
+            "linkId": "site",
+            "text": "Site",
+            "type": "string",
+            "repeats": True,
+            "item": [{
+                "linkId": "knee-detail",
+                "text": "Knee detail",
+                "type": "string",
+                "enableWhen": [{"question": "site", "operator": "=", "answerString": "Knee"}],
+            }],
+        }]
+        response = [{
+            "linkId": "site",
+            "answer": [
+                {"valueString": "Knee", "item": [self.string_answer("knee-detail")]},
+                {"valueString": "Ankle", "item": [self.string_answer("knee-detail")]},
+            ],
+        }]
+        self.assertEqual(self.pair_issues(items, response), set())
+
+    def test_enable_when_ignores_the_answers_of_a_disabled_question(self) -> None:
+        items = [
+            {"linkId": "gate", "text": "Gate?", "type": "boolean"},
+            {
+                "linkId": "detail",
+                "text": "Detail?",
+                "type": "boolean",
+                "enableWhen": self.condition("gate"),
+            },
+            {
+                "linkId": "follow-up",
+                "text": "Follow-up",
+                "type": "string",
+                "enableWhen": self.condition("detail"),
+            },
+        ]
+        response = [
+            self.boolean_answer("gate", False),
+            self.boolean_answer("detail", True),
+            self.string_answer("follow-up"),
+        ]
+        self.assertEqual(
+            self.pair_issues(items, response),
+            {
+                ("pair-item-disabled", "QuestionnaireResponse.item[1]"),
+                ("pair-item-disabled", "QuestionnaireResponse.item[2]"),
+            },
+        )
+
+    def test_enable_when_on_a_dependency_cycle_cannot_be_evaluated(self) -> None:
+        items = [
+            {
+                "linkId": "first",
+                "text": "First?",
+                "type": "boolean",
+                "enableWhen": [{"question": "second", "operator": "exists", "answerBoolean": True}],
+            },
+            {
+                "linkId": "second",
+                "text": "Second?",
+                "type": "boolean",
+                "enableWhen": [{"question": "first", "operator": "exists", "answerBoolean": True}],
+            },
+        ]
+        self.assertEqual(
+            self.pair_issues(items, []),
+            {
+                ("pair-enable-evaluation", "QuestionnaireResponse.item"),
+            },
+        )
+
+    def test_a_condition_without_an_outcome_closes_no_cycle(self) -> None:
+        def items(answer: dict) -> list[dict]:
+            return [
+                {
+                    "linkId": "first",
+                    "text": "First?",
+                    "type": "boolean",
+                    "enableWhen": [{"question": "second", "operator": "=", **answer}],
+                },
+                {
+                    "linkId": "second",
+                    "text": "Second?",
+                    "type": "boolean",
+                    "enableWhen": [{"question": "first", "operator": "exists", "answerBoolean": False}],
+                },
+            ]
+
+        def cyclic(answer: dict) -> set[str]:
+            return validator.cyclic_link_ids(items(answer))
+
+        self.assertEqual(cyclic({"answerBoolean": True}), {"first", "second"})
+        # A boolean question never has a code as its answer.
+        code = {"answerCoding": {"system": "https://example.org/codes", "code": "a"}}
+        self.assertEqual(cyclic(code), set())
+        self.assertEqual(cyclic({"answerBoolean": True, **code}), set())
+        # The second question is decided: the first has no answer, whether or not it is enabled.
+        response = [self.boolean_answer("second", True)]
+        self.assertEqual(self.pair_issues(items(code), response), {("pair-enable-evaluation", "QuestionnaireResponse.item")})
+        questionnaire = {"item": items(code)}
+        occurrences = validator.ResponseOccurrences(questionnaire, {"item": response})
+        self.assertIsNone(occurrences.condition_state('QuestionnaireResponse.item."first"'))
+        self.assertIs(occurrences.condition_state("QuestionnaireResponse.item[0]"), True)
+
+    def test_a_condition_of_a_type_the_question_never_takes_has_no_outcome(self) -> None:
+        code = {"answerCoding": {"system": "https://example.org/codes", "code": "a"}}
+        cases = [
+            ("=", code, "date", None),
+            ("!=", code, "date", None),
+            (">", {"answerString": "a"}, "string", None),
+            ("=", {"answerCoding": {"display": "No code"}}, "choice", None),
+            ("=", {"answerDate": "2026-02-29"}, "date", None),
+            ("=", code, "choice", False),
+            ("!=", {"answerString": "Other"}, "open-choice", True),
+            (">", {"answerDecimal": 1.5}, "integer", False),
+            ("exists", {"answerBoolean": False}, "date", True),
+        ]
+        for operator, answer, item_type, expected in cases:
+            with self.subTest(operator=operator, answer=answer, type=item_type):
+                item = {"linkId": "note", "enableWhen": [{"question": "source", "operator": operator, **answer}]}
+                self.assertIs(validator.evaluate_enable_when(item, enabled_answers({}, item_type)), expected)
+
+    def test_omitted_items_are_told_apart_when_a_link_id_looks_like_a_path(self) -> None:
+        def items(nested_first: bool) -> list[dict]:
+            never = [{"question": "gate", "operator": "=", "answerBoolean": True}]
+            group = {
+                "linkId": "a",
+                "text": "Group",
+                "type": "group",
+                "item": [{"linkId": "b", "text": "Nested", "type": "string", "required": True}],
+            }
+            lookalike = {"linkId": "a.item.b", "text": "Lookalike", "type": "string", "required": True, "enableWhen": never}
+            gate = {"linkId": "gate", "text": "Gate?", "type": "boolean"}
+            return [gate, group, lookalike] if nested_first else [gate, lookalike, group]
+
+        for nested_first in (True, False):
+            with self.subTest(nested_first=nested_first):
+                self.assertEqual(
+                    self.pair_issues(items(nested_first), [self.boolean_answer("gate", False)]),
+                    {("pair-required-item", "QuestionnaireResponse.item.a.item")},
+                )
 
     def test_occurrence_minima_apply_only_to_enabled_completed_items(self) -> None:
         questionnaire = load_json(PAIR_FIXTURES / "valid/questionnaire.json")
