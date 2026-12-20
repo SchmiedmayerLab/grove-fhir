@@ -5,9 +5,11 @@
 # SPDX-License-Identifier: MIT
 
 from pathlib import Path
+from contextlib import closing
 import io
 import json
 import shutil
+import sqlite3
 import tarfile
 import tempfile
 import unittest
@@ -17,7 +19,7 @@ from Scripts import guide_package_inputs as inputs
 
 
 def write_archive(path, name, version, *, code=None, narrative=None, release_label=None,
-                  clinical_value=72, minimum=0, other_parameter="true"):
+                  clinical_value=72, minimum=0, other_parameter="true", top_level=False):
     metadata = {"name": name, "version": version, "fhirVersions": ["4.0.1"], "dependencies": {}}
     resource = {"resourceType": "CodeSystem", "id": "test", "url": "https://example.org/codes",
                 "status": "active", "content": "complete", "concept": [{"code": code or "one"}]}
@@ -59,6 +61,8 @@ def write_archive(path, name, version, *, code=None, narrative=None, release_lab
             "resourceType": "Observation", "id": "test", "status": "final",
             "valueQuantity": {"value": clinical_value, "unit": "bpm"},
         }
+    if top_level:
+        members["other/auxiliary.json"] = {"resourceType": "Patient", "id": "auxiliary"}
     with tarfile.open(path, "w:gz") as archive:
         for member, value in members.items():
             data = json.dumps(value).encode()
@@ -106,6 +110,7 @@ class GuidePackageInputTests(unittest.TestCase):
         self.public, _ = inputs.allowed_cache(self.manifest, set(self.bootstrap), "mobile")
         self.seed = {**inputs.source_binding(self.root, self.revision),
                      "content": inputs.cache_content(inputs.seed_cache(self.root)),
+                     "archiveContent": inputs.cache_content(inputs.seed_cache(self.root), raw=True),
                      "archiveSHA256": inputs.archive_pins(self.manifest, self.bootstrap, self.tools)}
         inputs.write_record(inputs.seed_path(self.root), self.seed)
         self.cache = self.root / "clone"
@@ -145,20 +150,65 @@ class GuidePackageInputTests(unittest.TestCase):
         self.assertEqual(cwd, self.root)
         self.assertEqual(stdout, inputs.subprocess.DEVNULL)
         cache, archive = Path(command[3]), Path(command[4])
-        self.assertEqual(archive.parent, self.tools)
+        self.assertTrue(archive.is_relative_to(self.root))
         self.assertNotEqual(cache, inputs.seed_cache(self.root))
         with tarfile.open(archive) as stream:
             metadata = json.load(stream.extractfile("package/package.json"))
             identity = f"{metadata['name']}#{metadata['version']}"
             for member in stream:
-                path = cache / identity / member.name
+                # Model DiskBasedPackageCache.cleanCachedPackage's top-level relocation.
+                relative = member.name if member.name.startswith("package/") else "package/" + member.name
+                path = cache / identity / relative
                 path.parent.mkdir(parents=True, exist_ok=True)
                 path.write_bytes(stream.extractfile(member).read())
+
+    def unchanged_indexes(self, root, manifest, cache, identities, tools=None, *, expected_raw=None):
+        raw = {name: inputs.package_content(cache / name, raw=True) for name in identities}
+        if expected_raw is not None and raw != expected_raw:
+            raise ValueError("installed package content differs from independent archive installation")
+        return raw, {name: inputs.package_content(cache / name) for name in identities}
+
+    def indexing_fixture_tools(self, command, *, cwd, check, stdout=None):
+        if command[0] == "node":
+            return self.install_fixture_archive(command, cwd=cwd, check=check, stdout=stdout)
+        # The real normalizer is exercised with a deterministic test double for Java.
+        self.assertEqual(cwd, self.root)
+        self.assertTrue(check)
+        start = command.index(str(self.root / "Scripts/NormalizePackageIndexes.java")) + 1
+        for filename in command[start:]:
+            directory = Path(filename) / "package/other"
+            if directory.is_dir():
+                index = {"files": ["auxiliary.json"], "sha256": inputs.digest(directory / "auxiliary.json")}
+                (directory / ".index.json").write_text(json.dumps(index))
+
+    def install_fixture(self, cache, archive):
+        self.install_fixture_archive(["node", str(self.root / "Scripts/cache-fhir-package.cjs"), "--cache-root",
+                                      str(cache), str(archive)], cwd=self.root, check=True, stdout=inputs.subprocess.DEVNULL)
+
+    def add_local_dependency(self):
+        identity = "example.parent#0.10.0"
+        self.manifest["guides"].append({"source": "parent", "packageId": "example.parent", "directDependencies": sorted(self.declared)})
+        self.manifest["guides"][0]["directDependencies"].append(identity)
+        for directory in (self.tools, self.root / ".build/fhir-tools"):
+            directory.mkdir(parents=True, exist_ok=True)
+            (directory / "publisher.jar").write_bytes(b"synthetic Publisher library")
+        self.manifest["toolchain"]["igPublisher"] = {"sha256": inputs.digest(self.tools / "publisher.jar")}
+        (self.root / "catalog/release-manifest.json").write_text(json.dumps(self.manifest))
+        self.seed.update(inputs.source_binding(self.root, self.revision))
+        inputs.seed_path(self.root).write_text(json.dumps(self.seed))
+        package = self.root / "parent/output/package.tgz"
+        sha = write_archive(package, "example.parent", "0.10.0", top_level=True)
+        staged = self.root / ".build/guide-packages/mobile/example.parent-0.10.0.tgz"
+        staged.parent.mkdir(parents=True)
+        shutil.copy2(package, staged)
+        self.install_fixture(self.cache, package)
+        return identity, package, sha
 
     def verify(self):
         # Unit fixtures use a deterministic synthetic installer. Production
         # invokes the existing Node installer with the verified archive paths.
-        with mock.patch.object(inputs.subprocess, "run", side_effect=self.install_fixture_archive) as install:
+        with (mock.patch.object(inputs.subprocess, "run", side_effect=self.install_fixture_archive) as install,
+              mock.patch.object(inputs, "normalize_packages", side_effect=self.unchanged_indexes)):
             result = inputs.verify_build_inputs(self.root, self.manifest, self.bootstrap, self.revision, self.tools)
             self.assertEqual(install.call_count, len(self.seed["archiveSHA256"]))
             self.assertEqual({Path(call.args[0][4]).name for call in install.call_args_list},
@@ -259,6 +309,50 @@ class GuidePackageInputTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             self.receipt()
 
+    def test_index_database_is_bound_by_schema_and_rows(self):
+        directory = self.cache / self.core / "package"
+        path = directory / ".index.db"
+        with closing(sqlite3.connect(path)) as db:
+            db.execute("CREATE TABLE ResourceList (FileName TEXT PRIMARY KEY, ResourceType TEXT NOT NULL)")
+            db.execute("INSERT INTO ResourceList VALUES ('CodeSystem-test.json', 'CodeSystem')")
+            db.commit()
+        original = inputs.package_content(directory.parent)
+        with closing(sqlite3.connect(path)) as db:
+            db.execute("PRAGMA page_size=8192")
+            db.execute("VACUUM")
+        self.assertEqual(inputs.package_content(directory.parent), original)
+        with closing(sqlite3.connect(path)) as db:
+            db.execute("UPDATE ResourceList SET ResourceType='Patient'")
+            db.commit()
+        self.assertNotEqual(inputs.package_content(directory.parent), original)
+        with closing(sqlite3.connect(path)) as db:
+            db.execute("CREATE TABLE unexpected (value TEXT)")
+            db.commit()
+        with self.assertRaisesRegex(ValueError, "schema"):
+            inputs.package_content(directory.parent)
+
+    def test_indexing_cannot_modify_payload_or_add_unknown_paths(self):
+        before = {"package/resource.json": "one", "package/.index.json": "old"}
+        allowed = {"package"}
+        legitimate = {**before, "package/.index.json": "new", "package/.index.db": "generated"}
+        inputs.verify_index_changes(before, legitimate, allowed)
+        for after in (
+            {"package/.index.json": "new"},
+            {**legitimate, "package/resource.json": "changed"},
+            {**legitimate, "package/unknown.json": "new"},
+            {**legitimate, "package/unknown/.index.db": "new"},
+        ):
+            with self.subTest(after=after), self.assertRaises(ValueError):
+                inputs.verify_index_changes(before, after, allowed)
+
+    def test_raw_seed_index_mutation_cannot_be_normalized_away(self):
+        recorded = {**self.seed, "archiveContent": {**self.seed["archiveContent"], self.core: "0" * 64}}
+        inputs.seed_path(self.root).write_text(json.dumps(recorded))
+        with (mock.patch.object(inputs.subprocess, "run", side_effect=self.install_fixture_archive),
+              mock.patch.object(inputs, "normalize_packages", side_effect=self.unchanged_indexes)):
+            with self.assertRaisesRegex(ValueError, "seed content or source changed"):
+                inputs.verify_seed(self.root, self.manifest, self.bootstrap, self.revision, self.tools)
+
     def test_receipt_source_archive_log_and_seed_bound(self):
         record = self.log.with_suffix(".inputs.json")
         with self.assertRaises(ValueError):
@@ -283,33 +377,179 @@ class GuidePackageInputTests(unittest.TestCase):
         # The previous circular check accepted a seed and matching self-recorded digest.
         forged = {**self.seed, "content": inputs.cache_content(seed)}
         inputs.seed_path(self.root).write_text(json.dumps(forged))
-        with mock.patch.object(inputs.subprocess, "run", side_effect=self.install_fixture_archive):
+        with (mock.patch.object(inputs.subprocess, "run", side_effect=self.install_fixture_archive),
+              mock.patch.object(inputs, "normalize_packages", side_effect=self.unchanged_indexes)):
             with self.assertRaisesRegex(ValueError, "differs from the pinned archive installation"):
                 inputs.verify_seed(self.root, self.manifest, self.bootstrap, self.revision, self.tools)
 
     def test_local_cache_payload_compared_to_actual_archive(self):
-        identity = "example.parent#0.10.0"
-        self.manifest["guides"] += [{"source": "parent", "packageId": "example.parent", "directDependencies": []}]
-        self.manifest["guides"][0]["directDependencies"] = [identity]
-        package = self.root / "parent/output/package.tgz"
-        sha = write_archive(package, "example.parent", "0.10.0")
+        identity, package, sha = self.add_local_dependency()
         staged = self.root / ".build/guide-packages/mobile/example.parent-0.10.0.tgz"
-        staged.parent.mkdir(parents=True)
-        shutil.copy2(package, staged)
         self.assertEqual(inputs.local_archives(self.root, self.manifest, "mobile"), {identity: sha})
         staged.write_bytes(b"changed")
         with self.assertRaisesRegex(ValueError, "staged local dependency archive differs"):
             inputs.local_archives(self.root, self.manifest, "mobile")
         shutil.copy2(package, staged)
-        with tarfile.open(package) as stream:
-            for member in stream:
-                path = self.cache / identity / member.name
-                path.parent.mkdir(parents=True, exist_ok=True)
-                path.write_bytes(stream.extractfile(member).read())
-        inputs.verify_local_payload(self.root, self.manifest, self.cache, {identity: sha})
-        path.write_bytes(b"tamper")
-        with self.assertRaisesRegex(ValueError, "local package cache content"):
-            inputs.verify_local_payload(self.root, self.manifest, self.cache, {identity: sha})
+        archives = inputs.local_archive_inputs(self.root, self.manifest, {identity: sha})
+        installed = self.cache / identity
+        relocated = installed / "package/other/auxiliary.json"
+        self.assertTrue(relocated.is_file())
+        raw_before = inputs.package_content(installed, raw=True)
+        with mock.patch.object(inputs.subprocess, "run", side_effect=self.indexing_fixture_tools):
+            raw, normalized = inputs.verify_installed_packages(self.root, self.manifest, self.cache, archives)
+            self.assertEqual(raw, {identity: raw_before})
+            self.assertEqual(normalized, {identity: inputs.package_content(installed)})
+            self.assertNotEqual(raw, normalized)
+            self.assertTrue((relocated.parent / ".index.json").is_file())
+            for bad in ("foreign.json", ".index.json", "package/other/auxiliary.json", "package/.index.json"):
+                with self.subTest(bad=bad):
+                    shutil.rmtree(installed)
+                    self.install_fixture(self.cache, package)
+                    (installed / bad).write_bytes(b"tamper")
+                    with self.assertRaisesRegex(ValueError, "installed package content differs"):
+                        inputs.verify_installed_packages(self.root, self.manifest, self.cache, archives)
+
+    def test_index_result_must_match_independent_local_archive(self):
+        identity, package, sha = self.add_local_dependency()
+        archives = {identity: (package, sha)}
+
+        def altered_live_index(command, **kwargs):
+            self.indexing_fixture_tools(command, **kwargs)
+            if str((self.cache / identity).resolve()) in command:
+                (self.cache / identity / "package/other/.index.json").write_text("{}")
+
+        with mock.patch.object(inputs.subprocess, "run", side_effect=altered_live_index):
+            with self.assertRaisesRegex(ValueError, "normalized package content differs"):
+                inputs.verify_installed_packages(self.root, self.manifest, self.cache, archives)
+
+    def test_reference_install_checks_each_archive_identity_and_member_safety(self):
+        _, package, sha = self.add_local_dependency()
+        unsafe = self.root / "unsafe.tgz"
+        with tarfile.open(unsafe, "w:gz") as stream:
+            member = tarfile.TarInfo("../outside.json")
+            stream.addfile(member, io.BytesIO(b""))
+        with mock.patch.object(inputs.subprocess, "run", side_effect=self.indexing_fixture_tools) as tools:
+            with self.assertRaisesRegex(ValueError, "reference installation differs from verified archive roster"):
+                inputs.archive_reference(self.root, self.manifest, {"example.wrong#0.10.0": (package, sha)})
+            tools.reset_mock()
+            with self.assertRaisesRegex(ValueError, "unsafe package archive member"):
+                inputs.archive_reference(self.root, self.manifest, {"example.unsafe#0.10.0": (unsafe, inputs.digest(unsafe))})
+            tools.assert_not_called()
+
+    def test_reference_rejects_archive_destination_collisions_before_install(self):
+        archive = self.root / "collision.tgz"
+        identity = "example.collision#0.10.0"
+        metadata = {"name": "example.collision", "version": "0.10.0"}
+        cases = {
+            "relocated file": [("package/Patient-test.json", False), ("Patient-test.json", False)],
+            "file onto directory": [("package/other/resource.json", False), ("other", False)],
+            "directory onto file": [("other/resource.json", False), ("package/other", False)],
+            "overlapping directories": [("other/a.json", False), ("package/other/b.json", False)],
+            "declared directory": [("other", True), ("package/other", True)],
+            "original parent file": [("package/other", False), ("package/other/resource.json", False)],
+            "original duplicate type": [("package/other", True), ("package/other", False)],
+            "APFS relocated case alias": [("package/Patient-test.json", False), ("patient-test.json", False)],
+            "APFS original case alias": [("package/Patient-test.json", False), ("package/patient-test.json", False)],
+            "APFS Unicode relocation alias": [("package/Café.json", False), ("Cafe\u0301.json", False)],
+            "Unicode original alias": [("package/Café.json", False), ("package/Cafe\u0301.json", False)],
+            "implicit parent case alias": [("package/Other/a.json", False), ("package/other/b.json", False)],
+            "implicit parent Unicode alias": [("package/Café/a.json", False), ("package/Cafe\u0301/b.json", False)],
+            "case-folded parent file": [("package/Other", False), ("package/other/a.json", False)],
+            "case-folded relocated directory": [("Other/a.json", False), ("package/other/b.json", False)],
+            "Unicode relocated directory": [("Café/a.json", False), ("package/Cafe\u0301/b.json", False)],
+            "package root alias": [("Package/Patient-test.json", False)],
+        }
+
+        def write(members, *, template=False):
+            with tarfile.open(archive, "w:gz") as stream:
+                data = json.dumps({**metadata, **({"type": "fhir.template"} if template else {})}).encode()
+                member = tarfile.TarInfo("package/package.json")
+                member.size = len(data)
+                stream.addfile(member, io.BytesIO(data))
+                for name, directory in members:
+                    member = tarfile.TarInfo(name)
+                    if directory:
+                        member.type = tarfile.DIRTYPE
+                        stream.addfile(member)
+                    else:
+                        data = b"{}"
+                        member.size = len(data)
+                        stream.addfile(member, io.BytesIO(data))
+
+        for name, members in cases.items():
+            for entries in (members, list(reversed(members))):
+                with self.subTest(case=name, entries=entries):
+                    write(entries)
+                    with mock.patch.object(inputs.subprocess, "run") as install:
+                        with self.assertRaisesRegex(ValueError, "collision|duplicate package archive member"):
+                            inputs.archive_reference(self.root, self.manifest, {identity: (archive, inputs.digest(archive))})
+                        install.assert_not_called()
+        # An explicit parent directory and its own file describe a single original tree.
+        write([("other", True), ("other/resource.json", False), ("package/Patient-test.json", False)])
+        inputs.verify_archive_members(archive)
+        # The Publisher template installer retains the separate root and package paths.
+        write(cases["relocated file"], template=True)
+        inputs.verify_archive_members(archive)
+        write(cases["APFS relocated case alias"], template=True)
+        inputs.verify_archive_members(archive)
+        write(cases["APFS Unicode relocation alias"], template=True)
+        inputs.verify_archive_members(archive)
+        for name in ("APFS original case alias", "Unicode original alias", "implicit parent case alias", "case-folded parent file"):
+            with self.subTest(template_case=name):
+                write(cases[name], template=True)
+                with self.assertRaisesRegex(ValueError, "collision"):
+                    inputs.verify_archive_members(archive)
+
+    def test_collector_reinstalls_local_dependency_once_and_refuses_invented_receipts(self):
+        identity, package, sha = self.add_local_dependency()
+        self.manifest["guides"].append({"source": "adapter", "packageId": "example.adapter", "directDependencies": [*sorted(self.declared), identity]})
+        (self.root / "catalog/release-manifest.json").write_text(json.dumps(self.manifest))
+        self.seed.update(inputs.source_binding(self.root, self.revision))
+        inputs.seed_path(self.root).write_text(json.dumps(self.seed))
+        adapter_staged = self.root / ".build/guide-packages/adapter/example.parent-0.10.0.tgz"
+        adapter_staged.parent.mkdir(parents=True)
+        shutil.copy2(package, adapter_staged)
+        write_archive(self.root / "adapter/output/package.tgz", "example.adapter", "0.10.0")
+        with mock.patch.object(inputs.subprocess, "run", side_effect=self.indexing_fixture_tools) as tools:
+            for guide in ("parent", "mobile", "adapter"):
+                cache = self.root / (guide + "-cache")
+                shutil.copytree(inputs.seed_cache(self.root), cache)
+                log = self.good
+                if guide != "parent":
+                    self.install_fixture(cache, package)
+                    log = log.replace("Sushi: | Done.", f"Sushi: info Loaded {identity} with 1 resources\nSushi: | Done.")
+                    log = log.replace("Initialization complete", f"Load Package {identity}\nInitialization complete")
+                path = self.root / guide / "output"
+                (path / "qa.json").write_text("{}")
+                (path / "qa.html").write_text("<html>QA</html>")
+                log_path = self.root / ".build/parallel-homes" / f"{guide}.log"
+                log_path.write_text(log + f"Artifact allowlist matches exact generated SUSHI output for: {guide}\n"
+                                    f"{guide}: raw-errors=0 unsuppressed-errors=0\n")
+                before = inputs.prepare_guide(self.root, self.manifest, self.revision, guide, cache)
+                inputs.before_path(self.root, guide).write_text(json.dumps(before))
+                recorded = inputs.receipt(self.root, self.manifest, set(self.bootstrap), self.revision,
+                                          guide, before, inputs.cache_content(cache))
+                log_path.with_suffix(".inputs.json").write_text(json.dumps(recorded))
+            tools.reset_mock()
+            result = inputs.verify_build_inputs(self.root, self.manifest, self.bootstrap, self.revision, self.tools)
+            self.assertEqual(len(result), 3)
+            self.assertEqual(sum(call.args[0][0] == "node" and call.args[0][4] == str(package)
+                                 for call in tools.call_args_list), 1)
+            before_path = inputs.before_path(self.root, "mobile")
+            receipt_path = self.log.with_suffix(".inputs.json")
+            genuine_before = before_path.read_bytes()
+            genuine_receipt = receipt_path.read_bytes()
+            for field in ("localArchiveContent", "content"):
+                with self.subTest(field=field):
+                    before = json.loads(genuine_before)
+                    forged = json.loads(genuine_receipt)
+                    before[field][identity] = forged[field][identity] = "0" * 64
+                    if field == "content":
+                        forged["postContent"][identity] = "0" * 64
+                    before_path.write_text(json.dumps(before))
+                    receipt_path.write_text(json.dumps(forged))
+                    with self.assertRaisesRegex(ValueError, "local dependency receipt differs"):
+                        inputs.verify_build_inputs(self.root, self.manifest, self.bootstrap, self.revision, self.tools)
 
     def test_publication_semantics_allows_only_configured_release_label(self):
         target = self.root / "publication.tgz"

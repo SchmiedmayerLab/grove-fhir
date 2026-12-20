@@ -25,11 +25,13 @@ from pathlib import Path, PurePosixPath
 
 try:
     from guide_package_inputs import (
-        cache_content, declared_dependencies, release_artifact_hashes, selections, verify_publication_package,
+        cache_content, cache_inventory, declared_dependencies, normalize_packages, release_artifact_hashes, selections,
+        verify_installed_packages, verify_publication_package,
     )
 except ModuleNotFoundError:
     from Scripts.guide_package_inputs import (
-        cache_content, declared_dependencies, release_artifact_hashes, selections, verify_publication_package,
+        cache_content, cache_inventory, declared_dependencies, normalize_packages, release_artifact_hashes, selections,
+        verify_installed_packages, verify_publication_package,
     )
 
 
@@ -278,9 +280,13 @@ def stage(*, output: Path, evidence: Path, publication_date: str) -> Path:
     subprocess.run([str(ROOT / "Scripts/download-fhir-tools.sh"), "--offline"], cwd=ROOT, check=True,
                    env=dict(os.environ, GROVE_FHIR_HOME_OVERRIDE=str(home)))
     cache = home / ".fhir/packages"
-    public_content = cache_content(cache)
+    public_identities = set(input_evidence[0]["seedArchiveSHA256"])
+    if set(cache_inventory(cache)) != public_identities:
+        raise ValueError("publication public cache roster differs from verified source-build seed")
+    raw, public_content = normalize_packages(ROOT, manifest, cache, public_identities)
     for row in input_evidence:
-        if public_content != {name: sha for name, sha in row["content"].items() if name not in row["dependencies"]}:
+        if (raw != row["seedArchiveContent"]
+                or public_content != {name: sha for name, sha in row["content"].items() if name not in row["dependencies"]}):
             raise ValueError("publication public cache differs from verified source-build seed")
     web = workspace / "web"
     web.mkdir()
@@ -392,10 +398,12 @@ def stage(*, output: Path, evidence: Path, publication_date: str) -> Path:
         if any(selected[key] != row[key] for key in selected):
             raise ValueError(f"publication rebuild selected different package inputs: {source_name}")
         published = check_published_guide(web, guide, configuration, version)
-        check_package_portability(published / "package.tgz")
+        published_archive = published / "package.tgz"
+        published_sha = CHECK.digest(published_archive)
+        check_package_portability(published_archive)
         source_archive = evidence / f"{metadata['name']}-{version}.tgz"
         published_semantics = verify_publication_package(
-            source_archive, published / "package.tgz", row["packageSHA256"], release_label=release["status"],
+            source_archive, published_archive, row["packageSHA256"], release_label=release["status"],
         )
         verify_publication_package(
             source_archive, guide_root / "package.tgz", row["packageSHA256"], release_label=release["status"],
@@ -417,13 +425,16 @@ def stage(*, output: Path, evidence: Path, publication_date: str) -> Path:
         subprocess.run(["python3", str(ROOT / "Scripts/check-guide-qa.py"),
                         "--offline-terminology", str(qa_root)], check=True)
         # Published dependencies must be used by subsequent adapter publication builds.
+        if CHECK.digest(published_archive) != published_sha:
+            raise ValueError(f"published dependency changed after semantic validation: {source_name}")
         subprocess.run(["node", str(ROOT / "Scripts/cache-fhir-package.cjs"),
-                        "--cache-root", str(home / ".fhir/packages"), str(published / "package.tgz")], check=True)
+                        "--cache-root", str(home / ".fhir/packages"), str(published_archive)], check=True)
         identity = f"{metadata['name']}#{version}"
-        published_content[identity] = cache_content(cache)[identity]
+        _, normalized = verify_installed_packages(ROOT, manifest, cache, {identity: (published_archive, published_sha)})
+        published_content[identity] = normalized[identity]
         packages[metadata["name"]] = {
             "version": version, "path": f"{guide['canonicalPath']}/{version}/package.tgz",
-            "sha256": CHECK.digest(published / "package.tgz"),
+            "sha256": published_sha,
             "sourcePackageSha256": row["packageSHA256"], "semanticSha256": published_semantics,
             "publisherLogSha256": CHECK.digest(publication_log),
         }
