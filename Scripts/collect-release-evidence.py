@@ -26,6 +26,11 @@ from pathlib import Path
 from typing import Any
 from urllib.parse import urlsplit
 
+try:
+    from Scripts.guide_package_inputs import release_artifact_hashes, verify_build_inputs
+except ModuleNotFoundError:
+    from guide_package_inputs import release_artifact_hashes, verify_build_inputs
+
 
 ROOT = Path(__file__).resolve().parents[1]
 MANIFEST = ROOT / "catalog/release-manifest.json"
@@ -568,7 +573,7 @@ def main() -> int:
         require_regular_file(qa_json)
         require_regular_file(qa_html)
         try:
-            qa = json.loads(qa_json.read_text(encoding="utf-8"))
+            json.loads(qa_json.read_text(encoding="utf-8"))
         except json.JSONDecodeError as error:
             raise EvidenceError(f"{source} qa.json is invalid: {error}") from error
         package_digests[package_id] = sha256(package_source)
@@ -579,7 +584,6 @@ def main() -> int:
                 "package": package_source,
                 "qaJson": qa_json,
                 "qaHtml": qa_html,
-                "qa": qa,
             }
         )
 
@@ -616,6 +620,19 @@ def main() -> int:
         dependency_inputs[path.as_posix()] = sha256(source)
     bootstrap_archives = public_bootstrap_inventory(arguments.bootstrap_directory)
     timezone_evidence = public_timezone_evidence(arguments.bootstrap_directory, bootstrap_archives, index)
+    try:
+        guide_package_inputs = verify_build_inputs(ROOT, manifest, {
+            f"{row['packageId']}#{row['version']}": row["sha256"] for row in bootstrap_archives
+        }, revision, arguments.bootstrap_directory)
+    except (OSError, ValueError, KeyError, TypeError) as error:
+        raise EvidenceError(f"guide package input evidence is missing or invalid: {error}") from error
+    receipts = {row["guide"]: row for row in guide_package_inputs}
+    expected_guide_artifacts = {}
+    for guide in guide_inputs:
+        row = receipts[guide["source"]]
+        if row["packageSHA256"] != package_digests[guide["packageId"]]:
+            raise EvidenceError("guide package changed during evidence collection")
+        expected_guide_artifacts.update(release_artifact_hashes(guide["packageId"], version, row))
     bundled_java = ROOT / ".build/jdk21/Contents/Home/bin/java"
     java_command = str(bundled_java) if os.access(bundled_java, os.X_OK) else "java"
 
@@ -633,7 +650,7 @@ def main() -> int:
             qa_target = output / f"{package_id}-{version}-qa.{suffix}"
             copy_new(guide[source_key], qa_target)
             copied.append(qa_target)
-        qa_by_guide[guide["source"]] = guide["qa"]
+        qa_by_guide[guide["source"]] = json.loads((output / f"{package_id}-{version}-qa.json").read_text(encoding="utf-8"))
 
     manifest_target = output / f"release-manifest-{version}.json"
     copy_new(MANIFEST, manifest_target)
@@ -690,6 +707,7 @@ def main() -> int:
             "lockSha256": dependency_inputs,
             "publicFHIRArchives": bootstrap_archives,
             "publicTimezone": timezone_evidence,
+            "guidePackageInputs": guide_package_inputs,
         },
         "toolchain": manifest["toolchain"],
         "runtime": {
@@ -723,9 +741,12 @@ def main() -> int:
     provenance_target.write_bytes(json_bytes(provenance))
     copied.append(provenance_target)
 
+    checksums = {path.name: sha256(path) for path in sorted(copied)}
+    if any(checksums.get(name) != sha for name, sha in expected_guide_artifacts.items()):
+        raise EvidenceError("copied guide package or QA artifact differs from its source receipt")
     checksum_target = output / "SHA256SUMS"
     checksum_target.write_text(
-        "".join(f"{sha256(path)}  {path.name}\n" for path in sorted(copied)),
+        "".join(f"{sha}  {name}\n" for name, sha in checksums.items()),
         encoding="utf-8",
     )
     print(
