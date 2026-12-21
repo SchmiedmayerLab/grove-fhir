@@ -5,7 +5,7 @@
     "baseExchangeProtocolSHA256": "fec45c4aaa7c9b63b2db25cfb0b82088a61f061ef404cbb17073025649072768",
     "releaseVersion": "0.10.0",
     "fhirVersion": "4.0.1",
-    "exchangeProtocolSHA256": "72747d1e7c2ce06241aacea0e0d688936cc986ec311837e8c40cd2a42e144281"
+    "exchangeProtocolSHA256": "7c2ac55229af7d3b5db5730a09ff0869a92ad7e1e0e23f46d5351096857afb06"
   },
   "bundles": {
     "original": {
