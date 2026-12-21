@@ -61,6 +61,10 @@ java -jar validator_cli.jar Bundle-GroveMobileExchangeBundleExample.json \
 Validation checks base FHIR rules, required fields, supported datatypes, terminology bindings, complete identifier pairs, governed reference shapes, catalog-declared quantity value domains, and the rule requiring either a result (`value[x]`, `component`, or `hasMember`) or `dataAbsentReason`.
 It cannot prove that a source value was mapped to the correct clinical code or that a device truly recorded a value; implementations test those semantic mappings separately.
 
+The Grove exchange entry key inherits the extensible R4 `Identifier.type` binding.
+The [exchange protocol](https://grovealliance.org/fhir/catalog/exchange-protocol.json) records why the pinned R4 value set has no applicable member for each of the four reviewed entry-key roles.
+The review covers a single Grove role coding on the exchange entry-key extension. Other Identifier fields, role codes and additional codings have their own terminology obligations.
+
 At minimum, test one valid example for every supported measurement mapping and one invalid example for each contract rule.
 Include identity collisions, missing results, point and interval timing, exact step-count intervals, source time zones, absent devices, gateway applications, study links, conversion provenance, and Bundles of several records that share their nodes.
 
