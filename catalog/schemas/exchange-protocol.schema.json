@@ -465,7 +465,7 @@
         "identifierTypeBinding": {
           "type": "object",
           "additionalProperties": false,
-          "required": ["r4Element", "strength", "valueSet", "corePackageSHA256", "codingSystem", "noApplicableMember"],
+          "required": ["r4Element", "strength", "valueSet", "corePackageSHA256", "codingSystem", "noApplicableMember", "resourceCopies"],
           "properties": {
             "r4Element": { "const": "Extension.value[x].type" },
             "strength": { "const": "extensible" },
@@ -481,6 +481,25 @@
                 "device-snapshot": { "$ref": "#/$defs/nonempty" },
                 "context-snapshot": { "$ref": "#/$defs/nonempty" },
                 "record-version": { "$ref": "#/$defs/nonempty" }
+              }
+            },
+            "resourceCopies": {
+              "const": {
+                "lifecycle": "active",
+                "entryKeyMatch": "exact-unextended-single-coding-identifier",
+                "locationsByRole": {
+                  "source-output": [{ "r4Element": "Observation.identifier.type" }],
+                  "device-snapshot": [{ "r4Element": "Device.identifier.type" }],
+                  "context-snapshot": [
+                    { "r4Element": "PlanDefinition.identifier.type" },
+                    { "r4Element": "ResearchStudy.identifier.type" },
+                    { "r4Element": "ResearchSubject.identifier.type" }
+                  ],
+                  "record-version": [{
+                    "r4Element": "Provenance.extension.value[x].type",
+                    "extension": "https://grovealliance.org/fhir/mobile/StructureDefinition/grove-record-version"
+                  }]
+                }
               }
             }
           }
