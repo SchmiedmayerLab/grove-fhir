@@ -189,6 +189,10 @@ SENSOR_ECG_PROFILE = (
     "https://grovealliance.org/fhir/sensor/StructureDefinition/"
     "grove-sensor-ecg-observation"
 )
+SENSOR_ECG_PART_PERIOD_EXTENSION = (
+    "https://grovealliance.org/fhir/sensor/StructureDefinition/"
+    "grove-sensor-ecg-part-period"
+)
 SENSOR_RECORDING_PROFILE = (
     "https://grovealliance.org/fhir/sensor/StructureDefinition/"
     "grove-sensor-recording-document"

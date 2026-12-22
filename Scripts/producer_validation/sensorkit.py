@@ -12,12 +12,13 @@ from decimal import Decimal, InvalidOperation
 from typing import Any
 
 from .context import (
-    CATALOG_ROOT, IDENTIFIER_ROLE_SYSTEM, SENSOR_ECG_PROFILE, SENSOR_SAMPLED_PROFILE,
+    CATALOG_ROOT, IDENTIFIER_ROLE_SYSTEM, SENSOR_ECG_PART_PERIOD_EXTENSION, SENSOR_ECG_PROFILE,
+    SENSOR_SAMPLED_PROFILE,
 )
 from .diagnostics import ProducerValidationError, contract_failure
 from .identity import typed_resource_identifiers
 from .io import read_json
-from .payloads import validate_sampled_data
+from .payloads import parse_fhir_instant, validate_sampled_data
 from .profiles import admitted_document_reference_claim, codeable_concept_codings
 from .references import complete_identifier, extensions_with_url, validate_governed_reference
 
@@ -271,28 +272,75 @@ def validate_sensorkit_ecg_contract(resource: dict[str, Any], label: str) -> Non
         raise ProducerValidationError(
             f"{label} uses the obsolete SensorKit ECG guidance extension instead of Observation.method"
         )
-    method = resource.get("method")
-    if not isinstance(method, dict):
-        raise ProducerValidationError(
-            f"{label} must carry exactly one coded SensorKit ECG session guidance in Observation.method"
-        )
-    method_codings = codeable_concept_codings(method, f"{label} SensorKit ECG method")
-    guidance = [
-        coding.get("code") for coding in method_codings
-        if coding.get("system") == guidance_mapping["codingSystem"]
-    ]
+    components = resource.get("component")
     if (
-        len(method_codings) != 1
-        or len(guidance) != 1
-        or guidance[0] not in set(guidance_mapping["allowedCodes"])
+        not isinstance(components, list)
+        or not components
+        or not all(isinstance(component, dict) for component in components)
+    ):
+        raise ProducerValidationError(f"{label} SensorKit ECG must contain at least one part")
+    guidance_url = ecg_row["structured"]["parts"]["guidanceExtension"]
+    allowed_guidance = set(guidance_mapping["allowedCodes"])
+    method = resource.get("method")
+    if len(components) == 1:
+        if not isinstance(method, dict):
+            raise ProducerValidationError(
+                f"{label} must carry exactly one coded SensorKit ECG session guidance in Observation.method"
+            )
+        method_codings = codeable_concept_codings(method, f"{label} SensorKit ECG method")
+        guidance = [
+            coding.get("code") for coding in method_codings
+            if coding.get("system") == guidance_mapping["codingSystem"]
+        ]
+        if (
+            len(method_codings) != 1
+            or len(guidance) != 1
+            or guidance[0] not in allowed_guidance
+        ):
+            raise ProducerValidationError(
+                f"{label} must carry exactly one coded SensorKit ECG session guidance in Observation.method"
+            )
+        if extensions_with_url(components[0], guidance_url):
+            raise ProducerValidationError(
+                f"{label} SensorKit ECG with one part states its guidance only in Observation.method"
+            )
+    elif "method" in resource:
+        raise ProducerValidationError(
+            f"{label} SensorKit ECG with several parts states guidance on its components, "
+            "not in Observation.method"
+        )
+    for index, component in enumerate(components):
+        component_label = f"{label}.component[{index}]"
+        if len(components) > 1:
+            validate_sensorkit_ecg_part_guidance(
+                component, guidance_url, allowed_guidance, component_label
+            )
+            if ecg_part_period(component, component_label) is None:
+                raise ProducerValidationError(
+                    f"{component_label} must state the period of its SensorKit ECG part"
+                )
+        validate_sensorkit_ecg_lead(component, component_label)
+
+
+def validate_sensorkit_ecg_part_guidance(
+    component: dict[str, Any], url: str, allowed_codes: set[str], label: str
+) -> None:
+    """Require the guidance of one part of a SensorKit ECG session with several parts."""
+    guidance = extensions_with_url(component, url)
+    if (
+        len(guidance) != 1
+        or set(guidance[0]) - {"id"} != {"url", "valueCode"}
+        or not isinstance(guidance[0]["valueCode"], str)
+        or guidance[0]["valueCode"] not in allowed_codes
     ):
         raise ProducerValidationError(
-            f"{label} must carry exactly one coded SensorKit ECG session guidance in Observation.method"
+            f"{label} must carry exactly one coded guidance of its SensorKit ECG part"
         )
-    components = resource.get("component")
-    if not isinstance(components, list) or len(components) != 1:
-        raise ProducerValidationError(f"{label} SensorKit ECG must contain exactly one lead")
-    codings = components[0].get("code", {}).get("coding", [])
+
+
+def validate_sensorkit_ecg_lead(component: dict[str, Any], label: str) -> None:
+    """Require one exact SensorKit lead, with the standard Lead-I coding exactly where it applies."""
+    codings = component.get("code", {}).get("coding", [])
     source_leads = [
         coding.get("code")
         for coding in codings
@@ -385,6 +433,51 @@ def validate_sensorkit_native_r4_context(resource: dict[str, Any], label: str) -
                 f"{label} SensorKit wrist temperature must carry the exact non-blank algorithm version only in its governed valueString extension"
             )
 
+def ecg_part_period(component: Any, label: str) -> dict[str, Any] | None:
+    """The period of the recording part an ECG component states, or None for a whole-recording lead."""
+    modifiers = component.get("modifierExtension", []) if isinstance(component, dict) else []
+    periods = [
+        extension for extension in modifiers
+        if isinstance(extension, dict) and extension.get("url") == SENSOR_ECG_PART_PERIOD_EXTENSION
+    ] if isinstance(modifiers, list) else []
+    if not periods:
+        return None
+    if (
+        len(periods) != 1
+        or set(periods[0]) - {"id"} != {"url", "valuePeriod"}
+        or not isinstance(periods[0]["valuePeriod"], dict)
+    ):
+        raise ProducerValidationError(f"{label} must carry exactly one valuePeriod-only ECG part period")
+    return periods[0]["valuePeriod"]
+
+
+def validate_ecg_parts(
+    part_periods: list[dict[str, Any] | None], effective: Any, label: str
+) -> None:
+    """Close an ECG recording stated in parts: every part has a period, in order, within the recording's."""
+    periods = [period for period in part_periods if period is not None]
+    if not periods:
+        return
+    if len(periods) != len(part_periods) or len(periods) < 2:
+        raise ProducerValidationError(
+            f"{label} ECG must state a part period on every one of at least two components, or on none"
+        )
+    starts = [
+        parse_fhir_instant(period.get("start"), f"{label} part period.start") for period in periods
+    ]
+    ends = [parse_fhir_instant(period.get("end"), f"{label} part period.end") for period in periods]
+    if starts != sorted(starts):
+        raise ProducerValidationError(f"{label} ECG parts must be in ascending order of their start")
+    if (
+        not isinstance(effective, dict)
+        or parse_fhir_instant(effective.get("start"), f"{label} effectivePeriod.start") != min(starts)
+        or parse_fhir_instant(effective.get("end"), f"{label} effectivePeriod.end") != max(ends)
+    ):
+        raise ProducerValidationError(
+            f"{label} effectivePeriod must run from the first ECG part start to the last part end"
+        )
+
+
 def validate_sensor_contract(resource: dict[str, Any], label: str) -> None:
     """Validate source-neutral Sensor payload rules not expressible in R4 FHIRPath."""
     profiles = resource.get("meta", {}).get("profile", [])
@@ -398,6 +491,11 @@ def validate_sensor_contract(resource: dict[str, Any], label: str) -> None:
         components = resource.get("component")
         if not isinstance(components, list) or not components:
             raise ProducerValidationError(f"{label} ECG must contain sampled-data components")
+        part_periods = [
+            ecg_part_period(component, f"{label}.component[{index}]")
+            for index, component in enumerate(components)
+        ]
+        validate_ecg_parts(part_periods, resource.get("effectivePeriod"), label)
         channel_identities: set[tuple[tuple[str, str], ...]] = set()
         for index, component in enumerate(components):
             component_label = f"{label}.component[{index}]"
@@ -427,15 +525,22 @@ def validate_sensor_contract(resource: dict[str, Any], label: str) -> None:
                 raise ProducerValidationError(
                     f"{component_label}.code repeats a channel identity coding"
                 )
-            if identity in channel_identities:
+            part_period = part_periods[index]
+            if part_period is None and identity in channel_identities:
                 raise ProducerValidationError(
                     f"{component_label}.code duplicates another ECG channel identity"
                 )
             channel_identities.add(identity)
             sampled = component.get("valueSampledData") if isinstance(component, dict) else None
-            validate_sampled_data(
-                sampled, resource.get("effectivePeriod"), component_label
-            )
+            if part_period is None:
+                validate_sampled_data(
+                    sampled, resource.get("effectivePeriod"), component_label
+                )
+            else:
+                validate_sampled_data(
+                    sampled, part_period, component_label,
+                    minimum_frames=1, period_name="part period",
+                )
     if admitted_document_reference_claim(resource) is not None:
         contents = resource.get("content")
         if not isinstance(contents, list) or len(contents) != 1:

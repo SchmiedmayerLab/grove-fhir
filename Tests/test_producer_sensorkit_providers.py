@@ -647,6 +647,98 @@ class ProducerSensorkitProvidersTests(ProducerValidationTestCase):
                 inverse_with_false_lead_i, "SensorKit ECG"
             )
 
+    def test_ecg_session_in_parts_states_time_and_guidance_per_component(self) -> None:
+        part_period = "https://grovealliance.org/fhir/sensor/StructureDefinition/grove-sensor-ecg-part-period"
+        part_guidance = "https://grovealliance.org/fhir/sensorkit/StructureDefinition/sensorkit-ecg-part-guidance"
+        ecg = json.loads(
+            (ROOT / "Conformance/corpora/sensorkit-ecg-parts/control.json").read_text(encoding="utf-8")
+        )
+        ecg["meta"]["profile"].insert(0, context.SENSOR_ECG_PROFILE)
+        exchange_bundle.validate_resource_profile_claims(ecg, "SensorKit ECG in parts")
+
+        def period(value: dict, index: int) -> dict:
+            return value["component"][index]["modifierExtension"][0]["valuePeriod"]
+
+        def swap_parts(value: dict) -> None:
+            value["component"][0], value["component"][1] = value["component"][1], value["component"][0]
+
+        def one_part(value: dict) -> None:
+            value["component"] = value["component"][:1]
+            value["effectivePeriod"]["end"] = period(value, 0)["end"]
+            value["component"][0].pop("extension")
+            value["method"] = {"coding": [{
+                "system": "https://grovealliance.org/fhir/sensorkit/CodeSystem/sensorkit-value",
+                "code": "guided",
+            }]}
+
+        cases = {
+            "method beside parts": (
+                lambda value: value.update(method={"text": "Guided"}), "not in Observation.method"
+            ),
+            "missing guidance": (
+                lambda value: value["component"][1].pop("extension"), "exactly one coded guidance"
+            ),
+            "unknown guidance": (
+                lambda value: value["component"][1]["extension"][0].update(valueCode="unknown"),
+                "exactly one coded guidance",
+            ),
+            "repeated guidance": (
+                lambda value: value["component"][1]["extension"].append(
+                    {"url": part_guidance, "valueCode": "guided"}
+                ),
+                "exactly one coded guidance",
+            ),
+            "missing period": (
+                lambda value: value["component"][1].pop("modifierExtension"),
+                "must state the period of its SensorKit ECG part",
+            ),
+            "repeated period": (
+                lambda value: value["component"][1]["modifierExtension"].append(
+                    {"url": part_period, "valuePeriod": dict(period(value, 1))}
+                ),
+                "exactly one valuePeriod-only ECG part period",
+            ),
+            "inexact part end": (
+                lambda value: period(value, 1).update(end="2026-08-20T09:20:00.025-07:00"),
+                r"component\[1\] part period.end must equal",
+            ),
+            "inexact single-voltage end": (
+                lambda value: (
+                    period(value, 2).update(end="2026-08-20T09:20:00.029-07:00"),
+                    value["effectivePeriod"].update(end="2026-08-20T09:20:00.029-07:00"),
+                ),
+                r"component\[2\] part period.end must equal",
+            ),
+            "parts out of order": (swap_parts, "ascending order"),
+            "effective period of one part": (
+                lambda value: value["effectivePeriod"].update(end=period(value, 0)["end"]),
+                "from the first ECG part start to the last part end",
+            ),
+            "one part with a period": (one_part, "every one of at least two components"),
+            "inverse part as Lead I": (
+                lambda value: value["component"][2]["code"]["coding"].append(
+                    {"system": "urn:iso:std:iso:11073:10101", "code": "131329"}
+                ),
+                "orientation and standard Lead-I",
+            ),
+        }
+        for name, (change, message) in cases.items():
+            with self.subTest(name):
+                changed = copy.deepcopy(ecg)
+                change(changed)
+                with self.assertRaisesRegex(diagnostics.ProducerValidationError, message):
+                    exchange_bundle.validate_resource_profile_claims(changed, "SensorKit ECG in parts")
+
+        simultaneous = copy.deepcopy(ecg)
+        simultaneous["meta"]["profile"] = [context.SENSOR_ECG_PROFILE]
+        for component in simultaneous["component"]:
+            component.pop("modifierExtension")
+            component["valueSampledData"]["data"] = "0.01 0.02 0.03 0.04 0.05 0.06 0.07 0.08"
+        with self.assertRaisesRegex(
+            diagnostics.ProducerValidationError, "duplicates another ECG channel identity"
+        ):
+            sensorkit.validate_sensor_contract(simultaneous, "Simultaneous leads")
+
     def test_sensorkit_visit_and_algorithm_use_native_r4_elements(self) -> None:
         prefix = "https://grovealliance.org/fhir/sensorkit/StructureDefinition/"
         visit = {

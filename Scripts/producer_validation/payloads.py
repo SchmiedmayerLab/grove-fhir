@@ -65,6 +65,9 @@ def validate_sampled_data(
     sampled: Any,
     effective: Any,
     label: str,
+    *,
+    minimum_frames: int = 2,
+    period_name: str = "effectivePeriod",
 ) -> None:
     """Enforce the exact registered uniform-frame and interval semantics."""
     if not isinstance(sampled, dict):
@@ -100,19 +103,19 @@ def validate_sampled_data(
             f"{label}.data token count must be divisible by dimensions"
         )
     frame_count = len(tokens) // dimensions
-    if frame_count < 2:
+    if frame_count < minimum_frames:
         raise ProducerValidationError(
             f"{label} must contain at least two complete sampled-data frames"
         )
     if not isinstance(effective, dict):
-        raise ProducerValidationError(f"{label} requires an effectivePeriod")
-    start = parse_fhir_instant(effective.get("start"), f"{label} effectivePeriod.start")
-    end = parse_fhir_instant(effective.get("end"), f"{label} effectivePeriod.end")
+        raise ProducerValidationError(f"{label} requires {period_name}")
+    start = parse_fhir_instant(effective.get("start"), f"{label} {period_name}.start")
+    end = parse_fhir_instant(effective.get("end"), f"{label} {period_name}.end")
     actual_milliseconds = end - start
     expected_milliseconds = Decimal(frame_count - 1) * period
     if actual_milliseconds != expected_milliseconds:
         raise ProducerValidationError(
-            f"{label} effectivePeriod.end must equal first frame plus "
+            f"{label} {period_name}.end must equal first frame plus "
             "(frameCount - 1) * period milliseconds"
         )
 

@@ -198,9 +198,9 @@ Description: "The exact native encoding supplied as input, retaining session ide
 * content.attachment.contentType = #application/json
 * content.format = $payloadFormat#native-recording-json "Native Recording JSON"
 * content.attachment.title = "SensorKit ECG native recording"
-* content.attachment.data = "W3siZGF0ZSI6MTc4NzI0MjIwMCwiZnJlcXVlbmN5IjoyNTAsInNlc3Npb24iOnsiaWRlbnRpZmllciI6InNlc3Npb24tMSIsInN0YXRlIjoiYmVnaW4iLCJndWlkYW5jZSI6Imd1aWRlZCJ9LCJsZWFkIjoibGVmdEFybU1pbnVzUmlnaHRBcm0iLCJkYXRhIjpbeyJ2YWx1ZU1pY3Jvdm9sdHMiOjExLCJzaWduYWxJbnZhbGlkIjpmYWxzZSwiY3Jvd25Ub3VjaGVkIjpmYWxzZX0seyJ2YWx1ZU1pY3Jvdm9sdHMiOjIzLCJzaWduYWxJbnZhbGlkIjpmYWxzZSwiY3Jvd25Ub3VjaGVkIjp0cnVlfV19LHsiZGF0ZSI6MTc4NzI0MjIwMC4wMDgsImZyZXF1ZW5jeSI6MjUwLCJzZXNzaW9uIjp7ImlkZW50aWZpZXIiOiJzZXNzaW9uLTEiLCJzdGF0ZSI6ImVuZCIsImd1aWRhbmNlIjoiZ3VpZGVkIn0sImxlYWQiOiJsZWZ0QXJtTWludXNSaWdodEFybSIsImRhdGEiOlt7InZhbHVlTWljcm92b2x0cyI6LTUsInNpZ25hbEludmFsaWQiOnRydWUsImNyb3duVG91Y2hlZCI6ZmFsc2V9LHsidmFsdWVNaWNyb3ZvbHRzIjoxNCwic2lnbmFsSW52YWxpZCI6ZmFsc2UsImNyb3duVG91Y2hlZCI6ZmFsc2V9XX1d"
-* content.attachment.size = 561
-* content.attachment.hash = "W4B/lt8nJTh3oDg8TjKFjkU8e8s="
+* content.attachment.data = "W3siZGF0ZSI6MTc4NzI0MjIwMCwiZnJlcXVlbmN5IjoyNTAsInNlc3Npb24iOnsiaWRlbnRpZmllciI6InNlc3Npb24tMSIsInN0YXRlIjoiYmVnaW4iLCJndWlkYW5jZSI6Imd1aWRlZCJ9LCJsZWFkIjoibGVmdEFybU1pbnVzUmlnaHRBcm0iLCJkYXRhIjpbXX0seyJkYXRlIjoxNzg3MjQyMjAwLCJmcmVxdWVuY3kiOjI1MCwic2Vzc2lvbiI6eyJpZGVudGlmaWVyIjoic2Vzc2lvbi0xIiwic3RhdGUiOiJhY3RpdmUiLCJndWlkYW5jZSI6Imd1aWRlZCJ9LCJsZWFkIjoibGVmdEFybU1pbnVzUmlnaHRBcm0iLCJkYXRhIjpbeyJ2YWx1ZU1pY3Jvdm9sdHMiOjExLCJzaWduYWxJbnZhbGlkIjpmYWxzZSwiY3Jvd25Ub3VjaGVkIjpmYWxzZX0seyJ2YWx1ZU1pY3Jvdm9sdHMiOjIzLCJzaWduYWxJbnZhbGlkIjpmYWxzZSwiY3Jvd25Ub3VjaGVkIjp0cnVlfV19LHsiZGF0ZSI6MTc4NzI0MjIwMC4wMDgsImZyZXF1ZW5jeSI6MjUwLCJzZXNzaW9uIjp7ImlkZW50aWZpZXIiOiJzZXNzaW9uLTEiLCJzdGF0ZSI6ImFjdGl2ZSIsImd1aWRhbmNlIjoiZ3VpZGVkIn0sImxlYWQiOiJsZWZ0QXJtTWludXNSaWdodEFybSIsImRhdGEiOlt7InZhbHVlTWljcm92b2x0cyI6LTUsInNpZ25hbEludmFsaWQiOnRydWUsImNyb3duVG91Y2hlZCI6ZmFsc2V9LHsidmFsdWVNaWNyb3ZvbHRzIjoxNCwic2lnbmFsSW52YWxpZCI6ZmFsc2UsImNyb3duVG91Y2hlZCI6ZmFsc2V9XX0seyJkYXRlIjoxNzg3MjQyMjAwLjAwOCwiZnJlcXVlbmN5IjoyNTAsInNlc3Npb24iOnsiaWRlbnRpZmllciI6InNlc3Npb24tMSIsInN0YXRlIjoiZW5kIiwiZ3VpZGFuY2UiOiJndWlkZWQifSwibGVhZCI6ImxlZnRBcm1NaW51c1JpZ2h0QXJtIiwiZGF0YSI6W119XQ=="
+* content.attachment.size = 865
+* content.attachment.hash = "f4Wg2APLHdmLuUSzIzzIVwiTfeA="
 * context.related = Reference(SensorKitECGExample)
 
 Instance: SensorKitECGProvenanceExample
@@ -270,9 +270,9 @@ Description: "The exact native encoding supplied as input and paired with the in
 * content.attachment.contentType = #application/json
 * content.format = $payloadFormat#native-recording-json "Native Recording JSON"
 * content.attachment.title = "SensorKit inverse-lead ECG native recording"
-* content.attachment.data = "W3siZGF0ZSI6MTc4NzI0MjMyMCwiZnJlcXVlbmN5IjoyNTAsInNlc3Npb24iOnsiaWRlbnRpZmllciI6InNlc3Npb24tMiIsInN0YXRlIjoiYmVnaW4iLCJndWlkYW5jZSI6InVuZ3VpZGVkIn0sImxlYWQiOiJyaWdodEFybU1pbnVzTGVmdEFybSIsImRhdGEiOlt7InZhbHVlTWljcm92b2x0cyI6LTExLCJzaWduYWxJbnZhbGlkIjpmYWxzZSwiY3Jvd25Ub3VjaGVkIjpmYWxzZX0seyJ2YWx1ZU1pY3Jvdm9sdHMiOi0yMywic2lnbmFsSW52YWxpZCI6ZmFsc2UsImNyb3duVG91Y2hlZCI6ZmFsc2V9XX0seyJkYXRlIjoxNzg3MjQyMzIwLjAwOCwiZnJlcXVlbmN5IjoyNTAsInNlc3Npb24iOnsiaWRlbnRpZmllciI6InNlc3Npb24tMiIsInN0YXRlIjoiZW5kIiwiZ3VpZGFuY2UiOiJ1bmd1aWRlZCJ9LCJsZWFkIjoicmlnaHRBcm1NaW51c0xlZnRBcm0iLCJkYXRhIjpbeyJ2YWx1ZU1pY3Jvdm9sdHMiOjUsInNpZ25hbEludmFsaWQiOmZhbHNlLCJjcm93blRvdWNoZWQiOmZhbHNlfSx7InZhbHVlTWljcm92b2x0cyI6LTE0LCJzaWduYWxJbnZhbGlkIjpmYWxzZSwiY3Jvd25Ub3VjaGVkIjpmYWxzZX1dfV0="
-* content.attachment.size = 569
-* content.attachment.hash = "LJkRtgfqcnS8o6cMLcTkR6chaMU="
+* content.attachment.data = "W3siZGF0ZSI6MTc4NzI0MjMyMCwiZnJlcXVlbmN5IjoyNTAsInNlc3Npb24iOnsiaWRlbnRpZmllciI6InNlc3Npb24tMiIsInN0YXRlIjoiYmVnaW4iLCJndWlkYW5jZSI6InVuZ3VpZGVkIn0sImxlYWQiOiJyaWdodEFybU1pbnVzTGVmdEFybSIsImRhdGEiOltdfSx7ImRhdGUiOjE3ODcyNDIzMjAsImZyZXF1ZW5jeSI6MjUwLCJzZXNzaW9uIjp7ImlkZW50aWZpZXIiOiJzZXNzaW9uLTIiLCJzdGF0ZSI6ImFjdGl2ZSIsImd1aWRhbmNlIjoidW5ndWlkZWQifSwibGVhZCI6InJpZ2h0QXJtTWludXNMZWZ0QXJtIiwiZGF0YSI6W3sidmFsdWVNaWNyb3ZvbHRzIjotMTEsInNpZ25hbEludmFsaWQiOmZhbHNlLCJjcm93blRvdWNoZWQiOmZhbHNlfSx7InZhbHVlTWljcm92b2x0cyI6LTIzLCJzaWduYWxJbnZhbGlkIjpmYWxzZSwiY3Jvd25Ub3VjaGVkIjpmYWxzZX1dfSx7ImRhdGUiOjE3ODcyNDIzMjAuMDA4LCJmcmVxdWVuY3kiOjI1MCwic2Vzc2lvbiI6eyJpZGVudGlmaWVyIjoic2Vzc2lvbi0yIiwic3RhdGUiOiJhY3RpdmUiLCJndWlkYW5jZSI6InVuZ3VpZGVkIn0sImxlYWQiOiJyaWdodEFybU1pbnVzTGVmdEFybSIsImRhdGEiOlt7InZhbHVlTWljcm92b2x0cyI6NSwic2lnbmFsSW52YWxpZCI6ZmFsc2UsImNyb3duVG91Y2hlZCI6ZmFsc2V9LHsidmFsdWVNaWNyb3ZvbHRzIjotMTQsInNpZ25hbEludmFsaWQiOmZhbHNlLCJjcm93blRvdWNoZWQiOmZhbHNlfV19LHsiZGF0ZSI6MTc4NzI0MjMyMC4wMDgsImZyZXF1ZW5jeSI6MjUwLCJzZXNzaW9uIjp7ImlkZW50aWZpZXIiOiJzZXNzaW9uLTIiLCJzdGF0ZSI6ImVuZCIsImd1aWRhbmNlIjoidW5ndWlkZWQifSwibGVhZCI6InJpZ2h0QXJtTWludXNMZWZ0QXJtIiwiZGF0YSI6W119XQ=="
+* content.attachment.size = 877
+* content.attachment.hash = "VXRL13lGlz11ivzoqJsFox41rf4="
 * context.related = Reference(SensorKitInverseECGExample)
 
 Instance: SensorKitInverseECGProvenanceExample
@@ -293,6 +293,101 @@ Description: "The record's one conversion Provenance targets both inverse-lead E
 * entity.what.identifier.type = $groveIdentifierRole#source-record "Source record"
 * entity.what.identifier.system = "https://study.example.org/fhir/NamingSystem/grove-source-record-v0/test-key/1"
 * entity.what.identifier.value = "v0:test-key:1:FluAVez_GqSsN-wxONF3sTBeHGtcZsVWZjkEq1VOlYw"
+
+Instance: SensorKitECGPartsExample
+InstanceOf: SensorKitECGObservation
+Usage: #example
+Title: "SensorKit ECG Waveform Projection in Parts"
+Description: "One SensorKit ECG session whose lead and guidance change while it runs, and whose end state holds one more voltage. The session remains one Observation with one component for each part, and each component states its own period and guidance."
+* meta.profile[+] = "https://grovealliance.org/fhir/sensor/StructureDefinition/grove-sensor-ecg-observation"
+* identifier[sourceRecord].system = "https://study.example.org/fhir/NamingSystem/grove-source-record-v0/test-key/1"
+* identifier[sourceRecord].value = "v0:test-key:1:fkg60dqqeZHLeZUMj5o-2j7CjfmeXiOepQ6deylOSDo"
+* identifier[sourceOutput].system = "https://study.example.org/fhir/NamingSystem/grove-source-output-v0/test-key/1"
+* identifier[sourceOutput].value = "v0:test-key:1:9CDFpnFN6LzIFD6HX64zPP6wzbeH9b2WX_pQ726rswk"
+* extension[sensorKitSourceType].valueCode = #ecg
+* status = #final
+* code = $loinc#11524-6 "EKG study"
+* subject = Reference(SensorKitPatientExample)
+* effectivePeriod.start = "2026-08-20T09:20:00.000-07:00"
+* effectivePeriod.end = "2026-08-20T09:20:00.028-07:00"
+* derivedFrom = Reference(SensorKitECGPartsDocumentExample)
+* component[0].modifierExtension[partPeriod].valuePeriod.start = "2026-08-20T09:20:00.000-07:00"
+* component[0].modifierExtension[partPeriod].valuePeriod.end = "2026-08-20T09:20:00.012-07:00"
+* component[0].extension[partGuidance].valueCode = #guided
+* component[0].code.coding[sensorKitECGLead] = $sensorKitECGLead#leftArmMinusRightArm "Left arm minus right arm"
+* component[0].code.coding[mdcLead] = $mdc#131329 "MDC_ECG_ELEC_POTL_I"
+* component[0].valueSampledData.origin.value = 0
+* component[0].valueSampledData.origin.system = $ucum
+* component[0].valueSampledData.origin.code = #mV
+* component[0].valueSampledData.period = 4
+* component[0].valueSampledData.dimensions = 1
+* component[0].valueSampledData.data = "0.012 0.024 -0.006 0.015"
+* component[1].modifierExtension[partPeriod].valuePeriod.start = "2026-08-20T09:20:00.016-07:00"
+* component[1].modifierExtension[partPeriod].valuePeriod.end = "2026-08-20T09:20:00.024-07:00"
+* component[1].extension[partGuidance].valueCode = #unguided
+* component[1].code.coding[sensorKitECGLead] = $sensorKitECGLead#rightArmMinusLeftArm "Right arm minus left arm"
+* component[1].valueSampledData.origin.value = 0
+* component[1].valueSampledData.origin.system = $ucum
+* component[1].valueSampledData.origin.code = #mV
+* component[1].valueSampledData.period = 4
+* component[1].valueSampledData.dimensions = 1
+* component[1].valueSampledData.data = "-0.013 -0.025 0.007"
+* component[2].modifierExtension[partPeriod].valuePeriod.start = "2026-08-20T09:20:00.028-07:00"
+* component[2].modifierExtension[partPeriod].valuePeriod.end = "2026-08-20T09:20:00.028-07:00"
+* component[2].extension[partGuidance].valueCode = #unguided
+* component[2].code.coding[sensorKitECGLead] = $sensorKitECGLead#rightArmMinusLeftArm "Right arm minus left arm"
+* component[2].valueSampledData.origin.value = 0
+* component[2].valueSampledData.origin.system = $ucum
+* component[2].valueSampledData.origin.code = #mV
+* component[2].valueSampledData.period = 4
+* component[2].valueSampledData.dimensions = 1
+* component[2].valueSampledData.data = "-0.009"
+* device = Reference(SensorKitDeviceExample)
+
+Instance: SensorKitECGPartsDocumentExample
+InstanceOf: SensorKitRecordingDocument
+Usage: #example
+Title: "SensorKit Native ECG Recording in Parts"
+Description: "The exact native encoding of the session in parts. It states the session state, lead, frequency, and guidance of every part."
+* meta.profile[+] = "https://grovealliance.org/fhir/sensor/StructureDefinition/grove-sensor-recording-document"
+* identifier[sourceRecord].system = "https://study.example.org/fhir/NamingSystem/grove-source-record-v0/test-key/1"
+* identifier[sourceRecord].value = "v0:test-key:1:fkg60dqqeZHLeZUMj5o-2j7CjfmeXiOepQ6deylOSDo"
+* identifier[sourceOutput].system = "https://study.example.org/fhir/NamingSystem/grove-source-output-v0/test-key/1"
+* identifier[sourceOutput].value = "v0:test-key:1:A07bU7l-UuU_eByHyJeH_g43K5bC9jg0zNqE5lU8hGU"
+* identifier[sourceArtifact].system = "https://study.example.org/fhir/NamingSystem/grove-source-artifact-v0/test-key/1"
+* identifier[sourceArtifact].value = "v0:test-key:1:iuqt9-cXpX4GeMVQn8yKPCJ8pPjIj-kprBPrDfZ9ZuQ"
+* extension[sensorKitSourceType].valueCode = #ecg
+* status = #current
+* type = $sensorKitSourceType#ecg "Electrocardiogram"
+* subject = Reference(SensorKitPatientExample)
+* date = "2026-08-20T16:20:01Z"
+* author = Reference(SensorKitDeviceExample)
+* content.attachment.contentType = #application/json
+* content.format = $payloadFormat#native-recording-json "Native Recording JSON"
+* content.attachment.title = "SensorKit ECG native recording in parts"
+* content.attachment.data = "W3siZGF0ZSI6MTc4NzI0MjgwMCwiZnJlcXVlbmN5IjoyNTAsInNlc3Npb24iOnsiaWRlbnRpZmllciI6InNlc3Npb24tMyIsInN0YXRlIjoiYmVnaW4iLCJndWlkYW5jZSI6Imd1aWRlZCJ9LCJsZWFkIjoibGVmdEFybU1pbnVzUmlnaHRBcm0iLCJkYXRhIjpbXX0seyJkYXRlIjoxNzg3MjQyODAwLCJmcmVxdWVuY3kiOjI1MCwic2Vzc2lvbiI6eyJpZGVudGlmaWVyIjoic2Vzc2lvbi0zIiwic3RhdGUiOiJhY3RpdmUiLCJndWlkYW5jZSI6Imd1aWRlZCJ9LCJsZWFkIjoibGVmdEFybU1pbnVzUmlnaHRBcm0iLCJkYXRhIjpbeyJ2YWx1ZU1pY3Jvdm9sdHMiOjEyLCJzaWduYWxJbnZhbGlkIjpmYWxzZSwiY3Jvd25Ub3VjaGVkIjpmYWxzZX0seyJ2YWx1ZU1pY3Jvdm9sdHMiOjI0LCJzaWduYWxJbnZhbGlkIjpmYWxzZSwiY3Jvd25Ub3VjaGVkIjpmYWxzZX1dfSx7ImRhdGUiOjE3ODcyNDI4MDAuMDA4LCJmcmVxdWVuY3kiOjI1MCwic2Vzc2lvbiI6eyJpZGVudGlmaWVyIjoic2Vzc2lvbi0zIiwic3RhdGUiOiJhY3RpdmUiLCJndWlkYW5jZSI6Imd1aWRlZCJ9LCJsZWFkIjoibGVmdEFybU1pbnVzUmlnaHRBcm0iLCJkYXRhIjpbeyJ2YWx1ZU1pY3Jvdm9sdHMiOi02LCJzaWduYWxJbnZhbGlkIjpmYWxzZSwiY3Jvd25Ub3VjaGVkIjpmYWxzZX0seyJ2YWx1ZU1pY3Jvdm9sdHMiOjE1LCJzaWduYWxJbnZhbGlkIjp0cnVlLCJjcm93blRvdWNoZWQiOmZhbHNlfV19LHsiZGF0ZSI6MTc4NzI0MjgwMC4wMTYsImZyZXF1ZW5jeSI6MjUwLCJzZXNzaW9uIjp7ImlkZW50aWZpZXIiOiJzZXNzaW9uLTMiLCJzdGF0ZSI6ImFjdGl2ZSIsImd1aWRhbmNlIjoidW5ndWlkZWQifSwibGVhZCI6InJpZ2h0QXJtTWludXNMZWZ0QXJtIiwiZGF0YSI6W3sidmFsdWVNaWNyb3ZvbHRzIjotMTMsInNpZ25hbEludmFsaWQiOmZhbHNlLCJjcm93blRvdWNoZWQiOmZhbHNlfSx7InZhbHVlTWljcm92b2x0cyI6LTI1LCJzaWduYWxJbnZhbGlkIjpmYWxzZSwiY3Jvd25Ub3VjaGVkIjpmYWxzZX0seyJ2YWx1ZU1pY3Jvdm9sdHMiOjcsInNpZ25hbEludmFsaWQiOmZhbHNlLCJjcm93blRvdWNoZWQiOmZhbHNlfV19LHsiZGF0ZSI6MTc4NzI0MjgwMC4wMjgsImZyZXF1ZW5jeSI6MjUwLCJzZXNzaW9uIjp7ImlkZW50aWZpZXIiOiJzZXNzaW9uLTMiLCJzdGF0ZSI6ImVuZCIsImd1aWRhbmNlIjoidW5ndWlkZWQifSwibGVhZCI6InJpZ2h0QXJtTWludXNMZWZ0QXJtIiwiZGF0YSI6W3sidmFsdWVNaWNyb3ZvbHRzIjotOSwic2lnbmFsSW52YWxpZCI6ZmFsc2UsImNyb3duVG91Y2hlZCI6ZmFsc2V9XX1d"
+* content.attachment.size = 1287
+* content.attachment.hash = "8Pt4yJZxBXKFwCVy0b2Kz1tLMvc="
+* context.related = Reference(SensorKitECGPartsExample)
+
+Instance: SensorKitECGPartsProvenanceExample
+InstanceOf: SensorKitConversionProvenance
+Usage: #example
+Title: "SensorKit ECG in Parts Conversion Provenance"
+Description: "The record's one conversion Provenance targets the one Observation that states every part and the native recording of the same SensorKit source record."
+* extension[recordVersion].valueIdentifier.type = $groveIdentifierRole#record-version "Record version"
+* extension[recordVersion].valueIdentifier.system = "https://study.example.org/fhir/NamingSystem/grove-record-version-v0/test-key/1"
+* extension[recordVersion].valueIdentifier.value = "v0:test-key:1:Ytginc5oJvdaEgrGc1-zdn1QfirebgHPNZ4cfHDw9zk"
+* target[+] = Reference(SensorKitECGPartsExample)
+* target[+] = Reference(SensorKitECGPartsDocumentExample)
+* occurredDateTime = "2026-08-20T16:20:01Z"
+* recorded = "2026-08-20T16:20:01Z"
+* agent[assembler].type = $provenanceParticipantType#assembler
+* agent[assembler].who = Reference(SensorKitApplicationExample)
+* entity.role = #source
+* entity.what.identifier.type = $groveIdentifierRole#source-record "Source record"
+* entity.what.identifier.system = "https://study.example.org/fhir/NamingSystem/grove-source-record-v0/test-key/1"
+* entity.what.identifier.value = "v0:test-key:1:fkg60dqqeZHLeZUMj5o-2j7CjfmeXiOepQ6deylOSDo"
 
 Instance: SensorKitOnWristExample
 InstanceOf: SensorKitOnWristObservation

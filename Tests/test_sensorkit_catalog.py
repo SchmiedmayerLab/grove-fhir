@@ -416,6 +416,35 @@ class SensorKitCatalogTests(unittest.TestCase):
         self.assertNotIn("coding[mdcLead]", inverse_body)
         self.assertNotIn("#131329", inverse_body)
 
+    def test_ecg_session_with_several_parts_remains_one_observation(self) -> None:
+        structured = next(
+            entry for entry in self.catalog["entries"] if entry["sourceTypeCode"] == "ecg"
+        )["structured"]
+        parts = structured["parts"]
+        for fact in ("session state", "lead", "frequency", "session guidance"):
+            self.assertIn(fact, parts["partRule"])
+        self.assertIn("begin and end states", parts["partRule"])
+        self.assertIn("remains one Observation", parts["severalPartsRule"])
+        self.assertIn("within a part", structured["admissionRule"])
+        self.assertNotIn("mixed-lead", structured["admissionRule"])
+        sensor = json.loads((ROOT / "catalog/sensor-catalog.json").read_text(encoding="utf-8"))
+        shared = next(item for item in sensor["contracts"] if item["id"] == "ecg")["parts"]
+        self.assertEqual(parts["periodExtension"], shared["periodExtension"])
+
+        profile = (ROOT / "sensorkit/input/fsh/profiles.fsh").read_text(encoding="utf-8").split(
+            "Profile: SensorKitECGObservation", 1
+        )[1].split("\nProfile: ", 1)[0]
+        for rule in (
+            "* obeys sensorkit-ecg-lead-standard-1 and sensorkit-ecg-inverse-lead-1 and sensorkit-ecg-parts-1",
+            "* method 0..1 MS",
+            "* component 1..* MS",
+            "* component.extension contains SensorKitECGPartGuidance named partGuidance 0..1 MS",
+            "* component.modifierExtension contains GroveSensorECGPartPeriod named partPeriod 0..1 MS",
+        ):
+            self.assertIn(rule, profile)
+        extensions = (ROOT / "sensorkit/input/fsh/extensions.fsh").read_text(encoding="utf-8")
+        self.assertIn(f"Id: {parts['guidanceExtension'].rsplit('/', 1)[-1]}\n", extensions)
+
     def test_business_identity_and_profile_claim_rules_are_closed(self) -> None:
         identity = self.catalog["identity"]
         self.assertEqual(

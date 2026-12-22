@@ -1,0 +1,28 @@
+{
+  "schemaVersion": 0,
+  "purpose": "One SensorKit ECG session whose lead and guidance change, with one more voltage in its end state. The control is the guide's SensorKitECGPartsExample: three components with their own lead, part period and guidance, and no method; the official Validator must accept it and reject, through sensorkit-ecg-parts-1, a method beside several parts, a part without guidance or without period, and a part period on a session with one part, and, through sensorkit-ecg-inverse-lead-1, a later part whose inverse lead is also coded as standard Lead I.",
+  "profile": "https://grovealliance.org/fhir/sensorkit/StructureDefinition/sensorkit-ecg-observation",
+  "control": "control.json",
+  "cases": [
+    {
+      "path": "method-beside-parts.json",
+      "expectedInvariant": "sensorkit-ecg-parts-1"
+    },
+    {
+      "path": "part-without-guidance.json",
+      "expectedInvariant": "sensorkit-ecg-parts-1"
+    },
+    {
+      "path": "part-without-period.json",
+      "expectedInvariant": "sensorkit-ecg-parts-1"
+    },
+    {
+      "path": "sole-part-with-period.json",
+      "expectedInvariant": "sensorkit-ecg-parts-1"
+    },
+    {
+      "path": "inverse-part-as-lead-i.json",
+      "expectedInvariant": "sensorkit-ecg-inverse-lead-1"
+    }
+  ]
+}

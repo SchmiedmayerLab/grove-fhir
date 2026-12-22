@@ -114,6 +114,23 @@ class SensorCatalogTests(unittest.TestCase):
         self.assertIn("* component.code.coding.system 1..1 MS", profiles)
         self.assertIn("* component.code.coding.code 1..1 MS", profiles)
 
+    def test_ecg_parts_are_stated_by_a_modifier_extension(self) -> None:
+        catalog = json.loads((ROOT / "catalog/sensor-catalog.json").read_text(encoding="utf-8"))
+        parts = next(item for item in catalog["contracts"] if item["id"] == "ecg")["parts"]
+        extension = (ROOT / "sensor/input/fsh/extensions.fsh").read_text(encoding="utf-8")
+        self.assertIn(f"Id: {parts['periodExtension'].rsplit('/', 1)[-1]}\n", extension)
+        self.assertIn("Context: Observation.component\n", extension)
+        self.assertIn("* . ?!\n", extension)
+        self.assertIn("* . ^isModifierReason = ", extension)
+        self.assertIn("* valuePeriod.start 1..1 MS", extension)
+        self.assertIn("* valuePeriod.end 1..1 MS", extension)
+        profiles = (ROOT / "sensor/input/fsh/profiles.fsh").read_text(encoding="utf-8")
+        self.assertIn(
+            "* component.modifierExtension contains GroveSensorECGPartPeriod named partPeriod 0..1 MS",
+            profiles,
+        )
+        self.assertEqual(profiles.count(parts["periodExtension"]), 3)
+
     def test_sensor_pins_mobile_and_terminology_dependencies(self) -> None:
         configuration = (ROOT / "sensor/sushi-config.yaml").read_text(encoding="utf-8")
         self.assertIn(

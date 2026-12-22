@@ -41,7 +41,15 @@
       "timingContract": "sampled-data",
       "channelUnit": {"system": "http://unitsofmeasure.org", "code": "mV"},
       "channelDimensions": 1,
-      "channelIdentityRule": "Each component.code contains one or more complete codings. The channel identity is the unordered set of exact Coding.system and Coding.code pairs; duplicate pairs within a component and duplicate identity sets across components are prohibited. Coding.display is presentation text and never contributes to identity.",
+      "channelIdentityRule": "Each component.code contains one or more complete codings. The channel identity is the unordered set of exact Coding.system and Coding.code pairs; duplicate pairs within a component and, unless the components state parts of the recording, duplicate identity sets across components are prohibited. Coding.display is presentation text and never contributes to identity.",
+      "parts": {
+        "periodExtension": "https://grovealliance.org/fhir/sensor/StructureDefinition/grove-sensor-ecg-part-period",
+        "r4Element": "Observation.component.modifierExtension",
+        "useRule": "A recording whose lead, sampling frequency or another fact changes while it runs has one component for each part, and each of these components carries periodExtension exactly once. A recording with one part never carries it, and an Observation never mixes components with and without it.",
+        "periodRule": "valuePeriod.start is the part's first frame instant and valuePeriod.end = valuePeriod.start + (frameCount - 1) * period milliseconds. A part has at least one frame; a part with one frame has equal bounds. The sampled-data timing contract otherwise applies to each part, with its own period in place of effectivePeriod.",
+        "orderRule": "Components are in ascending order of valuePeriod.start. effectivePeriod runs from the earliest part start to the latest part end.",
+        "receiverRule": "periodExtension is a modifier extension, so a receiver that does not support it must not process the component. The parts are never leads recorded at the same time merely because they are components of one Observation."
+      },
       "standardBasis": ["FHIR R4 SampledData", "LOINC 11524-6", "ISO/IEEE 11073 MDC lead terminology"]
     },
     {

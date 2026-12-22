@@ -83,6 +83,39 @@ Description: "A Lead I ECG channel using the ISO/IEEE 11073 MDC lead code, UCUM 
 * component[0].valueSampledData.data = "0.01 0.04 0.12 0.03 -0.01"
 * device = Reference(GroveSensorDeviceExample)
 
+Instance: GroveSensorECGPartsExample
+InstanceOf: GroveSensorECGObservation
+Usage: #example
+Title: "Grove Sensor Lead I ECG in Parts"
+Description: "A Lead I ECG whose sampling interval changes from 5 to 2 milliseconds while it runs. Each of its two parts is one component with its own period, and the effective Period runs from the first part's start to the last part's end."
+* identifier[sourceRecord].system = "https://study.example.org/fhir/NamingSystem/grove-source-record-v0/test-key/1"
+* identifier[sourceRecord].value = "v0:test-key:1:BNYxMQqP2eQdNFcwV2dGW1Waf9CxnVZs8krKom8iDt8"
+* identifier[sourceOutput].system = "https://study.example.org/fhir/NamingSystem/grove-source-output-v0/test-key/1"
+* identifier[sourceOutput].value = "v0:test-key:1:gro-i9J7qLzV1wS6fOReRx8cm5UD4-Yv4uBzJTQb_-I"
+* status = #final
+* subject = Reference(GroveSensorPatientExample)
+* effectivePeriod.start = "2026-08-20T10:32:00-07:00"
+* effectivePeriod.end = "2026-08-20T10:32:00.024-07:00"
+* component[0].modifierExtension[partPeriod].valuePeriod.start = "2026-08-20T10:32:00-07:00"
+* component[0].modifierExtension[partPeriod].valuePeriod.end = "2026-08-20T10:32:00.015-07:00"
+* component[0].code = $mdc#131329 "MDC_ECG_ELEC_POTL_I"
+* component[0].valueSampledData.origin.value = 0
+* component[0].valueSampledData.origin.system = $ucum
+* component[0].valueSampledData.origin.code = #mV
+* component[0].valueSampledData.period = 5
+* component[0].valueSampledData.dimensions = 1
+* component[0].valueSampledData.data = "0.01 0.04 0.12 0.03"
+* component[1].modifierExtension[partPeriod].valuePeriod.start = "2026-08-20T10:32:00.020-07:00"
+* component[1].modifierExtension[partPeriod].valuePeriod.end = "2026-08-20T10:32:00.024-07:00"
+* component[1].code = $mdc#131329 "MDC_ECG_ELEC_POTL_I"
+* component[1].valueSampledData.origin.value = 0
+* component[1].valueSampledData.origin.system = $ucum
+* component[1].valueSampledData.origin.code = #mV
+* component[1].valueSampledData.period = 2
+* component[1].valueSampledData.dimensions = 1
+* component[1].valueSampledData.data = "-0.01 0.02 0.01"
+* device = Reference(GroveSensorDeviceExample)
+
 Instance: GroveSensorRecordingDocumentExample
 InstanceOf: GroveSensorRecordingDocument
 Usage: #example

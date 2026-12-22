@@ -8,12 +8,17 @@
 
 Invariant: sensorkit-ecg-lead-standard-1
 Description: "Left-arm-minus-right-arm SensorKit ECG data carries the standard MDC Lead-I coding."
-Expression: "component.code.coding.where(system = 'https://grovealliance.org/fhir/sensorkit/CodeSystem/sensorkit-ecg-lead' and code = 'leftArmMinusRightArm').empty() or component.code.coding.where(system = 'urn:iso:std:iso:11073:10101' and code = '131329').count() = 1"
+Expression: "component.all(code.coding.where(system = 'https://grovealliance.org/fhir/sensorkit/CodeSystem/sensorkit-ecg-lead' and code = 'leftArmMinusRightArm').empty() or code.coding.where(system = 'urn:iso:std:iso:11073:10101' and code = '131329').count() = 1)"
 Severity: #error
 
 Invariant: sensorkit-ecg-inverse-lead-1
 Description: "Right-arm-minus-left-arm SensorKit ECG data is not mislabeled as standard Lead I."
-Expression: "component.code.coding.where(system = 'https://grovealliance.org/fhir/sensorkit/CodeSystem/sensorkit-ecg-lead' and code = 'rightArmMinusLeftArm').empty() or component.code.coding.where(system = 'urn:iso:std:iso:11073:10101' and code = '131329').empty()"
+Expression: "component.all(code.coding.where(system = 'https://grovealliance.org/fhir/sensorkit/CodeSystem/sensorkit-ecg-lead' and code = 'rightArmMinusLeftArm').empty() or code.coding.where(system = 'urn:iso:std:iso:11073:10101' and code = '131329').empty())"
+Severity: #error
+
+Invariant: sensorkit-ecg-parts-1
+Description: "A SensorKit ECG session with one part states its guidance in Observation.method. A session with several parts instead states the period and guidance of each part on its component."
+Expression: "(component.count() = 1 and method.exists() and component.extension.where(url = 'https://grovealliance.org/fhir/sensorkit/StructureDefinition/sensorkit-ecg-part-guidance').empty() and component.modifierExtension.where(url = 'https://grovealliance.org/fhir/sensor/StructureDefinition/grove-sensor-ecg-part-period').empty()) or (component.count() > 1 and method.empty() and component.all(extension.where(url = 'https://grovealliance.org/fhir/sensorkit/StructureDefinition/sensorkit-ecg-part-guidance').exists() and modifierExtension.where(url = 'https://grovealliance.org/fhir/sensor/StructureDefinition/grove-sensor-ecg-part-period').exists()))"
 Severity: #error
 
 Invariant: sensorkit-visit-focus-identifier-1
@@ -106,11 +111,11 @@ Profile: SensorKitECGObservation
 Parent: SensorKitObservation
 Id: sensorkit-ecg-observation
 Title: "SensorKit ECG Observation"
-Description: "The uniformly sampled voltage projection of one SensorKit ECG source record. It is lossless only as the required hybrid graph with a linked exact Recording Document in an admitted format that retains per-point signalInvalid/crownTouched flags, session identifiers/states, and any source detail not carried by the Observation."
-* obeys sensorkit-ecg-lead-standard-1 and sensorkit-ecg-inverse-lead-1
+Description: "The uniformly sampled voltage projection of one SensorKit ECG source record. A session whose state, lead, sampling frequency or guidance changes between voltages has one component for each part. The projection is lossless only as the required hybrid graph with a linked exact Recording Document in an admitted format that retains per-point signalInvalid/crownTouched flags, session identifiers/states, and any source detail not carried by the Observation."
+* obeys sensorkit-ecg-lead-standard-1 and sensorkit-ecg-inverse-lead-1 and sensorkit-ecg-parts-1
 * extension[sensorKitSourceType].valueCode = #ecg
 * code = $loinc#11524-6
-* method 1..1 MS
+* method 0..1 MS
 * method.coding 1..1 MS
 * method.coding.system = $sensorKitValue (exactly)
 * method from SensorKitECGSessionGuidanceVS (required)
@@ -120,7 +125,9 @@ Description: "The uniformly sampled voltage projection of one SensorKit ECG sour
 * dataAbsentReason 0..0
 * derivedFrom 1..1 MS
 * derivedFrom only Reference(SensorKitRecordingDocument)
-* component 1..1 MS
+* component 1..* MS
+* component.extension contains SensorKitECGPartGuidance named partGuidance 0..1 MS
+* component.modifierExtension contains GroveSensorECGPartPeriod named partPeriod 0..1 MS
 * component.code.coding ^slicing.discriminator.type = #value
 * component.code.coding ^slicing.discriminator.path = "system"
 * component.code.coding ^slicing.rules = #open

@@ -25,6 +25,11 @@
       "version": "0.10.0"
     },
     {
+      "alias": "sensorkit",
+      "packageId": "org.grovealliance.fhir.sensorkit",
+      "version": "0.10.0"
+    },
+    {
       "alias": "clinical-records",
       "packageId": "org.grovealliance.fhir.clinical-records",
       "version": "0.10.0"
@@ -210,6 +215,8 @@
     "Conformance/corpora/healthkit-audiogram/corpus.json",
     "Conformance/corpora/healthkit-source-document-time/corpus.json",
     "Conformance/corpora/healthkit-ecg-symptoms/corpus.json",
+    "Conformance/corpora/sensor-ecg-parts/corpus.json",
+    "Conformance/corpora/sensorkit-ecg-parts/corpus.json",
     "study/fixtures/structural/questionnaire-task/corpus.json",
     "study/fixtures/structural/task/corpus.json"
   ],

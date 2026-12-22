@@ -1750,6 +1750,13 @@
       "canonical": "https://grovealliance.org/fhir/sensor",
       "artifacts": [
         {
+          "fshName": "GroveSensorECGPartPeriod",
+          "fshType": "Extension",
+          "resourceType": "StructureDefinition",
+          "id": "grove-sensor-ecg-part-period",
+          "classification": "definition"
+        },
+        {
           "fshName": "GroveSensorConversionProvenanceExample",
           "fshType": "Instance",
           "resourceType": "Provenance",
@@ -1775,6 +1782,13 @@
           "fshType": "Instance",
           "resourceType": "Observation",
           "id": "GroveSensorECGExample",
+          "classification": "example"
+        },
+        {
+          "fshName": "GroveSensorECGPartsExample",
+          "fshType": "Instance",
+          "resourceType": "Observation",
+          "id": "GroveSensorECGPartsExample",
           "classification": "example"
         },
         {
@@ -1946,6 +1960,13 @@
           "classification": "definition"
         },
         {
+          "fshName": "SensorKitECGPartGuidance",
+          "fshType": "Extension",
+          "resourceType": "StructureDefinition",
+          "id": "sensorkit-ecg-part-guidance",
+          "classification": "definition"
+        },
+        {
           "fshName": "SensorKitSourceType",
           "fshType": "Extension",
           "resourceType": "StructureDefinition",
@@ -2020,6 +2041,27 @@
           "fshType": "Instance",
           "resourceType": "Observation",
           "id": "SensorKitECGExample",
+          "classification": "example"
+        },
+        {
+          "fshName": "SensorKitECGPartsDocumentExample",
+          "fshType": "Instance",
+          "resourceType": "DocumentReference",
+          "id": "SensorKitECGPartsDocumentExample",
+          "classification": "example"
+        },
+        {
+          "fshName": "SensorKitECGPartsExample",
+          "fshType": "Instance",
+          "resourceType": "Observation",
+          "id": "SensorKitECGPartsExample",
+          "classification": "example"
+        },
+        {
+          "fshName": "SensorKitECGPartsProvenanceExample",
+          "fshType": "Instance",
+          "resourceType": "Provenance",
+          "id": "SensorKitECGPartsProvenanceExample",
           "classification": "example"
         },
         {

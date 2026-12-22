@@ -31,6 +31,30 @@ The [device-usage walkthrough](walkthrough.html) shows the required two-resource
 See [`catalog/sensorkit-adapter.json`](https://grovealliance.org/fhir/catalog/sensorkit-adapter.json) for the exact 24 source tokens, platform inventory scope, OS availability, profile claims, represented fields, fail-closed conditions, and status.
 The [authoritative status matrix](status-matrix.html) lists every one of those rows.
 
+### ECG sessions
+
+One ECG session is one record: SensorKit reports each of its states as an `SRElectrocardiogramSession` of its own, and the producer joins those that share one identifier.
+Its structured output is one ECG Observation, and its Recording Document preserves the session states and every per-voltage flag.
+
+A session consists of parts.
+Order its `SRElectrocardiogramSample` batches that contain voltages by date: a part is a longest run of consecutive batches with the same session state, lead, frequency, and session guidance.
+A begin or end state is usually only a marker without voltages and forms no part; when it holds voltages, they form parts of their own.
+Each part must form one complete uniform series at its exact reported frequency, and no voltage is omitted.
+
+Almost every session has one part.
+Its Observation has one component and states the session guidance in `Observation.method`.
+
+A session with several parts remains one Observation, in the form the Sensor guide defines for an [ECG recorded in parts](https://grovealliance.org/fhir/sensor/waveforms.html#ecg-recorded-in-parts):
+
+- each part has one component, with its own lead coding, `SampledData.period`, and voltages;
+- each component carries its part's first and last sample instants in the modifier extension [`grove-sensor-ecg-part-period`](https://grovealliance.org/fhir/sensor/StructureDefinition-grove-sensor-ecg-part-period.html) and its guidance in [`sensorkit-ecg-part-guidance`](StructureDefinition-sensorkit-ecg-part-guidance.html);
+- `Observation.method` is absent, because no single guidance applies to the whole Observation, even when every part states the same one;
+- `effectivePeriod` runs from the first voltage of the session to the last; and
+- a part with a single voltage has a `SampledData` with one frame and equal period bounds.
+
+The Observation does not state a part's session state; the Recording Document states the state, lead, frequency, and guidance of every part.
+The [example](Observation-SensorKitECGPartsExample.html) shows a session whose lead and guidance change and whose end state holds one more voltage.
+
 ### Recording devices
 
 Unless the deployment's disclosure policy withholds it, every SensorKit record yields a [Grove Recording Device](https://grovealliance.org/fhir/mobile/StructureDefinition-grove-recording-device.html) for the `SRDevice` that recorded it, which a Recording Document names through `DocumentReference.author`.

@@ -22,3 +22,12 @@ Description: "The exact opaque SRWristTemperatureSession.version string for the 
 Context: Observation
 * value[x] 1..1 MS
 * value[x] only string
+
+Extension: SensorKitECGPartGuidance
+Id: sensorkit-ecg-part-guidance
+Title: "SensorKit ECG Part Guidance"
+Description: "The session guidance under which SensorKit recorded one part of an ECG session. R4 gives an Observation component no method, and the parts of one session can have different guidance."
+Context: Observation.component
+* value[x] 1..1 MS
+* value[x] only code
+* valueCode from SensorKitECGSessionGuidanceVS (required)

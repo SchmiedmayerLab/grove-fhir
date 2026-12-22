@@ -1702,6 +1702,32 @@
         "value": "v0:test-key:1:X1j16QiYjSkvtgAcg79tCtGBrWWsGqUXjRNHyVnEuAI"
       },
       {
+        "id": "sensorkit-ecg-parts-example-source-record",
+        "identityKind": "source-record",
+        "components": [
+          "sensorkit",
+          "ecg",
+          "https://study.example.org/fhir/NamingSystem/source-repository",
+          "1f5c58aa-6ec6-4e79-a682-829a9debd3f5",
+          "5d0f3a52-8c1e-4b7a-9e64-1f2b7c90d3a8"
+        ],
+        "value": "v0:test-key:1:fkg60dqqeZHLeZUMj5o-2j7CjfmeXiOepQ6deylOSDo"
+      },
+      {
+        "id": "sensorkit-ecg-parts-example-source-output",
+        "identityKind": "source-output",
+        "components": [
+          "sensorkit",
+          "ecg",
+          "https://study.example.org/fhir/NamingSystem/source-repository",
+          "1f5c58aa-6ec6-4e79-a682-829a9debd3f5",
+          "5d0f3a52-8c1e-4b7a-9e64-1f2b7c90d3a8",
+          "structured",
+          "ecg-waveform"
+        ],
+        "value": "v0:test-key:1:9CDFpnFN6LzIFD6HX64zPP6wzbeH9b2WX_pQ726rswk"
+      },
+      {
         "id": "healthkit-sync-identifier-observation-source-record",
         "identityKind": "source-record",
         "components": [

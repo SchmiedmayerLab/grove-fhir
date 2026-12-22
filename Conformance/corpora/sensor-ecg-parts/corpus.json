@@ -1,0 +1,20 @@
+{
+  "schemaVersion": 0,
+  "purpose": "An ECG recording stated in parts. The control has one component for each of three parts, each with its part period, a lead that repeats, and a last part with one frame; the official Validator must accept it and reject, through sensor-ecg-parts-1, a part period missing from one component or on a sole component, and, through sensor-ecg-complete-frames-1, a sole component with one frame and no part period.",
+  "profile": "https://grovealliance.org/fhir/sensor/StructureDefinition/grove-sensor-ecg-observation",
+  "control": "control.json",
+  "cases": [
+    {
+      "path": "component-without-period.json",
+      "expectedInvariant": "sensor-ecg-parts-1"
+    },
+    {
+      "path": "sole-part.json",
+      "expectedInvariant": "sensor-ecg-parts-1"
+    },
+    {
+      "path": "one-frame-without-period.json",
+      "expectedInvariant": "sensor-ecg-complete-frames-1"
+    }
+  ]
+}

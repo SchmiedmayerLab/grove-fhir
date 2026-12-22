@@ -19,6 +19,7 @@ import struct
 import unittest
 from datetime import datetime
 from decimal import Decimal
+from itertools import groupby
 from pathlib import Path
 
 
@@ -319,7 +320,7 @@ class SensorKitRecordingExampleTests(unittest.TestCase):
                 )).timestamp()
                 _start, end = coverage(observation)
                 self.assertGreaterEqual(document_date, end)
-        self.assertEqual(linked, 7)
+        self.assertEqual(linked, 8)
 
     def test_every_recording_uses_an_admitted_registered_format_and_exact_integrity(self) -> None:
         recordings = 0
@@ -359,7 +360,7 @@ class SensorKitRecordingExampleTests(unittest.TestCase):
                     declared_hash,
                     base64.b64encode(hashlib.sha1(payload).digest()).decode("ascii"),
                 )
-        self.assertEqual(recordings, 7)
+        self.assertEqual(recordings, 8)
 
     def test_native_recordings_use_the_generic_utf8_json_container(self) -> None:
         native_recordings = 0
@@ -371,7 +372,7 @@ class SensorKitRecordingExampleTests(unittest.TestCase):
             native_recordings += 1
             with self.subTest(instance=name):
                 self.assertIsInstance(native_json(block), (dict, list))
-        self.assertEqual(native_recordings, 4)
+        self.assertEqual(native_recordings, 5)
 
     def test_device_usage_summary_matches_its_native_example(self) -> None:
         document = self.blocks["SensorKitDeviceUsageDocumentExample"]
@@ -486,7 +487,7 @@ class SensorKitRecordingExampleTests(unittest.TestCase):
                 payload = native_json(self.blocks[document_name])
                 self.assertIsInstance(payload, list)
                 assert isinstance(payload, list)
-                self.assertEqual(len(payload), 2)
+                self.assertEqual(len(payload), 4)
                 batches = [batch for batch in payload if isinstance(batch, dict)]
                 self.assertEqual(len(batches), len(payload))
                 self.assertEqual({batch["frequency"] for batch in batches}, {250})
@@ -500,7 +501,8 @@ class SensorKitRecordingExampleTests(unittest.TestCase):
                     {sessions[0]["identifier"]},
                 )
                 self.assertEqual(
-                    {session["state"] for session in sessions}, {"begin", "end"}
+                    [(session["state"], len(batch["data"])) for session, batch in zip(sessions, batches)],
+                    [("begin", 0), ("active", 2), ("active", 2), ("end", 0)],
                 )
                 self.assertEqual(
                     {session["guidance"] for session in sessions}, {guidance}
@@ -549,6 +551,66 @@ class SensorKitRecordingExampleTests(unittest.TestCase):
                 start, end = coverage(observation)
                 self.assertAlmostEqual(min(sample_times), start, places=6)
                 self.assertAlmostEqual(max(sample_times), end, places=6)
+
+    def test_ecg_parts_example_projects_each_run_of_equal_facts_as_one_component(self) -> None:
+        payload = native_json(self.blocks["SensorKitECGPartsDocumentExample"])
+        assert isinstance(payload, list)
+        batches = [batch for batch in payload if isinstance(batch, dict) and batch["data"]]
+        self.assertEqual([batch["date"] for batch in batches], sorted(batch["date"] for batch in batches))
+        parts = [
+            (facts, list(run))
+            for facts, run in groupby(batches, key=lambda batch: (
+                batch["session"]["state"], batch["lead"], batch["frequency"], batch["session"]["guidance"]
+            ))
+        ]
+        self.assertEqual(
+            [facts for facts, _run in parts],
+            [
+                ("active", "leftArmMinusRightArm", 250, "guided"),
+                ("active", "rightArmMinusLeftArm", 250, "unguided"),
+                ("end", "rightArmMinusLeftArm", 250, "unguided"),
+            ],
+        )
+        observation = self.blocks["SensorKitECGPartsExample"]
+        self.assertNotIn("* method", observation)
+        self.assertNotIn(f"* component[{len(parts)}]", observation)
+        bounds = []
+        for index, ((_state, lead, frequency, guidance), run) in enumerate(parts):
+            component = rf"^\* component\[{index}\]\."
+            period = component + r"modifierExtension\[partPeriod\]\.valuePeriod\."
+            start, end = (
+                datetime.fromisoformat(
+                    required_match(observation, period + rf'{bound} = "([^"]+)"$')
+                ).timestamp()
+                for bound in ("start", "end")
+            )
+            bounds.append((start, end))
+            self.assertAlmostEqual(start, run[0]["date"], places=6)
+            self.assertAlmostEqual(
+                end, run[-1]["date"] + (len(run[-1]["data"]) - 1) / frequency, places=6
+            )
+            self.assertEqual(
+                required_match(observation, component + r"extension\[partGuidance\]\.valueCode = #(\S+)$"),
+                guidance,
+            )
+            self.assertEqual(
+                required_match(
+                    observation,
+                    component + r"code\.coding\[sensorKitECGLead\] = \$sensorKitECGLead#(\S+) ",
+                ),
+                lead,
+            )
+            sampled = component + r"valueSampledData\."
+            self.assertEqual(
+                float(required_match(observation, sampled + r"period = ([0-9.]+)$")), 1000 / frequency
+            )
+            self.assertEqual(
+                [float(value) for value in required_match(
+                    observation, sampled + r'data = "([^"]+)"$'
+                ).split()],
+                [sample["valueMicrovolts"] / 1000 for batch in run for sample in batch["data"]],
+            )
+        self.assertEqual(coverage(observation), (bounds[0][0], bounds[-1][1]))
 
     def test_keyboard_summary_matches_its_native_example(self) -> None:
         document = self.blocks["SensorKitKeyboardMetricsDocumentExample"]

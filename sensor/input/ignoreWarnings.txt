@@ -19,4 +19,5 @@ WARNING: Resource: The resource ValueSet/grove-sensor-recording-format should ha
 
 # A sensor recording identifies its device, not a responsible performer, and the Patient is never inferred as one.
 WARNING: Observation/GroveSensorECGExample: Observation: Best Practice Recommendation: In general, all observations should have a performer
+WARNING: Observation/GroveSensorECGPartsExample: Observation: Best Practice Recommendation: In general, all observations should have a performer
 WARNING: Observation/GroveSensorSampledDataExample: Observation: Best Practice Recommendation: In general, all observations should have a performer

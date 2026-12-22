@@ -427,7 +427,7 @@
           {
             "sourceField": "SRElectrocardiogramSample.session.guidance",
             "r4Element": "Observation.method",
-            "cardinality": "1..1",
+            "cardinality": "0..1",
             "valueKind": "coding",
             "exactSourceValue": true,
             "codingSystem": "https://grovealliance.org/fhir/sensorkit/CodeSystem/sensorkit-value",
@@ -435,10 +435,18 @@
               "guided",
               "unguided"
             ],
-            "rule": "Emit exactly one SensorKitValueCS coding, guided or unguided. Per-voltage flags and native session state remain in the required Recording Document."
+            "rule": "For a session with one part, emit exactly one SensorKitValueCS coding, guided or unguided. For a session with several parts, emit no Observation.method: the parts contract states the guidance of each part. Per-voltage flags and native session state remain in the required Recording Document."
           }
         ],
-        "admissionRule": "All batches form one complete uniform series at the exact reported frequency, one exact lead orientation is retained, and no voltage sample is omitted. The duration ends at the final sample instant: final batch offset + (final batch sample count - 1) / frequency. Non-uniform, incomplete, mixed-lead, or inconsistent input fails closed.",
+        "admissionRule": "The batches of each part form one complete uniform series at the part's exact reported frequency, each part retains its exact lead orientation and guidance, and no voltage sample is omitted. A part ends at its final sample instant: final batch start + (final batch sample count - 1) / frequency. Input that is non-uniform within a part or incomplete fails closed.",
+        "parts": {
+          "partRule": "Order the session's SRElectrocardiogramSample batches that contain voltages by date. A part is a longest run of consecutive batches with the same session state, lead, frequency, and session guidance. Voltages of the begin and end states therefore form parts of their own, and a batch without voltages belongs to no part.",
+          "singlePartRule": "A session with one part has one component, states its guidance in Observation.method, and carries neither extension.",
+          "severalPartsRule": "A session with several parts remains one Observation. It has one component for each part, with the part's own lead coding and SampledData, and each component carries both extensions exactly once. A part with a single voltage has a SampledData with one frame.",
+          "periodExtension": "https://grovealliance.org/fhir/sensor/StructureDefinition/grove-sensor-ecg-part-period",
+          "guidanceExtension": "https://grovealliance.org/fhir/sensorkit/StructureDefinition/sensorkit-ecg-part-guidance",
+          "recordingRule": "The Recording Document states the session state, lead, frequency, and guidance of every part."
+        },
         "graphContract": {
           "requiredResources": [
             "sensorkit-ecg-observation",
@@ -455,6 +463,7 @@
         "outputDiscriminator": "native-recording",
         "requiredForFields": [
           "session identifiers and states",
+          "session state, lead, frequency, and guidance of each part of a session with several parts",
           "per-voltage signalInvalid flag",
           "per-voltage crownTouched flag",
           "exact native batch structure"

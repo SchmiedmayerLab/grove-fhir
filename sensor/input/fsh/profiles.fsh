@@ -26,6 +26,16 @@ Description: "SampledData contains at least two complete frames and its token co
 Expression: "data.split(' ').count() >= dimensions.toInteger() * 2 and data.split(' ').count() mod dimensions.toInteger() = 0"
 Severity: #error
 
+Invariant: sensor-ecg-complete-frames-1
+Description: "An ECG component contains at least two complete frames, or one if it states a part of the recording."
+Expression: "value.ofType(SampledData).data.split(' ').count() >= 2 or modifierExtension.where(url = 'https://grovealliance.org/fhir/sensor/StructureDefinition/grove-sensor-ecg-part-period').exists()"
+Severity: #error
+
+Invariant: sensor-ecg-parts-1
+Description: "Either no component of an ECG Observation states a part of the recording, or every one of at least two components does."
+Expression: "component.modifierExtension.where(url = 'https://grovealliance.org/fhir/sensor/StructureDefinition/grove-sensor-ecg-part-period').empty() or (component.count() > 1 and component.all(modifierExtension.where(url = 'https://grovealliance.org/fhir/sensor/StructureDefinition/grove-sensor-ecg-part-period').exists()))"
+Severity: #error
+
 Invariant: sensor-document-payload-1
 Description: "A sensor recording attachment contains exactly one of embedded data or a retrievable URL."
 Expression: "data.exists() xor url.exists()"
@@ -67,7 +77,8 @@ Profile: GroveSensorECGObservation
 Parent: GroveMobileObservation
 Id: grove-sensor-ecg-observation
 Title: "Grove Sensor ECG Observation"
-Description: "An ECG recording whose lead channels are uniformly sampled FHIR R4 SampledData components. The exact end instant, effectivePeriod.end = start + (frames - 1) x period, is delegated to the producer conformance gate; a millisecond-precision FHIRPath comparison is not portable across validators."
+Description: "An ECG recording whose lead channels are uniformly sampled FHIR R4 SampledData components. A recording whose lead, sampling frequency or another fact changes while it runs instead has one component for each part, which states its own period in a modifier extension. The exact end instant, end = start + (frames - 1) x period, of effectivePeriod or of a part's own period, is delegated to the producer conformance gate; a millisecond-precision FHIRPath comparison is not portable across validators."
+* obeys sensor-ecg-parts-1
 * code = $loinc#11524-6
 * effective[x] 1..1 MS
 * effective[x] only Period
@@ -76,6 +87,8 @@ Description: "An ECG recording whose lead channels are uniformly sampled FHIR R4
 * value[x] 0..0
 * dataAbsentReason 0..0
 * component 1..* MS
+* component obeys sensor-ecg-complete-frames-1
+* component.modifierExtension contains GroveSensorECGPartPeriod named partPeriod 0..1 MS
 * component.code 1..1 MS
 * component.code.coding 1..* MS
 * component.code.coding.system 1..1 MS
@@ -85,7 +98,6 @@ Description: "An ECG recording whose lead channels are uniformly sampled FHIR R4
 * component.valueSampledData obeys sensor-inline-data-1
 * component.valueSampledData obeys sensor-period-positive-1
 * component.valueSampledData obeys sensor-dimensions-positive-1
-* component.valueSampledData obeys sensor-complete-frames-1
 * component.valueSampledData.origin.value 1..1 MS
 * component.valueSampledData.origin.system 1..1 MS
 * component.valueSampledData.origin.system = $ucum (exactly)

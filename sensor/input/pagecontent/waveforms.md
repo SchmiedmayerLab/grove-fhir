@@ -23,11 +23,27 @@ A producer that cannot prove uniform timing, complete numeric frames, and this e
 
 ### ECG
 
-`grove-sensor-ecg-observation` fixes the recording code to LOINC `11524-6` and uses one component per lead.
+`grove-sensor-ecg-observation` fixes the recording code to LOINC `11524-6` and uses one component per lead, sampled over the whole `effectivePeriod`.
 Each component identifies its lead using one or more complete established-terminology codings and contains a one-dimensional millivolt SampledData series.
-The unordered set of exact `(Coding.system, Coding.code)` pairs identifies the channel, which permits standard and adapter translations without depending on coding order. Duplicate pairs within a component and duplicate identity sets across components are prohibited; `Coding.display` is presentation text and never contributes to identity.
+The unordered set of exact `(Coding.system, Coding.code)` pairs identifies the channel, which permits standard and adapter translations without depending on coding order. Duplicate pairs within a component and, except in a [recording stated in parts](#ecg-recorded-in-parts), duplicate identity sets across components are prohibited; `Coding.display` is presentation text and never contributes to identity.
 The example uses ISO/IEEE 11073 MDC `131329` for Lead I.
 A producer does not relabel an unknown channel as a known lead.
+
+#### ECG recorded in parts
+
+A recording's lead, sampling frequency, or another fact can change while it runs.
+Its voltages then form no single uniform series, and the recording has one component for each part instead.
+Each of these components carries the modifier extension [`grove-sensor-ecg-part-period`](StructureDefinition-grove-sensor-ecg-part-period.html), whose Period names the part's first and last sample instants.
+The series rules above apply to each part with its own period: a part with `F` frames ends exactly `(F - 1) × period` milliseconds after it starts.
+A part can have a single frame, and its two bounds are then equal; `SampledData.period` still states its sampling interval.
+
+Every component of such an Observation carries the extension exactly once, and an Observation with one component never carries it.
+Components are in ascending order of their start, and `effectivePeriod` runs from the earliest part start to the latest part end.
+Parts can have the same lead, so their channel identities can repeat.
+The [example](Observation-GroveSensorECGPartsExample.html) shows a recording whose sampling interval changes.
+
+Without the extension, components are leads recorded at the same time.
+It is a modifier extension because a receiver that ignores it would show the parts of one recording as simultaneous leads: FHIR R4 requires a receiver that does not support a modifier extension not to process the element that carries it.
 
 ### Recording documents
 

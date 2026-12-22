@@ -48,6 +48,7 @@ WARNING: Observation/SensorKitWristTemperatureExample: Observation.component[0].
 WARNING: Observation/SensorKitAccelerometerExample: Observation: Best Practice Recommendation: In general, all observations should have a performer
 WARNING: Observation/SensorKitDeviceUsageExample: Observation: Best Practice Recommendation: In general, all observations should have a performer
 WARNING: Observation/SensorKitECGExample: Observation: Best Practice Recommendation: In general, all observations should have a performer
+WARNING: Observation/SensorKitECGPartsExample: Observation: Best Practice Recommendation: In general, all observations should have a performer
 WARNING: Observation/SensorKitInverseECGExample: Observation: Best Practice Recommendation: In general, all observations should have a performer
 WARNING: Observation/SensorKitKeyboardMetricsExample: Observation: Best Practice Recommendation: In general, all observations should have a performer
 WARNING: Observation/SensorKitMessagesUsageExample: Observation: Best Practice Recommendation: In general, all observations should have a performer
