@@ -1594,6 +1594,22 @@ class QuestionnaireContractTests(unittest.TestCase):
                     case["expected"],
                 )
 
+    def test_enablement_corpus(self) -> None:
+        manifest = load_json(PAIR_FIXTURES / "cases.json")
+        identifiers: set[str] = set()
+        for case in manifest["enablementCases"]:
+            with self.subTest(case=case["id"]):
+                self.assertNotIn(case["id"], identifiers)
+                identifiers.add(case["id"])
+                occurrences = validator.ResponseOccurrences(
+                    {"item": case["items"]}, {"item": case["responseItems"]}
+                )
+                states = {}
+                for index, definition in enumerate(occurrences.definitions):
+                    self.assertNotIn(definition["linkId"], states, "every linkId has one occurrence")
+                    states[definition["linkId"]] = occurrences.state(index)
+                self.assertEqual(states, case["enabled"])
+
     def test_temporal_bound_corpus_is_precision_and_offset_aware(self) -> None:
         manifest = load_json(PAIR_FIXTURES / "cases.json")
         questionnaire = load_json(PAIR_FIXTURES / "valid/questionnaire.json")

@@ -431,18 +431,18 @@
       "expected": true
     },
     {
-      "id": "quantity-comparator-answer-equality-is-indeterminate",
+      "id": "quantity-comparator-does-not-change-equality",
       "sourceAnswer": {"valueQuantity": {"value": 1, "system": "http://unitsofmeasure.org", "code": "kg", "comparator": "<"}},
       "operator": "=",
       "conditionAnswer": {"answerQuantity": {"value": 1, "system": "http://unitsofmeasure.org", "code": "kg"}},
-      "expected": null
+      "expected": true
     },
     {
-      "id": "quantity-comparator-answer-order-is-indeterminate",
+      "id": "quantity-comparator-does-not-change-ordering",
       "sourceAnswer": {"valueQuantity": {"value": 2, "system": "http://unitsofmeasure.org", "code": "kg", "comparator": "<"}},
       "operator": ">",
       "conditionAnswer": {"answerQuantity": {"value": 1, "system": "http://unitsofmeasure.org", "code": "kg"}},
-      "expected": null
+      "expected": true
     },
     {
       "id": "quantity-label-compares-exact-text",
@@ -571,6 +571,27 @@
       "expected": null
     },
     {
+      "id": "quantity-comparator-condition-order-is-indeterminate",
+      "sourceAnswer": {"valueQuantity": {"value": 5, "system": "http://unitsofmeasure.org", "code": "mg"}},
+      "operator": ">=",
+      "conditionAnswer": {"answerQuantity": {"value": 5, "comparator": "<", "system": "http://unitsofmeasure.org", "code": "mg"}},
+      "expected": null
+    },
+    {
+      "id": "quantity-condition-without-system-is-indeterminate",
+      "sourceAnswer": {"valueQuantity": {"value": 1, "system": "http://unitsofmeasure.org", "code": "kg"}},
+      "operator": "=",
+      "conditionAnswer": {"answerQuantity": {"value": 1, "code": "kg"}},
+      "expected": null
+    },
+    {
+      "id": "quantity-condition-without-system-order-is-indeterminate",
+      "sourceAnswer": {"valueQuantity": {"value": 1, "system": "http://unitsofmeasure.org", "code": "kg"}},
+      "operator": ">=",
+      "conditionAnswer": {"answerQuantity": {"value": 1, "code": "kg"}},
+      "expected": null
+    },
+    {
       "id": "time-whole-second-against-one-fraction-digit-is-indeterminate",
       "sourceAnswer": {"valueTime": "12:00:00"},
       "operator": "=",
@@ -625,6 +646,44 @@
       "operator": "<=",
       "conditionAnswer": {"answerQuantity": {"value": 1}},
       "expected": null
+    }
+  ],
+  "enablementCases": [
+    {
+      "id": "help-is-shown-before-its-question-is-answered",
+      "items": [{"linkId": "smoke", "text": "Do you smoke?", "type": "boolean", "item": [{"linkId": "smoke-help", "text": "Count cigarettes and cigars.", "type": "display", "extension": [{"url": "http://hl7.org/fhir/StructureDefinition/questionnaire-itemControl", "valueCodeableConcept": {"coding": [{"system": "http://hl7.org/fhir/questionnaire-item-control", "code": "help"}]}}], "enableWhen": [{"question": "smoke", "operator": "!=", "answerBoolean": true}]}, {"linkId": "smoke-amount", "text": "How much per day?", "type": "string"}]}],
+      "responseItems": [],
+      "enabled": {"smoke": true, "smoke-help": true, "smoke-amount": false}
+    },
+    {
+      "id": "help-is-hidden-by-its-own-condition",
+      "items": [{"linkId": "smoke", "text": "Do you smoke?", "type": "boolean", "item": [{"linkId": "smoke-help", "text": "Count cigarettes and cigars.", "type": "display", "extension": [{"url": "http://hl7.org/fhir/StructureDefinition/questionnaire-itemControl", "valueCodeableConcept": {"coding": [{"system": "http://hl7.org/fhir/questionnaire-item-control", "code": "help"}]}}], "enableWhen": [{"question": "smoke", "operator": "!=", "answerBoolean": true}]}, {"linkId": "smoke-amount", "text": "How much per day?", "type": "string"}]}],
+      "responseItems": [{"linkId": "smoke", "answer": [{"valueBoolean": true}]}],
+      "enabled": {"smoke": true, "smoke-help": false, "smoke-amount": true}
+    },
+    {
+      "id": "help-with-an-equal-condition-waits-for-an-answer",
+      "items": [{"linkId": "smoke", "text": "Do you smoke?", "type": "boolean", "item": [{"linkId": "smoke-help", "text": "Count cigarettes and cigars.", "type": "display", "extension": [{"url": "http://hl7.org/fhir/StructureDefinition/questionnaire-itemControl", "valueCodeableConcept": {"coding": [{"system": "http://hl7.org/fhir/questionnaire-item-control", "code": "help"}]}}], "enableWhen": [{"question": "smoke", "operator": "=", "answerBoolean": false}]}, {"linkId": "smoke-amount", "text": "How much per day?", "type": "string"}]}],
+      "responseItems": [],
+      "enabled": {"smoke": true, "smoke-help": false, "smoke-amount": false}
+    },
+    {
+      "id": "help-with-an-equal-condition-follows-the-answer",
+      "items": [{"linkId": "smoke", "text": "Do you smoke?", "type": "boolean", "item": [{"linkId": "smoke-help", "text": "Count cigarettes and cigars.", "type": "display", "extension": [{"url": "http://hl7.org/fhir/StructureDefinition/questionnaire-itemControl", "valueCodeableConcept": {"coding": [{"system": "http://hl7.org/fhir/questionnaire-item-control", "code": "help"}]}}], "enableWhen": [{"question": "smoke", "operator": "=", "answerBoolean": false}]}, {"linkId": "smoke-amount", "text": "How much per day?", "type": "string"}]}],
+      "responseItems": [{"linkId": "smoke", "answer": [{"valueBoolean": false}]}],
+      "enabled": {"smoke": true, "smoke-help": true, "smoke-amount": true}
+    },
+    {
+      "id": "help-button-without-a-condition-is-shown-before-an-answer",
+      "items": [{"linkId": "smoke", "text": "Do you smoke?", "type": "boolean", "item": [{"linkId": "smoke-help", "text": "Count cigarettes and cigars.", "type": "display", "extension": [{"url": "http://hl7.org/fhir/StructureDefinition/questionnaire-itemControl", "valueCodeableConcept": {"coding": [{"system": "http://hl7.org/fhir/questionnaire-item-control", "code": "help-button"}]}}]}, {"linkId": "smoke-amount", "text": "How much per day?", "type": "string"}]}],
+      "responseItems": [],
+      "enabled": {"smoke": true, "smoke-help": true, "smoke-amount": false}
+    },
+    {
+      "id": "display-without-help-control-waits-for-an-answer",
+      "items": [{"linkId": "smoke", "text": "Do you smoke?", "type": "boolean", "item": [{"linkId": "smoke-help", "text": "Count cigarettes and cigars.", "type": "display"}, {"linkId": "smoke-amount", "text": "How much per day?", "type": "string"}]}],
+      "responseItems": [],
+      "enabled": {"smoke": true, "smoke-help": false, "smoke-amount": false}
     }
   ],
   "temporalBoundCases": [

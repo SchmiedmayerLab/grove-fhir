@@ -605,9 +605,21 @@ def compare_temporals(left: TemporalInterval, right: TemporalInterval) -> int | 
     return None
 
 
-def is_bound(value: TypedAnswerValue) -> bool:
-    """Whether a Quantity has a comparator, which R4 makes a bound rather than a known value."""
-    return value.key == "valueQuantity" and isinstance(value.value, dict) and "comparator" in value.value
+def is_unknown_quantity(value: TypedAnswerValue) -> bool:
+    """Whether a Quantity has a unit code without a system, which R4 qty-3 forbids, so its unit is unknown."""
+    return (
+        value.key == "valueQuantity"
+        and isinstance(value.value, dict)
+        and "code" in value.value
+        and not value.value.get("system")
+    )
+
+
+def is_uncomparable_condition(expected: TypedAnswerValue) -> bool:
+    """Whether a condition Quantity has a comparator or an unknown unit; such a condition cannot be evaluated."""
+    return is_unknown_quantity(expected) or (
+        expected.key == "valueQuantity" and isinstance(expected.value, dict) and "comparator" in expected.value
+    )
 
 
 def compare_typed_values(
@@ -629,7 +641,8 @@ def compare_typed_values(
             return None
         return compare_temporals(left_temporal, right_temporal)
     if left.key == "valueQuantity":
-        if is_bound(left) or is_bound(right):
+        # `right` is the condition; the comparator of an answer stays out of the comparison.
+        if is_uncomparable_condition(right):
             return None
         left_quantity = comparable_quantity(left.value)
         right_quantity = comparable_quantity(right.value)
@@ -650,7 +663,7 @@ def equal_typed_values(
 ) -> bool | None:
     if left.key != right.key and not {left.key, right.key} <= NUMERIC_VALUE_KEYS:
         return None
-    if is_bound(left) or is_bound(right):
+    if is_uncomparable_condition(right):
         return None
     if left.key in {"valueDate", "valueDateTime", "valueTime"} | NUMERIC_VALUE_KEYS:
         comparison = compare_typed_values(left, right)
@@ -1161,7 +1174,7 @@ def is_comparable(operator: Any, expected: TypedAnswerValue, answer_types: froze
         return (
             isinstance(expected.value, dict)
             and decimal_value(expected.value.get("value")) is not None
-            and not is_bound(expected)
+            and not is_uncomparable_condition(expected)
         )
     return True
 
@@ -1256,6 +1269,22 @@ def cyclic_link_ids(items: Iterable[dict[str, Any]]) -> set[str]:
                 visited.add(current)
                 pending.extend(dependencies.get(current, ()))
     return cyclic
+
+
+ITEM_CONTROL = "http://hl7.org/fhir/StructureDefinition/questionnaire-itemControl"
+ITEM_CONTROL_SYSTEM = "http://hl7.org/fhir/questionnaire-item-control"
+
+
+def is_help(item: dict[str, Any]) -> bool:
+    """Whether the item is a display item with the help or help-button item control."""
+    if item.get("type") != "display":
+        return False
+    for extension in extensions(item, ITEM_CONTROL):
+        concept = extension.get("valueCodeableConcept")
+        for coding in concept.get("coding", []) if isinstance(concept, dict) else []:
+            if isinstance(coding, dict) and coding.get("system") == ITEM_CONTROL_SYSTEM and coding.get("code") in {"help", "help-button"}:
+                return True
+    return False
 
 
 def omitted_key(container: str, link_id: Any) -> str:
@@ -1427,6 +1456,15 @@ class ResponseOccurrences:
         parent = self.parents[index]
         enclosing = True if parent is None else self.states.get(parent)
         definition = self.definitions[index]
+        if (
+            parent is not None
+            and self.definitions[parent].get("type") != "group"
+            and not self.answers[parent]
+            and not is_help(definition)
+        ):
+            # An item beneath a question belongs to one of its answers; only help is shown before one exists.
+            self.condition_states[index] = False
+            return False
         if definition.get("linkId") in self.cyclic:
             # An item that depends on itself has no enablement of its own.
             self.condition_states[index] = None
