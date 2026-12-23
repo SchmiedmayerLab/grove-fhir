@@ -191,6 +191,9 @@ Description: "A writer record version never appears without the typed writer-rec
 Expression: "extension('https://grovealliance.org/fhir/mobile/StructureDefinition/grove-writer-record-version').exists() implies identifier.where(type.coding.where(system = 'https://grovealliance.org/fhir/mobile/CodeSystem/grove-identifier-role' and code = 'writer-record').exists()).exists()"
 Severity: #error
 
+// Insert after the rules of every identifier slice. SUSHI copies the members of a slice from the unsliced
+// members and leaves a slice rule that repeats them out of the differential, and the published slice then
+// falls back to the optional members of the Identifier datatype.
 RuleSet: CompleteIdentifierPairs
 * identifier.system 1..1 MS
 * identifier.value 1..1 MS
@@ -214,8 +217,8 @@ RuleSet: GroveOutputIdentitySlices
 
 RuleSet: GroveMobileObservationRules
 * obeys grove-mobile-result-1 and grove-identifier-token-1 and grove-identifier-role-coding-1 and grove-patient-reference-shape-1 and grove-mobile-effective-1 and grove-mobile-code-system-1 and grove-mobile-body-site-1 and grove-mobile-method-1
-* insert CompleteIdentifierPairs
 * insert GroveOutputIdentitySlices
+* insert CompleteIdentifierPairs
 * identifier 2..* MS
 * identifier ^short = "Typed, deployment-scoped opaque source-record and exact output identifiers"
 * extension contains GroveWriterRecordVersion named writerRecordVersion 0..1 MS
@@ -255,8 +258,8 @@ RuleSet: GroveMobileObservationRules
 
 RuleSet: GroveMobilePointObservationContextRules
 * obeys grove-identifier-token-1 and grove-identifier-role-coding-1
-* insert CompleteIdentifierPairs
 * insert GroveOutputIdentitySlices
+* insert CompleteIdentifierPairs
 * identifier 2..* MS
 * identifier ^short = "Typed, deployment-scoped opaque source-record and exact output identifiers"
 * subject 1..1 MS
@@ -310,7 +313,6 @@ Parent: Device
 Id: grove-recording-device
 Title: "Grove Recording Device"
 Description: "An immutable content snapshot of the physical device that acquired a measurement, carrying every device fact the source exposes. The device-snapshot identifier is its content key: the same content gives the same key in every Bundle, and changed firmware, software, or other facts give a new snapshot instead of mutating one shared Device. Only the optional recording-device identifier, minted from a governed stable per-unit token, proves a physical unit; equal snapshots never do. Observation.device references this profile whenever the source names a recording device, with or without a per-unit token."
-* insert CompleteIdentifierPairs
 * obeys grove-identifier-token-1 and grove-identifier-role-coding-1
 * identifier 1..* MS
 * identifier ^slicing.discriminator.type = #pattern
@@ -324,6 +326,7 @@ Description: "An immutable content snapshot of the physical device that acquired
 * identifier[localIdentifier].system 1..1 MS
 * identifier[localIdentifier].value 1..1 MS
 * identifier[localIdentifier] ^short = "The clear host-local identifier the source states for this device, under a deployment-owned system; it is no Grove identity"
+* insert CompleteIdentifierPairs
 * identifier ^short = "The device-snapshot content key, an optional recording-device unit key, an optional clear host-local identifier, and any other clear source identifier"
 * status MS
 * type MS
@@ -366,7 +369,6 @@ Parent: Device
 Id: grove-application-device
 Title: "Grove Application Device"
 Description: "An immutable content snapshot of the software application that saved, routed, or converted a mobile record. The application is distinct from the physical recording device and from its host hardware. Its device-snapshot identifier is its content key, so changed release or build facts, or a changed host it names as parent, give a new snapshot rather than mutating a shared Device."
-* insert CompleteIdentifierPairs
 * obeys grove-identifier-token-1 and grove-identifier-role-coding-1
 * identifier 1..* MS
 * identifier ^slicing.discriminator.type = #pattern
@@ -374,6 +376,7 @@ Description: "An immutable content snapshot of the software application that sav
 * identifier ^slicing.rules = #open
 * identifier contains applicationSnapshot 1..1 MS
 * insert GroveOpaqueIdentifier(identifier[applicationSnapshot], device-snapshot)
+* insert CompleteIdentifierPairs
 * deviceName 1..* MS
 * deviceName ^slicing.discriminator.type = #value
 * deviceName ^slicing.discriminator.path = "type"
@@ -399,7 +402,6 @@ Parent: Device
 Id: grove-host-device
 Title: "Grove Host Device Snapshot"
 Description: "An immutable content snapshot of the host hardware and operating system on which a Grove application converted a record. Its device-snapshot identifier is its content key, so a changed operating-system version or build gives a new snapshot. It is not the physical recording Device unless the source explicitly establishes that identity."
-* insert CompleteIdentifierPairs
 * obeys grove-identifier-token-1 and grove-identifier-role-coding-1
 * identifier 1..* MS
 * identifier ^slicing.discriminator.type = #pattern
@@ -407,6 +409,7 @@ Description: "An immutable content snapshot of the host hardware and operating s
 * identifier ^slicing.rules = #open
 * identifier contains snapshot 1..1 MS
 * insert GroveOpaqueIdentifier(identifier[snapshot], device-snapshot)
+* insert CompleteIdentifierPairs
 * status MS
 * manufacturer MS
 * modelNumber MS

@@ -9,7 +9,7 @@
     "mobile/input/fsh/terminology.fsh",
     "mobile/input/fsh/profiles.fsh"
   ],
-  "groundTruthDigest": "sha256:9a7a3b4c9e017f9b8041e4c168ffca0120c8578c3d9b642e232b419cace41287",
+  "groundTruthDigest": "sha256:29b0f3a26cac9d572b80fa7658bddca76120b45f73c318e21ec4f1399394ae3e",
   "valueDomainReview": {
     "status": "prepared-pending-release-ratification",
     "preparedOn": "2026-08-27",
@@ -4739,6 +4739,14 @@
       "measurementImpact": "None. The change is confined to the exchange Bundle's document-profile invariant; no measurement code, binding, or per-measurement digest changes.",
       "review": "Pending pull-request review of the Clinical Records guide (grove-fhir#96).",
       "approvedOn": "2026-11-26"
+    },
+    {
+      "from": "sha256:9a7a3b4c9e017f9b8041e4c168ffca0120c8578c3d9b642e232b419cace41287",
+      "to": "sha256:29b0f3a26cac9d572b80fa7658bddca76120b45f73c318e21ec4f1399394ae3e",
+      "baseCommit": "9c64093",
+      "change": "Moved CompleteIdentifierPairs below the identifier slice rules in the two Observation rule sets and the recording, application and host Device profiles, so the system and value requirements of each identifier slice reach the published snapshots.",
+      "measurementImpact": "None. The change is confined to identifier slices; no measurement code, binding, or per-measurement digest changes.",
+      "review": "Pending pull-request review of the identifier slice requirements."
     }
   ]
 }

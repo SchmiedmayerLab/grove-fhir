@@ -48,6 +48,30 @@ def identifiers_with_role(resource: dict[str, Any], role: str) -> list[dict[str,
     ]
 
 
+def profile_snapshots(archive_path: Path) -> dict[str, dict[str, Any]]:
+    """Each StructureDefinition of a package by its canonical URL."""
+    with tarfile.open(archive_path, "r:gz") as archive:
+        definitions = [
+            json.load(archive.extractfile(member))
+            for member in archive.getmembers()
+            if re.fullmatch(r"package/StructureDefinition-[^/]+[.]json", member.name)
+        ]
+    return {definition["url"]: definition for definition in definitions}
+
+
+def identifier_minimums(definition: dict[str, Any]) -> dict[str, dict[str, int | None]]:
+    """The minimum of system and value for each Identifier element that is sliced or a slice."""
+    elements = {element["id"]: element for element in definition["snapshot"]["element"]}
+    return {
+        element_id: {
+            name: elements.get(f"{element_id}.{name}", {}).get("min") for name in ("system", "value")
+        }
+        for element_id, element in elements.items()
+        if [kind["code"] for kind in element.get("type", [])] == ["Identifier"]
+        and ("sliceName" in element or "slicing" in element)
+    }
+
+
 def scalar_configuration(path: Path) -> dict[str, str]:
     values: dict[str, str] = {}
     for line in path.read_text(encoding="utf-8").splitlines():
@@ -285,6 +309,23 @@ class ArtifactAllowlistTests(unittest.TestCase):
                     if artifact["classification"] == "example"
                 }
                 self.assertEqual(packaged_examples, expected_examples)
+
+    def test_built_profiles_publish_every_identifier_requirement(self) -> None:
+        """A rule SUSHI leaves out of the differential is missing only from the published snapshot."""
+        complete = {"system": 1, "value": 1}
+        definitions: dict[str, dict[str, Any]] = {}
+        for package in self.packages:
+            archive_path = ROOT / package["source"] / "output/package.tgz"
+            if archive_path.is_file():
+                definitions.update(profile_snapshots(archive_path))
+        for definition in definitions.values():
+            parent = definitions.get(definition["baseDefinition"])
+            inherited = {} if parent is None else identifier_minimums(parent)
+            for element_id, minimums in identifier_minimums(definition).items():
+                # Outside the slices a profile keeps what its parent requires.
+                if ":" in element_id or inherited.get(element_id) == complete:
+                    with self.subTest(profile=definition["id"], element=element_id):
+                        self.assertEqual(minimums, complete)
 
     def test_built_healthkit_package_carries_attribution_and_exact_mobile_dependency(
         self,
