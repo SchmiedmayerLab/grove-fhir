@@ -276,7 +276,9 @@ def resolve_value_set(questionnaire: dict[str, Any], reference: Any) -> Iterator
             yield index, resource
 
 
-def translatable_texts(questionnaire: dict[str, Any]) -> Iterator[tuple[str, dict[str, Any], str]]:
+def translatable_texts(
+    questionnaire: dict[str, Any], texts: Sequence[dict[str, Any]] | None = None
+) -> Iterator[tuple[str, dict[str, Any], str]]:
     """Yield the FHIRPath, the holding object and the member of every listed text that has content, once per path."""
 
     def walk(node: Any, steps: list[Any], path: str) -> Iterator[tuple[str, dict[str, Any], str]]:
@@ -319,7 +321,7 @@ def translatable_texts(questionnaire: dict[str, Any]) -> Iterator[tuple[str, dic
                     yield from walk(entry, steps, entry_path)
 
     seen: set[str] = set()
-    for text in TRANSLATABLE_TEXTS:
+    for text in TRANSLATABLE_TEXTS if texts is None else texts:
         for found in walk(questionnaire, text["path"], "Questionnaire"):
             if found[0] not in seen:
                 seen.add(found[0])

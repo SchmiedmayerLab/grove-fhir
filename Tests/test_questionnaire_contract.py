@@ -1256,26 +1256,9 @@ class QuestionnaireContractTests(unittest.TestCase):
                 covered |= {
                     text["id"]
                     for text in validator.TRANSLATABLE_TEXTS
-                    for path, _, _ in validator.translatable_texts(questionnaire)
-                    if re.sub(r"(\.(item|contains))+", r".\2", re.sub(r"\[\d+\]", "", path))
-                    == self.text_pattern(text)
+                    if any(validator.translatable_texts(questionnaire, [text]))
                 }
         self.assertEqual(covered, texts)
-
-    @staticmethod
-    def text_pattern(text: dict) -> str:
-        steps = ["Questionnaire"]
-        for step in text["path"]:
-            if isinstance(step, str):
-                steps.append(step.removeprefix("_"))
-            elif "resolve" in step:
-                # A resolved ValueSet is reported at its contained resource.
-                steps = ["Questionnaire", "contained"]
-            elif "repeat" in step:
-                steps.append(step["repeat"])
-            elif "unless" not in step:
-                steps.append(next(iter(step)))
-        return ".".join(steps)
 
     def test_translated_example_offers_every_text_in_spanish(self) -> None:
         questionnaire = load_generated("Questionnaire-GroveWeeklySymptomCheckInExample.json")
