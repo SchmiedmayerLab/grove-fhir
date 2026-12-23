@@ -256,27 +256,6 @@ RuleSet: GroveMobileObservationRules
 * extension[gatewayDevice].valueReference only Reference(GroveApplicationDevice)
 * extension[researchStudy].valueReference only Reference(ResearchStudy)
 
-RuleSet: GroveMobilePointObservationContextRules
-* obeys grove-identifier-token-1 and grove-identifier-role-coding-1
-* insert GroveOutputIdentitySlices
-* insert CompleteIdentifierPairs
-* identifier 2..* MS
-* identifier ^short = "Typed, deployment-scoped opaque source-record and exact output identifiers"
-* subject 1..1 MS
-* subject only Reference(Patient)
-* effectiveDateTime 1..1 MS
-* effectiveDateTime.extension contains $timezone named timezone 0..1 MS
-* issued MS
-* device MS
-* device only Reference(Device)
-* derivedFrom MS
-* extension contains
-    GroveRecordingMethod named recordingMethod 0..1 MS and
-    $gatewayDevice named gatewayDevice 0..1 MS and
-    $researchStudy named researchStudy 0..* MS
-* extension[gatewayDevice].valueReference only Reference(GroveApplicationDevice)
-* extension[researchStudy].valueReference only Reference(ResearchStudy)
-
 Extension: GroveExchangeEntryKey
 Id: grove-exchange-entry-key
 Title: "Grove Exchange Entry Key"

@@ -46,7 +46,8 @@ RuleSet: RelaxInheritedIdentifierPairs
 * identifier.value ^mustSupport = false
 
 // The published snapshot of a profile that adds a slice keeps the inherited unsliced members only when the
-// differential names them. The restored cardinality equals the parent's, so the short text names them.
+// differential contains them. The restored cardinality equals the parent's, so on its own SUSHI would write
+// neither member. The short text differs from the parent's and makes SUSHI write both into the differential.
 RuleSet: RestoreInheritedIdentifierPairs
 * identifier.system 1..1 MS
 * identifier.system ^short = "The namespace of the value, required for every identifier"

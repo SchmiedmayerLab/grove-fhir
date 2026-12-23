@@ -318,9 +318,14 @@ class ArtifactAllowlistTests(unittest.TestCase):
             archive_path = ROOT / package["source"] / "output/package.tgz"
             if archive_path.is_file():
                 definitions.update(profile_snapshots(archive_path))
+        if not definitions:
+            self.skipTest("no guide package is built")
         for definition in definitions.values():
-            parent = definitions.get(definition["baseDefinition"])
-            inherited = {} if parent is None else identifier_minimums(parent)
+            parent = definition["baseDefinition"]
+            inherited: dict[str, dict[str, int | None]] = {}
+            if parent.startswith("https://grovealliance.org/fhir/"):
+                self.assertIn(parent, definitions, f"build the parent guide of {definition['id']}")
+                inherited = identifier_minimums(definitions[parent])
             for element_id, minimums in identifier_minimums(definition).items():
                 # Outside the slices a profile keeps what its parent requires.
                 if ":" in element_id or inherited.get(element_id) == complete:
