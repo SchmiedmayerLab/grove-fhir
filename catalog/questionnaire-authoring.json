@@ -2316,6 +2316,13 @@
       "expression": "contained.ofType(ValueSet).descendants().extension('http://hl7.org/fhir/StructureDefinition/itemWeight').empty()"
     },
     {
+      "key": "qg-contained-value-set-1",
+      "profile": "https://grovealliance.org/fhir/questionnaire/StructureDefinition/grove-questionnaire",
+      "severity": "error",
+      "human": "A contained ValueSet without a version is the only contained ValueSet with its url, and no two contained ValueSets share a url and version.",
+      "expression": "contained.ofType(ValueSet).url.where($this in %resource.contained.ofType(ValueSet).where(version.empty()).url).count() = contained.ofType(ValueSet).where(version.empty()).url.count() and contained.ofType(ValueSet).where(version.exists()).select(url & '|' & version).isDistinct()"
+    },
+    {
       "key": "gqr-canonical-1",
       "profile": "https://grovealliance.org/fhir/questionnaire/StructureDefinition/grove-questionnaire-response",
       "severity": "error",

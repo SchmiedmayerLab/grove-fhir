@@ -70,6 +70,7 @@ For a small fixed list, place allowed values in `answerOption`.
 For a maintained code set, use `answerValueSet`.
 Scoring weights are supported only on inline answer options: `itemWeight` sits on the `answerOption` or its `valueCoding`.
 `qg-weight-1` refuses an item weight in a contained ValueSet, so an option from `answerValueSet` carries no weight.
+A canonical names exactly one contained ValueSet: a contained ValueSet without a version is the only one with its url, and `qg-contained-value-set-1` refuses two that share a url and version.
 A `choice` answer is a `Coding`; an `open-choice` answer is either a listed `Coding` or free `string`.
 Preserve system and code, not only display.
 

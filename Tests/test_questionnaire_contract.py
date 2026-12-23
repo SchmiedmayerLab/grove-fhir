@@ -1098,6 +1098,7 @@ class QuestionnaireContractTests(unittest.TestCase):
                 "qg-regex-1",
                 "qg-presentation-1",
                 "qg-weight-1",
+                "qg-contained-value-set-1",
             },
         )
         response_rules = {

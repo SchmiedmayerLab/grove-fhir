@@ -865,6 +865,19 @@ def validate_questionnaire(questionnaire: dict[str, Any]) -> list[Issue]:
 
     if extensions(questionnaire, STYLE_SENSITIVE):
         issues.append(Issue("qg-style-sensitive-1", "Questionnaire.extension", "styleSensitive is not supported"))
+    contained_value_sets = [
+        resource
+        for resource in questionnaire.get("contained", [])
+        if isinstance(resource, dict) and resource.get("resourceType") == "ValueSet" and resource.get("url")
+    ]
+    canonicals = [(resource["url"], resource.get("version")) for resource in contained_value_sets]
+    if len(set(canonicals)) != len(canonicals) or any(
+        version is None and sum(other == url for other, _ in canonicals) > 1 for url, version in canonicals
+    ):
+        # An answerValueSet or unitValueSet canonical must name one contained ValueSet.
+        issues.append(
+            Issue("qg-contained-value-set-1", "Questionnaire.contained", "Contained ValueSets with one url need distinct versions")
+        )
     for index, resource in enumerate(questionnaire.get("contained", [])):
         if isinstance(resource, dict) and resource.get("resourceType") == "ValueSet" and any(
             extensions(element, ITEM_WEIGHT) for element in elements_of(resource)

@@ -121,6 +121,11 @@ Description: "An item weight is placed only on an inline answer option or its Co
 Severity: #error
 Expression: "contained.ofType(ValueSet).descendants().extension('http://hl7.org/fhir/StructureDefinition/itemWeight').empty()"
 
+Invariant: qg-contained-value-set-1
+Description: "A contained ValueSet without a version is the only contained ValueSet with its url, and no two contained ValueSets share a url and version."
+Severity: #error
+Expression: "contained.ofType(ValueSet).url.where($this in %resource.contained.ofType(ValueSet).where(version.empty()).url).count() = contained.ofType(ValueSet).where(version.empty()).url.count() and contained.ofType(ValueSet).where(version.exists()).select(url & '|' & version).isDistinct()"
+
 Invariant: gqr-canonical-1
 Description: "The response names the exact instrument with an absolute url|Semantic-Version canonical; neither component contains a fragment or an extra separator."
 Severity: #error
@@ -141,7 +146,7 @@ Parent: http://hl7.org/fhir/uv/sdc/StructureDefinition/sdc-questionnaire
 Id: grove-questionnaire
 Title: "Grove Questionnaire"
 Description: "A versioned SDC Questionnaire that can be administered and answered without relying on renderer-specific semantics."
-* obeys qg-canonical-1 and qg-version-1 and qg-version-algorithm-1 and qg-item-text-1 and qg-reference-1 and qg-enable-1 and qg-expression-1 and qg-variable-name-1 and qg-initial-1 and qg-length-1 and qg-decimal-1 and qg-value-bounds-1 and qg-quantity-1 and qg-quantity-comparator-1 and qg-unit-1 and qg-attachment-1 and qg-occurrence-1 and qg-min-max-1 and qg-style-sensitive-1 and qg-translation-1 and qg-regex-1 and qg-presentation-1 and qg-weight-1
+* obeys qg-canonical-1 and qg-version-1 and qg-version-algorithm-1 and qg-item-text-1 and qg-reference-1 and qg-enable-1 and qg-expression-1 and qg-variable-name-1 and qg-initial-1 and qg-length-1 and qg-decimal-1 and qg-value-bounds-1 and qg-quantity-1 and qg-quantity-comparator-1 and qg-unit-1 and qg-attachment-1 and qg-occurrence-1 and qg-min-max-1 and qg-style-sensitive-1 and qg-translation-1 and qg-regex-1 and qg-presentation-1 and qg-weight-1 and qg-contained-value-set-1
 * extension contains
     $variable named variable 0..* MS and
     $targetConstraint named targetConstraint 0..* MS and

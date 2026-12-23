@@ -32,6 +32,8 @@
     {
       "resourceType": "ValueSet",
       "id": "contact-times",
+      "url": "https://example.org/fhir/ValueSet/contact-times",
+      "version": "1.0.0",
       "status": "active",
       "compose": {
         "include": [
@@ -41,6 +43,34 @@
               {
                 "code": "morning",
                 "display": "Morning"
+              },
+              {
+                "code": "evening",
+                "display": "Evening"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "resourceType": "ValueSet",
+      "id": "contact-times-v2",
+      "url": "https://example.org/fhir/ValueSet/contact-times",
+      "version": "2.0.0",
+      "status": "active",
+      "compose": {
+        "include": [
+          {
+            "system": "https://example.org/fhir/CodeSystem/contact-time",
+            "concept": [
+              {
+                "code": "morning",
+                "display": "Morning"
+              },
+              {
+                "code": "afternoon",
+                "display": "Afternoon"
               },
               {
                 "code": "evening",
@@ -205,6 +235,12 @@
       "text": "When should we call?",
       "type": "choice",
       "answerValueSet": "#contact-times"
+    },
+    {
+      "linkId": "contact-time-alternative",
+      "text": "When else could we call?",
+      "type": "choice",
+      "answerValueSet": "#contact-times-v2"
     },
     {
       "extension": [

@@ -348,6 +348,12 @@
       }
     },
     {
+      "id": "questionnaire-contained-value-set-ambiguous",
+      "base": "valid/questionnaire-presentation.json",
+      "expectedRule": "qg-contained-value-set-1",
+      "mutation": {"op": "remove", "path": "/contained/1/version"}
+    },
+    {
       "id": "questionnaire-style-sensitive",
       "base": "valid/questionnaire.json",
       "expectedRule": "qg-style-sensitive-1",
