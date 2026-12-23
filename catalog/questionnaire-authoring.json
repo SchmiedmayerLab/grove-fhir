@@ -868,7 +868,8 @@
         "quantity"
       ],
       "invariants": [
-        "qg-quantity-1"
+        "qg-quantity-1",
+        "qg-quantity-comparator-1"
       ]
     },
     {
@@ -894,7 +895,8 @@
         "quantity"
       ],
       "invariants": [
-        "qg-quantity-1"
+        "qg-quantity-1",
+        "qg-quantity-comparator-1"
       ]
     },
     {
@@ -2242,6 +2244,13 @@
       "severity": "error",
       "human": "Quantity bounds are used only on quantity items.",
       "expression": "repeat(item).where(extension('http://hl7.org/fhir/uv/sdc/StructureDefinition/sdc-questionnaire-minQuantity').exists() or extension('http://hl7.org/fhir/uv/sdc/StructureDefinition/sdc-questionnaire-maxQuantity').exists()).all(type = 'quantity')"
+    },
+    {
+      "key": "qg-quantity-comparator-1",
+      "profile": "https://grovealliance.org/fhir/questionnaire/StructureDefinition/grove-questionnaire",
+      "severity": "error",
+      "human": "A Quantity bound states its value without a comparator.",
+      "expression": "repeat(item).extension.where(url = 'http://hl7.org/fhir/uv/sdc/StructureDefinition/sdc-questionnaire-minQuantity' or url = 'http://hl7.org/fhir/uv/sdc/StructureDefinition/sdc-questionnaire-maxQuantity').value.ofType(Quantity).all(comparator.empty())"
     },
     {
       "key": "qg-unit-1",

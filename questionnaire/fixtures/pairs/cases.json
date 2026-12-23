@@ -5,6 +5,13 @@
   "additionalValidResponses": ["valid/response-in-progress.json"],
   "additionalValidResponseCases": [
     {
+      "id": "date-only-answer-on-the-day-of-a-timed-minimum",
+      "questionnaireMutations": [
+        {"op": "add", "path": "/item/-", "value": {"linkId": "visit", "text": "When was the visit?", "type": "dateTime", "extension": [{"url": "http://hl7.org/fhir/StructureDefinition/minValue", "valueDateTime": "2026-12-02T09:00:00Z"}]}}
+      ],
+      "mutation": {"op": "add", "path": "/item/-", "value": {"linkId": "visit", "answer": [{"valueDateTime": "2026-12-02"}]}}
+    },
+    {
       "id": "response-item-text-may-be-omitted",
       "mutation": {"op": "remove", "path": "/item/0/item/0/text"}
     },
@@ -849,6 +856,15 @@
         "path": "/item/-",
         "value": {"linkId": "weight", "answer": [{"valueQuantity": {"value": 70, "comparator": "<", "system": "http://unitsofmeasure.org", "code": "kg"}}]}
       }
+    },
+    {
+      "id": "pair-date-only-answer-before-the-day-of-a-timed-minimum",
+      "target": "response",
+      "expectedRule": "pair-answer-value-bound",
+      "questionnaireMutations": [
+        {"op": "add", "path": "/item/-", "value": {"linkId": "visit", "text": "When was the visit?", "type": "dateTime", "extension": [{"url": "http://hl7.org/fhir/StructureDefinition/minValue", "valueDateTime": "2026-12-02T09:00:00Z"}]}}
+      ],
+      "mutation": {"op": "add", "path": "/item/-", "value": {"linkId": "visit", "answer": [{"valueDateTime": "2026-12-01"}]}}
     },
     {
       "id": "pair-questionnaire-version",

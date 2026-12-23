@@ -1088,6 +1088,7 @@ class QuestionnaireContractTests(unittest.TestCase):
                 "qg-decimal-1",
                 "qg-value-bounds-1",
                 "qg-quantity-1",
+                "qg-quantity-comparator-1",
                 "qg-unit-1",
                 "qg-attachment-1",
                 "qg-occurrence-1",
@@ -1491,8 +1492,11 @@ class QuestionnaireContractTests(unittest.TestCase):
                 valid = response
                 for mutation in case.get("mutations", [case.get("mutation")]):
                     valid = apply_mutation(valid, mutation)
+                instrument = questionnaire
+                for mutation in case.get("questionnaireMutations", []):
+                    instrument = apply_mutation(instrument, mutation)
                 self.assertEqual(
-                    validator.validate_pair(questionnaire, valid, value_sets), []
+                    validator.validate_pair(instrument, valid, value_sets), []
                 )
 
         expected_rules: set[str] = set()
@@ -1529,6 +1533,7 @@ class QuestionnaireContractTests(unittest.TestCase):
                 "pair-item-text",
                 "pair-response-language",
                 "pair-answer-quantity-bound",
+                "pair-answer-value-bound",
                 "gqr-subject-required",
                 "gqr-authored-required",
                 "gqr-completion-mode-1",

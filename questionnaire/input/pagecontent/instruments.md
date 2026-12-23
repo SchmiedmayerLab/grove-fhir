@@ -87,7 +87,7 @@ Put each extension only on the item types for which it is defined:
 | `minLength`, `maxLength` | string, text, url, open-choice; minimum cannot exceed maximum |
 | `minValue`, `maxValue` | integer, decimal, date, dateTime, time; bound datatype matches item datatype |
 | `maxDecimalPlaces` | decimal only; non-negative |
-| SDC `minQuantity`, `maxQuantity` | quantity only; bounds use the same non-empty UCUM system and code, and minimum is no greater than maximum |
+| SDC `minQuantity`, `maxQuantity` | quantity only; bounds use the same non-empty UCUM system and code and no comparator, and minimum is no greater than maximum |
 | `questionnaire-unit` | fixed computable unit for integer or decimal |
 | `questionnaire-unitOption`, `questionnaire-unitValueSet` | selectable units for quantity; use inline options or one ValueSet, not both |
 | `questionnaire-minOccurs` | required, repeating question or group (`required=true` and `repeats=true`); counts answers for a question and occurrences for a group |

@@ -362,6 +362,14 @@
         "expression": "Questionnaire",
         "detailsContains": "Constraint failed: qg-presentation-1: 'A slider step is used only on integer items, a choice orientation only on boolean, choice, or open-choice items, and an open label only on open-choice items.' (defined in https://grovealliance.org/fhir/questionnaire/StructureDefinition/grove-questionnaire)"
       }
+    ],
+    "questionnaire-quantity-bound-comparator": [
+      {
+        "messageId": "https://grovealliance.org/fhir/questionnaire/StructureDefinition/grove-questionnaire#qg-quantity-comparator-1",
+        "code": "invariant",
+        "expression": "Questionnaire",
+        "detailsContains": "Constraint failed: qg-quantity-comparator-1: 'A Quantity bound states its value without a comparator.' (defined in https://grovealliance.org/fhir/questionnaire/StructureDefinition/grove-questionnaire)"
+      }
     ]
   }
 }

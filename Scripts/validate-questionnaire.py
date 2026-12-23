@@ -959,6 +959,13 @@ def validate_questionnaire(questionnaire: dict[str, Any]) -> list[Issue]:
         has_quantity_bounds = bool(quantity_bound_extensions)
         if has_quantity_bounds and item_type != "quantity":
             issues.append(Issue("qg-quantity-1", path, "Quantity bounds require a quantity item"))
+        bound_has_comparator = any(
+            isinstance(value, dict) and "comparator" in value
+            for _, value in map(extension_value, quantity_bound_extensions)
+        )
+        if bound_has_comparator:
+            # A bound with a comparator can never be satisfied, so its order is not checked either.
+            issues.append(Issue("qg-quantity-comparator-1", path, "Quantity bounds state a value without a comparator"))
         quantity_bounds_are_ucum = all(
             key == "valueQuantity"
             and (quantity := comparable_quantity(value)) is not None
@@ -973,7 +980,7 @@ def validate_questionnaire(questionnaire: dict[str, Any]) -> list[Issue]:
                     "Quantity bounds require a finite value and a non-empty UCUM system and code",
                 )
             )
-        elif quantity_bounds_are_ucum:
+        elif quantity_bounds_are_ucum and not bound_has_comparator:
             validate_bound_pair(
                 item,
                 path,

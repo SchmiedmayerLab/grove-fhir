@@ -218,6 +218,16 @@
       }
     },
     {
+      "id": "questionnaire-quantity-bound-comparator",
+      "base": "valid/questionnaire-typed-constraints.json",
+      "expectedRule": "qg-quantity-comparator-1",
+      "mutation": {
+        "op": "add",
+        "path": "/item/1/extension/0/valueQuantity/comparator",
+        "value": ">="
+      }
+    },
+    {
       "id": "questionnaire-unit-placement",
       "base": "valid/questionnaire.json",
       "expectedRule": "qg-unit-1",
