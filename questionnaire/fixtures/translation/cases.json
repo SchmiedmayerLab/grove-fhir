@@ -1187,6 +1187,108 @@
       "untranslated": {
         "de": []
       }
+    },
+    {
+      "name": "reads the unit displays of a contained unitValueSet",
+      "questionnaire": {
+        "resourceType": "Questionnaire",
+        "status": "draft",
+        "language": "en",
+        "contained": [
+          {
+            "resourceType": "ValueSet",
+            "id": "mass",
+            "status": "active",
+            "compose": {
+              "include": [
+                {
+                  "system": "http://unitsofmeasure.org",
+                  "concept": [
+                    {
+                      "code": "kg",
+                      "display": "kilogram",
+                      "_display": {
+                        "extension": [
+                          {
+                            "url": "http://hl7.org/fhir/StructureDefinition/translation",
+                            "extension": [
+                              {
+                                "url": "lang",
+                                "valueCode": "de"
+                              },
+                              {
+                                "url": "content",
+                                "valueString": "Kilogramm"
+                              }
+                            ]
+                          }
+                        ]
+                      }
+                    },
+                    {
+                      "code": "[lb_av]",
+                      "display": "pound"
+                    }
+                  ]
+                }
+              ]
+            }
+          }
+        ],
+        "item": [
+          {
+            "linkId": "weight",
+            "text": "Weight",
+            "_text": {
+              "extension": [
+                {
+                  "url": "http://hl7.org/fhir/StructureDefinition/translation",
+                  "extension": [
+                    {
+                      "url": "lang",
+                      "valueCode": "de"
+                    },
+                    {
+                      "url": "content",
+                      "valueString": "Gewicht"
+                    }
+                  ]
+                }
+              ]
+            },
+            "type": "quantity",
+            "extension": [
+              {
+                "url": "http://hl7.org/fhir/StructureDefinition/questionnaire-unitValueSet",
+                "valueCanonical": "#mass"
+              }
+            ]
+          }
+        ]
+      },
+      "texts": [
+        {
+          "path": "Questionnaire.item[0].text",
+          "source": "Weight"
+        },
+        {
+          "path": "Questionnaire.contained[0].compose.include[0].concept[0].display",
+          "source": "kilogram"
+        },
+        {
+          "path": "Questionnaire.contained[0].compose.include[0].concept[1].display",
+          "source": "pound"
+        }
+      ],
+      "languages": [
+        "en",
+        "de"
+      ],
+      "untranslated": {
+        "de": [
+          "Questionnaire.contained[0].compose.include[0].concept[1].display"
+        ]
+      }
     }
   ]
 }

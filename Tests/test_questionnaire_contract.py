@@ -1545,6 +1545,7 @@ class QuestionnaireContractTests(unittest.TestCase):
                 "pair-response-entered-in-error",
                 "pair-item-text",
                 "pair-response-language",
+                "pair-answer-quantity-bound",
                 "gqr-subject-required",
                 "gqr-authored-required",
                 "gqr-completion-mode-1",

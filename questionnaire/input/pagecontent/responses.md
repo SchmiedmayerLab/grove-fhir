@@ -115,7 +115,7 @@ The `unit` element is presentation text in that case, so `kg` and `kilogram` rem
 When both quantities omit coded unit identity, equality instead compares the numeric value and `unit` text; a coded and an uncoded Quantity are not equal.
 Order compares numeric values only when both quantities carry the same coded unit; quantities that differ in coded unit or carry only `unit` text have no determinate order, and the guide does not convert units.
 `Quantity.comparator` is a modifier element: a Quantity with one states a bound, not a value.
-A comparison with an answer that has a `comparator` is therefore indeterminate, and a condition whose `answerQuantity` has a `comparator`, or a unit `code` without a `system`, cannot be evaluated.
+A comparison with an answer that has a `comparator` is therefore indeterminate, also against a `minQuantity` or `maxQuantity` bound, which such an answer does not satisfy, and a condition whose `answerQuantity` has a `comparator`, or a unit `code` without a `system`, cannot be evaluated.
 Unit-option membership is a separate Coding comparison against the Quantity's `system` and `code`; it is not equality with the complete Quantity.
 
 ### Enablement, required items, and repetition

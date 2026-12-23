@@ -248,16 +248,18 @@ def offered_languages(questionnaire: dict[str, Any]) -> set[str]:
     return {language.lower() for language in questionnaire_languages(questionnaire)}
 
 
-TRANSLATABLE_TEXTS = json.loads(
-    (CATALOG_ROOT / "questionnaire-translatable-texts.json").read_text(encoding="utf-8")
-)["texts"]
-
-
-HIDDEN = "http://hl7.org/fhir/StructureDefinition/questionnaire-hidden"
+TRANSLATABLE_CATALOG = json.loads((CATALOG_ROOT / "questionnaire-translatable-texts.json").read_text(encoding="utf-8"))
+TRANSLATABLE_TEXTS = TRANSLATABLE_CATALOG["texts"]
+SKIPPED_ITEMS = TRANSLATABLE_CATALOG["skippedItems"]
 
 
 def is_hidden(item: Any) -> bool:
-    return isinstance(item, dict) and any(extension.get("valueBoolean") is True for extension in extensions(item, HIDDEN))
+    """Whether an item carries an extension value the translatable-texts catalog skips."""
+    return isinstance(item, dict) and any(
+        extension.get("valueBoolean") is skipped["valueBoolean"]
+        for skipped in SKIPPED_ITEMS
+        for extension in extensions(item, skipped["extension"])
+    )
 
 
 def resolve_value_set(questionnaire: dict[str, Any], reference: Any) -> Iterator[tuple[int, dict[str, Any]]]:
@@ -738,6 +740,9 @@ def compare_bound_values(
         )
         return comparison in {-1, 0} if comparison is not None else None
     if value_key == "valueQuantity":
+        if any(isinstance(side, dict) and "comparator" in side for side in (left, right)):
+            # A comparator makes the Quantity a bound, so whether it lies within another bound is unknown.
+            return None
         left_quantity = comparable_quantity(left)
         right_quantity = comparable_quantity(right)
         if (

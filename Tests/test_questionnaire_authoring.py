@@ -92,6 +92,7 @@ class QuestionnaireAuthoringCatalogTests(unittest.TestCase):
             "must support": ("$maxSize named maxSize 0..1 MS", "$maxSize named maxSize 0..1"),
             "item types": ("regex').exists()).all(type = 'string' or type = 'text' or type = 'url' or type = 'open-choice')", "regex').exists()).all(type = 'string' or type = 'text')"),
             "fixed value": ("= #semver (exactly)", "= #date (exactly)"),
+            "pattern instead of fixed value": ("= #semver (exactly)", "= #semver"),
             "type narrowing": ("* subject only Reference(Patient)", "* subject only Reference(Patient or Group)"),
             "invariant text": ("A regex pattern is used only", "A regex is used only"),
             "inherited cardinality": ("* extension[versionAlgorithm] 1..1 MS\n", ""),
@@ -121,6 +122,7 @@ class QuestionnaireAuthoringCatalogTests(unittest.TestCase):
             "unknown alias": ("$regex named regex 0..1", "$unknownAlias named regex 0..1"),
             "undefined invariant": ("and qg-regex-1 and", "and qg-undefined-1 and qg-regex-1 and"),
             "rule set": ("* item.maxLength MS\n", "* item.maxLength MS\n* insert Presentation\n"),
+            "unread negated limit": ("sliderStepValue').exists()).all(type = 'integer')", "sliderStepValue').exists()).all(type != 'string')"),
         }
         for name, (old, new) in edits.items():
             with self.subTest(edit=name), tempfile.TemporaryDirectory() as temporary:

@@ -343,7 +343,7 @@
     ],
     "questionnaire-weight-in-contained-value-set": [
       {
-        "messageId": "Profile_EXT_Not_Here",
+        "messageId": "Extension_EXTP_Context_Wrong",
         "code": "structure",
         "expression": "Questionnaire.contained[0]/*ValueSet/contact-times*/.compose.include[0].concept[0]",
         "detailsContains": "The extension http://hl7.org/fhir/StructureDefinition/itemWeight v5.4.0 is not allowed to be used at this point"

@@ -5,6 +5,12 @@
   "version": "0.10.0",
   "description": "The Questionnaire texts a participant sees. Each one can carry a translation extension per language, and a language is complete when every listed text with content has a translation with content in it.",
   "translationExtension": "http://hl7.org/fhir/StructureDefinition/translation",
+  "skippedItems": [
+    {
+      "extension": "http://hl7.org/fhir/StructureDefinition/questionnaire-hidden",
+      "valueBoolean": true
+    }
+  ],
   "texts": [
     {
       "id": "title",
@@ -104,6 +110,42 @@
           "extension": "http://hl7.org/fhir/StructureDefinition/questionnaire-unitOption"
         },
         "valueCoding",
+        "display"
+      ]
+    },
+    {
+      "id": "unitValueSetDisplay",
+      "path": [
+        "item",
+        {
+          "extension": "http://hl7.org/fhir/StructureDefinition/questionnaire-unitValueSet"
+        },
+        {
+          "resolve": "valueCanonical"
+        },
+        {
+          "unless": "expansion"
+        },
+        "compose",
+        "include",
+        "concept",
+        "display"
+      ]
+    },
+    {
+      "id": "unitValueSetExpansionDisplay",
+      "path": [
+        "item",
+        {
+          "extension": "http://hl7.org/fhir/StructureDefinition/questionnaire-unitValueSet"
+        },
+        {
+          "resolve": "valueCanonical"
+        },
+        "expansion",
+        {
+          "repeat": "contains"
+        },
         "display"
       ]
     },

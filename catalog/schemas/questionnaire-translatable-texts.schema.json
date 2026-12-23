@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://grovealliance.org/fhir/catalog/schemas/questionnaire-translatable-texts.schema.json",
   "title": "Grove Questionnaire translatable texts",
-  "description": "The Questionnaire strings a participant sees, which a translation extension can carry. Path steps are JSON member names from the resource; arrays are walked entry by entry. An item step matches one or more nested item levels and skips an item whose questionnaire-hidden extension is true, together with everything beneath it. An extension step selects entries by url and a contained step by resourceType. A resolve step follows the item's answerValueSet to the contained ValueSets it names: #id by id, any other canonical by url and, when it carries |version, by version. An unless step continues only when the named member is absent, null, or an empty string, array, or object. A repeat step walks one or more nested levels of the named member. The last step names the string. A reported path is a FHIRPath expression rooted at Questionnaire, or at Questionnaire.contained[n] for a resolved ValueSet, with an index on every array element, member names without the leading underscore of a primitive's extension element, and each path reported once.",
+  "description": "The Questionnaire strings a participant sees, which a translation extension can carry. Path steps are JSON member names from the resource; arrays are walked entry by entry. An item step matches one or more nested item levels and skips an item that skippedItems names, together with everything beneath it. An extension step selects entries by url and a contained step by resourceType. A resolve step follows the canonical in the named member, an item's answerValueSet or a unitValueSet extension's valueCanonical, to the contained ValueSets it names: #id by id, any other canonical by url and, when it carries |version, by version; a canonical without a version matches every contained ValueSet with that url. An unless step continues only when the named member is absent, null, or an empty string, array, or object. A repeat step walks one or more nested levels of the named member. The last step names the string. A reported path is a FHIRPath expression rooted at Questionnaire, or at Questionnaire.contained[n] for a resolved ValueSet, with an index on every array element, member names without the leading underscore of a primitive's extension element, and each path reported once.",
   "type": "object",
   "additionalProperties": false,
   "required": [
@@ -12,6 +12,7 @@
     "version",
     "description",
     "translationExtension",
+    "skippedItems",
     "texts"
   ],
   "properties": {
@@ -32,6 +33,28 @@
     },
     "translationExtension": {
       "const": "http://hl7.org/fhir/StructureDefinition/translation"
+    },
+    "skippedItems": {
+      "description": "An item step skips an item that carries one of these extensions with this value, together with everything beneath it.",
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "extension",
+          "valueBoolean"
+        ],
+        "properties": {
+          "extension": {
+            "type": "string",
+            "pattern": "^https?://\\S+$"
+          },
+          "valueBoolean": {
+            "type": "boolean"
+          }
+        }
+      }
     },
     "texts": {
       "type": "array",
@@ -92,7 +115,7 @@
                   "properties": {
                     "resolve": {
                       "type": "string",
-                      "pattern": "^answerValueSet$"
+                      "pattern": "^(answerValueSet|valueCanonical)$"
                     }
                   }
                 },

@@ -194,7 +194,7 @@ def read_element_rule(line: str, aliases: dict[str, str]) -> tuple[str, dict[str
     for pattern, read in (
         (rf"\* {RULE_PATH} (?P<min>\d+)\.\.(?P<max>\d+|\*)(?P<ms> MS)?", lambda m: {"min": int(m["min"]), "max": m["max"], **({"mustSupport": True} if m["ms"] else {})}),
         (rf"\* {RULE_PATH} MS", lambda m: {"mustSupport": True}),
-        (rf"\* {RULE_PATH} = (?P<value>.+?)(?P<exactly> \(exactly\))?", lambda m: {"fixedValue": fsh_value(m["value"], aliases)}),
+        (rf"\* {RULE_PATH} = (?P<value>.+?)(?P<exactly> \(exactly\))?", lambda m: {("fixedValue" if m["exactly"] else "patternValue"): fsh_value(m["value"], aliases)}),
         (rf"\* {RULE_PATH} from (?P<set>\S+) \((?P<strength>required|extensible|preferred|example)\)", lambda m: {"binding": {"strength": m["strength"], "valueSet": aliases.get(m["set"], m["set"])}}),
         (rf"\* {RULE_PATH} only (?P<types>.+)", lambda m: {"types": m["types"].split(" or ")}),
         (rf"\* {RULE_PATH} \^short = \".*\"", lambda m: {}),
@@ -314,7 +314,7 @@ def item_type_limits(invariants: list[dict[str, Any]]) -> dict[str, dict[str, An
                 add(subject[0] or subject[1], match.group("types"), invariant["key"])
         for match in LIMITED_EMPTY.finditer(invariant["expression"]):
             add(match.group("url"), match.group("types"), invariant["key"])
-        if "type = '" in invariant["expression"]:
+        if re.search(r"type !?= '", invariant["expression"]):
             for url in re.findall(r"extension\('([^']+)'\)", invariant["expression"]):
                 if invariant["key"] not in limits.get(url, {}).get("invariants", []):
                     raise RenderError(f"{invariant['key']} names {url} and item types in a form this renderer does not read")
@@ -443,12 +443,13 @@ def package_of(url: str, dependencies: dict[str, str]) -> dict[str, str] | None:
 
 def render(committed: dict[str, Any], packages: Packages | None, guide: Path = GUIDE) -> dict[str, Any]:
     dependencies = sushi_dependencies(guide)
-    aliases = read_aliases(guide / "input/fsh/aliases.fsh")
-    local = read_local_extensions(guide / "input/fsh/extensions.fsh")
+    aliases = {alias: url for path in sorted((guide / "input/fsh").glob("*.fsh")) for alias, url in read_aliases(path).items()}
+    sources = sorted((guide / "input/fsh").glob("*.fsh"))
+    local = {name: entry for path in sources for name, entry in read_local_extensions(path).items()}
     invariants = [
         invariant for path in sorted((guide / "input/fsh").glob("*.fsh")) for invariant in read_invariants(path)
     ]
-    profiles = read_profiles(guide / "input/fsh/profiles.fsh", aliases, local)
+    profiles = {identifier: profile for path in sources for identifier, profile in read_profiles(path, aliases, local).items()}
     for alias, reference in aliases.items():
         url, version = split_url(reference)
         if version is not None and "/StructureDefinition/" in url:

@@ -474,6 +474,7 @@
             "const": true
           },
           "fixedValue": {
+            "description": "A value the element must equal exactly (FSH = value (exactly)).",
             "oneOf": [
               {
                 "type": "string"
@@ -493,6 +494,17 @@
               "type": "string",
               "minLength": 1
             }
+          },
+          "patternValue": {
+            "description": "A value the element must match as a pattern (FSH = value).",
+            "oneOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "boolean"
+              }
+            ]
           }
         }
       }
