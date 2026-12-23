@@ -127,9 +127,9 @@ Severity: #error
 Expression: "contained.ofType(ValueSet).url.where($this in %resource.contained.ofType(ValueSet).where(version.empty()).url).count() = contained.ofType(ValueSet).where(version.empty()).url.count() and contained.ofType(ValueSet).where(version.exists()).select(url & '|' & version).isDistinct()"
 
 Invariant: qg-hidden-required-1
-Description: "A required item that is hidden during capture carries an initial value or a calculated expression."
+Description: "A required item that is hidden during capture carries an initial value, an initial expression, or a calculated expression."
 Severity: #error
-Expression: "repeat(item).where(required = true and (extension('http://hl7.org/fhir/StructureDefinition/questionnaire-hidden').value.ofType(boolean) = true or extension('http://hl7.org/fhir/StructureDefinition/questionnaire-usageMode').value.ofType(code).where($this = 'display' or $this = 'display-non-empty').exists())).all(initial.exists() or extension('http://hl7.org/fhir/uv/sdc/StructureDefinition/sdc-questionnaire-calculatedExpression').exists())"
+Expression: "repeat(item).where(required = true and (extension('http://hl7.org/fhir/StructureDefinition/questionnaire-hidden').value.ofType(boolean) = true or extension('http://hl7.org/fhir/StructureDefinition/questionnaire-usageMode').value.ofType(code).where($this = 'display' or $this = 'display-non-empty').exists())).all(initial.exists() or extension('http://hl7.org/fhir/uv/sdc/StructureDefinition/sdc-questionnaire-initialExpression').exists() or extension('http://hl7.org/fhir/uv/sdc/StructureDefinition/sdc-questionnaire-calculatedExpression').exists())"
 
 Invariant: gqr-canonical-1
 Description: "The response names the exact instrument with an absolute url|Semantic-Version canonical; neither component contains a fragment or an extra separator."

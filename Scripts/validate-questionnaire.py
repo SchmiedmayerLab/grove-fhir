@@ -1027,10 +1027,10 @@ def validate_questionnaire(questionnaire: dict[str, Any]) -> list[Issue]:
             extension.get("valueBoolean") is True for extension in extensions(item, HIDDEN_ITEM)
         ) or any(extension.get("valueCode") in {"display", "display-non-empty"} for extension in extensions(item, USAGE_MODE))
         if item.get("required") is True and hidden_during_capture and not (
-            item.get("initial") or extensions(item, CALCULATED_EXPRESSION)
+            item.get("initial") or extensions(item, INITIAL_EXPRESSION) or extensions(item, CALCULATED_EXPRESSION)
         ):
             # Nobody can answer a hidden item, so only a value the Questionnaire supplies completes it.
-            issues.append(Issue("qg-hidden-required-1", path, "A hidden required item needs an initial value or a calculated expression"))
+            issues.append(Issue("qg-hidden-required-1", path, "A hidden required item needs an initial value, an initial expression, or a calculated expression"))
         if extensions(item, REGEX) and item_type not in {"string", "text", "url", "open-choice"}:
             issues.append(Issue("qg-regex-1", path, "A regex pattern requires a string, text, url, or open-choice item"))
         if extensions(item, SLIDER_STEP) and item_type != "integer":

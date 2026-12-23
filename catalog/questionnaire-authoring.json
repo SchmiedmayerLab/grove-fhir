@@ -664,7 +664,8 @@
       ],
       "invariants": [
         "qg-expression-1",
-        "qg-initial-1"
+        "qg-initial-1",
+        "qg-hidden-required-1"
       ]
     },
     {
@@ -2333,8 +2334,8 @@
       "key": "qg-hidden-required-1",
       "profile": "https://grovealliance.org/fhir/questionnaire/StructureDefinition/grove-questionnaire",
       "severity": "error",
-      "human": "A required item that is hidden during capture carries an initial value or a calculated expression.",
-      "expression": "repeat(item).where(required = true and (extension('http://hl7.org/fhir/StructureDefinition/questionnaire-hidden').value.ofType(boolean) = true or extension('http://hl7.org/fhir/StructureDefinition/questionnaire-usageMode').value.ofType(code).where($this = 'display' or $this = 'display-non-empty').exists())).all(initial.exists() or extension('http://hl7.org/fhir/uv/sdc/StructureDefinition/sdc-questionnaire-calculatedExpression').exists())"
+      "human": "A required item that is hidden during capture carries an initial value, an initial expression, or a calculated expression.",
+      "expression": "repeat(item).where(required = true and (extension('http://hl7.org/fhir/StructureDefinition/questionnaire-hidden').value.ofType(boolean) = true or extension('http://hl7.org/fhir/StructureDefinition/questionnaire-usageMode').value.ofType(code).where($this = 'display' or $this = 'display-non-empty').exists())).all(initial.exists() or extension('http://hl7.org/fhir/uv/sdc/StructureDefinition/sdc-questionnaire-initialExpression').exists() or extension('http://hl7.org/fhir/uv/sdc/StructureDefinition/sdc-questionnaire-calculatedExpression').exists())"
     },
     {
       "key": "gqr-canonical-1",

@@ -384,7 +384,7 @@
         "messageId": "https://grovealliance.org/fhir/questionnaire/StructureDefinition/grove-questionnaire#qg-hidden-required-1",
         "code": "invariant",
         "expression": "Questionnaire",
-        "detailsContains": "Constraint failed: qg-hidden-required-1: 'A required item that is hidden during capture carries an initial value or a calculated expression.' (defined in https://grovealliance.org/fhir/questionnaire/StructureDefinition/grove-questionnaire)"
+        "detailsContains": "Constraint failed: qg-hidden-required-1: 'A required item that is hidden during capture carries an initial value, an initial expression, or a calculated expression.' (defined in https://grovealliance.org/fhir/questionnaire/StructureDefinition/grove-questionnaire)"
       }
     ]
   }

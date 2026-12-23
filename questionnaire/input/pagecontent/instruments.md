@@ -155,7 +155,7 @@ A form filler must not silently ignore an expression that can change enablement,
 ### Hidden items and presentation extensions
 
 The inherited `questionnaire-hidden` extension is Must Support. `hidden=true` means the item is not shown to the respondent; it may still carry populated or calculated data and remains part of the instrument's behavior and validation.
-A required item that is hidden during capture, by `questionnaire-hidden` or by a `questionnaire-usageMode` of `display` or `display-non-empty`, carries an `initial` value or a `calculatedExpression`, because no participant can answer it; `qg-hidden-required-1` checks this.
+A required item that is hidden during capture, by `questionnaire-hidden` or by a `questionnaire-usageMode` of `display` or `display-non-empty`, carries an `initial` value, an `initialExpression`, or a `calculatedExpression`, because no participant can answer it; `qg-hidden-required-1` checks this.
 
 The profile names the presentation extensions a form filler may honor, without Must Support:
 
