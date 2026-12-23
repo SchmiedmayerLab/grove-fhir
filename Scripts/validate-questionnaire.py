@@ -795,6 +795,13 @@ def validate_bound_pair(
         )
 
 
+def is_hidden_during_capture(item: dict[str, Any]) -> bool:
+    """Whether questionnaire-hidden or a display-only usageMode keeps the item out of capture."""
+    return any(extension.get("valueBoolean") is True for extension in extensions(item, HIDDEN_ITEM)) or any(
+        extension.get("valueCode") in {"display", "display-non-empty"} for extension in extensions(item, USAGE_MODE)
+    )
+
+
 def validate_questionnaire(questionnaire: dict[str, Any]) -> list[Issue]:
     issues: list[Issue] = []
     if questionnaire.get("resourceType") != "Questionnaire":
@@ -892,6 +899,13 @@ def validate_questionnaire(questionnaire: dict[str, Any]) -> list[Issue]:
     validate_expression_scope(questionnaire, "Questionnaire", issues, target_keys)
     seen_link_ids: set[str] = set()
     all_items = list(iter_items(questionnaire.get("item", [])))
+    hidden_paths = {
+        path
+        for path in (item_path for _, item_path in all_items)
+        if any(path == hidden or path.startswith(f"{hidden}.") for hidden in (
+            hidden_path for candidate, hidden_path in all_items if is_hidden_during_capture(candidate)
+        ))
+    }
     for item, path in all_items:
         link_id = item.get("linkId")
         if not isinstance(link_id, str) or not link_id:
@@ -1023,10 +1037,7 @@ def validate_questionnaire(questionnaire: dict[str, Any]) -> list[Issue]:
         ):
             issues.append(Issue("qg-attachment-size", path, "Maximum attachment size must be positive"))
 
-        hidden_during_capture = any(
-            extension.get("valueBoolean") is True for extension in extensions(item, HIDDEN_ITEM)
-        ) or any(extension.get("valueCode") in {"display", "display-non-empty"} for extension in extensions(item, USAGE_MODE))
-        if item.get("required") is True and hidden_during_capture and not (
+        if item.get("required") is True and path in hidden_paths and not (
             item.get("initial") or extensions(item, INITIAL_EXPRESSION) or extensions(item, CALCULATED_EXPRESSION)
         ):
             # Nobody can answer a hidden item, so only a value the Questionnaire supplies completes it.

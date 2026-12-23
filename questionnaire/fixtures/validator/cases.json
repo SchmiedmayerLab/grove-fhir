@@ -364,6 +364,21 @@
       }
     },
     {
+      "id": "questionnaire-hidden-group-with-required-child",
+      "base": "valid/questionnaire.json",
+      "expectedRule": "qg-hidden-required-1",
+      "mutation": {
+        "op": "add",
+        "path": "/item/-",
+        "value": {
+          "extension": [{"url": "http://hl7.org/fhir/StructureDefinition/questionnaire-usageMode", "valueCode": "display"}],
+          "linkId": "follow-up",
+          "type": "group",
+          "item": [{"linkId": "follow-up-note", "text": "Follow-up note", "type": "string", "required": true}]
+        }
+      }
+    },
+    {
       "id": "questionnaire-style-sensitive",
       "base": "valid/questionnaire.json",
       "expectedRule": "qg-style-sensitive-1",
