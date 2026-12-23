@@ -216,8 +216,13 @@ def check_identifier_slices(source: str, root: Path = ROOT) -> None:
             for element in definition.get("differential", {}).get("element", [])
         }
         for element_id, element in elements.items():
-            # SUSHI states the maximum of a slice the profile adds; an inherited slice repeats none.
-            if not {"sliceName", "max"} <= element.keys() or not element["path"].endswith(".identifier"):
+            # SUSHI states the maximum of a slice the profile adds or constrains; an inherited slice
+            # without new rules repeats none. A slice with maximum 0 is forbidden and needs no members.
+            if (
+                not {"sliceName", "max"} <= element.keys()
+                or element["max"] == "0"
+                or not element["path"].endswith(".identifier")
+            ):
                 continue
             for name in ("system", "value"):
                 if elements.get(f"{element_id}.{name}", {}).get("min") != 1:

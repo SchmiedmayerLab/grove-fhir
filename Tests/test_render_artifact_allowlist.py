@@ -203,9 +203,11 @@ class RenderArtifactAllowlistTests(unittest.TestCase):
         }
         inherited = {key: added[key] for key in ("id", "path", "sliceName")}
         unstated = {key: value[key] for key in ("id", "path")}
+        forbidden = {**inherited, "max": "0"}
         for elements, accepted in (
             ([added, system, value], True),
             ([inherited], True),
+            ([forbidden], True),
             ([added, value], False),
             ([added, system, unstated], False),
         ):
