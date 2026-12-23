@@ -1099,6 +1099,7 @@ class QuestionnaireContractTests(unittest.TestCase):
                 "qg-presentation-1",
                 "qg-weight-1",
                 "qg-contained-value-set-1",
+                "qg-hidden-required-1",
             },
         )
         response_rules = {

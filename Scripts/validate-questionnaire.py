@@ -69,6 +69,8 @@ OPTION_EXCLUSIVE = (
     "http://hl7.org/fhir/StructureDefinition/questionnaire-optionExclusive"
 )
 REGEX = "http://hl7.org/fhir/StructureDefinition/regex"
+HIDDEN_ITEM = "http://hl7.org/fhir/StructureDefinition/questionnaire-hidden"
+USAGE_MODE = "http://hl7.org/fhir/StructureDefinition/questionnaire-usageMode"
 ITEM_WEIGHT = "http://hl7.org/fhir/StructureDefinition/itemWeight"
 SLIDER_STEP = "http://hl7.org/fhir/StructureDefinition/questionnaire-sliderStepValue"
 CHOICE_ORIENTATION = "http://hl7.org/fhir/StructureDefinition/questionnaire-choiceOrientation"
@@ -1021,6 +1023,14 @@ def validate_questionnaire(questionnaire: dict[str, Any]) -> list[Issue]:
         ):
             issues.append(Issue("qg-attachment-size", path, "Maximum attachment size must be positive"))
 
+        hidden_during_capture = any(
+            extension.get("valueBoolean") is True for extension in extensions(item, HIDDEN_ITEM)
+        ) or any(extension.get("valueCode") in {"display", "display-non-empty"} for extension in extensions(item, USAGE_MODE))
+        if item.get("required") is True and hidden_during_capture and not (
+            item.get("initial") or extensions(item, CALCULATED_EXPRESSION)
+        ):
+            # Nobody can answer a hidden item, so only a value the Questionnaire supplies completes it.
+            issues.append(Issue("qg-hidden-required-1", path, "A hidden required item needs an initial value or a calculated expression"))
         if extensions(item, REGEX) and item_type not in {"string", "text", "url", "open-choice"}:
             issues.append(Issue("qg-regex-1", path, "A regex pattern requires a string, text, url, or open-choice item"))
         if extensions(item, SLIDER_STEP) and item_type != "integer":

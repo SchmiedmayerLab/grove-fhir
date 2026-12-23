@@ -354,6 +354,16 @@
       "mutation": {"op": "remove", "path": "/contained/1/version"}
     },
     {
+      "id": "questionnaire-hidden-required-without-value",
+      "base": "valid/questionnaire.json",
+      "expectedRule": "qg-hidden-required-1",
+      "mutation": {
+        "op": "add",
+        "path": "/item/0/extension",
+        "value": [{"url": "http://hl7.org/fhir/StructureDefinition/questionnaire-hidden", "valueBoolean": true}]
+      }
+    },
+    {
       "id": "questionnaire-style-sensitive",
       "base": "valid/questionnaire.json",
       "expectedRule": "qg-style-sensitive-1",

@@ -411,6 +411,9 @@
       ],
       "profileConstraints": [
         "mustSupport"
+      ],
+      "invariants": [
+        "qg-hidden-required-1"
       ]
     },
     {
@@ -684,7 +687,8 @@
         "initial.exists().not()"
       ],
       "invariants": [
-        "qg-expression-1"
+        "qg-expression-1",
+        "qg-hidden-required-1"
       ]
     },
     {
@@ -1503,7 +1507,10 @@
       "binding": {
         "strength": "required",
         "valueSet": "http://hl7.org/fhir/ValueSet/questionnaire-usage-mode"
-      }
+      },
+      "invariants": [
+        "qg-hidden-required-1"
+      ]
     },
     {
       "id": "regex",
@@ -2321,6 +2328,13 @@
       "severity": "error",
       "human": "A contained ValueSet without a version is the only contained ValueSet with its url, and no two contained ValueSets share a url and version.",
       "expression": "contained.ofType(ValueSet).url.where($this in %resource.contained.ofType(ValueSet).where(version.empty()).url).count() = contained.ofType(ValueSet).where(version.empty()).url.count() and contained.ofType(ValueSet).where(version.exists()).select(url & '|' & version).isDistinct()"
+    },
+    {
+      "key": "qg-hidden-required-1",
+      "profile": "https://grovealliance.org/fhir/questionnaire/StructureDefinition/grove-questionnaire",
+      "severity": "error",
+      "human": "A required item that is hidden during capture carries an initial value or a calculated expression.",
+      "expression": "repeat(item).where(required = true and (extension('http://hl7.org/fhir/StructureDefinition/questionnaire-hidden').value.ofType(boolean) = true or extension('http://hl7.org/fhir/StructureDefinition/questionnaire-usageMode').value.ofType(code).where($this = 'display' or $this = 'display-non-empty').exists())).all(initial.exists() or extension('http://hl7.org/fhir/uv/sdc/StructureDefinition/sdc-questionnaire-calculatedExpression').exists())"
     },
     {
       "key": "gqr-canonical-1",

@@ -378,6 +378,14 @@
         "expression": "Questionnaire",
         "detailsContains": "Constraint failed: qg-contained-value-set-1: 'A contained ValueSet without a version is the only contained ValueSet with its url, and no two contained ValueSets share a url and version.' (defined in https://grovealliance.org/fhir/questionnaire/StructureDefinition/grove-questionnaire)"
       }
+    ],
+    "questionnaire-hidden-required-without-value": [
+      {
+        "messageId": "https://grovealliance.org/fhir/questionnaire/StructureDefinition/grove-questionnaire#qg-hidden-required-1",
+        "code": "invariant",
+        "expression": "Questionnaire",
+        "detailsContains": "Constraint failed: qg-hidden-required-1: 'A required item that is hidden during capture carries an initial value or a calculated expression.' (defined in https://grovealliance.org/fhir/questionnaire/StructureDefinition/grove-questionnaire)"
+      }
     ]
   }
 }
