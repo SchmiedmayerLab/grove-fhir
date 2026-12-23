@@ -112,6 +112,7 @@ The Grove FHIR contracts admit leap-second values only at whole-second precision
 For quantities with coded units, equality compares the numeric `value` and the coded unit identity (`system` and `code`).
 The `unit` element is presentation text in that case, so `kg` and `kilogram` remain equal when both carry the same UCUM code.
 When both quantities omit coded unit identity, equality instead compares the numeric value and `unit` text; a coded and an uncoded Quantity are not equal.
+Order compares numeric values only when both quantities carry the same coded unit; quantities that differ in coded unit or carry only `unit` text have no determinate order, and the guide does not convert units.
 A Quantity with a `comparator` states a bound, not a value, so every comparison with it is indeterminate, and a condition whose `answerQuantity` has a comparator cannot be evaluated.
 Unit-option membership is a separate Coding comparison against the Quantity's `system` and `code`; it is not equality with the complete Quantity.
 

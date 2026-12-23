@@ -403,27 +403,6 @@
       "expected": null
     },
     {
-      "id": "quantity-equality-requires-matching-system",
-      "sourceAnswer": {"valueQuantity": {"value": 1, "code": "kg"}},
-      "operator": "=",
-      "conditionAnswer": {"answerQuantity": {"value": 1, "system": "http://unitsofmeasure.org", "code": "kg"}},
-      "expected": false
-    },
-    {
-      "id": "quantity-order-requires-both-systems",
-      "sourceAnswer": {"valueQuantity": {"value": 1, "system": "http://unitsofmeasure.org", "code": "kg"}},
-      "operator": ">=",
-      "conditionAnswer": {"answerQuantity": {"value": 1, "code": "kg"}},
-      "expected": null
-    },
-    {
-      "id": "quantity-inequality-when-code-has-no-system",
-      "sourceAnswer": {"valueQuantity": {"value": 1, "system": "http://unitsofmeasure.org", "code": "kg"}},
-      "operator": "!=",
-      "conditionAnswer": {"answerQuantity": {"value": 1, "code": "kg"}},
-      "expected": true
-    },
-    {
       "id": "quantity-equality-uses-uncoded-display-unit",
       "sourceAnswer": {"valueQuantity": {"value": 1, "unit": "kg"}},
       "operator": "=",

@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://grovealliance.org/fhir/catalog/schemas/questionnaire-authoring.schema.json",
   "title": "Grove Questionnaire authoring catalog",
-  "description": "What the Grove Questionnaire and Questionnaire Response profiles allow. An r4Location is the FHIR R4 element an extension is placed on. An extension without itemTypes may be placed on an item of any type. Value types are FHIR datatype codes; answer and enableWhen types are the value[x] and answer[x] element names.",
+  "description": "What the Grove Questionnaire and Questionnaire Response profiles allow. An r4Location is the FHIR R4 element an extension is placed on. An extension without itemTypes may be placed on an item of any type its contextInvariants admit. Value types are FHIR datatype codes; answer and enableWhen types are the value[x] and answer[x] element names.",
   "type": "object",
   "additionalProperties": false,
   "required": [
@@ -366,6 +366,28 @@
           },
           "invariants": {
             "$ref": "#/$defs/invariantKeys"
+          },
+          "profileConstraints": {
+            "description": "For an inherited slice, the fields the Grove profile states itself.",
+            "type": "array",
+            "minItems": 1,
+            "uniqueItems": true,
+            "items": {
+              "enum": [
+                "cardinality",
+                "mustSupport",
+                "valueTypes"
+              ]
+            }
+          },
+          "contextInvariants": {
+            "description": "The extension definition's context invariants, which limit where it may be placed beyond itemTypes.",
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "string",
+              "minLength": 1
+            }
           }
         }
       }
@@ -455,7 +477,8 @@
       "items": {
         "type": "string",
         "pattern": "^[A-Za-z][A-Za-z0-9]*$"
-      }
+      },
+      "minItems": 1
     },
     "invariantKey": {
       "type": "string",

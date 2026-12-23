@@ -49,7 +49,7 @@ CANONICAL = "https://grovealliance.org/fhir/questionnaire"
 # Sections stated only in prose; the renderer keeps them as committed.
 AUTHORED = ("itemTypes", "answerOptionValueTypes", "enableWhen", "observationExtract", "refusedExtensions")
 # Generated fields that come from the FHIR packages rather than the FSH.
-PACKAGE_FIELDS = ("valueTypes", "parts")
+PACKAGE_FIELDS = ("valueTypes", "parts", "contextInvariants")
 
 RESOURCE_TYPES = {"grove-questionnaire": "Questionnaire", "grove-questionnaire-response": "QuestionnaireResponse"}
 SDC_PARENTS = {
@@ -165,6 +165,13 @@ def read_local_extensions(path: Path) -> dict[str, dict[str, Any]]:
     return extensions
 
 
+# Rules inside a slice's own elements, such as a fixed Coding system, and slice documentation.
+UNCATALOGUED_EXTENSION_RULE = re.compile(
+    r"\* (?:\w+\.)*extension\[\w+\](?:\.(?!value\[x\])[A-Za-z]\w*)+ (?!contains\b)[^\[\]]+"
+    r"|\* (?:\w+\.)*extension\[\w+\] \^short = \".*\""
+)
+
+
 def read_profiles(path: Path, aliases: dict[str, str], local: dict[str, dict[str, Any]]) -> dict[str, Any]:
     """Every profile's own slices and the constraints it places on inherited slices."""
     profiles = {}
@@ -192,9 +199,13 @@ def read_profiles(path: Path, aliases: dict[str, str], local: dict[str, dict[str
                         raise RenderError(f"{name}: unreadable slice {entry!r}")
                     reference, slice_name, minimum, maximum, must_support = slice_match.groups()
                     if reference.startswith("$"):
+                        if reference not in aliases:
+                            raise RenderError(f"{name}: unknown alias {reference}")
                         url, parts = split_url(aliases[reference])[0], None
-                    else:
+                    elif reference in local:
                         url, parts = local[reference]["url"], local[reference]["parts"]
+                    else:
+                        raise RenderError(f"{name}: unknown extension {reference}")
                     own.append(
                         {
                             "id": slice_name,
@@ -221,6 +232,10 @@ def read_profiles(path: Path, aliases: dict[str, str], local: dict[str, dict[str
                     rule["min"], rule["max"] = int(minimum), maximum
                 if must_support:
                     rule["mustSupport"] = True
+                continue
+            rule_path = line.split(" ", 2)[1] if line.startswith("* ") else ""
+            if "extension" in rule_path and not UNCATALOGUED_EXTENSION_RULE.fullmatch(line):
+                raise RenderError(f"{name}: unread extension rule {line!r}")
         profiles[identifier] = {"resourceType": resource_type, "own": own, "constrained": constrained, "obeys": obeys}
     return profiles
 
@@ -289,10 +304,12 @@ class Packages:
             resource = self.definition_r5(element_path.split(".")[0])
             element = next(e for e in resource["snapshot"]["element"] if e["path"] == element_path)
             return {"valueTypes": sorted({entry["code"] for entry in element["type"]})}
-        elements = self.extension(url)["snapshot"]["element"]
+        definition = self.extension(url)
+        context = {"contextInvariants": definition["contextInvariant"]} if definition.get("contextInvariant") else {}
+        elements = definition["snapshot"]["element"]
         value = next(e for e in elements if e["id"] == "Extension.value[x]")
         if value.get("max") != "0":
-            return {"valueTypes": [entry["code"] for entry in value["type"]]}
+            return {"valueTypes": [entry["code"] for entry in value["type"]], **context}
         parts = []
         for element in elements:
             match = re.fullmatch(r"Extension\.extension:([\w-]+)", element["id"])
@@ -306,7 +323,7 @@ class Packages:
                         "valueTypes": [entry["code"] for entry in part_value.get("type", [])],
                     }
                 )
-        return {"parts": parts}
+        return {"parts": parts, **context}
 
     def definition_r5(self, resource_type: str) -> dict[str, Any]:
         path = self.root / "hl7.fhir.r5.core#5.0.0" / "package" / f"StructureDefinition-{resource_type}.json"
@@ -368,7 +385,9 @@ def render(committed: dict[str, Any], packages: Packages | None, guide: Path = G
     dependencies = sushi_dependencies(guide)
     aliases = read_aliases(guide / "input/fsh/aliases.fsh")
     local = read_local_extensions(guide / "input/fsh/extensions.fsh")
-    invariants = read_invariants(guide / "input/fsh/profiles.fsh")
+    invariants = [
+        invariant for path in sorted((guide / "input/fsh").glob("*.fsh")) for invariant in read_invariants(path)
+    ]
     profiles = read_profiles(guide / "input/fsh/profiles.fsh", aliases, local)
     limits = item_type_limits(invariants)
     committed_extensions = {(entry["r4Location"], entry["id"]): entry for entry in committed.get("extensions", [])}
@@ -401,6 +420,9 @@ def render(committed: dict[str, Any], packages: Packages | None, guide: Path = G
             if slice_key not in by_key:
                 raise RenderError(f"{identifier} constrains an unknown slice {slice_key}")
             by_key[slice_key].update(rule)
+            by_key[slice_key]["profileConstraints"] = sorted(
+                {"cardinality" if field in {"min", "max"} else field for field in rule}
+            )
         for entry in slices:
             local_parts = entry.pop("localParts", None)
             if local_parts is not None:
@@ -425,6 +447,8 @@ def render(committed: dict[str, Any], packages: Packages | None, guide: Path = G
                 "inherited": entry["inherited"],
                 **types,
             }
+            if entry["inherited"] and entry.get("profileConstraints"):
+                rendered["profileConstraints"] = entry["profileConstraints"]
             if limit:
                 rendered["itemTypes"] = limit["itemTypes"]
             keys = [
@@ -442,6 +466,9 @@ def render(committed: dict[str, Any], packages: Packages | None, guide: Path = G
     for invariant in invariants:
         if invariant["key"] not in obeyed:
             raise RenderError(f"no profile obeys {invariant['key']}")
+    undefined = set(obeyed) - {invariant["key"] for invariant in invariants}
+    if undefined:
+        raise RenderError(f"profiles obey undefined invariants: {sorted(undefined)}")
 
     catalog = {
         "$schema": "https://grovealliance.org/fhir/catalog/schemas/questionnaire-authoring.schema.json",

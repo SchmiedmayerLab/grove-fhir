@@ -92,6 +92,9 @@ class QuestionnaireAuthoringCatalogTests(unittest.TestCase):
             "must support": ("$maxSize named maxSize 0..1 MS", "$maxSize named maxSize 0..1"),
             "item types": ("all(type = 'string' or type = 'text' or type = 'url')", "all(type = 'string' or type = 'text')"),
             "invariant text": ("A regex pattern is used only", "A regex is used only"),
+            "inherited cardinality": ("* extension[versionAlgorithm] 1..1 MS\n", ""),
+            "inherited value type": ("* extension[versionAlgorithm].value[x] only Coding\n", ""),
+            "response slice": ("* extension[completionMode] 1..1 MS\n", ""),
         }
         committed = catalog()
         for name, (old, new) in edits.items():
@@ -105,16 +108,27 @@ class QuestionnaireAuthoringCatalogTests(unittest.TestCase):
                 profiles.write_text(text.replace(old, new), encoding="utf-8")
                 self.assertNotEqual(renderer.render(committed, None, guide), committed)
 
-    def test_an_unreadable_slice_fails_instead_of_dropping_it(self) -> None:
-        with tempfile.TemporaryDirectory() as temporary:
-            guide = Path(temporary) / "questionnaire"
-            shutil.copytree(ROOT / "questionnaire/input/fsh", guide / "input/fsh")
-            shutil.copy(ROOT / "questionnaire/sushi-config.yaml", guide / "sushi-config.yaml")
-            profiles = guide / "input/fsh/profiles.fsh"
-            text = profiles.read_text(encoding="utf-8")
-            profiles.write_text(text.replace("$regex named regex 0..1", "$regex named regex 0..1 ?!"), encoding="utf-8")
-            with self.assertRaises(renderer.RenderError):
-                renderer.render(catalog(), None, guide)
+    def test_an_unread_rule_fails_instead_of_dropping_it(self) -> None:
+        edits = {
+            "unreadable slice": ("$regex named regex 0..1", "$regex named regex 0..1 ?!"),
+            "slice below an element": ("* item.maxLength MS\n", "* item.maxLength MS\n* item.initial.value[x].extension contains $regex named initialRegex 0..1\n"),
+            "slice inside a slice": ("* item.maxLength MS\n", "* item.maxLength MS\n* item.extension[itemMedia].valueAttachment.extension contains $regex named mediaRegex 0..1\n"),
+            "unread flag": ("* item.extension[hidden] MS", "* item.extension[hidden] MS SU"),
+            "unread value type": ("* extension[versionAlgorithm].value[x] only Coding", "* extension[versionAlgorithm].value[x] only Reference(Patient)"),
+            "unknown alias": ("$regex named regex 0..1", "$unknownAlias named regex 0..1"),
+            "undefined invariant": ("and qg-regex-1 and", "and qg-undefined-1 and qg-regex-1 and"),
+        }
+        for name, (old, new) in edits.items():
+            with self.subTest(edit=name), tempfile.TemporaryDirectory() as temporary:
+                guide = Path(temporary) / "questionnaire"
+                shutil.copytree(ROOT / "questionnaire/input/fsh", guide / "input/fsh")
+                shutil.copy(ROOT / "questionnaire/sushi-config.yaml", guide / "sushi-config.yaml")
+                profiles = guide / "input/fsh/profiles.fsh"
+                text = profiles.read_text(encoding="utf-8")
+                self.assertEqual(text.count(old), 1)
+                profiles.write_text(text.replace(old, new), encoding="utf-8")
+                with self.assertRaises(renderer.RenderError):
+                    renderer.render(catalog(), None, guide)
 
     def test_every_presentation_extension_grove_reads_is_a_named_slice(self) -> None:
         slices = {(entry["r4Location"], entry["id"]): entry for entry in catalog()["extensions"]}
@@ -175,11 +189,17 @@ class QuestionnaireAuthoringCatalogTests(unittest.TestCase):
                     rules = {issue.rule for issue in validator.validate_questionnaire(questionnaire)}
                     self.assertEqual(bool(rules & set(element["invariants"])), code not in element["itemTypes"])
 
-    def test_answer_types_are_the_reference_validator_answer_types(self) -> None:
+    def test_answer_types_match_the_response_page(self) -> None:
+        page = (ROOT / "questionnaire/input/pagecontent/responses.md").read_text(encoding="utf-8")
+        table = page.split("| Questionnaire `item.type` | QuestionnaireResponse answer |", 1)[1].split("\n\n", 1)[0]
+        stated = {}
+        for row in re.findall(r"^\| ([a-zA-Z, -]+) \| (.+) \|$", table, re.MULTILINE):
+            for code in row[0].split(", "):
+                stated[code] = re.findall(r"`(value[A-Za-z]+)`", row[1])
         data = catalog()
         self.assertEqual(
-            {item["code"]: frozenset(item["answerTypes"]) for item in data["itemTypes"] if item["answerTypes"]},
-            validator.ANSWER_TYPES,
+            {item["code"]: item["answerTypes"] for item in data["itemTypes"] if "refusedBy" not in item},
+            stated,
         )
         refused = [item for item in data["itemTypes"] if "refusedBy" in item]
         self.assertEqual([item["code"] for item in refused], ["reference"])

@@ -19,6 +19,18 @@
       ]
     },
     {
+      "id": "questionnaireConstraintMessage",
+      "path": [
+        {
+          "extension": "http://hl7.org/fhir/StructureDefinition/targetConstraint"
+        },
+        {
+          "extension": "human"
+        },
+        "valueString"
+      ]
+    },
+    {
       "id": "text",
       "path": [
         "item",

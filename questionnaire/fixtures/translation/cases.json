@@ -754,6 +754,83 @@
           "Questionnaire.item[0].text"
         ]
       }
+    },
+    {
+      "name": "reads a constraint message at the root",
+      "questionnaire": {
+        "resourceType": "Questionnaire",
+        "status": "draft",
+        "language": "en",
+        "extension": [
+          {
+            "url": "http://hl7.org/fhir/StructureDefinition/targetConstraint",
+            "extension": [
+              {
+                "url": "key",
+                "valueId": "total"
+              },
+              {
+                "url": "severity",
+                "valueCode": "error"
+              },
+              {
+                "url": "expression",
+                "valueExpression": {
+                  "language": "text/fhirpath",
+                  "expression": "true"
+                }
+              },
+              {
+                "url": "human",
+                "valueString": "Check your answers.",
+                "_valueString": {
+                  "extension": [
+                    {
+                      "url": "http://hl7.org/fhir/StructureDefinition/translation",
+                      "extension": [
+                        {
+                          "url": "lang",
+                          "valueCode": "es"
+                        },
+                        {
+                          "url": "content",
+                          "valueString": "Revise sus respuestas."
+                        }
+                      ]
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        ],
+        "item": [
+          {
+            "linkId": "a",
+            "text": "Answer",
+            "type": "string"
+          }
+        ]
+      },
+      "texts": [
+        {
+          "path": "Questionnaire.extension[0].extension[3].valueString",
+          "source": "Check your answers."
+        },
+        {
+          "path": "Questionnaire.item[0].text",
+          "source": "Answer"
+        }
+      ],
+      "languages": [
+        "en",
+        "es"
+      ],
+      "untranslated": {
+        "es": [
+          "Questionnaire.item[0].text"
+        ]
+      }
     }
   ]
 }

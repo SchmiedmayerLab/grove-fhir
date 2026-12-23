@@ -3,7 +3,7 @@
   "schemaVersion": 0,
   "fhirVersion": "4.0.1",
   "version": "0.10.0",
-  "description": "What the Grove Questionnaire and Questionnaire Response profiles allow, as data: item types and their answer types, enableWhen operators, every named extension slice with its location, cardinality, value types and the item types it is limited to, the profile invariants, observationExtract values, and refused extensions. Scripts/render-questionnaire-authoring.py renders the slices, limits and invariants from the guide's FSH and pinned packages.",
+  "description": "What the Grove Questionnaire and Questionnaire Response profiles allow, as data: item types and their answer types, enableWhen operators, every named extension slice with its location, cardinality, value types and the item types it is limited to, the profile invariants, observationExtract values, and refused extensions. The reference validator reports further rule codes for checks that need more than one element or resource; they are not listed here. Scripts/render-questionnaire-authoring.py renders the slices, limits and invariants from the guide's FSH and pinned packages.",
   "profiles": {
     "questionnaire": "https://grovealliance.org/fhir/questionnaire/StructureDefinition/grove-questionnaire",
     "response": "https://grovealliance.org/fhir/questionnaire/StructureDefinition/grove-questionnaire-response"
@@ -292,6 +292,11 @@
       "valueTypes": [
         "Coding"
       ],
+      "profileConstraints": [
+        "cardinality",
+        "mustSupport",
+        "valueTypes"
+      ],
       "invariants": [
         "qg-version-algorithm-1"
       ]
@@ -387,6 +392,9 @@
       "inherited": true,
       "valueTypes": [
         "boolean"
+      ],
+      "profileConstraints": [
+        "mustSupport"
       ]
     },
     {
@@ -640,6 +648,9 @@
       "valueTypes": [
         "Expression"
       ],
+      "contextInvariants": [
+        "initial.exists().not()"
+      ],
       "invariants": [
         "qg-expression-1"
       ]
@@ -813,6 +824,9 @@
       "valueTypes": [
         "Quantity"
       ],
+      "contextInvariants": [
+        "ofType(ElementDefinition).type.exists(code='Quantity') or where(%resource.is(Questionnaire)).exists(type.first()='quantity')"
+      ],
       "itemTypes": [
         "quantity"
       ],
@@ -834,6 +848,9 @@
       "inherited": false,
       "valueTypes": [
         "Quantity"
+      ],
+      "contextInvariants": [
+        "ofType(ElementDefinition).type.exists(code='Quantity') or where(%resource.is(Questionnaire)).exists(type.first()='quantity')"
       ],
       "itemTypes": [
         "quantity"
@@ -879,6 +896,9 @@
       "inherited": false,
       "valueTypes": [
         "Coding"
+      ],
+      "contextInvariants": [
+        "ofType(ElementDefinition).type.exists(code='integer' or code='decimal') or where(%resource.is(Questionnaire)).exists(type.first()='integer' or type.first()='decimal')"
       ],
       "itemTypes": [
         "integer",
@@ -1087,6 +1107,9 @@
       "valueTypes": [
         "Coding"
       ],
+      "contextInvariants": [
+        "ofType(ElementDefinition).type.exists(code='Quantity') or where(%resource.is(Questionnaire)).exists(type.first()='quantity')"
+      ],
       "itemTypes": [
         "quantity"
       ],
@@ -1108,6 +1131,9 @@
       "inherited": false,
       "valueTypes": [
         "canonical"
+      ],
+      "contextInvariants": [
+        "ofType(ElementDefinition).type.exists(code='Quantity') or where(%resource.is(Questionnaire)).exists(type.first()='quantity')"
       ],
       "itemTypes": [
         "quantity"
@@ -1131,6 +1157,9 @@
       "valueTypes": [
         "integer"
       ],
+      "contextInvariants": [
+        "required=true and repeats=true"
+      ],
       "invariants": [
         "qg-occurrence-1",
         "qg-min-max-1"
@@ -1150,6 +1179,9 @@
       "inherited": false,
       "valueTypes": [
         "integer"
+      ],
+      "contextInvariants": [
+        "repeats=true"
       ],
       "invariants": [
         "qg-occurrence-1",
@@ -1231,6 +1263,9 @@
       "valueTypes": [
         "integer"
       ],
+      "contextInvariants": [
+        "ofType(ElementDefinition).type.exists(code='integer') or where(%resource.is(Questionnaire)).exists(type.first()='integer')"
+      ],
       "itemTypes": [
         "integer"
       ],
@@ -1252,6 +1287,9 @@
       "inherited": false,
       "valueTypes": [
         "code"
+      ],
+      "contextInvariants": [
+        "type.exists(code = 'Coding' or (hasValue() and $this != 'group' and $this != 'display'))"
       ]
     },
     {
@@ -1300,6 +1338,9 @@
       "inherited": false,
       "valueTypes": [
         "string"
+      ],
+      "contextInvariants": [
+        "ofType(ElementDefinition).type.exists(code='Coding') or where(%resource.is(Questionnaire)).exists(type.first()='open-choice')"
       ],
       "itemTypes": [
         "open-choice"
@@ -1542,6 +1583,11 @@
       "inherited": true,
       "valueTypes": [
         "CodeableConcept"
+      ],
+      "profileConstraints": [
+        "cardinality",
+        "mustSupport",
+        "valueTypes"
       ],
       "invariants": [
         "gqr-completion-mode-1"
