@@ -190,6 +190,16 @@ class QuestionnaireAuthoringCatalogTests(unittest.TestCase):
                     rules = {issue.rule for issue in validator.validate_questionnaire(questionnaire)}
                     self.assertEqual(bool(rules & set(element["invariants"])), code not in element["itemTypes"])
 
+    def test_shared_translation_cases_keep_the_item_type_limits(self) -> None:
+        data = catalog()
+        keys = {key for entry in data["extensions"] if "itemTypes" in entry for key in entry["invariants"]}
+        keys |= {key for element in data["itemElements"] for key in element["invariants"]}
+        cases = json.loads((ROOT / "questionnaire/fixtures/translation/cases.json").read_text(encoding="utf-8"))["cases"]
+        for case in cases:
+            with self.subTest(case=case["name"]):
+                rules = {issue.rule for issue in validator.validate_questionnaire(case["questionnaire"])}
+                self.assertEqual(rules & keys, set())
+
     def test_answer_types_match_the_response_page(self) -> None:
         page = (ROOT / "questionnaire/input/pagecontent/responses.md").read_text(encoding="utf-8")
         table = page.split("| Questionnaire `item.type` | QuestionnaireResponse answer |", 1)[1].split("\n\n", 1)[0]

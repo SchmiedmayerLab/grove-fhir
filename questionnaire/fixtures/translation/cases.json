@@ -267,13 +267,20 @@
                       "code": "kg",
                       "display": "kilograms"
                     }
-                  },
+                  }
+                ]
+              },
+              {
+                "linkId": "height",
+                "text": "Height",
+                "type": "decimal",
+                "extension": [
                   {
                     "url": "http://hl7.org/fhir/StructureDefinition/questionnaire-unit",
                     "valueCoding": {
                       "system": "http://unitsofmeasure.org",
-                      "code": "kg",
-                      "display": "kg"
+                      "code": "cm",
+                      "display": "cm"
                     }
                   }
                 ]
@@ -343,8 +350,8 @@
           "source": "kilograms"
         },
         {
-          "path": "Questionnaire.item[0].item[2].extension[1].valueCoding.display",
-          "source": "kg"
+          "path": "Questionnaire.item[0].item[3].extension[0].valueCoding.display",
+          "source": "cm"
         },
         {
           "path": "Questionnaire.item[1].text",
@@ -381,6 +388,10 @@
         {
           "path": "Questionnaire.item[0].item[1].item[0].text",
           "source": "Why?"
+        },
+        {
+          "path": "Questionnaire.item[0].item[3].text",
+          "source": "Height"
         }
       ],
       "languages": [
@@ -399,14 +410,15 @@
           "Questionnaire.item[0].item[0].extension[3].valueAttachment.title",
           "Questionnaire.item[0].item[2].text",
           "Questionnaire.item[0].item[2].extension[0].valueCoding.display",
-          "Questionnaire.item[0].item[2].extension[1].valueCoding.display",
+          "Questionnaire.item[0].item[3].extension[0].valueCoding.display",
           "Questionnaire.item[1].text",
           "Questionnaire.item[1].extension[0].valueString",
           "Questionnaire.contained[1].expansion.contains[0].display",
           "Questionnaire.item[0].item[1].text",
           "Questionnaire.item[0].item[1].answerOption[0].valueCoding.display",
           "Questionnaire.item[0].item[1].answerOption[0].extension[0].valueString",
-          "Questionnaire.item[0].item[1].answerOption[2].valueString"
+          "Questionnaire.item[0].item[1].answerOption[2].valueString",
+          "Questionnaire.item[0].item[3].text"
         ]
       }
     },
