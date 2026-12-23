@@ -1230,6 +1230,48 @@ class QuestionnaireContractTests(unittest.TestCase):
         )
         self.assertEqual(validator.validate_pair(questionnaire, response), [])
 
+    def test_translatable_texts_match_the_shared_cases(self) -> None:
+        cases = load_json(ROOT / "questionnaire/fixtures/translation/cases.json")["cases"]
+        texts = {text["id"] for text in validator.TRANSLATABLE_TEXTS}
+        covered = set()
+        for case in cases:
+            with self.subTest(case=case["name"]):
+                questionnaire = case["questionnaire"]
+                found = {
+                    (path, holder[member])
+                    for path, holder, member in validator.translatable_texts(questionnaire)
+                }
+                self.assertEqual(found, {(text["path"], text["source"]) for text in case["texts"]})
+                self.assertEqual(
+                    [language.lower() for language in validator.questionnaire_languages(questionnaire)],
+                    [language.lower() for language in case["languages"]],
+                )
+                for language, paths in case["untranslated"].items():
+                    self.assertEqual(
+                        set(validator.untranslated_texts(questionnaire, language)), set(paths)
+                    )
+                covered |= {
+                    text["id"]
+                    for text in validator.TRANSLATABLE_TEXTS
+                    for path, _, _ in validator.translatable_texts(questionnaire)
+                    if re.sub(r"(\.item)+", ".item", re.sub(r"\[\d+\]", "", path))
+                    == self.text_pattern(text)
+                }
+        self.assertEqual(covered, texts)
+
+    @staticmethod
+    def text_pattern(text: dict) -> str:
+        steps = ["Questionnaire"]
+        for step in text["path"]:
+            steps.append(step.removeprefix("_") if isinstance(step, str) else next(iter(step)))
+        return ".".join(steps)
+
+    def test_translated_example_offers_every_text_in_spanish(self) -> None:
+        questionnaire = load_generated("Questionnaire-GroveWeeklySymptomCheckInExample.json")
+        self.assertEqual(validator.questionnaire_languages(questionnaire), ["en-US", "es"])
+        self.assertEqual(validator.untranslated_texts(questionnaire, "es"), [])
+        self.assertEqual(validator.untranslated_texts(questionnaire, "ES"), [])
+
     def test_translated_example_is_answered_without_item_text(self) -> None:
         questionnaire = load_generated(
             "Questionnaire-GroveWeeklySymptomCheckInExample.json"

@@ -28,7 +28,10 @@ A response can then be checked against the same terminology content that the res
 Every other language lives in the same resource, in the standard [`translation` extension](https://hl7.org/fhir/extensions/StructureDefinition-translation.html): `lang` names the language and `content` holds the translated string.
 This is the mechanism [FHIR language support](https://hl7.org/fhir/R4/languages.html) defines for any string, and the one [SDC rendering](https://hl7.org/fhir/uv/sdc/STU4/rendering.html#language) points form fillers to.
 
-Translate the strings a filler renders: `title`, `description`, `item.text`, `item.prefix`, `answerOption.valueCoding.display`, the `display` of a contained ValueSet concept, and the values of the short-text, `entryFormat`, and open-label extensions.
+Translate every string a participant sees: `title`, `description`, `item.text` with its `rendering-markdown` equivalent, `item.prefix`, the answer option displays and string values with their `questionnaire-optionPrefix`, the `display` of a concept in a contained ValueSet, the unit displays of `questionnaire-unit` and `questionnaire-unitOption`, the `human` message of a `targetConstraint`, the title of an `itemMedia` attachment, and the values of the short-text, `entryFormat`, and open-label extensions.
+`purpose`, `useContext`, item codes and observation-extraction categories are not shown to participants and need no translation.
+The package lists these texts as data in `catalog/questionnaire-translatable-texts.json`, and `questionnaire/fixtures/translation/cases.json` holds the shared cases that every implementation checks.
+A language is complete when every listed string with content has a translation with content into it; tags compare without regard to case.
 A translation never repeats the base language, and one string carries at most one translation per language; `qg-translation-1` checks both.
 A `valueString` answer option is data, not display.
 Its base value is what a response stores; a translation attached to it only changes what the participant reads.

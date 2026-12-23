@@ -52,6 +52,7 @@ def seed_for_path(path: str, guides: set[str]) -> set[str]:
         "catalog/health-connect-adapter.json": {"health-connect"},
         "catalog/providers-adapter.json": {"providers"},
         "catalog/sensorkit-adapter.json": {"sensorkit"},
+        "catalog/questionnaire-translatable-texts.json": {"questionnaire"},
     }
     if path in catalog_seeds:
         return catalog_seeds[path]

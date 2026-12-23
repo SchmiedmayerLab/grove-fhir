@@ -275,6 +275,10 @@
       "reason": "A paired cross-resource validator input, not a profile-conformance example: it claims no Grove profile and deliberately exercises locale-varied response item text and exact occurrence boundaries, which the pinned Validator misreports (\"the maximum number of answers is 2 but this has 2 answers\"). Scripts/validate-questionnaire.py and Tests/test_questionnaire_contract.py own this corpus."
     },
     {
+      "path": "questionnaire/fixtures/translation/cases.json",
+      "reason": "Shared translatable-text cases with inline Questionnaires and their expected texts, languages and untranslated paths; checked by Tests/test_questionnaire_contract.py, not a FHIR resource."
+    },
+    {
       "path": "questionnaire/fixtures/validator/cases.json",
       "reason": "A Questionnaire validator case manifest of JSON Patch mutations, not a FHIR resource."
     },

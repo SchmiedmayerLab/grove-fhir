@@ -1,0 +1,93 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://grovealliance.org/fhir/catalog/schemas/questionnaire-translatable-texts.schema.json",
+  "title": "Grove Questionnaire translatable texts",
+  "description": "The Questionnaire strings a participant sees, which a translation extension can carry. Path steps are JSON member names from the resource; arrays are walked entry by entry, item matches one or more nested item levels, an extension step selects entries by url and a contained step by resourceType. The last step names the string.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "$schema",
+    "schemaVersion",
+    "fhirVersion",
+    "version",
+    "description",
+    "translationExtension",
+    "texts"
+  ],
+  "properties": {
+    "$schema": {
+      "const": "https://grovealliance.org/fhir/catalog/schemas/questionnaire-translatable-texts.schema.json"
+    },
+    "schemaVersion": {
+      "const": 0
+    },
+    "fhirVersion": {
+      "const": "4.0.1"
+    },
+    "version": {
+      "const": "0.10.0"
+    },
+    "description": {
+      "type": "string"
+    },
+    "translationExtension": {
+      "const": "http://hl7.org/fhir/StructureDefinition/translation"
+    },
+    "texts": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "path"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z][A-Za-z]*$"
+          },
+          "path": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "oneOf": [
+                {
+                  "type": "string",
+                  "pattern": "^_?[A-Za-z][A-Za-z0-9]*$"
+                },
+                {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "extension"
+                  ],
+                  "properties": {
+                    "extension": {
+                      "type": "string",
+                      "minLength": 1
+                    }
+                  }
+                },
+                {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "contained"
+                  ],
+                  "properties": {
+                    "contained": {
+                      "type": "string",
+                      "pattern": "^[A-Z][A-Za-z]+$"
+                    }
+                  }
+                }
+              ]
+            }
+          }
+        }
+      }
+    }
+  }
+}

@@ -247,6 +247,80 @@ def offered_languages(questionnaire: dict[str, Any]) -> set[str]:
     return languages
 
 
+TRANSLATABLE_TEXTS = json.loads(
+    (Path(__file__).resolve().parents[1] / "catalog/questionnaire-translatable-texts.json").read_text(encoding="utf-8")
+)["texts"]
+
+
+def translatable_texts(questionnaire: dict[str, Any]) -> Iterator[tuple[str, dict[str, Any], str]]:
+    """Yield the FHIRPath, the holding object and the member of every listed text that has content."""
+
+    def walk(node: Any, steps: list[Any], path: str) -> Iterator[tuple[str, dict[str, Any], str]]:
+        if not isinstance(node, dict) or not steps:
+            return
+        step, rest = steps[0], steps[1:]
+        if isinstance(step, dict):
+            key = "extension" if "extension" in step else "contained"
+            for index, entry in enumerate(node.get(key, [])):
+                if isinstance(entry, dict) and entry.get("url" if key == "extension" else "resourceType") == step[key]:
+                    yield from walk(entry, rest, f"{path}.{key}[{index}]")
+        elif not rest:
+            value = node.get(step)
+            if isinstance(value, str) and value.strip():
+                yield f"{path}.{step}", node, step
+        else:
+            child = node.get(step)
+            entries = child if isinstance(child, list) else [child]
+            # FHIRPath names the JSON `_text` element of a primitive `text`.
+            name = step.removeprefix("_")
+            for index, entry in enumerate(entries):
+                entry_path = f"{path}.{name}[{index}]" if isinstance(child, list) else f"{path}.{name}"
+                yield from walk(entry, rest, entry_path)
+                if step == "item":
+                    yield from walk(entry, steps, entry_path)
+
+    for text in TRANSLATABLE_TEXTS:
+        yield from walk(questionnaire, text["path"], "Questionnaire")
+
+
+def text_translation(holder: dict[str, Any], member: str, language: str) -> str | None:
+    """The translation of `holder[member]` into `language`, compared without regard to case."""
+    element = holder.get(f"_{member}")
+    if not isinstance(element, dict):
+        return None
+    for translation in extensions(element, TRANSLATION):
+        parts = [part for part in translation.get("extension", []) if isinstance(part, dict)]
+        lang = next((part.get("valueCode") for part in parts if part.get("url") == "lang"), None)
+        if isinstance(lang, str) and lang.lower() == language.lower():
+            content = next((part for part in parts if part.get("url") == "content"), {})
+            value = content.get("valueString", content.get("valueMarkdown"))
+            return value if isinstance(value, str) else None
+    return None
+
+
+def untranslated_texts(questionnaire: dict[str, Any], language: str) -> list[str]:
+    """The paths of the listed texts that have no translation with content into `language`."""
+    return [
+        path
+        for path, holder, member in translatable_texts(questionnaire)
+        if not (text_translation(holder, member, language) or "").strip()
+    ]
+
+
+def questionnaire_languages(questionnaire: dict[str, Any]) -> list[str]:
+    """The base language, then the translation languages of the listed texts, without case duplicates."""
+    base = questionnaire.get("language")
+    seen = {base.lower()} if isinstance(base, str) else set()
+    found = []
+    for _, holder, member in translatable_texts(questionnaire):
+        element = holder.get(f"_{member}")
+        for language in translation_languages(element) if isinstance(element, dict) else []:
+            if language.lower() not in seen:
+                seen.add(language.lower())
+                found.append(language)
+    return ([base] if isinstance(base, str) else []) + sorted(found, key=str.lower)
+
+
 def expression_is_valid(value: Any, *, require_name: bool = False) -> bool:
     if not isinstance(value, dict):
         return False

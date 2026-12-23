@@ -1,0 +1,760 @@
+{
+  "description": "Shared cases for catalog/questionnaire-translatable-texts.json. texts and untranslated compare as sets; languages compare without regard to case, with the base language first.",
+  "cases": [
+    {
+      "name": "lists every text a participant sees, through nested items and answerValueSet, and no other",
+      "questionnaire": {
+        "resourceType": "Questionnaire",
+        "status": "draft",
+        "language": "en",
+        "title": "Check-in",
+        "_title": {
+          "extension": [
+            {
+              "url": "http://hl7.org/fhir/StructureDefinition/translation",
+              "extension": [
+                {
+                  "url": "lang",
+                  "valueCode": "de"
+                },
+                {
+                  "url": "content",
+                  "valueString": "Befragung"
+                }
+              ]
+            }
+          ]
+        },
+        "description": "Weekly",
+        "purpose": "Not shown",
+        "_purpose": {
+          "extension": [
+            {
+              "url": "http://hl7.org/fhir/StructureDefinition/translation",
+              "extension": [
+                {
+                  "url": "lang",
+                  "valueCode": "fr"
+                },
+                {
+                  "url": "content",
+                  "valueString": "Pas affiché"
+                }
+              ]
+            }
+          ]
+        },
+        "useContext": [
+          {
+            "code": {
+              "system": "http://terminology.hl7.org/CodeSystem/usage-context-type",
+              "code": "focus",
+              "display": "Not shown"
+            },
+            "valueCodeableConcept": {
+              "text": "Not shown"
+            }
+          }
+        ],
+        "contained": [
+          {
+            "resourceType": "ValueSet",
+            "id": "drinks",
+            "status": "active",
+            "compose": {
+              "include": [
+                {
+                  "system": "https://example.org/drinks",
+                  "concept": [
+                    {
+                      "code": "tea",
+                      "display": "Tea",
+                      "_display": {
+                        "extension": [
+                          {
+                            "url": "http://hl7.org/fhir/StructureDefinition/translation",
+                            "extension": [
+                              {
+                                "url": "lang",
+                                "valueCode": "de"
+                              },
+                              {
+                                "url": "content",
+                                "valueString": "Tee"
+                              }
+                            ]
+                          }
+                        ]
+                      }
+                    },
+                    {
+                      "code": "water"
+                    }
+                  ]
+                }
+              ]
+            }
+          },
+          {
+            "resourceType": "ValueSet",
+            "id": "moods",
+            "status": "active",
+            "expansion": {
+              "timestamp": "2026-01-01",
+              "contains": [
+                {
+                  "system": "https://example.org/moods",
+                  "code": "good",
+                  "display": "Good"
+                }
+              ]
+            }
+          }
+        ],
+        "item": [
+          {
+            "linkId": "section",
+            "type": "group",
+            "text": "Section",
+            "_text": {
+              "extension": [
+                {
+                  "url": "http://hl7.org/fhir/StructureDefinition/translation",
+                  "extension": [
+                    {
+                      "url": "lang",
+                      "valueCode": "de"
+                    },
+                    {
+                      "url": "content",
+                      "valueString": "Abschnitt"
+                    }
+                  ]
+                }
+              ]
+            },
+            "code": [
+              {
+                "system": "http://loinc.org",
+                "code": "0000-0",
+                "display": "Not shown"
+              }
+            ],
+            "extension": [
+              {
+                "url": "http://hl7.org/fhir/uv/sdc/StructureDefinition/sdc-questionnaire-shortText",
+                "valueString": "Sec"
+              },
+              {
+                "url": "http://hl7.org/fhir/uv/sdc/StructureDefinition/sdc-questionnaire-observation-extract-category",
+                "valueCodeableConcept": {
+                  "text": "Not shown"
+                }
+              }
+            ],
+            "item": [
+              {
+                "linkId": "drink",
+                "prefix": "1.",
+                "type": "open-choice",
+                "text": "What did you drink?",
+                "_text": {
+                  "extension": [
+                    {
+                      "url": "http://hl7.org/fhir/StructureDefinition/rendering-markdown",
+                      "valueMarkdown": "What did you **drink**?"
+                    }
+                  ]
+                },
+                "extension": [
+                  {
+                    "url": "https://example.org/note",
+                    "valueString": "Not shown"
+                  },
+                  {
+                    "url": "http://hl7.org/fhir/uv/sdc/StructureDefinition/sdc-questionnaire-openLabel",
+                    "valueString": "Something else"
+                  },
+                  {
+                    "url": "http://hl7.org/fhir/StructureDefinition/targetConstraint",
+                    "extension": [
+                      {
+                        "url": "key",
+                        "valueId": "one"
+                      },
+                      {
+                        "url": "human",
+                        "valueString": "Choose one"
+                      }
+                    ]
+                  },
+                  {
+                    "url": "http://hl7.org/fhir/uv/sdc/StructureDefinition/sdc-questionnaire-itemMedia",
+                    "valueAttachment": {
+                      "contentType": "image/png",
+                      "data": "iVBORw0KGgo=",
+                      "title": "A cup"
+                    }
+                  }
+                ],
+                "answerValueSet": "#drinks"
+              },
+              {
+                "linkId": "choice",
+                "type": "choice",
+                "text": "Pick",
+                "answerOption": [
+                  {
+                    "valueCoding": {
+                      "system": "https://example.org/drinks",
+                      "code": "coffee",
+                      "display": "Coffee"
+                    },
+                    "extension": [
+                      {
+                        "url": "http://hl7.org/fhir/StructureDefinition/questionnaire-optionPrefix",
+                        "valueString": "a)"
+                      }
+                    ]
+                  },
+                  {
+                    "valueCoding": {
+                      "system": "https://example.org/drinks",
+                      "code": "milk"
+                    }
+                  },
+                  {
+                    "valueString": "Juice"
+                  },
+                  {
+                    "valueInteger": 3
+                  }
+                ],
+                "item": [
+                  {
+                    "linkId": "why",
+                    "type": "string",
+                    "text": "Why?",
+                    "_text": {
+                      "extension": [
+                        {
+                          "url": "http://hl7.org/fhir/StructureDefinition/translation",
+                          "extension": [
+                            {
+                              "url": "lang",
+                              "valueCode": "de"
+                            },
+                            {
+                              "url": "content",
+                              "valueString": "Warum?"
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  }
+                ]
+              },
+              {
+                "linkId": "weight",
+                "type": "quantity",
+                "text": "Weight",
+                "extension": [
+                  {
+                    "url": "http://hl7.org/fhir/StructureDefinition/questionnaire-unitOption",
+                    "valueCoding": {
+                      "system": "http://unitsofmeasure.org",
+                      "code": "kg",
+                      "display": "kilograms"
+                    }
+                  },
+                  {
+                    "url": "http://hl7.org/fhir/StructureDefinition/questionnaire-unit",
+                    "valueCoding": {
+                      "system": "http://unitsofmeasure.org",
+                      "code": "kg",
+                      "display": "kg"
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "linkId": "name",
+            "type": "string",
+            "text": "Name",
+            "extension": [
+              {
+                "url": "http://hl7.org/fhir/StructureDefinition/entryFormat",
+                "valueString": "First and last"
+              }
+            ]
+          }
+        ]
+      },
+      "texts": [
+        {
+          "path": "Questionnaire.title",
+          "source": "Check-in"
+        },
+        {
+          "path": "Questionnaire.description",
+          "source": "Weekly"
+        },
+        {
+          "path": "Questionnaire.item[0].text",
+          "source": "Section"
+        },
+        {
+          "path": "Questionnaire.item[0].extension[0].valueString",
+          "source": "Sec"
+        },
+        {
+          "path": "Questionnaire.item[0].item[0].text",
+          "source": "What did you drink?"
+        },
+        {
+          "path": "Questionnaire.item[0].item[0].text.extension[0].valueMarkdown",
+          "source": "What did you **drink**?"
+        },
+        {
+          "path": "Questionnaire.item[0].item[0].prefix",
+          "source": "1."
+        },
+        {
+          "path": "Questionnaire.item[0].item[0].extension[1].valueString",
+          "source": "Something else"
+        },
+        {
+          "path": "Questionnaire.item[0].item[0].extension[2].extension[1].valueString",
+          "source": "Choose one"
+        },
+        {
+          "path": "Questionnaire.item[0].item[0].extension[3].valueAttachment.title",
+          "source": "A cup"
+        },
+        {
+          "path": "Questionnaire.item[0].item[2].text",
+          "source": "Weight"
+        },
+        {
+          "path": "Questionnaire.item[0].item[2].extension[0].valueCoding.display",
+          "source": "kilograms"
+        },
+        {
+          "path": "Questionnaire.item[0].item[2].extension[1].valueCoding.display",
+          "source": "kg"
+        },
+        {
+          "path": "Questionnaire.item[1].text",
+          "source": "Name"
+        },
+        {
+          "path": "Questionnaire.item[1].extension[0].valueString",
+          "source": "First and last"
+        },
+        {
+          "path": "Questionnaire.contained[0].compose.include[0].concept[0].display",
+          "source": "Tea"
+        },
+        {
+          "path": "Questionnaire.contained[1].expansion.contains[0].display",
+          "source": "Good"
+        },
+        {
+          "path": "Questionnaire.item[0].item[1].text",
+          "source": "Pick"
+        },
+        {
+          "path": "Questionnaire.item[0].item[1].answerOption[0].valueCoding.display",
+          "source": "Coffee"
+        },
+        {
+          "path": "Questionnaire.item[0].item[1].answerOption[0].extension[0].valueString",
+          "source": "a)"
+        },
+        {
+          "path": "Questionnaire.item[0].item[1].answerOption[2].valueString",
+          "source": "Juice"
+        },
+        {
+          "path": "Questionnaire.item[0].item[1].item[0].text",
+          "source": "Why?"
+        }
+      ],
+      "languages": [
+        "en",
+        "de"
+      ],
+      "untranslated": {
+        "de": [
+          "Questionnaire.description",
+          "Questionnaire.item[0].extension[0].valueString",
+          "Questionnaire.item[0].item[0].text",
+          "Questionnaire.item[0].item[0].text.extension[0].valueMarkdown",
+          "Questionnaire.item[0].item[0].prefix",
+          "Questionnaire.item[0].item[0].extension[1].valueString",
+          "Questionnaire.item[0].item[0].extension[2].extension[1].valueString",
+          "Questionnaire.item[0].item[0].extension[3].valueAttachment.title",
+          "Questionnaire.item[0].item[2].text",
+          "Questionnaire.item[0].item[2].extension[0].valueCoding.display",
+          "Questionnaire.item[0].item[2].extension[1].valueCoding.display",
+          "Questionnaire.item[1].text",
+          "Questionnaire.item[1].extension[0].valueString",
+          "Questionnaire.contained[1].expansion.contains[0].display",
+          "Questionnaire.item[0].item[1].text",
+          "Questionnaire.item[0].item[1].answerOption[0].valueCoding.display",
+          "Questionnaire.item[0].item[1].answerOption[0].extension[0].valueString",
+          "Questionnaire.item[0].item[1].answerOption[2].valueString"
+        ]
+      }
+    },
+    {
+      "name": "compares language tags without regard to case",
+      "questionnaire": {
+        "resourceType": "Questionnaire",
+        "status": "draft",
+        "language": "en",
+        "title": "One",
+        "_title": {
+          "extension": [
+            {
+              "url": "http://hl7.org/fhir/StructureDefinition/translation",
+              "extension": [
+                {
+                  "url": "lang",
+                  "valueCode": "de-DE"
+                },
+                {
+                  "url": "content",
+                  "valueString": "Eins"
+                }
+              ]
+            }
+          ]
+        },
+        "description": "Two",
+        "_description": {
+          "extension": [
+            {
+              "url": "http://hl7.org/fhir/StructureDefinition/translation",
+              "extension": [
+                {
+                  "url": "lang",
+                  "valueCode": "de-de"
+                },
+                {
+                  "url": "content",
+                  "valueString": "Zwei"
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "texts": [
+        {
+          "path": "Questionnaire.title",
+          "source": "One"
+        },
+        {
+          "path": "Questionnaire.description",
+          "source": "Two"
+        }
+      ],
+      "languages": [
+        "en",
+        "de-DE"
+      ],
+      "untranslated": {
+        "DE-de": [],
+        "de": [
+          "Questionnaire.title",
+          "Questionnaire.description"
+        ]
+      }
+    },
+    {
+      "name": "leaves the base language out of the translation languages",
+      "questionnaire": {
+        "resourceType": "Questionnaire",
+        "status": "draft",
+        "language": "en-US",
+        "title": "One",
+        "_title": {
+          "extension": [
+            {
+              "url": "http://hl7.org/fhir/StructureDefinition/translation",
+              "extension": [
+                {
+                  "url": "lang",
+                  "valueCode": "EN-us"
+                },
+                {
+                  "url": "content",
+                  "valueString": "One"
+                }
+              ]
+            },
+            {
+              "url": "http://hl7.org/fhir/StructureDefinition/translation",
+              "extension": [
+                {
+                  "url": "lang",
+                  "valueCode": "fr"
+                },
+                {
+                  "url": "content",
+                  "valueString": "Un"
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "texts": [
+        {
+          "path": "Questionnaire.title",
+          "source": "One"
+        }
+      ],
+      "languages": [
+        "en-US",
+        "fr"
+      ],
+      "untranslated": {
+        "fr": []
+      }
+    },
+    {
+      "name": "needs a translation with content",
+      "questionnaire": {
+        "resourceType": "Questionnaire",
+        "status": "draft",
+        "language": "en",
+        "title": "One",
+        "_title": {
+          "extension": [
+            {
+              "url": "http://hl7.org/fhir/StructureDefinition/translation",
+              "extension": [
+                {
+                  "url": "lang",
+                  "valueCode": "de"
+                },
+                {
+                  "url": "content",
+                  "valueString": " "
+                }
+              ]
+            }
+          ]
+        },
+        "description": "Two",
+        "_description": {
+          "extension": [
+            {
+              "url": "http://hl7.org/fhir/StructureDefinition/translation",
+              "extension": [
+                {
+                  "url": "lang",
+                  "valueCode": "de"
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "texts": [
+        {
+          "path": "Questionnaire.title",
+          "source": "One"
+        },
+        {
+          "path": "Questionnaire.description",
+          "source": "Two"
+        }
+      ],
+      "languages": [
+        "en",
+        "de"
+      ],
+      "untranslated": {
+        "de": [
+          "Questionnaire.title",
+          "Questionnaire.description"
+        ]
+      }
+    },
+    {
+      "name": "needs no translation of a blank text",
+      "questionnaire": {
+        "resourceType": "Questionnaire",
+        "status": "draft",
+        "language": "en",
+        "title": " ",
+        "item": [
+          {
+            "linkId": "a",
+            "type": "display",
+            "text": "A"
+          }
+        ]
+      },
+      "texts": [
+        {
+          "path": "Questionnaire.item[0].text",
+          "source": "A"
+        }
+      ],
+      "languages": [
+        "en"
+      ],
+      "untranslated": {
+        "de": [
+          "Questionnaire.item[0].text"
+        ]
+      }
+    },
+    {
+      "name": "offers only languages that a listed text carries",
+      "questionnaire": {
+        "resourceType": "Questionnaire",
+        "status": "draft",
+        "language": "en",
+        "title": "One",
+        "purpose": "Two",
+        "_purpose": {
+          "extension": [
+            {
+              "url": "http://hl7.org/fhir/StructureDefinition/translation",
+              "extension": [
+                {
+                  "url": "lang",
+                  "valueCode": "ar"
+                },
+                {
+                  "url": "content",
+                  "valueString": "اثنان"
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "texts": [
+        {
+          "path": "Questionnaire.title",
+          "source": "One"
+        }
+      ],
+      "languages": [
+        "en"
+      ],
+      "untranslated": {
+        "ar": [
+          "Questionnaire.title"
+        ]
+      }
+    },
+    {
+      "name": "accepts Markdown content",
+      "questionnaire": {
+        "resourceType": "Questionnaire",
+        "status": "draft",
+        "language": "en",
+        "item": [
+          {
+            "linkId": "a",
+            "type": "display",
+            "text": "A",
+            "_text": {
+              "extension": [
+                {
+                  "url": "http://hl7.org/fhir/StructureDefinition/translation",
+                  "extension": [
+                    {
+                      "url": "lang",
+                      "valueCode": "de"
+                    },
+                    {
+                      "url": "content",
+                      "valueMarkdown": "**A**"
+                    }
+                  ]
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "texts": [
+        {
+          "path": "Questionnaire.item[0].text",
+          "source": "A"
+        }
+      ],
+      "languages": [
+        "en",
+        "de"
+      ],
+      "untranslated": {
+        "de": []
+      }
+    },
+    {
+      "name": "ignores a translation of a code display",
+      "questionnaire": {
+        "resourceType": "Questionnaire",
+        "status": "draft",
+        "language": "en",
+        "item": [
+          {
+            "linkId": "a",
+            "type": "boolean",
+            "text": "A",
+            "code": [
+              {
+                "system": "http://loinc.org",
+                "code": "0000-0",
+                "display": "Code",
+                "_display": {
+                  "extension": [
+                    {
+                      "url": "http://hl7.org/fhir/StructureDefinition/translation",
+                      "extension": [
+                        {
+                          "url": "lang",
+                          "valueCode": "fr"
+                        },
+                        {
+                          "url": "content",
+                          "valueString": "Code"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "texts": [
+        {
+          "path": "Questionnaire.item[0].text",
+          "source": "A"
+        }
+      ],
+      "languages": [
+        "en"
+      ],
+      "untranslated": {
+        "fr": [
+          "Questionnaire.item[0].text"
+        ]
+      }
+    }
+  ]
+}
