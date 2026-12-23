@@ -101,6 +101,16 @@ Description: "Every translation names a language other than the base language, a
 Severity: #error
 Expression: "descendants().where(extension('http://hl7.org/fhir/StructureDefinition/translation').exists()).all(extension('http://hl7.org/fhir/StructureDefinition/translation').extension('lang').value.select(lower()).isDistinct() and extension('http://hl7.org/fhir/StructureDefinition/translation').extension('lang').value.all(lower() != %resource.language.lower()))"
 
+Invariant: qg-regex-1
+Description: "A regex pattern is used only on string, text, or url items."
+Severity: #error
+Expression: "repeat(item).where(extension('http://hl7.org/fhir/StructureDefinition/regex').exists()).all(type = 'string' or type = 'text' or type = 'url')"
+
+Invariant: qg-presentation-1
+Description: "A slider step is used only on integer items and an open label only on open-choice items."
+Severity: #error
+Expression: "repeat(item).where(extension('http://hl7.org/fhir/StructureDefinition/questionnaire-sliderStepValue').exists()).all(type = 'integer') and repeat(item).where(extension('http://hl7.org/fhir/uv/sdc/StructureDefinition/sdc-questionnaire-openLabel').exists()).all(type = 'open-choice')"
+
 Invariant: gqr-canonical-1
 Description: "The response names the exact instrument with an absolute url|Semantic-Version canonical; neither component contains a fragment or an extra separator."
 Severity: #error
@@ -121,10 +131,11 @@ Parent: http://hl7.org/fhir/uv/sdc/StructureDefinition/sdc-questionnaire
 Id: grove-questionnaire
 Title: "Grove Questionnaire"
 Description: "A versioned SDC Questionnaire that can be administered and answered without relying on renderer-specific semantics."
-* obeys qg-canonical-1 and qg-version-1 and qg-version-algorithm-1 and qg-item-text-1 and qg-reference-1 and qg-enable-1 and qg-expression-1 and qg-variable-name-1 and qg-initial-1 and qg-length-1 and qg-decimal-1 and qg-value-bounds-1 and qg-quantity-1 and qg-unit-1 and qg-attachment-1 and qg-occurrence-1 and qg-min-max-1 and qg-style-sensitive-1 and qg-translation-1
+* obeys qg-canonical-1 and qg-version-1 and qg-version-algorithm-1 and qg-item-text-1 and qg-reference-1 and qg-enable-1 and qg-expression-1 and qg-variable-name-1 and qg-initial-1 and qg-length-1 and qg-decimal-1 and qg-value-bounds-1 and qg-quantity-1 and qg-unit-1 and qg-attachment-1 and qg-occurrence-1 and qg-min-max-1 and qg-style-sensitive-1 and qg-translation-1 and qg-regex-1 and qg-presentation-1
 * extension contains
     $variable named variable 0..* MS and
-    $targetConstraint named targetConstraint 0..* MS
+    $targetConstraint named targetConstraint 0..* MS and
+    $entryMode named entryMode 0..1
 * extension[versionAlgorithm] 1..1 MS
 * extension[versionAlgorithm].value[x] only Coding
 * extension[versionAlgorithm].valueCoding.system 1..1
@@ -177,11 +188,24 @@ Description: "A versioned SDC Questionnaire that can be administered and answere
     $minOccurs named minOccurs 0..1 MS and
     $maxOccurs named maxOccurs 0..1 MS and
     $mimeType named mimeType 0..* MS and
-    $maxSize named maxSize 0..1 MS
+    $maxSize named maxSize 0..1 MS and
+    $itemControl named itemControl 0..1 and
+    $sliderStepValue named sliderStepValue 0..1 and
+    $choiceOrientation named choiceOrientation 0..1 and
+    $keyboard named keyboard 0..1 and
+    $itemMedia named itemMedia 0..1 and
+    $openLabel named openLabel 0..1 and
+    $shortText named shortText 0..1 and
+    $supportLink named supportLink 0..* and
+    $usageMode named usageMode 0..1 and
+    $regex named regex 0..1 and
+    $entryFormat named entryFormat 0..1
+* item.text.extension contains $renderingMarkdown named markdown 0..1
 * item.extension[variable].valueExpression.name 1..1 MS
 * item.answerOption.extension contains
     $optionExclusive named optionExclusive 0..1 MS and
-    $itemWeight named itemWeight 0..1 MS
+    $itemWeight named itemWeight 0..1 MS and
+    $optionPrefix named optionPrefix 0..1
 * item.answerOption.valueCoding.extension contains
     $itemWeight named itemWeight 0..1 MS
 

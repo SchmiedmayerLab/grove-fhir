@@ -1,0 +1,243 @@
+"""Verify the Questionnaire authoring catalog against the guide's FSH, packages, prose and validator."""
+
+# This source file is part of the Grove FHIR open-source project
+#
+# SPDX-FileCopyrightText: 2026 Schmiedmayer Lab and the project authors (see CONTRIBUTORS.md)
+#
+# SPDX-License-Identifier: MIT
+
+from __future__ import annotations
+
+import copy
+import importlib.util
+import json
+import re
+import shutil
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+
+
+ROOT = Path(__file__).resolve().parents[1]
+CATALOG = ROOT / "catalog/questionnaire-authoring.json"
+TEXTS = ROOT / "catalog/questionnaire-translatable-texts.json"
+VALIDATOR_FIXTURES = ROOT / "questionnaire/fixtures/validator"
+
+
+def load_module(name: str, path: Path):
+    spec = importlib.util.spec_from_file_location(name, path)
+    if spec is None or spec.loader is None:
+        raise RuntimeError(f"Cannot load {path}")
+    module = importlib.util.module_from_spec(spec)
+    sys.modules[spec.name] = module
+    spec.loader.exec_module(module)
+    return module
+
+
+renderer = load_module("render_questionnaire_authoring", ROOT / "Scripts/render-questionnaire-authoring.py")
+validator = load_module("validate_questionnaire_authoring", ROOT / "Scripts/validate-questionnaire.py")
+
+R4_CONDITION_TYPES = (
+    "answerBoolean",
+    "answerDecimal",
+    "answerInteger",
+    "answerDate",
+    "answerDateTime",
+    "answerTime",
+    "answerString",
+    "answerCoding",
+    "answerQuantity",
+    "answerReference",
+)
+SAMPLES = {
+    "Boolean": True,
+    "Decimal": 1.5,
+    "Integer": 1,
+    "Date": "2026-01-01",
+    "DateTime": "2026-01-01T00:00:00Z",
+    "Time": "12:00:00",
+    "String": "text",
+    "Code": "image/png",
+    "Canonical": "https://example.org/fhir/ValueSet/units|1.0.0",
+    "Uri": "https://example.org/help",
+    "Coding": {"system": "http://unitsofmeasure.org", "code": "kg"},
+    "Quantity": {"value": 1, "system": "http://unitsofmeasure.org", "code": "kg"},
+    "Reference": {"reference": "Patient/example"},
+    "CodeableConcept": {"coding": [{"system": "https://example.org/codes", "code": "a"}]},
+    "Attachment": {"url": "https://example.org/media", "title": "Media"},
+    "Expression": {"language": "text/fhirpath", "expression": "true", "name": "x"},
+}
+
+
+def catalog() -> dict:
+    return json.loads(CATALOG.read_text(encoding="utf-8"))
+
+
+class QuestionnaireAuthoringCatalogTests(unittest.TestCase):
+    def test_catalog_is_current_with_the_fsh(self) -> None:
+        committed = catalog()
+        self.assertEqual(renderer.serialize(renderer.render(committed, None)), CATALOG.read_text(encoding="utf-8"))
+
+    def test_catalog_is_current_with_the_pinned_packages(self) -> None:
+        packages = renderer.DEFAULT_PACKAGES
+        if not (packages / "hl7.fhir.uv.sdc#4.0.0/package").is_dir():
+            raise unittest.SkipTest("the pinned FHIR packages are not installed")
+        rendered = renderer.render(catalog(), renderer.Packages(packages, renderer.sushi_dependencies()))
+        self.assertEqual(renderer.serialize(rendered), CATALOG.read_text(encoding="utf-8"))
+
+    def test_a_changed_profile_makes_the_catalog_stale(self) -> None:
+        edits = {
+            "cardinality": ("$sliderStepValue named sliderStepValue 0..1", "$sliderStepValue named sliderStepValue 0..2"),
+            "must support": ("$maxSize named maxSize 0..1 MS", "$maxSize named maxSize 0..1"),
+            "item types": ("all(type = 'string' or type = 'text' or type = 'url')", "all(type = 'string' or type = 'text')"),
+            "invariant text": ("A regex pattern is used only", "A regex is used only"),
+        }
+        committed = catalog()
+        for name, (old, new) in edits.items():
+            with self.subTest(edit=name), tempfile.TemporaryDirectory() as temporary:
+                guide = Path(temporary) / "questionnaire"
+                shutil.copytree(ROOT / "questionnaire/input/fsh", guide / "input/fsh")
+                shutil.copy(ROOT / "questionnaire/sushi-config.yaml", guide / "sushi-config.yaml")
+                profiles = guide / "input/fsh/profiles.fsh"
+                text = profiles.read_text(encoding="utf-8")
+                self.assertEqual(text.count(old), 1)
+                profiles.write_text(text.replace(old, new), encoding="utf-8")
+                self.assertNotEqual(renderer.render(committed, None, guide), committed)
+
+    def test_an_unreadable_slice_fails_instead_of_dropping_it(self) -> None:
+        with tempfile.TemporaryDirectory() as temporary:
+            guide = Path(temporary) / "questionnaire"
+            shutil.copytree(ROOT / "questionnaire/input/fsh", guide / "input/fsh")
+            shutil.copy(ROOT / "questionnaire/sushi-config.yaml", guide / "sushi-config.yaml")
+            profiles = guide / "input/fsh/profiles.fsh"
+            text = profiles.read_text(encoding="utf-8")
+            profiles.write_text(text.replace("$regex named regex 0..1", "$regex named regex 0..1 ?!"), encoding="utf-8")
+            with self.assertRaises(renderer.RenderError):
+                renderer.render(catalog(), None, guide)
+
+    def test_every_presentation_extension_grove_reads_is_a_named_slice(self) -> None:
+        slices = {(entry["r4Location"], entry["id"]): entry for entry in catalog()["extensions"]}
+        for location, name in (
+            ("Questionnaire", "entryMode"),
+            ("Questionnaire.item", "itemControl"),
+            ("Questionnaire.item", "sliderStepValue"),
+            ("Questionnaire.item", "choiceOrientation"),
+            ("Questionnaire.item", "keyboard"),
+            ("Questionnaire.item", "itemMedia"),
+            ("Questionnaire.item", "openLabel"),
+            ("Questionnaire.item", "shortText"),
+            ("Questionnaire.item", "supportLink"),
+            ("Questionnaire.item", "usageMode"),
+            ("Questionnaire.item", "regex"),
+            ("Questionnaire.item", "entryFormat"),
+            ("Questionnaire.item.text", "markdown"),
+            ("Questionnaire.item.answerOption", "optionPrefix"),
+        ):
+            with self.subTest(slice=name):
+                self.assertIn((location, name), slices)
+                self.assertFalse(slices[(location, name)]["mustSupport"])
+        self.assertEqual(slices[("Questionnaire.item", "regex")]["itemTypes"], ["string", "text", "url"])
+
+    def test_every_translatable_extension_is_a_named_slice(self) -> None:
+        urls = {entry["url"] for entry in catalog()["extensions"]}
+        for text in json.loads(TEXTS.read_text(encoding="utf-8"))["texts"]:
+            for step in text["path"]:
+                if isinstance(step, dict) and "extension" in step and step["extension"].startswith("http"):
+                    with self.subTest(text=text["id"]):
+                        self.assertIn(step["extension"], urls)
+
+    def test_item_type_limits_match_the_reference_validator(self) -> None:
+        base = json.loads((VALIDATOR_FIXTURES / "valid/questionnaire.json").read_text(encoding="utf-8"))
+        data = catalog()
+        codes = [item_type["code"] for item_type in data["itemTypes"]]
+        limited = [entry for entry in data["extensions"] if "itemTypes" in entry]
+        self.assertTrue(limited)
+        for entry in limited:
+            value_type = (entry.get("valueTypes") or ["String"])[0]
+            sample = SAMPLES[value_type[0].upper() + value_type[1:]]
+            keys = set(entry["invariants"])
+            for code in codes:
+                with self.subTest(extension=entry["id"], itemType=code):
+                    questionnaire = copy.deepcopy(base)
+                    questionnaire["item"][0]["type"] = code
+                    questionnaire["item"][0]["extension"] = [
+                        {"url": entry["url"], f"value{value_type[0].upper()}{value_type[1:]}": sample}
+                    ]
+                    rules = {issue.rule for issue in validator.validate_questionnaire(questionnaire)} & keys
+                    self.assertEqual(bool(rules), code not in entry["itemTypes"])
+        for element in data["itemElements"]:
+            for code in codes:
+                with self.subTest(element=element["r4Element"], itemType=code):
+                    questionnaire = copy.deepcopy(base)
+                    questionnaire["item"][0]["type"] = code
+                    questionnaire["item"][0][element["r4Element"]] = 5
+                    rules = {issue.rule for issue in validator.validate_questionnaire(questionnaire)}
+                    self.assertEqual(bool(rules & set(element["invariants"])), code not in element["itemTypes"])
+
+    def test_answer_types_are_the_reference_validator_answer_types(self) -> None:
+        data = catalog()
+        self.assertEqual(
+            {item["code"]: frozenset(item["answerTypes"]) for item in data["itemTypes"] if item["answerTypes"]},
+            validator.ANSWER_TYPES,
+        )
+        refused = [item for item in data["itemTypes"] if "refusedBy" in item]
+        self.assertEqual([item["code"] for item in refused], ["reference"])
+        invariants = {invariant["key"]: invariant for invariant in data["invariants"]}
+        self.assertIn("type = 'reference'", invariants[refused[0]["refusedBy"]]["expression"])
+
+    def test_enable_when_table_matches_the_reference_validator(self) -> None:
+        data = catalog()
+        for item_type in data["itemTypes"]:
+            if not item_type["answerTypes"]:
+                continue
+            answer_types = validator.ANSWER_TYPES[item_type["code"]]
+            for operator in data["enableWhen"]["operators"]:
+                for condition_type in R4_CONDITION_TYPES:
+                    listed = operator["answerTypes"]
+                    if listed == "item":
+                        listed = item_type["enableWhenAnswerTypes"]
+                    expected = condition_type in listed and (
+                        operator["code"] == "exists" or condition_type in item_type["enableWhenAnswerTypes"]
+                    )
+                    sample = SAMPLES[condition_type.removeprefix("answer")]
+                    value = validator.TypedAnswerValue(condition_type.replace("answer", "value", 1), sample)
+                    with self.subTest(itemType=item_type["code"], operator=operator["code"], answer=condition_type):
+                        self.assertEqual(validator.is_comparable(operator["code"], value, answer_types), expected)
+
+    def test_refused_extensions_name_their_invariant(self) -> None:
+        data = catalog()
+        invariants = {invariant["key"]: invariant["expression"] for invariant in data["invariants"]}
+        for refused in data["refusedExtensions"]:
+            with self.subTest(url=refused["url"]):
+                self.assertIn(f"'{refused['url']}'", invariants[refused["invariant"]])
+                questionnaire = json.loads((VALIDATOR_FIXTURES / "valid/questionnaire.json").read_text(encoding="utf-8"))
+                questionnaire["item"][0]["extension"] = [{"url": refused["url"], "valueBoolean": True}]
+                self.assertIn(refused["invariant"], {issue.rule for issue in validator.validate_questionnaire(questionnaire)})
+
+    def test_observation_extract_values_match_the_measurement_page(self) -> None:
+        page = (ROOT / "questionnaire/input/pagecontent/measurements.md").read_text(encoding="utf-8")
+        rows = re.findall(r"^\| `([a-z]+)` \| (.+?) \|$", page, re.MULTILINE)
+        values = [("true" if value["value"] is True else value["value"], value["result"]) for value in catalog()["observationExtract"]["values"]]
+        self.assertEqual(
+            [(value, result.replace("`", "")) for value, result in rows if value in {"true", "component", "member", "derived", "independent"}],
+            values,
+        )
+
+    def test_item_types_are_the_r4_item_types(self) -> None:
+        value_set = renderer.DEFAULT_PACKAGES / "hl7.fhir.r4.core#4.0.1/package/CodeSystem-item-type.json"
+        if not value_set.is_file():
+            raise unittest.SkipTest("the pinned FHIR packages are not installed")
+        concepts = []
+
+        def walk(nodes: list) -> None:
+            for node in nodes:
+                concepts.append(node["code"])
+                walk(node.get("concept", []))
+
+        walk(json.loads(value_set.read_text(encoding="utf-8"))["concept"])
+        self.assertEqual(sorted(item["code"] for item in catalog()["itemTypes"]), sorted(code for code in concepts if code != "question"))
+
+
+if __name__ == "__main__":
+    unittest.main()

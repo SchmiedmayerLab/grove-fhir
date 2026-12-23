@@ -1506,7 +1506,10 @@ class QuestionnaireContractTests(unittest.TestCase):
             with self.subTest(case=case["id"]):
                 target = in_progress if case["target"] == "inProgressResponse" else response
                 invalid = apply_mutation(target, case["mutation"])
-                issues = validator.validate_pair(questionnaire, invalid, value_sets)
+                instrument = questionnaire
+                for mutation in case.get("questionnaireMutations", []):
+                    instrument = apply_mutation(instrument, mutation)
+                issues = validator.validate_pair(instrument, invalid, value_sets)
                 self.assertEqual(
                     [(issue.rule, issue.severity) for issue in issues],
                     [(case["expectedRule"], "error")],

@@ -20,7 +20,7 @@ import json
 import re
 import sys
 from dataclasses import asdict, dataclass
-from decimal import Decimal, InvalidOperation
+from decimal import MAX_PREC, Context, Decimal, InvalidOperation, localcontext
 from pathlib import Path
 from typing import Any, Callable, Iterable, Iterator, Sequence
 
@@ -68,6 +68,9 @@ MAX_SIZE = "http://hl7.org/fhir/StructureDefinition/maxSize"
 OPTION_EXCLUSIVE = (
     "http://hl7.org/fhir/StructureDefinition/questionnaire-optionExclusive"
 )
+REGEX = "http://hl7.org/fhir/StructureDefinition/regex"
+SLIDER_STEP = "http://hl7.org/fhir/StructureDefinition/questionnaire-sliderStepValue"
+OPEN_LABEL = "http://hl7.org/fhir/uv/sdc/StructureDefinition/sdc-questionnaire-openLabel"
 STYLE_SENSITIVE = (
     "http://hl7.org/fhir/StructureDefinition/rendering-styleSensitive"
 )
@@ -128,20 +131,13 @@ RESERVED_VARIABLES = {
 EXPRESSION_URLS = {VARIABLE, ENABLE_EXPRESSION, INITIAL_EXPRESSION, CALCULATED_EXPRESSION}
 COMPLETED_STATUSES = {"amended", "completed"}
 
+CATALOG_ROOT = Path(__file__).resolve().parents[1] / "catalog"
+AUTHORING = json.loads((CATALOG_ROOT / "questionnaire-authoring.json").read_text(encoding="utf-8"))
+# The response value[x] of every item type that takes answers.
 ANSWER_TYPES: dict[str, frozenset[str]] = {
-    "boolean": frozenset({"valueBoolean"}),
-    "decimal": frozenset({"valueDecimal"}),
-    "integer": frozenset({"valueInteger"}),
-    "date": frozenset({"valueDate"}),
-    "dateTime": frozenset({"valueDateTime"}),
-    "time": frozenset({"valueTime"}),
-    "string": frozenset({"valueString"}),
-    "text": frozenset({"valueString"}),
-    "url": frozenset({"valueUri"}),
-    "choice": frozenset({"valueCoding"}),
-    "open-choice": frozenset({"valueCoding", "valueString"}),
-    "attachment": frozenset({"valueAttachment"}),
-    "quantity": frozenset({"valueQuantity"}),
+    item_type["code"]: frozenset(item_type["answerTypes"])
+    for item_type in AUTHORING["itemTypes"]
+    if item_type["answerTypes"]
 }
 NUMERIC_VALUE_KEYS = frozenset({"valueInteger", "valueDecimal"})
 TEMPORAL_VALUE_KEYS = frozenset({"valueDate", "valueDateTime", "valueTime"})
@@ -235,20 +231,12 @@ def translation_languages(element: dict[str, Any]) -> list[str]:
 
 
 def offered_languages(questionnaire: dict[str, Any]) -> set[str]:
-    """The base and translation languages, lowercased because BCP 47 tags are case-insensitive."""
-    languages = {
-        language.lower()
-        for element in translated_elements(questionnaire)
-        for language in translation_languages(element)
-    }
-    base = questionnaire.get("language")
-    if isinstance(base, str):
-        languages.add(base.lower())
-    return languages
+    """The languages a response may name, lowercased because BCP 47 tags are case-insensitive."""
+    return {language.lower() for language in questionnaire_languages(questionnaire)}
 
 
 TRANSLATABLE_TEXTS = json.loads(
-    (Path(__file__).resolve().parents[1] / "catalog/questionnaire-translatable-texts.json").read_text(encoding="utf-8")
+    (CATALOG_ROOT / "questionnaire-translatable-texts.json").read_text(encoding="utf-8")
 )["texts"]
 
 
@@ -308,13 +296,16 @@ def untranslated_texts(questionnaire: dict[str, Any], language: str) -> list[str
 
 
 def questionnaire_languages(questionnaire: dict[str, Any]) -> list[str]:
-    """The base language, then the translation languages of the listed texts, without case duplicates."""
+    """The base language, then the languages the listed texts are translated into, without case duplicates."""
     base = questionnaire.get("language")
     seen = {base.lower()} if isinstance(base, str) else set()
     found = []
     for _, holder, member in translatable_texts(questionnaire):
         element = holder.get(f"_{member}")
         for language in translation_languages(element) if isinstance(element, dict) else []:
+            # A translation without content shows the participant only base text.
+            if not (text_translation(holder, member, language) or "").strip():
+                continue
             if language.lower() not in seen:
                 seen.add(language.lower())
                 found.append(language)
@@ -523,7 +514,17 @@ def zone_offset_seconds(zone: str) -> int:
     return sign * (hours * 3_600 + minutes * 60)
 
 
+# Temporal arithmetic is exact: a fraction of any length keeps every digit, so lexically
+# different times at the same precision never compare equal.
+EXACT = Context(prec=MAX_PREC)
+
+
 def temporal_interval(value_key: str, value: Any) -> TemporalInterval | None:
+    with localcontext(EXACT):
+        return exact_temporal_interval(value_key, value)
+
+
+def exact_temporal_interval(value_key: str, value: Any) -> TemporalInterval | None:
     if not isinstance(value, str):
         return None
     if value_key == "valueDate":
@@ -604,6 +605,11 @@ def compare_temporals(left: TemporalInterval, right: TemporalInterval) -> int | 
     return None
 
 
+def is_bound(value: TypedAnswerValue) -> bool:
+    """Whether a Quantity has a comparator, which R4 makes a bound rather than a known value."""
+    return value.key == "valueQuantity" and isinstance(value.value, dict) and "comparator" in value.value
+
+
 def compare_typed_values(
     left: TypedAnswerValue, right: TypedAnswerValue
 ) -> int | None:
@@ -623,6 +629,8 @@ def compare_typed_values(
             return None
         return compare_temporals(left_temporal, right_temporal)
     if left.key == "valueQuantity":
+        if is_bound(left) or is_bound(right):
+            return None
         left_quantity = comparable_quantity(left.value)
         right_quantity = comparable_quantity(right.value)
         if (
@@ -641,6 +649,8 @@ def equal_typed_values(
     left: TypedAnswerValue, right: TypedAnswerValue
 ) -> bool | None:
     if left.key != right.key and not {left.key, right.key} <= NUMERIC_VALUE_KEYS:
+        return None
+    if is_bound(left) or is_bound(right):
         return None
     if left.key in {"valueDate", "valueDateTime", "valueTime"} | NUMERIC_VALUE_KEYS:
         comparison = compare_typed_values(left, right)
@@ -906,6 +916,13 @@ def validate_questionnaire(questionnaire: dict[str, Any]) -> list[Issue]:
         ):
             issues.append(Issue("qg-attachment-size", path, "Maximum attachment size must be positive"))
 
+        if extensions(item, REGEX) and item_type not in {"string", "text", "url"}:
+            issues.append(Issue("qg-regex-1", path, "A regex pattern requires a string, text, or url item"))
+        if extensions(item, SLIDER_STEP) and item_type != "integer":
+            issues.append(Issue("qg-presentation-1", path, "A slider step requires an integer item"))
+        if extensions(item, OPEN_LABEL) and item_type != "open-choice":
+            issues.append(Issue("qg-presentation-1", path, "An open label requires an open-choice item"))
+
         _, minimum_occurs = first_extension_value(item, MIN_OCCURS)
         _, maximum_occurs = first_extension_value(item, MAX_OCCURS)
         if (minimum_occurs is not None or maximum_occurs is not None) and item.get("repeats") is not True:
@@ -1141,7 +1158,11 @@ def is_comparable(operator: Any, expected: TypedAnswerValue, answer_types: froze
     if expected.key == "valueCoding":
         return isinstance(expected.value, dict) and bool(expected.value.get("code"))
     if expected.key == "valueQuantity":
-        return isinstance(expected.value, dict) and decimal_value(expected.value.get("value")) is not None
+        return (
+            isinstance(expected.value, dict)
+            and decimal_value(expected.value.get("value")) is not None
+            and not is_bound(expected)
+        )
     return True
 
 

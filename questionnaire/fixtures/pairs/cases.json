@@ -387,6 +387,265 @@
         }
       },
       "expected": true
+    },
+    {
+      "id": "quantity-unequal-across-coded-units",
+      "sourceAnswer": {"valueQuantity": {"value": 1, "system": "http://unitsofmeasure.org", "code": "kg"}},
+      "operator": "!=",
+      "conditionAnswer": {"answerQuantity": {"value": 1, "system": "http://unitsofmeasure.org", "code": "g"}},
+      "expected": true
+    },
+    {
+      "id": "quantity-order-indeterminate-across-coded-units",
+      "sourceAnswer": {"valueQuantity": {"value": 1, "system": "http://unitsofmeasure.org", "code": "kg"}},
+      "operator": "<",
+      "conditionAnswer": {"answerQuantity": {"value": 1, "system": "http://unitsofmeasure.org", "code": "g"}},
+      "expected": null
+    },
+    {
+      "id": "quantity-equality-requires-matching-system",
+      "sourceAnswer": {"valueQuantity": {"value": 1, "code": "kg"}},
+      "operator": "=",
+      "conditionAnswer": {"answerQuantity": {"value": 1, "system": "http://unitsofmeasure.org", "code": "kg"}},
+      "expected": false
+    },
+    {
+      "id": "quantity-order-requires-both-systems",
+      "sourceAnswer": {"valueQuantity": {"value": 1, "system": "http://unitsofmeasure.org", "code": "kg"}},
+      "operator": ">=",
+      "conditionAnswer": {"answerQuantity": {"value": 1, "code": "kg"}},
+      "expected": null
+    },
+    {
+      "id": "quantity-inequality-when-code-has-no-system",
+      "sourceAnswer": {"valueQuantity": {"value": 1, "system": "http://unitsofmeasure.org", "code": "kg"}},
+      "operator": "!=",
+      "conditionAnswer": {"answerQuantity": {"value": 1, "code": "kg"}},
+      "expected": true
+    },
+    {
+      "id": "quantity-equality-uses-uncoded-display-unit",
+      "sourceAnswer": {"valueQuantity": {"value": 1, "unit": "kg"}},
+      "operator": "=",
+      "conditionAnswer": {"answerQuantity": {"value": 1, "unit": "kg"}},
+      "expected": true
+    },
+    {
+      "id": "quantity-uncoded-display-units-do-not-order",
+      "sourceAnswer": {"valueQuantity": {"value": 1, "unit": "kg"}},
+      "operator": ">=",
+      "conditionAnswer": {"answerQuantity": {"value": 1, "unit": "kg"}},
+      "expected": null
+    },
+    {
+      "id": "quantity-uncoded-different-labels-are-unequal",
+      "sourceAnswer": {"valueQuantity": {"value": 1, "unit": "kg"}},
+      "operator": "!=",
+      "conditionAnswer": {"answerQuantity": {"value": 1, "unit": "g"}},
+      "expected": true
+    },
+    {
+      "id": "quantity-order-matching-non-ucum-system",
+      "sourceAnswer": {"valueQuantity": {"value": 2, "system": "urn:local:units", "code": "x"}},
+      "operator": ">",
+      "conditionAnswer": {"answerQuantity": {"value": 1, "system": "urn:local:units", "code": "x"}},
+      "expected": true
+    },
+    {
+      "id": "quantity-comparator-answer-equality-is-indeterminate",
+      "sourceAnswer": {"valueQuantity": {"value": 1, "system": "http://unitsofmeasure.org", "code": "kg", "comparator": "<"}},
+      "operator": "=",
+      "conditionAnswer": {"answerQuantity": {"value": 1, "system": "http://unitsofmeasure.org", "code": "kg"}},
+      "expected": null
+    },
+    {
+      "id": "quantity-comparator-answer-order-is-indeterminate",
+      "sourceAnswer": {"valueQuantity": {"value": 2, "system": "http://unitsofmeasure.org", "code": "kg", "comparator": "<"}},
+      "operator": ">",
+      "conditionAnswer": {"answerQuantity": {"value": 1, "system": "http://unitsofmeasure.org", "code": "kg"}},
+      "expected": null
+    },
+    {
+      "id": "quantity-label-compares-exact-text",
+      "sourceAnswer": {"valueQuantity": {"value": 1, "unit": "café"}},
+      "operator": "=",
+      "conditionAnswer": {"answerQuantity": {"value": 1, "unit": "café"}},
+      "expected": false
+    },
+    {
+      "id": "quantity-code-compares-exact-text",
+      "sourceAnswer": {"valueQuantity": {"value": 1, "system": "http://unitsofmeasure.org", "code": "café"}},
+      "operator": "<=",
+      "conditionAnswer": {"answerQuantity": {"value": 1, "system": "http://unitsofmeasure.org", "code": "café"}},
+      "expected": null
+    },
+    {
+      "id": "quantity-system-compares-exact-text",
+      "sourceAnswer": {"valueQuantity": {"value": 1, "system": "urn:units:café", "code": "x"}},
+      "operator": ">=",
+      "conditionAnswer": {"answerQuantity": {"value": 1, "system": "urn:units:café", "code": "x"}},
+      "expected": null
+    },
+    {
+      "id": "coding-code-compares-exact-text",
+      "sourceAnswer": {"valueCoding": {"system": "urn:test", "code": "café"}},
+      "operator": "=",
+      "conditionAnswer": {"answerCoding": {"system": "urn:test", "code": "café"}},
+      "expected": false
+    },
+    {
+      "id": "coding-system-compares-exact-text",
+      "sourceAnswer": {"valueCoding": {"system": "urn:codes:café", "code": "x"}},
+      "operator": "!=",
+      "conditionAnswer": {"answerCoding": {"system": "urn:codes:café", "code": "x"}},
+      "expected": true
+    },
+    {
+      "id": "integer-equals-decimal-by-value",
+      "sourceAnswer": {"valueInteger": 80},
+      "operator": "=",
+      "conditionAnswer": {"answerDecimal": 80.0},
+      "expected": true
+    },
+    {
+      "id": "decimal-differs-from-integer-by-value",
+      "sourceAnswer": {"valueDecimal": 80.5},
+      "operator": "!=",
+      "conditionAnswer": {"answerInteger": 80},
+      "expected": true
+    },
+    {
+      "id": "decimal-orders-with-integer-by-value",
+      "sourceAnswer": {"valueDecimal": 80.5},
+      "operator": ">",
+      "conditionAnswer": {"answerInteger": 80},
+      "expected": true
+    },
+    {
+      "id": "integer-order",
+      "sourceAnswer": {"valueInteger": 80},
+      "operator": ">",
+      "conditionAnswer": {"answerInteger": 79},
+      "expected": true
+    },
+    {
+      "id": "trailing-zero-digits-carry-precision",
+      "sourceAnswer": {"valueTime": "12:00:00.1"},
+      "operator": "=",
+      "conditionAnswer": {"answerTime": "12:00:00.10"},
+      "expected": null
+    },
+    {
+      "id": "late-fraction-before-leap-second",
+      "sourceAnswer": {"valueTime": "23:59:59.999"},
+      "operator": "<",
+      "conditionAnswer": {"answerTime": "23:59:60"},
+      "expected": true
+    },
+    {
+      "id": "whole-second-after-leap-second",
+      "sourceAnswer": {"valueDateTime": "2017-01-01T00:00:00Z"},
+      "operator": ">",
+      "conditionAnswer": {"answerDateTime": "2016-12-31T23:59:60Z"},
+      "expected": true
+    },
+    {
+      "id": "leap-second-with-zero-fraction-is-invalid",
+      "sourceAnswer": {"valueTime": "23:59:60.0"},
+      "operator": "=",
+      "conditionAnswer": {"answerTime": "23:59:60.0"},
+      "expected": null
+    },
+    {
+      "id": "date-time-long-fraction-compares-every-digit",
+      "sourceAnswer": {"valueDateTime": "2026-08-29T16:00:00.123456789012345678Z"},
+      "operator": "=",
+      "conditionAnswer": {"answerDateTime": "2026-08-29T16:00:00.123456789012345679Z"},
+      "expected": false
+    },
+    {
+      "id": "time-long-fraction-differs-after-a-halfway-digit",
+      "sourceAnswer": {"valueTime": "12:00:00.000000000001234567890125000000000001"},
+      "operator": "=",
+      "conditionAnswer": {"answerTime": "12:00:00.000000000001234567890130000000000000"},
+      "expected": false
+    },
+    {
+      "id": "time-long-fraction-differs-in-the-last-digit",
+      "sourceAnswer": {"valueTime": "12:00:00.000000000001234567890125000000000000"},
+      "operator": "=",
+      "conditionAnswer": {"answerTime": "12:00:00.000000000001234567890120000000000000"},
+      "expected": false
+    },
+    {
+      "id": "malformed-temporal-answer-keeps-inequality-indeterminate",
+      "sourceAnswer": {"valueTime": "23:59:60.0"},
+      "operator": "!=",
+      "conditionAnswer": {"answerTime": "23:59:59"},
+      "expected": null
+    },
+    {
+      "id": "quantity-comparator-condition-is-indeterminate",
+      "sourceAnswer": {"valueQuantity": {"value": 1, "system": "http://unitsofmeasure.org", "code": "kg"}},
+      "operator": "=",
+      "conditionAnswer": {"answerQuantity": {"value": 1, "comparator": "<", "system": "http://unitsofmeasure.org", "code": "kg"}},
+      "expected": null
+    },
+    {
+      "id": "time-whole-second-against-one-fraction-digit-is-indeterminate",
+      "sourceAnswer": {"valueTime": "12:00:00"},
+      "operator": "=",
+      "conditionAnswer": {"answerTime": "12:00:00.0"},
+      "expected": null
+    },
+    {
+      "id": "time-equal-at-identical-fraction-precision",
+      "sourceAnswer": {"valueTime": "12:00:00.25"},
+      "operator": "=",
+      "conditionAnswer": {"answerTime": "12:00:00.25"},
+      "expected": true
+    },
+    {
+      "id": "time-fraction-before-the-next-whole-second",
+      "sourceAnswer": {"valueTime": "12:00:00.9"},
+      "operator": "<",
+      "conditionAnswer": {"answerTime": "12:00:01"},
+      "expected": true
+    },
+    {
+      "id": "date-time-fraction-equal-across-offsets",
+      "sourceAnswer": {"valueDateTime": "2026-08-29T18:00:00.5+02:00"},
+      "operator": "=",
+      "conditionAnswer": {"answerDateTime": "2026-08-29T16:00:00.5Z"},
+      "expected": true
+    },
+    {
+      "id": "quantity-coded-is-not-equal-to-text-only-unit",
+      "sourceAnswer": {"valueQuantity": {"value": 1, "unit": "kilograms", "system": "http://unitsofmeasure.org", "code": "kg"}},
+      "operator": "=",
+      "conditionAnswer": {"answerQuantity": {"value": 1, "unit": "kilograms"}},
+      "expected": false
+    },
+    {
+      "id": "quantity-unequal-across-systems",
+      "sourceAnswer": {"valueQuantity": {"value": 1, "system": "http://unitsofmeasure.org", "code": "kg"}},
+      "operator": "!=",
+      "conditionAnswer": {"answerQuantity": {"value": 1, "system": "urn:local:units", "code": "kg"}},
+      "expected": true
+    },
+    {
+      "id": "quantity-without-unit-equals-by-value",
+      "sourceAnswer": {"valueQuantity": {"value": 1}},
+      "operator": "=",
+      "conditionAnswer": {"answerQuantity": {"value": 1}},
+      "expected": true
+    },
+    {
+      "id": "quantity-without-unit-does-not-order",
+      "sourceAnswer": {"valueQuantity": {"value": 1}},
+      "operator": "<=",
+      "conditionAnswer": {"answerQuantity": {"value": 1}},
+      "expected": null
     }
   ],
   "temporalBoundCases": [
@@ -478,6 +737,33 @@
       "target": "response",
       "expectedRule": "pair-response-language",
       "mutation": {"op": "replace", "path": "/language", "value": "es-US"}
+    },
+    {
+      "id": "pair-response-language-offered-only-by-purpose",
+      "target": "response",
+      "expectedRule": "pair-response-language",
+      "questionnaireMutations": [
+        {"op": "add", "path": "/purpose", "value": "Checks the validator."},
+        {
+          "op": "add",
+          "path": "/_purpose",
+          "value": {"extension": [{"url": "http://hl7.org/fhir/StructureDefinition/translation", "extension": [{"url": "lang", "valueCode": "de"}, {"url": "content", "valueString": "Prüft den Validator."}]}]}
+        }
+      ],
+      "mutation": {"op": "replace", "path": "/language", "value": "de"}
+    },
+    {
+      "id": "pair-response-language-offered-only-by-a-blank-translation",
+      "target": "response",
+      "expectedRule": "pair-response-language",
+      "questionnaireMutations": [
+        {
+          "op": "add",
+          "path": "/item/0/_text",
+          "value": {"extension": [{"url": "http://hl7.org/fhir/StructureDefinition/translation", "extension": [{"url": "lang", "valueCode": "fr"}, {"url": "content", "valueString": " "}]}]}
+        }
+      ],
+      "mutation": {"op": "replace", "path": "/language", "value": "fr"}
     },
     {
       "id": "pair-questionnaire-version",

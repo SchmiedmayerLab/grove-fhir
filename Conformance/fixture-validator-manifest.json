@@ -164,6 +164,12 @@
       ]
     },
     {
+      "path": "questionnaire/fixtures/validator/valid/questionnaire-presentation.json",
+      "profiles": [
+        "https://grovealliance.org/fhir/questionnaire/StructureDefinition/grove-questionnaire"
+      ]
+    },
+    {
       "path": "questionnaire/fixtures/validator/valid/questionnaire-response.json",
       "profiles": [
         "https://grovealliance.org/fhir/questionnaire/StructureDefinition/grove-questionnaire-response"

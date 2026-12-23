@@ -21,7 +21,8 @@ Resolve the instrument before processing any answer.
 ### Response language
 
 `QuestionnaireResponse.language` is required and names the language the participant saw.
-It is the instrument's base language or one of its translation languages, compared case-insensitively.
+It is the instrument's base language or a language it [offers](instruments.html#languages-and-translations): one that a participant-visible string is translated into with content, compared case-insensitively.
+A translation of `purpose`, `useContext`, or a code display alone offers no language.
 A filler that renders the `es` translation for an `es-US` participant records `es`, the language it actually showed; `es-US` would name a translation the instrument does not offer.
 The paired validator reports a language the instrument does not offer as `pair-response-language`.
 
@@ -103,6 +104,7 @@ Preserve the full Coding, Quantity, or Attachment instead of flattening it to di
 
 Temporal answers retain their R4 datatype and lexical precision.
 Comparisons normalize a `dateTime` offset to the represented instant but do not invent a missing month, day, or fractional-second precision.
+Every stated fractional digit counts: two times with the same number of fraction digits are equal only when every digit is.
 A `dateTime` without a time names no instant, so it compares with the calendar day the other value states in its own offset: `2026-12-03T00:30:00+01:00` is after `2026-12-02` and equal to `2026-12-03`, and its order against `2026-12` is indeterminate.
 When two precision ranges overlap without denoting the same value, the comparison is indeterminate; completion fails closed when a condition depends on that comparison.
 The Grove FHIR contracts admit leap-second values only at whole-second precision and reject fractional leap seconds.
@@ -110,6 +112,7 @@ The Grove FHIR contracts admit leap-second values only at whole-second precision
 For quantities with coded units, equality compares the numeric `value` and the coded unit identity (`system` and `code`).
 The `unit` element is presentation text in that case, so `kg` and `kilogram` remain equal when both carry the same UCUM code.
 When both quantities omit coded unit identity, equality instead compares the numeric value and `unit` text; a coded and an uncoded Quantity are not equal.
+A Quantity with a `comparator` states a bound, not a value, so every comparison with it is indeterminate, and a condition whose `answerQuantity` has a comparator cannot be evaluated.
 Unit-option membership is a separate Coding comparison against the Quantity's `system` and `code`; it is not equality with the complete Quantity.
 
 ### Enablement, required items, and repetition

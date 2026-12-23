@@ -30,8 +30,8 @@ This is the mechanism [FHIR language support](https://hl7.org/fhir/R4/languages.
 
 Translate every string a participant sees: `title`, `description`, `item.text` with its `rendering-markdown` equivalent, `item.prefix`, the answer option displays and string values with their `questionnaire-optionPrefix`, the `display` of a concept in a contained ValueSet, the unit displays of `questionnaire-unit` and `questionnaire-unitOption`, the `human` message of a `targetConstraint`, the title of an `itemMedia` attachment, and the values of the short-text, `entryFormat`, and open-label extensions.
 `purpose`, `useContext`, item codes and observation-extraction categories are not shown to participants and need no translation.
-The package lists these texts as data in `catalog/questionnaire-translatable-texts.json`, and `questionnaire/fixtures/translation/cases.json` holds the shared cases that every implementation checks.
-A language is complete when every listed string with content has a translation with content into it; tags compare without regard to case.
+The release lists these texts as data in `catalog/questionnaire-translatable-texts.json`, and `questionnaire/fixtures/translation/cases.json` holds the shared cases that every implementation checks.
+A language is offered when at least one listed string has a translation with content into it, and complete when every listed string with content has one; tags compare without regard to case.
 A translation never repeats the base language, and one string carries at most one translation per language; `qg-translation-1` checks both.
 A `valueString` answer option is data, not display.
 Its base value is what a response stores; a translation attached to it only changes what the participant reads.
@@ -92,6 +92,8 @@ Put each extension only on the item types for which it is defined:
 | `mimeType`, `maxSize` | attachment only; positive maximum size |
 
 The Questionnaire profile enforces relationships evaluable from that resource alone.
+The release states these limits as data in `catalog/questionnaire-authoring.json`, together with every named extension slice of the two profiles with its location, cardinality, and value types, the item and answer types, the `enableWhen` operators, the `observationExtract` values, and every profile invariant.
+`Scripts/render-questionnaire-authoring.py` renders the catalog from this guide's FSH and pinned packages.
 The Grove paired validator additionally checks datatype-specific comparisons, exact UCUM system-and-code identity, variable scope, and other pair-level rules.
 Bounds in different units require a UCUM-capable validation service; the paired validator does not convert them.
 
@@ -150,5 +152,25 @@ A form filler must not silently ignore an expression that can change enablement,
 
 The inherited `questionnaire-hidden` extension is Must Support. `hidden=true` means the item is not shown to the respondent; it may still carry populated or calculated data and remains part of the instrument's behavior and validation.
 
-Keyboard hints, item controls, media placement, and similar renderer extensions may be used as optional presentation metadata.
-They must not change the meaning or allowed answers. `rendering-styleSensitive` states that styling is necessary to interpret the content; that cannot be processed safely by this contract and a conforming filler rejects such an instrument before administration.
+The profile names the presentation extensions a form filler may honor, without Must Support:
+
+| Extension | Location | Presentation |
+|---|---|---|
+| SDC `entryMode` | Questionnaire | whether earlier answers can be revisited |
+| `questionnaire-itemControl` | item | the control, such as `slider`, `drop-down` or `help` |
+| `questionnaire-sliderStepValue` | integer item | the step of a slider |
+| `questionnaire-choiceOrientation` | item | horizontal or vertical options |
+| SDC `keyboard` | item | the keyboard for text entry |
+| SDC `itemMedia` | item | an image shown with the item |
+| SDC `openLabel` | open-choice item | the label of the free-text entry |
+| SDC `shortText` | item | a short title for constrained displays |
+| `questionnaire-supportLink` | item | a link to further information |
+| `questionnaire-usageMode` | item | whether the item is shown during capture |
+| `entryFormat` | item | placeholder text for an answer |
+| `questionnaire-optionPrefix` | item.answerOption | a prefix such as `A.` shown before an option |
+| `rendering-markdown` | item.text | a Markdown equivalent of the text |
+
+They must not change the meaning or allowed answers; `qg-presentation-1` keeps a slider step and an open label on the item types they are defined for.
+The profile also names `regex` on string, text, and url items (`qg-regex-1`), a pattern a form filler may check a text answer against during entry.
+FHIR does not fix the pattern dialect, so the pattern is not part of the exchanged constraints, and a response is not refused for an answer that does not match it.
+`rendering-styleSensitive` states that styling is necessary to interpret the content; that cannot be processed safely by this contract and a conforming filler rejects such an instrument before administration.

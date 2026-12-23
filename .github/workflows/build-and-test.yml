@@ -496,6 +496,10 @@ jobs:
           python3 -m unittest -v
           Tests.test_questionnaire_contract.QuestionnaireContractTests.test_published_pairs_validate_against_their_own_instrument
       - run: python3 Scripts/validate-questionnaire-fhir.py
+      # The tooling job checks the catalog fields the FSH states; the package-derived fields need
+      # the pinned FHIR packages restored above.
+      - name: Check the Questionnaire authoring catalog against the pinned packages
+        run: python3 Scripts/render-questionnaire-authoring.py --check --packages .build/fhir-home/.fhir/packages
       - name: Validate the example producer with the official Validator
         run: >-
           python3 Scripts/validate-producer.py

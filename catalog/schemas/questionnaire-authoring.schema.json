@@ -1,0 +1,477 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://grovealliance.org/fhir/catalog/schemas/questionnaire-authoring.schema.json",
+  "title": "Grove Questionnaire authoring catalog",
+  "description": "What the Grove Questionnaire and Questionnaire Response profiles allow. An r4Location is the FHIR R4 element an extension is placed on. An extension without itemTypes may be placed on an item of any type. Value types are FHIR datatype codes; answer and enableWhen types are the value[x] and answer[x] element names.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "$schema",
+    "schemaVersion",
+    "fhirVersion",
+    "version",
+    "description",
+    "profiles",
+    "itemTypes",
+    "answerOptionValueTypes",
+    "enableWhen",
+    "observationExtract",
+    "refusedExtensions",
+    "itemElements",
+    "extensions",
+    "invariants"
+  ],
+  "properties": {
+    "$schema": {
+      "const": "https://grovealliance.org/fhir/catalog/schemas/questionnaire-authoring.schema.json"
+    },
+    "schemaVersion": {
+      "const": 0
+    },
+    "fhirVersion": {
+      "const": "4.0.1"
+    },
+    "version": {
+      "const": "0.10.0"
+    },
+    "description": {
+      "type": "string",
+      "minLength": 1
+    },
+    "profiles": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "questionnaire",
+        "response"
+      ],
+      "properties": {
+        "questionnaire": {
+          "$ref": "#/$defs/url"
+        },
+        "response": {
+          "$ref": "#/$defs/url"
+        }
+      }
+    },
+    "itemTypes": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "code",
+          "answerTypes",
+          "enableWhenAnswerTypes"
+        ],
+        "properties": {
+          "code": {
+            "$ref": "#/$defs/itemType"
+          },
+          "answerTypes": {
+            "type": "array",
+            "uniqueItems": true,
+            "items": {
+              "$ref": "#/$defs/answerType"
+            }
+          },
+          "enableWhenAnswerTypes": {
+            "type": "array",
+            "uniqueItems": true,
+            "items": {
+              "$ref": "#/$defs/conditionType"
+            }
+          },
+          "refusedBy": {
+            "$ref": "#/$defs/invariantKey"
+          }
+        }
+      }
+    },
+    "answerOptionValueTypes": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": {
+        "$ref": "#/$defs/answerType"
+      }
+    },
+    "enableWhen": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "operators"
+      ],
+      "properties": {
+        "operators": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "code",
+              "answerTypes"
+            ],
+            "properties": {
+              "code": {
+                "enum": [
+                  "exists",
+                  "=",
+                  "!=",
+                  ">",
+                  "<",
+                  ">=",
+                  "<="
+                ]
+              },
+              "answerTypes": {
+                "description": "The answer[x] types the operator takes; item means every enableWhenAnswerTypes entry of the question's item type.",
+                "oneOf": [
+                  {
+                    "const": "item"
+                  },
+                  {
+                    "type": "array",
+                    "minItems": 1,
+                    "uniqueItems": true,
+                    "items": {
+                      "$ref": "#/$defs/conditionType"
+                    }
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    "observationExtract": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "values"
+      ],
+      "properties": {
+        "values": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "value",
+              "result"
+            ],
+            "properties": {
+              "value": {
+                "oneOf": [
+                  {
+                    "const": true
+                  },
+                  {
+                    "type": "string",
+                    "pattern": "^[a-z]+$"
+                  }
+                ]
+              },
+              "result": {
+                "type": "string",
+                "minLength": 1
+              }
+            }
+          }
+        }
+      }
+    },
+    "refusedExtensions": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "url",
+          "r4Locations",
+          "invariant"
+        ],
+        "properties": {
+          "url": {
+            "$ref": "#/$defs/url"
+          },
+          "r4Locations": {
+            "type": "array",
+            "minItems": 1,
+            "uniqueItems": true,
+            "items": {
+              "$ref": "#/$defs/location"
+            }
+          },
+          "invariant": {
+            "$ref": "#/$defs/invariantKey"
+          }
+        }
+      }
+    },
+    "itemElements": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "r4Element",
+          "itemTypes",
+          "invariants"
+        ],
+        "properties": {
+          "r4Element": {
+            "type": "string",
+            "pattern": "^[a-z][A-Za-z]*$"
+          },
+          "itemTypes": {
+            "$ref": "#/$defs/itemTypes"
+          },
+          "invariants": {
+            "$ref": "#/$defs/invariantKeys"
+          }
+        }
+      }
+    },
+    "extensions": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "url",
+          "package",
+          "r4Location",
+          "min",
+          "max",
+          "mustSupport",
+          "inherited"
+        ],
+        "oneOf": [
+          {
+            "required": [
+              "valueTypes"
+            ],
+            "properties": {
+              "valueTypes": {
+                "$ref": "#/$defs/valueTypes"
+              }
+            }
+          },
+          {
+            "required": [
+              "parts"
+            ],
+            "properties": {
+              "parts": {
+                "type": "array"
+              }
+            }
+          }
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[A-Za-z][A-Za-z0-9-]*$"
+          },
+          "url": {
+            "$ref": "#/$defs/url"
+          },
+          "package": {
+            "description": "The package that defines the extension; null for an R5 cross-version extension, whose value type is the R5 element's type.",
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "id",
+                  "version"
+                ],
+                "properties": {
+                  "id": {
+                    "type": "string",
+                    "pattern": "^[a-z][a-z0-9.-]+$"
+                  },
+                  "version": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                }
+              }
+            ]
+          },
+          "r4Location": {
+            "$ref": "#/$defs/location"
+          },
+          "min": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "max": {
+            "type": "string",
+            "pattern": "^([0-9]+|\\*)$"
+          },
+          "mustSupport": {
+            "type": "boolean"
+          },
+          "inherited": {
+            "type": "boolean",
+            "description": "Whether the slice comes from the SDC parent profile."
+          },
+          "valueTypes": {
+            "$ref": "#/$defs/valueTypes"
+          },
+          "parts": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "name",
+                "min",
+                "max",
+                "valueTypes"
+              ],
+              "properties": {
+                "name": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "min": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "max": {
+                  "type": "string",
+                  "pattern": "^([0-9]+|\\*)$"
+                },
+                "valueTypes": {
+                  "$ref": "#/$defs/valueTypes"
+                }
+              }
+            }
+          },
+          "itemTypes": {
+            "$ref": "#/$defs/itemTypes"
+          },
+          "invariants": {
+            "$ref": "#/$defs/invariantKeys"
+          }
+        }
+      }
+    },
+    "invariants": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "key",
+          "profile",
+          "severity",
+          "human",
+          "expression"
+        ],
+        "properties": {
+          "key": {
+            "$ref": "#/$defs/invariantKey"
+          },
+          "profile": {
+            "$ref": "#/$defs/url"
+          },
+          "severity": {
+            "enum": [
+              "error",
+              "warning"
+            ]
+          },
+          "human": {
+            "type": "string",
+            "minLength": 1
+          },
+          "expression": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "url": {
+      "type": "string",
+      "pattern": "^https?://\\S+$"
+    },
+    "itemType": {
+      "enum": [
+        "group",
+        "display",
+        "boolean",
+        "decimal",
+        "integer",
+        "date",
+        "dateTime",
+        "time",
+        "string",
+        "text",
+        "url",
+        "choice",
+        "open-choice",
+        "attachment",
+        "reference",
+        "quantity"
+      ]
+    },
+    "itemTypes": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": {
+        "$ref": "#/$defs/itemType"
+      }
+    },
+    "answerType": {
+      "type": "string",
+      "pattern": "^value[A-Z][A-Za-z]*$"
+    },
+    "conditionType": {
+      "type": "string",
+      "pattern": "^answer[A-Z][A-Za-z]*$"
+    },
+    "valueTypes": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "pattern": "^[A-Za-z][A-Za-z0-9]*$"
+      }
+    },
+    "invariantKey": {
+      "type": "string",
+      "pattern": "^(qg|gqr)-[a-z-]+-[0-9]+$"
+    },
+    "invariantKeys": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": {
+        "$ref": "#/$defs/invariantKey"
+      }
+    },
+    "location": {
+      "type": "string",
+      "pattern": "^(Questionnaire|QuestionnaireResponse)(\\.[a-z][A-Za-z]*)*$"
+    }
+  }
+}

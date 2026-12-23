@@ -304,6 +304,42 @@
         "expression": "QuestionnaireResponse",
         "detailsContains": "QuestionnaireResponse.language: minimum required = 1, but only found 0"
       }
+    ],
+    "questionnaire-regex-placement": [
+      {
+        "messageId": "https://grovealliance.org/fhir/questionnaire/StructureDefinition/grove-questionnaire#qg-regex-1",
+        "code": "invariant",
+        "expression": "Questionnaire",
+        "detailsContains": "Constraint failed: qg-regex-1: 'A regex pattern is used only on string, text, or url items.' (defined in https://grovealliance.org/fhir/questionnaire/StructureDefinition/grove-questionnaire)"
+      }
+    ],
+    "questionnaire-slider-step-placement": [
+      {
+        "messageId": "Profile_EXT_Not_Here",
+        "code": "structure",
+        "expression": "Questionnaire.item[0]",
+        "detailsContains": "The extension http://hl7.org/fhir/StructureDefinition/questionnaire-sliderStepValue v5.4.0 is not allowed to be used at this point"
+      },
+      {
+        "messageId": "https://grovealliance.org/fhir/questionnaire/StructureDefinition/grove-questionnaire#qg-presentation-1",
+        "code": "invariant",
+        "expression": "Questionnaire",
+        "detailsContains": "Constraint failed: qg-presentation-1: 'A slider step is used only on integer items and an open label only on open-choice items.' (defined in https://grovealliance.org/fhir/questionnaire/StructureDefinition/grove-questionnaire)"
+      }
+    ],
+    "questionnaire-open-label-placement": [
+      {
+        "messageId": "Profile_EXT_Not_Here",
+        "code": "structure",
+        "expression": "Questionnaire.item[0]",
+        "detailsContains": "The extension http://hl7.org/fhir/uv/sdc/StructureDefinition/sdc-questionnaire-openLabel"
+      },
+      {
+        "messageId": "https://grovealliance.org/fhir/questionnaire/StructureDefinition/grove-questionnaire#qg-presentation-1",
+        "code": "invariant",
+        "expression": "Questionnaire",
+        "detailsContains": "Constraint failed: qg-presentation-1: 'A slider step is used only on integer items and an open label only on open-choice items.' (defined in https://grovealliance.org/fhir/questionnaire/StructureDefinition/grove-questionnaire)"
+      }
     ]
   }
 }

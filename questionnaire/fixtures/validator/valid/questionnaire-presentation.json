@@ -1,0 +1,155 @@
+{
+  "resourceType": "Questionnaire",
+  "id": "validator-questionnaire-presentation",
+  "meta": {
+    "profile": [
+      "https://grovealliance.org/fhir/questionnaire/StructureDefinition/grove-questionnaire"
+    ]
+  },
+  "language": "en-US",
+  "extension": [
+    {
+      "url": "http://hl7.org/fhir/StructureDefinition/artifact-versionAlgorithm",
+      "valueCoding": {
+        "system": "http://hl7.org/fhir/version-algorithm",
+        "code": "semver"
+      }
+    },
+    {
+      "url": "http://hl7.org/fhir/uv/sdc/StructureDefinition/sdc-questionnaire-entryMode",
+      "valueCode": "sequential"
+    }
+  ],
+  "url": "https://example.org/fhir/Questionnaire/validator-questionnaire-presentation",
+  "version": "1.0.0",
+  "name": "ValidatorQuestionnairePresentation",
+  "title": "Validator Questionnaire Presentation",
+  "status": "active",
+  "subjectType": [
+    "Patient"
+  ],
+  "item": [
+    {
+      "extension": [
+        {
+          "url": "http://hl7.org/fhir/StructureDefinition/regex",
+          "valueString": "[A-Z]{2}[0-9]{4}"
+        },
+        {
+          "url": "http://hl7.org/fhir/StructureDefinition/entryFormat",
+          "valueString": "AB1234"
+        },
+        {
+          "url": "http://hl7.org/fhir/uv/sdc/StructureDefinition/sdc-questionnaire-shortText",
+          "valueString": "Code"
+        },
+        {
+          "url": "http://hl7.org/fhir/StructureDefinition/questionnaire-supportLink",
+          "valueUri": "https://example.org/help/code"
+        },
+        {
+          "url": "http://hl7.org/fhir/uv/sdc/StructureDefinition/sdc-questionnaire-itemMedia",
+          "valueAttachment": {
+            "url": "https://example.org/media/code-location",
+            "title": "Where to find the code"
+          }
+        }
+      ],
+      "linkId": "code",
+      "text": "Which code is printed on the kit?",
+      "_text": {
+        "extension": [
+          {
+            "url": "http://hl7.org/fhir/StructureDefinition/rendering-markdown",
+            "valueMarkdown": "Which code is printed **on the kit**?"
+          }
+        ]
+      },
+      "type": "string"
+    },
+    {
+      "extension": [
+        {
+          "url": "http://hl7.org/fhir/StructureDefinition/questionnaire-itemControl",
+          "valueCodeableConcept": {
+            "coding": [
+              {
+                "system": "http://hl7.org/fhir/questionnaire-item-control",
+                "code": "slider"
+              }
+            ]
+          }
+        },
+        {
+          "url": "http://hl7.org/fhir/StructureDefinition/questionnaire-sliderStepValue",
+          "valueInteger": 1
+        },
+        {
+          "url": "http://hl7.org/fhir/StructureDefinition/minValue",
+          "valueInteger": 0
+        },
+        {
+          "url": "http://hl7.org/fhir/StructureDefinition/maxValue",
+          "valueInteger": 10
+        }
+      ],
+      "linkId": "pain",
+      "text": "How strong is your pain?",
+      "type": "integer"
+    },
+    {
+      "extension": [
+        {
+          "url": "http://hl7.org/fhir/StructureDefinition/questionnaire-choiceOrientation",
+          "valueCode": "horizontal"
+        },
+        {
+          "url": "http://hl7.org/fhir/uv/sdc/StructureDefinition/sdc-questionnaire-openLabel",
+          "valueString": "Something else"
+        }
+      ],
+      "linkId": "contact",
+      "text": "How should we contact you?",
+      "type": "open-choice",
+      "answerOption": [
+        {
+          "extension": [
+            {
+              "url": "http://hl7.org/fhir/StructureDefinition/questionnaire-optionPrefix",
+              "valueString": "A."
+            }
+          ],
+          "valueCoding": {
+            "system": "https://example.org/fhir/CodeSystem/contact",
+            "code": "phone",
+            "display": "Phone"
+          }
+        },
+        {
+          "extension": [
+            {
+              "url": "http://hl7.org/fhir/StructureDefinition/questionnaire-optionPrefix",
+              "valueString": "B."
+            }
+          ],
+          "valueCoding": {
+            "system": "https://example.org/fhir/CodeSystem/contact",
+            "code": "email",
+            "display": "Email"
+          }
+        }
+      ]
+    },
+    {
+      "extension": [
+        {
+          "url": "http://hl7.org/fhir/StructureDefinition/questionnaire-usageMode",
+          "valueCode": "display"
+        }
+      ],
+      "linkId": "note",
+      "text": "Thank you for your answers.",
+      "type": "display"
+    }
+  ]
+}

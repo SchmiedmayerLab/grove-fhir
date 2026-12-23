@@ -5,6 +5,7 @@
     "valid/questionnaire-conditions.json",
     "valid/questionnaire-expressions.json",
     "valid/questionnaire-typed-constraints.json",
+    "valid/questionnaire-presentation.json",
     "valid/questionnaire-response.json"
   ],
   "invalid": [
@@ -284,6 +285,36 @@
         "op": "replace",
         "path": "/item/3/extension/0/valueInteger",
         "value": 3
+      }
+    },
+    {
+      "id": "questionnaire-regex-placement",
+      "base": "valid/questionnaire-presentation.json",
+      "expectedRule": "qg-regex-1",
+      "mutation": {
+        "op": "add",
+        "path": "/item/1/extension/-",
+        "value": {"url": "http://hl7.org/fhir/StructureDefinition/regex", "valueString": "[0-9]"}
+      }
+    },
+    {
+      "id": "questionnaire-slider-step-placement",
+      "base": "valid/questionnaire-presentation.json",
+      "expectedRule": "qg-presentation-1",
+      "mutation": {
+        "op": "add",
+        "path": "/item/0/extension/-",
+        "value": {"url": "http://hl7.org/fhir/StructureDefinition/questionnaire-sliderStepValue", "valueInteger": 1}
+      }
+    },
+    {
+      "id": "questionnaire-open-label-placement",
+      "base": "valid/questionnaire-presentation.json",
+      "expectedRule": "qg-presentation-1",
+      "mutation": {
+        "op": "add",
+        "path": "/item/0/extension/-",
+        "value": {"url": "http://hl7.org/fhir/uv/sdc/StructureDefinition/sdc-questionnaire-openLabel", "valueString": "Other"}
       }
     },
     {
