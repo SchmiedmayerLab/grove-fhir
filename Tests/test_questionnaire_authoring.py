@@ -206,6 +206,16 @@ class QuestionnaireAuthoringCatalogTests(unittest.TestCase):
                 rules = {issue.rule for issue in validator.validate_questionnaire(case["questionnaire"])}
                 self.assertEqual(rules & keys, set())
 
+    def test_a_hidden_required_group_needs_values_only_on_its_questions(self) -> None:
+        questionnaire = json.loads((VALIDATOR_FIXTURES / "valid/questionnaire.json").read_text(encoding="utf-8"))
+        hidden = {"url": "http://hl7.org/fhir/StructureDefinition/questionnaire-hidden", "valueBoolean": True}
+        child = {"linkId": "score", "text": "Score", "type": "integer", "required": True}
+        questionnaire["item"].append({"linkId": "scoring", "type": "group", "required": True, "extension": [hidden], "item": [child]})
+        rules = [issue.rule for issue in validator.validate_questionnaire(questionnaire)]
+        self.assertEqual(rules.count("qg-hidden-required-1"), 1)
+        child["initial"] = [{"valueInteger": 0}]
+        self.assertNotIn("qg-hidden-required-1", {issue.rule for issue in validator.validate_questionnaire(questionnaire)})
+
     def test_answer_types_match_the_response_page(self) -> None:
         page = (ROOT / "questionnaire/input/pagecontent/responses.md").read_text(encoding="utf-8")
         table = page.split("| Questionnaire `item.type` | QuestionnaireResponse answer |", 1)[1].split("\n\n", 1)[0]

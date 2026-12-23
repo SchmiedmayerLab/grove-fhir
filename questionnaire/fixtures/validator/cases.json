@@ -355,13 +355,9 @@
     },
     {
       "id": "questionnaire-hidden-required-without-value",
-      "base": "valid/questionnaire.json",
+      "base": "valid/questionnaire-expressions.json",
       "expectedRule": "qg-hidden-required-1",
-      "mutation": {
-        "op": "add",
-        "path": "/item/0/extension",
-        "value": [{"url": "http://hl7.org/fhir/StructureDefinition/questionnaire-hidden", "valueBoolean": true}]
-      }
+      "mutation": {"op": "remove", "path": "/item/1/extension/1"}
     },
     {
       "id": "questionnaire-hidden-group-with-required-child",
@@ -377,6 +373,12 @@
           "item": [{"linkId": "follow-up-note", "text": "Follow-up note", "type": "string", "required": true}]
         }
       }
+    },
+    {
+      "id": "questionnaire-contained-value-sets-without-versions",
+      "base": "valid/questionnaire-presentation.json",
+      "expectedRule": "qg-contained-value-set-1",
+      "mutation": {"op": "replace", "path": "/contained", "value": [{"resourceType": "ValueSet", "id": "contact-times", "url": "https://example.org/fhir/ValueSet/contact-times", "status": "active", "compose": {"include": [{"system": "https://example.org/fhir/CodeSystem/contact-time", "concept": [{"code": "morning", "display": "Morning"}, {"code": "evening", "display": "Evening"}]}]}}, {"resourceType": "ValueSet", "id": "contact-times-v2", "url": "https://example.org/fhir/ValueSet/contact-times", "status": "active", "compose": {"include": [{"system": "https://example.org/fhir/CodeSystem/contact-time", "concept": [{"code": "morning", "display": "Morning"}, {"code": "afternoon", "display": "Afternoon"}, {"code": "evening", "display": "Evening"}]}]}}]}
     },
     {
       "id": "questionnaire-style-sensitive",

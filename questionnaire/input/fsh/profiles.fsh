@@ -124,12 +124,12 @@ Expression: "contained.ofType(ValueSet).descendants().extension('http://hl7.org/
 Invariant: qg-contained-value-set-1
 Description: "A contained ValueSet without a version is the only contained ValueSet with its url, and no two contained ValueSets share a url and version."
 Severity: #error
-Expression: "contained.ofType(ValueSet).url.where($this in %resource.contained.ofType(ValueSet).where(version.empty()).url).count() = contained.ofType(ValueSet).where(version.empty()).url.count() and contained.ofType(ValueSet).where(version.exists()).select(url & '|' & version).isDistinct()"
+Expression: "contained.ofType(ValueSet).url.where($this in %resource.contained.ofType(ValueSet).where(version.empty()).url).count() = contained.ofType(ValueSet).where(version.empty()).url.count() and contained.ofType(ValueSet).where(version.empty()).url.isDistinct() and contained.ofType(ValueSet).where(version.exists()).select(url & '|' & version).isDistinct()"
 
 Invariant: qg-hidden-required-1
-Description: "A required item that is hidden during capture, or lies beneath such an item, carries an initial value, an initial expression, or a calculated expression."
+Description: "A required question that is hidden during capture, or lies beneath such an item, carries an initial value, an initial expression, or a calculated expression."
 Severity: #error
-Expression: "repeat(item).where(extension('http://hl7.org/fhir/StructureDefinition/questionnaire-hidden').value.ofType(boolean) = true or extension('http://hl7.org/fhir/StructureDefinition/questionnaire-usageMode').value.ofType(code).where($this = 'display' or $this = 'display-non-empty').exists()).select($this | repeat(item)).where(required = true).all(initial.exists() or extension('http://hl7.org/fhir/uv/sdc/StructureDefinition/sdc-questionnaire-initialExpression').exists() or extension('http://hl7.org/fhir/uv/sdc/StructureDefinition/sdc-questionnaire-calculatedExpression').exists())"
+Expression: "repeat(item).where(extension('http://hl7.org/fhir/StructureDefinition/questionnaire-hidden').value.ofType(boolean) = true or extension('http://hl7.org/fhir/StructureDefinition/questionnaire-usageMode').value.ofType(code).where($this = 'display' or $this = 'display-non-empty').exists()).select($this | repeat(item)).where(required = true and type != 'group').all(initial.exists() or extension('http://hl7.org/fhir/uv/sdc/StructureDefinition/sdc-questionnaire-initialExpression').exists() or extension('http://hl7.org/fhir/uv/sdc/StructureDefinition/sdc-questionnaire-calculatedExpression').exists())"
 
 Invariant: gqr-canonical-1
 Description: "The response names the exact instrument with an absolute url|Semantic-Version canonical; neither component contains a fragment or an extra separator."

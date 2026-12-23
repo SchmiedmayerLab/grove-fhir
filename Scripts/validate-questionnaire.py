@@ -1037,7 +1037,7 @@ def validate_questionnaire(questionnaire: dict[str, Any]) -> list[Issue]:
         ):
             issues.append(Issue("qg-attachment-size", path, "Maximum attachment size must be positive"))
 
-        if item.get("required") is True and path in hidden_paths and not (
+        if item.get("required") is True and item_type != "group" and path in hidden_paths and not (
             item.get("initial") or extensions(item, INITIAL_EXPRESSION) or extensions(item, CALCULATED_EXPRESSION)
         ):
             # Nobody can answer a hidden item, so only a value the Questionnaire supplies completes it.
