@@ -142,7 +142,7 @@ class QuestionnaireAuthoringCatalogTests(unittest.TestCase):
             ("Questionnaire.item", "itemMedia"),
             ("Questionnaire.item", "openLabel"),
             ("Questionnaire.item", "shortText"),
-            ("Questionnaire.item", "supportLink"),
+            ("Questionnaire.item", "supportHyperlink"),
             ("Questionnaire.item", "usageMode"),
             ("Questionnaire.item", "regex"),
             ("Questionnaire.item", "entryFormat"),

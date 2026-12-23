@@ -1366,8 +1366,8 @@
       ]
     },
     {
-      "id": "supportLink",
-      "url": "http://hl7.org/fhir/StructureDefinition/questionnaire-supportLink",
+      "id": "supportHyperlink",
+      "url": "http://hl7.org/fhir/StructureDefinition/questionnaire-supportHyperlink",
       "package": {
         "id": "hl7.fhir.uv.extensions.r4",
         "version": "5.4.0"
@@ -1377,8 +1377,23 @@
       "max": "*",
       "mustSupport": false,
       "inherited": false,
-      "valueTypes": [
-        "uri"
+      "parts": [
+        {
+          "name": "label",
+          "min": 1,
+          "max": "1",
+          "valueTypes": [
+            "string"
+          ]
+        },
+        {
+          "name": "link",
+          "min": 1,
+          "max": "1",
+          "valueTypes": [
+            "uri"
+          ]
+        }
       ]
     },
     {
@@ -1483,6 +1498,9 @@
       "inherited": false,
       "valueTypes": [
         "decimal"
+      ],
+      "invariants": [
+        "qg-weight-1"
       ]
     },
     {
@@ -1515,6 +1533,9 @@
       "inherited": false,
       "valueTypes": [
         "decimal"
+      ],
+      "invariants": [
+        "qg-weight-1"
       ]
     },
     {
@@ -1932,6 +1953,13 @@
       "severity": "error",
       "human": "A slider step is used only on integer items and an open label only on open-choice items.",
       "expression": "repeat(item).where(extension('http://hl7.org/fhir/StructureDefinition/questionnaire-sliderStepValue').exists()).all(type = 'integer') and repeat(item).where(extension('http://hl7.org/fhir/uv/sdc/StructureDefinition/sdc-questionnaire-openLabel').exists()).all(type = 'open-choice')"
+    },
+    {
+      "key": "qg-weight-1",
+      "profile": "https://grovealliance.org/fhir/questionnaire/StructureDefinition/grove-questionnaire",
+      "severity": "error",
+      "human": "An item weight is placed only on an inline answer option or its Coding, never in a contained ValueSet.",
+      "expression": "contained.ofType(ValueSet).descendants().extension('http://hl7.org/fhir/StructureDefinition/itemWeight').empty()"
     },
     {
       "key": "gqr-canonical-1",

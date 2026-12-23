@@ -132,6 +132,19 @@
       ]
     },
     {
+      "id": "supportLinkLabel",
+      "path": [
+        "item",
+        {
+          "extension": "http://hl7.org/fhir/StructureDefinition/questionnaire-supportHyperlink"
+        },
+        {
+          "extension": "label"
+        },
+        "valueString"
+      ]
+    },
+    {
       "id": "optionDisplay",
       "path": [
         "item",
@@ -162,8 +175,12 @@
     {
       "id": "valueSetDisplay",
       "path": [
+        "item",
         {
-          "contained": "ValueSet"
+          "resolve": "answerValueSet"
+        },
+        {
+          "unless": "expansion"
         },
         "compose",
         "include",
@@ -174,11 +191,14 @@
     {
       "id": "valueSetExpansionDisplay",
       "path": [
+        "item",
         {
-          "contained": "ValueSet"
+          "resolve": "answerValueSet"
         },
         "expansion",
-        "contains",
+        {
+          "repeat": "contains"
+        },
         "display"
       ]
     }

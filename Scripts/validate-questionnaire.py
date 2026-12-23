@@ -69,6 +69,7 @@ OPTION_EXCLUSIVE = (
     "http://hl7.org/fhir/StructureDefinition/questionnaire-optionExclusive"
 )
 REGEX = "http://hl7.org/fhir/StructureDefinition/regex"
+ITEM_WEIGHT = "http://hl7.org/fhir/StructureDefinition/itemWeight"
 SLIDER_STEP = "http://hl7.org/fhir/StructureDefinition/questionnaire-sliderStepValue"
 OPEN_LABEL = "http://hl7.org/fhir/uv/sdc/StructureDefinition/sdc-questionnaire-openLabel"
 STYLE_SENSITIVE = (
@@ -207,6 +208,17 @@ def iter_items(
         yield from iter_items(item.get("item", []), f"{item_path}.item")
 
 
+def elements_of(node: Any) -> Iterator[dict[str, Any]]:
+    """Yield every JSON object in a resource, the resource included."""
+    if isinstance(node, list):
+        for child in node:
+            yield from elements_of(child)
+    elif isinstance(node, dict):
+        yield node
+        for child in node.values():
+            yield from elements_of(child)
+
+
 def translated_elements(node: Any) -> Iterator[dict[str, Any]]:
     """Yield every element that carries at least one translation extension."""
     if isinstance(node, list):
@@ -240,14 +252,40 @@ TRANSLATABLE_TEXTS = json.loads(
 )["texts"]
 
 
+def resolve_value_set(questionnaire: dict[str, Any], reference: Any) -> Iterator[tuple[int, dict[str, Any]]]:
+    """The contained ValueSets an answerValueSet names: `#id` by id, any other canonical by url and version."""
+    if not isinstance(reference, str) or not reference:
+        return
+    if reference.startswith("#"):
+        matches = lambda resource: resource.get("id") == reference[1:]
+    else:
+        url, _, version = reference.partition("|")
+        matches = lambda resource: resource.get("url") == url and (not version or resource.get("version") == version)
+    for index, resource in enumerate(questionnaire.get("contained", [])):
+        if isinstance(resource, dict) and resource.get("resourceType") == "ValueSet" and matches(resource):
+            yield index, resource
+
+
 def translatable_texts(questionnaire: dict[str, Any]) -> Iterator[tuple[str, dict[str, Any], str]]:
-    """Yield the FHIRPath, the holding object and the member of every listed text that has content."""
+    """Yield the FHIRPath, the holding object and the member of every listed text that has content, once per path."""
 
     def walk(node: Any, steps: list[Any], path: str) -> Iterator[tuple[str, dict[str, Any], str]]:
         if not isinstance(node, dict) or not steps:
             return
         step, rest = steps[0], steps[1:]
-        if isinstance(step, dict):
+        if isinstance(step, dict) and "resolve" in step:
+            for index, value_set in resolve_value_set(questionnaire, node.get(step["resolve"])):
+                yield from walk(value_set, rest, f"Questionnaire.contained[{index}]")
+        elif isinstance(step, dict) and "unless" in step:
+            if node.get(step["unless"]) in (None, [], {}, ""):
+                yield from walk(node, rest, path)
+        elif isinstance(step, dict) and "repeat" in step:
+            member = step["repeat"]
+            children = node.get(member)
+            for index, entry in enumerate(children if isinstance(children, list) else []):
+                yield from walk(entry, rest, f"{path}.{member}[{index}]")
+                yield from walk(entry, steps, f"{path}.{member}[{index}]")
+        elif isinstance(step, dict):
             key = "extension" if "extension" in step else "contained"
             for index, entry in enumerate(node.get(key, [])):
                 if isinstance(entry, dict) and entry.get("url" if key == "extension" else "resourceType") == step[key]:
@@ -267,8 +305,12 @@ def translatable_texts(questionnaire: dict[str, Any]) -> Iterator[tuple[str, dic
                 if step == "item":
                     yield from walk(entry, steps, entry_path)
 
+    seen: set[str] = set()
     for text in TRANSLATABLE_TEXTS:
-        yield from walk(questionnaire, text["path"], "Questionnaire")
+        for found in walk(questionnaire, text["path"], "Questionnaire"):
+            if found[0] not in seen:
+                seen.add(found[0])
+                yield found
 
 
 def text_translation(holder: dict[str, Any], member: str, language: str) -> str | None:
@@ -800,6 +842,13 @@ def validate_questionnaire(questionnaire: dict[str, Any]) -> list[Issue]:
 
     if extensions(questionnaire, STYLE_SENSITIVE):
         issues.append(Issue("qg-style-sensitive-1", "Questionnaire.extension", "styleSensitive is not supported"))
+    for index, resource in enumerate(questionnaire.get("contained", [])):
+        if isinstance(resource, dict) and resource.get("resourceType") == "ValueSet" and any(
+            extensions(element, ITEM_WEIGHT) for element in elements_of(resource)
+        ):
+            issues.append(
+                Issue("qg-weight-1", f"Questionnaire.contained[{index}]", "Item weights belong on inline answer options")
+            )
 
     target_keys: set[str] = set()
     validate_expression_scope(questionnaire, "Questionnaire", issues, target_keys)

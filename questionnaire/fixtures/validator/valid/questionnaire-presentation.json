@@ -28,6 +28,30 @@
   "subjectType": [
     "Patient"
   ],
+  "contained": [
+    {
+      "resourceType": "ValueSet",
+      "id": "contact-times",
+      "status": "active",
+      "compose": {
+        "include": [
+          {
+            "system": "https://example.org/fhir/CodeSystem/contact-time",
+            "concept": [
+              {
+                "code": "morning",
+                "display": "Morning"
+              },
+              {
+                "code": "evening",
+                "display": "Evening"
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ],
   "item": [
     {
       "extension": [
@@ -44,8 +68,17 @@
           "valueString": "Code"
         },
         {
-          "url": "http://hl7.org/fhir/StructureDefinition/questionnaire-supportLink",
-          "valueUri": "https://example.org/help/code"
+          "url": "http://hl7.org/fhir/StructureDefinition/questionnaire-supportHyperlink",
+          "extension": [
+            {
+              "url": "label",
+              "valueString": "Where is the code?"
+            },
+            {
+              "url": "link",
+              "valueUri": "https://example.org/help/code"
+            }
+          ]
         },
         {
           "url": "http://hl7.org/fhir/uv/sdc/StructureDefinition/sdc-questionnaire-itemMedia",
@@ -139,6 +172,12 @@
           }
         }
       ]
+    },
+    {
+      "linkId": "contact-time",
+      "text": "When should we call?",
+      "type": "choice",
+      "answerValueSet": "#contact-times"
     },
     {
       "extension": [

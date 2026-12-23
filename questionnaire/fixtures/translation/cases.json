@@ -2,7 +2,7 @@
   "description": "Shared cases for catalog/questionnaire-translatable-texts.json. texts and untranslated compare as sets; languages compare without regard to case, with the base language first.",
   "cases": [
     {
-      "name": "lists every text a participant sees, through nested items and answerValueSet, and no other",
+      "name": "lists every text a participant sees, through nested items and answerValueSet, and no other, also not an unreferenced ValueSet",
       "questionnaire": {
         "resourceType": "Questionnaire",
         "status": "draft",
@@ -366,10 +366,6 @@
           "source": "Tea"
         },
         {
-          "path": "Questionnaire.contained[1].expansion.contains[0].display",
-          "source": "Good"
-        },
-        {
           "path": "Questionnaire.item[0].item[1].text",
           "source": "Pick"
         },
@@ -413,7 +409,6 @@
           "Questionnaire.item[0].item[3].extension[0].valueCoding.display",
           "Questionnaire.item[1].text",
           "Questionnaire.item[1].extension[0].valueString",
-          "Questionnaire.contained[1].expansion.contains[0].display",
           "Questionnaire.item[0].item[1].text",
           "Questionnaire.item[0].item[1].answerOption[0].valueCoding.display",
           "Questionnaire.item[0].item[1].answerOption[0].extension[0].valueString",
@@ -843,6 +838,260 @@
           "Questionnaire.item[0].text"
         ]
       }
+    },
+    {
+      "name": "reads a referenced ValueSet's expansion, nested levels included, once, and a support link label",
+      "questionnaire": {
+        "resourceType": "Questionnaire",
+        "status": "draft",
+        "language": "en",
+        "contained": [
+          {
+            "resourceType": "ValueSet",
+            "id": "times",
+            "status": "active",
+            "compose": {
+              "include": [
+                {
+                  "system": "https://example.org/times",
+                  "concept": [
+                    {
+                      "code": "morning",
+                      "display": "Morning, as composed"
+                    }
+                  ]
+                }
+              ]
+            },
+            "expansion": {
+              "timestamp": "2026-01-01",
+              "contains": [
+                {
+                  "system": "https://example.org/times",
+                  "code": "morning",
+                  "display": "Morning",
+                  "_display": {
+                    "extension": [
+                      {
+                        "url": "http://hl7.org/fhir/StructureDefinition/translation",
+                        "extension": [
+                          {
+                            "url": "lang",
+                            "valueCode": "de"
+                          },
+                          {
+                            "url": "content",
+                            "valueString": "Morgen"
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  "contains": [
+                    {
+                      "system": "https://example.org/times",
+                      "code": "early",
+                      "display": "Early morning"
+                    }
+                  ]
+                }
+              ]
+            }
+          }
+        ],
+        "item": [
+          {
+            "linkId": "time",
+            "text": "When?",
+            "_text": {
+              "extension": [
+                {
+                  "url": "http://hl7.org/fhir/StructureDefinition/translation",
+                  "extension": [
+                    {
+                      "url": "lang",
+                      "valueCode": "de"
+                    },
+                    {
+                      "url": "content",
+                      "valueString": "Wann?"
+                    }
+                  ]
+                }
+              ]
+            },
+            "type": "choice",
+            "answerValueSet": "#times",
+            "extension": [
+              {
+                "url": "http://hl7.org/fhir/StructureDefinition/questionnaire-supportHyperlink",
+                "extension": [
+                  {
+                    "url": "label",
+                    "valueString": "Why we ask",
+                    "_valueString": {
+                      "extension": [
+                        {
+                          "url": "http://hl7.org/fhir/StructureDefinition/translation",
+                          "extension": [
+                            {
+                              "url": "lang",
+                              "valueCode": "de"
+                            },
+                            {
+                              "url": "content",
+                              "valueString": "Warum wir fragen"
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  },
+                  {
+                    "url": "link",
+                    "valueUri": "https://example.org/why"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "linkId": "time-again",
+            "text": "And later?",
+            "_text": {
+              "extension": [
+                {
+                  "url": "http://hl7.org/fhir/StructureDefinition/translation",
+                  "extension": [
+                    {
+                      "url": "lang",
+                      "valueCode": "de"
+                    },
+                    {
+                      "url": "content",
+                      "valueString": "Und später?"
+                    }
+                  ]
+                }
+              ]
+            },
+            "type": "choice",
+            "answerValueSet": "#times"
+          }
+        ]
+      },
+      "texts": [
+        {
+          "path": "Questionnaire.item[0].text",
+          "source": "When?"
+        },
+        {
+          "path": "Questionnaire.item[1].text",
+          "source": "And later?"
+        },
+        {
+          "path": "Questionnaire.item[0].extension[0].extension[0].valueString",
+          "source": "Why we ask"
+        },
+        {
+          "path": "Questionnaire.contained[0].expansion.contains[0].display",
+          "source": "Morning"
+        },
+        {
+          "path": "Questionnaire.contained[0].expansion.contains[0].contains[0].display",
+          "source": "Early morning"
+        }
+      ],
+      "languages": [
+        "en",
+        "de"
+      ],
+      "untranslated": {
+        "de": [
+          "Questionnaire.contained[0].expansion.contains[0].contains[0].display"
+        ]
+      }
+    },
+    {
+      "name": "resolves answerValueSet by url and version, and not a version the contained ValueSet lacks",
+      "questionnaire": {
+        "resourceType": "Questionnaire",
+        "status": "draft",
+        "language": "en",
+        "contained": [
+          {
+            "resourceType": "ValueSet",
+            "id": "old",
+            "url": "https://example.org/fhir/ValueSet/sizes",
+            "version": "1.0.0",
+            "status": "active",
+            "compose": {
+              "include": [
+                {
+                  "system": "https://example.org/sizes",
+                  "concept": [
+                    {
+                      "code": "s",
+                      "display": "Small"
+                    }
+                  ]
+                }
+              ]
+            }
+          },
+          {
+            "resourceType": "ValueSet",
+            "id": "colours",
+            "url": "https://example.org/fhir/ValueSet/colours",
+            "status": "active",
+            "compose": {
+              "include": [
+                {
+                  "system": "https://example.org/colours",
+                  "concept": [
+                    {
+                      "code": "red",
+                      "display": "Red"
+                    }
+                  ]
+                }
+              ]
+            }
+          }
+        ],
+        "item": [
+          {
+            "linkId": "size",
+            "text": "Size",
+            "type": "choice",
+            "answerValueSet": "https://example.org/fhir/ValueSet/sizes|2.0.0"
+          },
+          {
+            "linkId": "colour",
+            "text": "Colour",
+            "type": "choice",
+            "answerValueSet": "https://example.org/fhir/ValueSet/colours"
+          }
+        ]
+      },
+      "texts": [
+        {
+          "path": "Questionnaire.item[0].text",
+          "source": "Size"
+        },
+        {
+          "path": "Questionnaire.item[1].text",
+          "source": "Colour"
+        },
+        {
+          "path": "Questionnaire.contained[1].compose.include[0].concept[0].display",
+          "source": "Red"
+        }
+      ],
+      "languages": [
+        "en"
+      ],
+      "untranslated": {}
     }
   ]
 }

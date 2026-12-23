@@ -105,6 +105,7 @@ Preserve the full Coding, Quantity, or Attachment instead of flattening it to di
 Temporal answers retain their R4 datatype and lexical precision.
 Comparisons normalize a `dateTime` offset to the represented instant but do not invent a missing month, day, or fractional-second precision.
 Every stated fractional digit counts: two times with the same number of fraction digits are equal only when every digit is.
+Core `enableWhen` and FHIRPath differ here: FHIRPath treats seconds and their fraction as one precision, so `12:00:00` equals `12:00:00.0` in an `enableWhenExpression` and the same comparison is indeterminate in core `enableWhen`.
 A `dateTime` without a time names no instant, so it compares with the calendar day the other value states in its own offset: `2026-12-03T00:30:00+01:00` is after `2026-12-02` and equal to `2026-12-03`, and its order against `2026-12` is indeterminate.
 When two precision ranges overlap without denoting the same value, the comparison is indeterminate; completion fails closed when a condition depends on that comparison.
 The Grove FHIR contracts admit leap-second values only at whole-second precision and reject fractional leap seconds.

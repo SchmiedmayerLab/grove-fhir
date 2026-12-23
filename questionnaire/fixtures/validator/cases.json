@@ -318,6 +318,16 @@
       }
     },
     {
+      "id": "questionnaire-weight-in-contained-value-set",
+      "base": "valid/questionnaire-presentation.json",
+      "expectedRule": "qg-weight-1",
+      "mutation": {
+        "op": "add",
+        "path": "/contained/0/compose/include/0/concept/0/extension",
+        "value": [{"url": "http://hl7.org/fhir/StructureDefinition/itemWeight", "valueDecimal": 1}]
+      }
+    },
+    {
       "id": "questionnaire-style-sensitive",
       "base": "valid/questionnaire.json",
       "expectedRule": "qg-style-sensitive-1",
