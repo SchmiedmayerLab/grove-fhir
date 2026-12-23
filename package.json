@@ -27,9 +27,15 @@
   "devDependencies": {
     "ajv": "^8.20.0",
     "ajv-formats": "^3.0.1",
-    "fhir-package-loader": "^2.2.5",
+    "fhir-package-loader": "^3.0.0",
     "fsh-sushi": "^3.21.1",
     "tar-stream": "^3.2.2"
+  },
+  "//overrides": "tar 7 has no fix for GHSA-7c32-79xj-j3jp and related advisories. fhir-package-loader 3 is the first release on tar 8, and SUSHI 3.21.1 still requires version 2. Remove the override once SUSHI requires fhir-package-loader 3.",
+  "overrides": {
+    "fsh-sushi": {
+      "fhir-package-loader": "$fhir-package-loader"
+    }
   },
   "engines": {
     "node": ">=24"
