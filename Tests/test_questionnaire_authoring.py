@@ -117,6 +117,7 @@ class QuestionnaireAuthoringCatalogTests(unittest.TestCase):
             "unread value type": ("* extension[versionAlgorithm].value[x] only Coding", "* extension[versionAlgorithm].value[x] only Reference(Patient)"),
             "unknown alias": ("$regex named regex 0..1", "$unknownAlias named regex 0..1"),
             "undefined invariant": ("and qg-regex-1 and", "and qg-undefined-1 and qg-regex-1 and"),
+            "rule set": ("* item.maxLength MS\n", "* item.maxLength MS\n* insert Presentation\n"),
         }
         for name, (old, new) in edits.items():
             with self.subTest(edit=name), tempfile.TemporaryDirectory() as temporary:

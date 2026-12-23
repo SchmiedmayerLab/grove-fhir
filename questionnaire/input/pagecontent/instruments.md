@@ -173,5 +173,5 @@ The profile names the presentation extensions a form filler may honor, without M
 They must not change the meaning or allowed answers; `qg-presentation-1` keeps a slider step and an open label on the item types they are defined for.
 The profile also names `regex` on string, text, and url items (`qg-regex-1`), a pattern a form filler may check a text answer against during entry.
 FHIR does not fix the pattern dialect, so the pattern is not part of the exchanged constraints, and a response is not refused for an answer that does not match it.
-The pinned extensions package marks `regex` and `questionnaire-supportLink` as retired; the profile names them because existing instruments use them, and `targetConstraint` states a constraint that is exchanged.
+The pinned extensions package marks `regex` and `questionnaire-supportLink` as retired; the profile names both without Must Support, and `targetConstraint` states a constraint that is exchanged.
 `rendering-styleSensitive` states that styling is necessary to interpret the content; that cannot be processed safely by this contract and a conforming filler rejects such an instrument before administration.

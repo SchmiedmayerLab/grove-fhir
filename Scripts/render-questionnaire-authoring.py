@@ -77,11 +77,17 @@ def read_aliases(path: Path) -> dict[str, str]:
 
 
 def blocks(path: Path) -> list[tuple[str, str, list[str]]]:
-    """Split an FSH file into (keyword, name, lines) blocks; rule continuations are joined."""
+    """Split an FSH file into (keyword, name, lines) blocks; rule continuations are joined.
+
+    A RuleSet, Mapping, Logical or Resource block is refused: its rules would otherwise be
+    attributed to the preceding profile.
+    """
     result: list[tuple[str, str, list[str]]] = []
     for line in path.read_text(encoding="utf-8").splitlines():
         if line.startswith("//") or not line.strip():
             continue
+        if re.match(r"(RuleSet|Mapping|Logical|Resource): ", line):
+            raise RenderError(f"{path.name}: unread FSH block {line!r}")
         header = re.fullmatch(r"(Invariant|Profile|Extension|Alias|Instance|ValueSet|CodeSystem): (.+)", line)
         if header:
             result.append((header.group(1), header.group(2).strip(), []))
@@ -233,6 +239,8 @@ def read_profiles(path: Path, aliases: dict[str, str], local: dict[str, dict[str
                 if must_support:
                     rule["mustSupport"] = True
                 continue
+            if line.startswith("* insert "):
+                raise RenderError(f"{name}: unread rule set insertion {line!r}")
             rule_path = line.split(" ", 2)[1] if line.startswith("* ") else ""
             if "extension" in rule_path and not UNCATALOGUED_EXTENSION_RULE.fullmatch(line):
                 raise RenderError(f"{name}: unread extension rule {line!r}")
@@ -389,6 +397,12 @@ def render(committed: dict[str, Any], packages: Packages | None, guide: Path = G
         invariant for path in sorted((guide / "input/fsh").glob("*.fsh")) for invariant in read_invariants(path)
     ]
     profiles = read_profiles(guide / "input/fsh/profiles.fsh", aliases, local)
+    for alias, reference in aliases.items():
+        url, version = split_url(reference)
+        if version is not None and "/StructureDefinition/" in url:
+            package = package_of(url, dependencies)
+            if package is not None and package["version"] != version:
+                raise RenderError(f"{alias} pins {version}, but the guide depends on {package['id']} {package['version']}")
     limits = item_type_limits(invariants)
     committed_extensions = {(entry["r4Location"], entry["id"]): entry for entry in committed.get("extensions", [])}
 
@@ -434,7 +448,7 @@ def render(committed: dict[str, Any], packages: Packages | None, guide: Path = G
                 types = {name: previous[name] for name in PACKAGE_FIELDS if name in previous}
             if "valueTypes" in entry:
                 # The profile narrows the extension's value types.
-                types = {"valueTypes": entry["valueTypes"]}
+                types = {**{k: v for k, v in types.items() if k != "parts"}, "valueTypes": entry["valueTypes"]}
             limit = limits.get(entry["url"]) if entry["location"].endswith(".item") else None
             rendered = {
                 "id": entry["id"],
