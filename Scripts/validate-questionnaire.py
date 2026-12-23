@@ -1276,13 +1276,13 @@ ITEM_CONTROL_SYSTEM = "http://hl7.org/fhir/questionnaire-item-control"
 
 
 def is_help(item: dict[str, Any]) -> bool:
-    """Whether the item is a display item with the help or help-button item control."""
+    """Whether the item is a display item with the help item control."""
     if item.get("type") != "display":
         return False
     for extension in extensions(item, ITEM_CONTROL):
         concept = extension.get("valueCodeableConcept")
         for coding in concept.get("coding", []) if isinstance(concept, dict) else []:
-            if isinstance(coding, dict) and coding.get("system") == ITEM_CONTROL_SYSTEM and coding.get("code") in {"help", "help-button"}:
+            if isinstance(coding, dict) and coding.get("system") == ITEM_CONTROL_SYSTEM and coding.get("code") == "help":
                 return True
     return False
 
@@ -1309,6 +1309,8 @@ class ResponseOccurrences:
         self.definitions: list[dict[str, Any]] = []
         self.parents: list[int | None] = []
         self.answers: list[list[TypedAnswerValue]] = []
+        # Whether the response item carries any answer, with or without a value.
+        self.answered: list[bool] = []
         self.by_link_id: dict[Any, list[int]] = {}
         self.by_path: dict[str, int] = {}
         self.cyclic = cyclic_link_ids(questionnaire.get("item", []))
@@ -1359,6 +1361,7 @@ class ResponseOccurrences:
         self.definitions.append(definition)
         self.parents.append(parent)
         self.answers.append(answer_values(raw_answers))
+        self.answered.append(bool(raw_answers))
         self.by_path[path] = index
         if readable:
             self.by_link_id.setdefault(definition.get("linkId"), []).append(index)
@@ -1459,7 +1462,7 @@ class ResponseOccurrences:
         if (
             parent is not None
             and self.definitions[parent].get("type") != "group"
-            and not self.answers[parent]
+            and not self.answered[parent]
             and not is_help(definition)
         ):
             # An item beneath a question belongs to one of its answers; only help is shown before one exists.
@@ -1485,7 +1488,10 @@ class ResponseOccurrences:
         return self.answers[source], self.states.get(source), answer_types
 
     def condition_state(self, path: str) -> bool | None:
-        """The outcome of the core enableWhen of the occurrence at a response path, or at the key of an omitted one."""
+        """The outcome of the occurrence's own enablement at a response path, or at the key of an omitted one.
+
+        This is its core enableWhen, or False for an item beneath a question without an answer.
+        """
         index = self.by_path.get(path)
         return None if index is None else self.condition_states.get(index)
 
