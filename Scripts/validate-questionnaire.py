@@ -20,7 +20,7 @@ import json
 import re
 import sys
 from dataclasses import asdict, dataclass
-from decimal import MAX_PREC, Context, Decimal, InvalidOperation, localcontext
+from decimal import MAX_PREC, Context, Decimal, Inexact, InvalidOperation, localcontext
 from pathlib import Path
 from typing import Any, Callable, Iterable, Iterator, Sequence
 
@@ -71,6 +71,7 @@ OPTION_EXCLUSIVE = (
 REGEX = "http://hl7.org/fhir/StructureDefinition/regex"
 ITEM_WEIGHT = "http://hl7.org/fhir/StructureDefinition/itemWeight"
 SLIDER_STEP = "http://hl7.org/fhir/StructureDefinition/questionnaire-sliderStepValue"
+CHOICE_ORIENTATION = "http://hl7.org/fhir/StructureDefinition/questionnaire-choiceOrientation"
 OPEN_LABEL = "http://hl7.org/fhir/uv/sdc/StructureDefinition/sdc-questionnaire-openLabel"
 STYLE_SENSITIVE = (
     "http://hl7.org/fhir/StructureDefinition/rendering-styleSensitive"
@@ -252,6 +253,13 @@ TRANSLATABLE_TEXTS = json.loads(
 )["texts"]
 
 
+HIDDEN = "http://hl7.org/fhir/StructureDefinition/questionnaire-hidden"
+
+
+def is_hidden(item: Any) -> bool:
+    return isinstance(item, dict) and any(extension.get("valueBoolean") is True for extension in extensions(item, HIDDEN))
+
+
 def resolve_value_set(questionnaire: dict[str, Any], reference: Any) -> Iterator[tuple[int, dict[str, Any]]]:
     """The contained ValueSets an answerValueSet names: `#id` by id, any other canonical by url and version."""
     if not isinstance(reference, str) or not reference:
@@ -300,6 +308,9 @@ def translatable_texts(questionnaire: dict[str, Any]) -> Iterator[tuple[str, dic
             # FHIRPath names the JSON `_text` element of a primitive `text`.
             name = step.removeprefix("_")
             for index, entry in enumerate(entries):
+                if step == "item" and is_hidden(entry):
+                    # A participant never sees a hidden item or anything beneath it.
+                    continue
                 entry_path = f"{path}.{name}[{index}]" if isinstance(child, list) else f"{path}.{name}"
                 yield from walk(entry, rest, entry_path)
                 if step == "item":
@@ -558,7 +569,7 @@ def zone_offset_seconds(zone: str) -> int:
 
 # Temporal arithmetic is exact: a fraction of any length keeps every digit, so lexically
 # different times at the same precision never compare equal.
-EXACT = Context(prec=MAX_PREC)
+EXACT = Context(prec=MAX_PREC, traps=[Inexact])
 
 
 def temporal_interval(value_key: str, value: Any) -> TemporalInterval | None:
@@ -657,6 +668,11 @@ def is_unknown_quantity(value: TypedAnswerValue) -> bool:
     )
 
 
+def has_comparator(value: TypedAnswerValue) -> bool:
+    """Whether a Quantity has a comparator, a modifier that makes it a bound rather than a known value."""
+    return value.key == "valueQuantity" and isinstance(value.value, dict) and "comparator" in value.value
+
+
 def is_uncomparable_condition(expected: TypedAnswerValue) -> bool:
     """Whether a condition Quantity has a comparator or an unknown unit; such a condition cannot be evaluated."""
     return is_unknown_quantity(expected) or (
@@ -683,8 +699,8 @@ def compare_typed_values(
             return None
         return compare_temporals(left_temporal, right_temporal)
     if left.key == "valueQuantity":
-        # `right` is the condition; the comparator of an answer stays out of the comparison.
-        if is_uncomparable_condition(right):
+        # `right` is the condition; an answer with a comparator is a bound, so its order is unknown.
+        if has_comparator(left) or is_uncomparable_condition(right):
             return None
         left_quantity = comparable_quantity(left.value)
         right_quantity = comparable_quantity(right.value)
@@ -705,7 +721,7 @@ def equal_typed_values(
 ) -> bool | None:
     if left.key != right.key and not {left.key, right.key} <= NUMERIC_VALUE_KEYS:
         return None
-    if is_uncomparable_condition(right):
+    if has_comparator(left) or is_uncomparable_condition(right):
         return None
     if left.key in {"valueDate", "valueDateTime", "valueTime"} | NUMERIC_VALUE_KEYS:
         comparison = compare_typed_values(left, right)
@@ -978,10 +994,12 @@ def validate_questionnaire(questionnaire: dict[str, Any]) -> list[Issue]:
         ):
             issues.append(Issue("qg-attachment-size", path, "Maximum attachment size must be positive"))
 
-        if extensions(item, REGEX) and item_type not in {"string", "text", "url"}:
-            issues.append(Issue("qg-regex-1", path, "A regex pattern requires a string, text, or url item"))
+        if extensions(item, REGEX) and item_type not in {"string", "text", "url", "open-choice"}:
+            issues.append(Issue("qg-regex-1", path, "A regex pattern requires a string, text, url, or open-choice item"))
         if extensions(item, SLIDER_STEP) and item_type != "integer":
             issues.append(Issue("qg-presentation-1", path, "A slider step requires an integer item"))
+        if extensions(item, CHOICE_ORIENTATION) and item_type not in {"boolean", "choice", "open-choice"}:
+            issues.append(Issue("qg-presentation-1", path, "A choice orientation requires a boolean, choice, or open-choice item"))
         if extensions(item, OPEN_LABEL) and item_type != "open-choice":
             issues.append(Issue("qg-presentation-1", path, "An open label requires an open-choice item"))
 
@@ -1320,22 +1338,6 @@ def cyclic_link_ids(items: Iterable[dict[str, Any]]) -> set[str]:
     return cyclic
 
 
-ITEM_CONTROL = "http://hl7.org/fhir/StructureDefinition/questionnaire-itemControl"
-ITEM_CONTROL_SYSTEM = "http://hl7.org/fhir/questionnaire-item-control"
-
-
-def is_help(item: dict[str, Any]) -> bool:
-    """Whether the item is a display item with the help item control."""
-    if item.get("type") != "display":
-        return False
-    for extension in extensions(item, ITEM_CONTROL):
-        concept = extension.get("valueCodeableConcept")
-        for coding in concept.get("coding", []) if isinstance(concept, dict) else []:
-            if isinstance(coding, dict) and coding.get("system") == ITEM_CONTROL_SYSTEM and coding.get("code") == "help":
-                return True
-    return False
-
-
 def omitted_key(container: str, link_id: Any) -> str:
     """The key of an occurrence the response omits: the quoted linkId keeps `a.item.b` apart from `b` within `a`."""
     return f"{container}.{json.dumps(link_id)}"
@@ -1512,9 +1514,9 @@ class ResponseOccurrences:
             parent is not None
             and self.definitions[parent].get("type") != "group"
             and not self.answered[parent]
-            and not is_help(definition)
+            and definition.get("type") != "display"
         ):
-            # An item beneath a question belongs to one of its answers; only help is shown before one exists.
+            # An item beneath a question belongs to one of its answers; a display annotates the question itself.
             self.condition_states[index] = False
             return False
         if definition.get("linkId") in self.cyclic:

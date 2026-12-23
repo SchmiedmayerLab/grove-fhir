@@ -49,7 +49,7 @@ CANONICAL = "https://grovealliance.org/fhir/questionnaire"
 # Sections stated only in prose; the renderer keeps them as committed.
 AUTHORED = ("itemTypes", "answerOptionValueTypes", "enableWhen", "observationExtract", "refusedExtensions")
 # Generated fields that come from the FHIR packages rather than the FSH.
-PACKAGE_FIELDS = ("valueTypes", "parts", "contextInvariants")
+PACKAGE_FIELDS = ("valueTypes", "parts", "binding", "contextInvariants")
 
 RESOURCE_TYPES = {"grove-questionnaire": "Questionnaire", "grove-questionnaire-response": "QuestionnaireResponse"}
 SDC_PARENTS = {
@@ -171,11 +171,38 @@ def read_local_extensions(path: Path) -> dict[str, dict[str, Any]]:
     return extensions
 
 
-# Rules inside a slice's own elements, such as a fixed Coding system, and slice documentation.
-UNCATALOGUED_EXTENSION_RULE = re.compile(
-    r"\* (?:\w+\.)*extension\[\w+\](?:\.(?!value\[x\])[A-Za-z]\w*)+ (?!contains\b)[^\[\]]+"
-    r"|\* (?:\w+\.)*extension\[\w+\] \^short = \".*\""
-)
+RULE_PATH = r"(?P<path>[A-Za-z][\w.\[\]-]*)"
+
+
+def fsh_value(text: str, aliases: dict[str, str]) -> Any:
+    """A fixed value as FSH writes it: an alias, a #code, a "string", or a boolean."""
+    if text.startswith("$"):
+        if text not in aliases:
+            raise RenderError(f"unknown alias {text}")
+        return aliases[text]
+    if text.startswith("#"):
+        return text[1:]
+    if re.fullmatch(r'".*"', text):
+        return fsh_string(text[1:-1])
+    if text in {"true", "false"}:
+        return text == "true"
+    raise RenderError(f"unread fixed value {text!r}")
+
+
+def read_element_rule(line: str, aliases: dict[str, str]) -> tuple[str, dict[str, Any]] | None:
+    """The FSH path and what one rule states about it; None for a rule this renderer does not read."""
+    for pattern, read in (
+        (rf"\* {RULE_PATH} (?P<min>\d+)\.\.(?P<max>\d+|\*)(?P<ms> MS)?", lambda m: {"min": int(m["min"]), "max": m["max"], **({"mustSupport": True} if m["ms"] else {})}),
+        (rf"\* {RULE_PATH} MS", lambda m: {"mustSupport": True}),
+        (rf"\* {RULE_PATH} = (?P<value>.+?)(?P<exactly> \(exactly\))?", lambda m: {"fixedValue": fsh_value(m["value"], aliases)}),
+        (rf"\* {RULE_PATH} from (?P<set>\S+) \((?P<strength>required|extensible|preferred|example)\)", lambda m: {"binding": {"strength": m["strength"], "valueSet": aliases.get(m["set"], m["set"])}}),
+        (rf"\* {RULE_PATH} only (?P<types>.+)", lambda m: {"types": m["types"].split(" or ")}),
+        (rf"\* {RULE_PATH} \^short = \".*\"", lambda m: {}),
+    ):
+        match = re.fullmatch(pattern, line)
+        if match and " contains " not in line:
+            return match["path"], read(match)
+    return None
 
 
 def read_profiles(path: Path, aliases: dict[str, str], local: dict[str, dict[str, Any]]) -> dict[str, Any]:
@@ -188,6 +215,7 @@ def read_profiles(path: Path, aliases: dict[str, str], local: dict[str, dict[str
         resource_type = RESOURCE_TYPES[identifier]
         own: list[dict[str, Any]] = []
         constrained: dict[tuple[str, str], dict[str, Any]] = {}
+        element_rules: dict[str, dict[str, Any]] = {}
         obeys: list[str] = []
         for line in lines:
             match = re.fullmatch(r"\* obeys (.+)", line)
@@ -207,15 +235,16 @@ def read_profiles(path: Path, aliases: dict[str, str], local: dict[str, dict[str
                     if reference.startswith("$"):
                         if reference not in aliases:
                             raise RenderError(f"{name}: unknown alias {reference}")
-                        url, parts = split_url(aliases[reference])[0], None
+                        (url, canonical_version), parts = split_url(aliases[reference]), None
                     elif reference in local:
-                        url, parts = local[reference]["url"], local[reference]["parts"]
+                        url, canonical_version, parts = local[reference]["url"], None, local[reference]["parts"]
                     else:
                         raise RenderError(f"{name}: unknown extension {reference}")
                     own.append(
                         {
                             "id": slice_name,
                             "url": url,
+                            "canonicalVersion": canonical_version,
                             "location": location,
                             "min": int(minimum),
                             "max": maximum,
@@ -239,12 +268,24 @@ def read_profiles(path: Path, aliases: dict[str, str], local: dict[str, dict[str
                 if must_support:
                     rule["mustSupport"] = True
                 continue
+            if not line.startswith("* "):
+                continue
             if line.startswith("* insert "):
                 raise RenderError(f"{name}: unread rule set insertion {line!r}")
-            rule_path = line.split(" ", 2)[1] if line.startswith("* ") else ""
-            if "extension" in rule_path and not UNCATALOGUED_EXTENSION_RULE.fullmatch(line):
-                raise RenderError(f"{name}: unread extension rule {line!r}")
-        profiles[identifier] = {"resourceType": resource_type, "own": own, "constrained": constrained, "obeys": obeys}
+            element_rule = read_element_rule(line, aliases)
+            if element_rule is None:
+                raise RenderError(f"{name}: unread rule {line!r}")
+            rule_path, stated = element_rule
+            if stated:
+                entry = element_rules.setdefault(rule_path, {"r4Path": f"{resource_type}.{rule_path}"})
+                entry.update(stated)
+        profiles[identifier] = {
+            "resourceType": resource_type,
+            "own": own,
+            "constrained": constrained,
+            "obeys": obeys,
+            "elementRules": list(element_rules.values()),
+        }
     return profiles
 
 
@@ -273,6 +314,10 @@ def item_type_limits(invariants: list[dict[str, Any]]) -> dict[str, dict[str, An
                 add(subject[0] or subject[1], match.group("types"), invariant["key"])
         for match in LIMITED_EMPTY.finditer(invariant["expression"]):
             add(match.group("url"), match.group("types"), invariant["key"])
+        if "type = '" in invariant["expression"]:
+            for url in re.findall(r"extension\('([^']+)'\)", invariant["expression"]):
+                if invariant["key"] not in limits.get(url, {}).get("invariants", []):
+                    raise RenderError(f"{invariant['key']} names {url} and item types in a form this renderer does not read")
     return limits
 
 
@@ -317,7 +362,13 @@ class Packages:
         elements = definition["snapshot"]["element"]
         value = next(e for e in elements if e["id"] == "Extension.value[x]")
         if value.get("max") != "0":
-            return {"valueTypes": [entry["code"] for entry in value["type"]], **context}
+            binding = value.get("binding")
+            bound = (
+                {"binding": {"strength": binding["strength"], "valueSet": binding["valueSet"]}}
+                if binding and binding.get("valueSet")
+                else {}
+            )
+            return {"valueTypes": [entry["code"] for entry in value["type"]], **bound, **context}
         parts = []
         for element in elements:
             match = re.fullmatch(r"Extension\.extension:([\w-]+)", element["id"])
@@ -351,6 +402,7 @@ class Packages:
                 {
                     "id": element["sliceName"],
                     "url": split_url(profiles[0])[0],
+                    "canonicalVersion": split_url(profiles[0])[1],
                     "location": location_of(resource_type, element["path"].split(".", 1)[1]),
                     "min": element["min"],
                     "max": element["max"],
@@ -418,7 +470,7 @@ def render(committed: dict[str, Any], packages: Packages | None, guide: Path = G
             inherited = [
                 {
                     "location": entry["r4Location"],
-                    **{name: entry[name] for name in ("id", "url", "min", "max", "mustSupport")},
+                    **{name: entry[name] for name in ("id", "url", "canonicalVersion", "min", "max", "mustSupport")},
                 }
                 for entry in committed.get("extensions", [])
                 if entry["inherited"] and entry["r4Location"].split(".")[0] == resource_type
@@ -453,6 +505,7 @@ def render(committed: dict[str, Any], packages: Packages | None, guide: Path = G
             rendered = {
                 "id": entry["id"],
                 "url": entry["url"],
+                "canonicalVersion": entry["canonicalVersion"],
                 "package": package_of(entry["url"], dependencies),
                 "r4Location": entry["location"],
                 "min": entry["min"],
@@ -501,6 +554,7 @@ def render(committed: dict[str, Any], packages: Packages | None, guide: Path = G
         {"r4Element": "maxLength", "itemTypes": limits["maxLength"]["itemTypes"], "invariants": limits["maxLength"]["invariants"]}
     ]
     catalog["extensions"] = extensions
+    catalog["elementRules"] = [rule for profile in profiles.values() for rule in profile["elementRules"]]
     catalog["invariants"] = [
         {"key": invariant["key"], "profile": catalog["profiles"]["questionnaire" if obeyed[invariant["key"]] == "grove-questionnaire" else "response"], **{k: invariant[k] for k in ("severity", "human", "expression")}}
         for invariant in invariants

@@ -190,6 +190,12 @@ jobs:
       - name: Build changed guides
         if: steps.scope.outputs.guides != ''
         run: ./Scripts/build-guides.sh ${{ steps.scope.outputs.guides }}
+      - name: Check the Questionnaire authoring catalog against the pinned packages
+        if: contains(steps.scope.outputs.guides, 'questionnaire')
+        run: python3 Scripts/render-questionnaire-authoring.py --check --packages .build/fhir-home/.fhir/packages
+      - name: Validate the Questionnaire corpus with the official Validator
+        if: contains(steps.scope.outputs.guides, 'questionnaire')
+        run: python3 Scripts/validate-questionnaire-fhir.py
       - name: Report tooling-only draft
         if: steps.scope.outputs.guides == ''
         run: echo 'No guide inputs or package dependencies changed.'

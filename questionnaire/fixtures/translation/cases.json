@@ -1092,6 +1092,101 @@
         "en"
       ],
       "untranslated": {}
+    },
+    {
+      "name": "leaves out a hidden item and everything beneath it",
+      "questionnaire": {
+        "resourceType": "Questionnaire",
+        "status": "draft",
+        "language": "en",
+        "item": [
+          {
+            "linkId": "shown",
+            "text": "Shown",
+            "_text": {
+              "extension": [
+                {
+                  "url": "http://hl7.org/fhir/StructureDefinition/translation",
+                  "extension": [
+                    {
+                      "url": "lang",
+                      "valueCode": "de"
+                    },
+                    {
+                      "url": "content",
+                      "valueString": "Gezeigt"
+                    }
+                  ]
+                }
+              ]
+            },
+            "type": "string"
+          },
+          {
+            "linkId": "score",
+            "text": "Score",
+            "type": "group",
+            "extension": [
+              {
+                "url": "http://hl7.org/fhir/StructureDefinition/questionnaire-hidden",
+                "valueBoolean": true
+              }
+            ],
+            "item": [
+              {
+                "linkId": "total",
+                "text": "Total",
+                "type": "integer"
+              }
+            ]
+          },
+          {
+            "linkId": "visible",
+            "text": "Visible",
+            "_text": {
+              "extension": [
+                {
+                  "url": "http://hl7.org/fhir/StructureDefinition/translation",
+                  "extension": [
+                    {
+                      "url": "lang",
+                      "valueCode": "de"
+                    },
+                    {
+                      "url": "content",
+                      "valueString": "Sichtbar"
+                    }
+                  ]
+                }
+              ]
+            },
+            "type": "string",
+            "extension": [
+              {
+                "url": "http://hl7.org/fhir/StructureDefinition/questionnaire-hidden",
+                "valueBoolean": false
+              }
+            ]
+          }
+        ]
+      },
+      "texts": [
+        {
+          "path": "Questionnaire.item[0].text",
+          "source": "Shown"
+        },
+        {
+          "path": "Questionnaire.item[2].text",
+          "source": "Visible"
+        }
+      ],
+      "languages": [
+        "en",
+        "de"
+      ],
+      "untranslated": {
+        "de": []
+      }
     }
   ]
 }

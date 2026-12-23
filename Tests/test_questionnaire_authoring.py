@@ -90,7 +90,9 @@ class QuestionnaireAuthoringCatalogTests(unittest.TestCase):
         edits = {
             "cardinality": ("$sliderStepValue named sliderStepValue 0..1", "$sliderStepValue named sliderStepValue 0..2"),
             "must support": ("$maxSize named maxSize 0..1 MS", "$maxSize named maxSize 0..1"),
-            "item types": ("all(type = 'string' or type = 'text' or type = 'url')", "all(type = 'string' or type = 'text')"),
+            "item types": ("regex').exists()).all(type = 'string' or type = 'text' or type = 'url' or type = 'open-choice')", "regex').exists()).all(type = 'string' or type = 'text')"),
+            "fixed value": ("= #semver (exactly)", "= #date (exactly)"),
+            "type narrowing": ("* subject only Reference(Patient)", "* subject only Reference(Patient or Group)"),
             "invariant text": ("A regex pattern is used only", "A regex is used only"),
             "inherited cardinality": ("* extension[versionAlgorithm] 1..1 MS\n", ""),
             "inherited value type": ("* extension[versionAlgorithm].value[x] only Coding\n", ""),
@@ -114,7 +116,8 @@ class QuestionnaireAuthoringCatalogTests(unittest.TestCase):
             "slice below an element": ("* item.maxLength MS\n", "* item.maxLength MS\n* item.initial.value[x].extension contains $regex named initialRegex 0..1\n"),
             "slice inside a slice": ("* item.maxLength MS\n", "* item.maxLength MS\n* item.extension[itemMedia].valueAttachment.extension contains $regex named mediaRegex 0..1\n"),
             "unread flag": ("* item.extension[hidden] MS", "* item.extension[hidden] MS SU"),
-            "unread value type": ("* extension[versionAlgorithm].value[x] only Coding", "* extension[versionAlgorithm].value[x] only Reference(Patient)"),
+            "unread caret rule": ("* item.maxLength MS\n", "* item.maxLength MS\n* item.text ^definition = \"Prompt\"\n"),
+            "unread item-type limit": ("regex').exists()).all(type = 'string' or type = 'text' or type = 'url' or type = 'open-choice')", "regex').exists()).all(type = 'string' or type != 'integer')"),
             "unknown alias": ("$regex named regex 0..1", "$unknownAlias named regex 0..1"),
             "undefined invariant": ("and qg-regex-1 and", "and qg-undefined-1 and qg-regex-1 and"),
             "rule set": ("* item.maxLength MS\n", "* item.maxLength MS\n* insert Presentation\n"),
@@ -152,7 +155,8 @@ class QuestionnaireAuthoringCatalogTests(unittest.TestCase):
             with self.subTest(slice=name):
                 self.assertIn((location, name), slices)
                 self.assertFalse(slices[(location, name)]["mustSupport"])
-        self.assertEqual(slices[("Questionnaire.item", "regex")]["itemTypes"], ["string", "text", "url"])
+        self.assertEqual(slices[("Questionnaire.item", "regex")]["itemTypes"], ["string", "text", "url", "open-choice"])
+        self.assertEqual(slices[("Questionnaire.item", "choiceOrientation")]["itemTypes"], ["boolean", "choice", "open-choice"])
 
     def test_every_translatable_extension_is_a_named_slice(self) -> None:
         urls = {entry["url"] for entry in catalog()["extensions"]}
@@ -254,6 +258,18 @@ class QuestionnaireAuthoringCatalogTests(unittest.TestCase):
             [(value, result.replace("`", "")) for value, result in rows if value in {"true", "component", "member", "derived", "independent"}],
             values,
         )
+
+    def test_answer_option_value_types_are_the_r4_types_without_reference(self) -> None:
+        definition = renderer.DEFAULT_PACKAGES / "hl7.fhir.r4.core#4.0.1/package/StructureDefinition-Questionnaire.json"
+        if not definition.is_file():
+            raise unittest.SkipTest("the pinned FHIR packages are not installed")
+        element = next(
+            entry
+            for entry in json.loads(definition.read_text(encoding="utf-8"))["snapshot"]["element"]
+            if entry["path"] == "Questionnaire.item.answerOption.value[x]"
+        )
+        expected = {"value" + entry["code"][0].upper() + entry["code"][1:] for entry in element["type"]} - {"valueReference"}
+        self.assertEqual(set(catalog()["answerOptionValueTypes"]), expected)
 
     def test_item_types_are_the_r4_item_types(self) -> None:
         value_set = renderer.DEFAULT_PACKAGES / "hl7.fhir.r4.core#4.0.1/package/CodeSystem-item-type.json"

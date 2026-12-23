@@ -264,6 +264,7 @@
     {
       "id": "terminologyServer",
       "url": "http://hl7.org/fhir/StructureDefinition/preferredTerminologyServer",
+      "canonicalVersion": "5.3.0-ballot-tc1",
       "package": {
         "id": "hl7.fhir.uv.extensions.r4",
         "version": "5.4.0"
@@ -280,6 +281,7 @@
     {
       "id": "versionAlgorithm",
       "url": "http://hl7.org/fhir/StructureDefinition/artifact-versionAlgorithm",
+      "canonicalVersion": "5.3.0-ballot-tc1",
       "package": {
         "id": "hl7.fhir.uv.extensions.r4",
         "version": "5.4.0"
@@ -304,6 +306,7 @@
     {
       "id": "copyrightLabel",
       "url": "http://hl7.org/fhir/StructureDefinition/artifact-copyrightLabel",
+      "canonicalVersion": "5.3.0-ballot-tc1",
       "package": {
         "id": "hl7.fhir.uv.extensions.r4",
         "version": "5.4.0"
@@ -320,6 +323,7 @@
     {
       "id": "designNote",
       "url": "http://hl7.org/fhir/StructureDefinition/designNote",
+      "canonicalVersion": "5.3.0-ballot-tc1",
       "package": {
         "id": "hl7.fhir.uv.extensions.r4",
         "version": "5.4.0"
@@ -336,6 +340,7 @@
     {
       "id": "performerType",
       "url": "http://hl7.org/fhir/uv/sdc/StructureDefinition/sdc-questionnaire-performerType",
+      "canonicalVersion": null,
       "package": {
         "id": "hl7.fhir.uv.sdc",
         "version": "4.0.0"
@@ -347,11 +352,16 @@
       "inherited": true,
       "valueTypes": [
         "code"
-      ]
+      ],
+      "binding": {
+        "strength": "required",
+        "valueSet": "http://hl7.org/fhir/uv/sdc/ValueSet/performerType"
+      }
     },
     {
       "id": "assemble-expectation",
       "url": "http://hl7.org/fhir/uv/sdc/StructureDefinition/sdc-questionnaire-assemble-expectation",
+      "canonicalVersion": null,
       "package": {
         "id": "hl7.fhir.uv.sdc",
         "version": "4.0.0"
@@ -363,11 +373,16 @@
       "inherited": true,
       "valueTypes": [
         "code"
-      ]
+      ],
+      "binding": {
+        "strength": "required",
+        "valueSet": "http://hl7.org/fhir/uv/sdc/ValueSet/assemble-expectation"
+      }
     },
     {
       "id": "subjectType",
       "url": "http://hl7.org/fhir/5.0/StructureDefinition/extension-Questionnaire.subjectType",
+      "canonicalVersion": null,
       "package": null,
       "r4Location": "Questionnaire.subjectType",
       "min": 0,
@@ -381,6 +396,7 @@
     {
       "id": "hidden",
       "url": "http://hl7.org/fhir/StructureDefinition/questionnaire-hidden",
+      "canonicalVersion": "5.3.0-ballot-tc1",
       "package": {
         "id": "hl7.fhir.uv.extensions.r4",
         "version": "5.4.0"
@@ -400,6 +416,7 @@
     {
       "id": "terminologyServer",
       "url": "http://hl7.org/fhir/StructureDefinition/preferredTerminologyServer",
+      "canonicalVersion": "5.3.0-ballot-tc1",
       "package": {
         "id": "hl7.fhir.uv.extensions.r4",
         "version": "5.4.0"
@@ -416,6 +433,7 @@
     {
       "id": "disabledDisplay",
       "url": "http://hl7.org/fhir/5.0/StructureDefinition/extension-Questionnaire.item.disabledDisplay",
+      "canonicalVersion": null,
       "package": null,
       "r4Location": "Questionnaire.item",
       "min": 0,
@@ -429,6 +447,7 @@
     {
       "id": "answerConstraint",
       "url": "http://hl7.org/fhir/5.0/StructureDefinition/extension-Questionnaire.item.answerConstraint",
+      "canonicalVersion": null,
       "package": null,
       "r4Location": "Questionnaire.item",
       "min": 0,
@@ -442,6 +461,7 @@
     {
       "id": "designNote",
       "url": "http://hl7.org/fhir/StructureDefinition/designNote",
+      "canonicalVersion": "5.3.0-ballot-tc1",
       "package": {
         "id": "hl7.fhir.uv.extensions.r4",
         "version": "5.4.0"
@@ -458,6 +478,7 @@
     {
       "id": "itemOptionalDisplay",
       "url": "http://hl7.org/fhir/uv/sdc/StructureDefinition/sdc-questionnaire-optionalDisplay",
+      "canonicalVersion": null,
       "package": {
         "id": "hl7.fhir.uv.sdc",
         "version": "4.0.0"
@@ -474,6 +495,7 @@
     {
       "id": "variable",
       "url": "http://hl7.org/fhir/StructureDefinition/variable",
+      "canonicalVersion": "5.4.0",
       "package": {
         "id": "hl7.fhir.uv.extensions.r4",
         "version": "5.4.0"
@@ -494,6 +516,7 @@
     {
       "id": "targetConstraint",
       "url": "http://hl7.org/fhir/StructureDefinition/targetConstraint",
+      "canonicalVersion": "5.4.0",
       "package": {
         "id": "hl7.fhir.uv.extensions.r4",
         "version": "5.4.0"
@@ -560,6 +583,7 @@
     {
       "id": "entryMode",
       "url": "http://hl7.org/fhir/uv/sdc/StructureDefinition/sdc-questionnaire-entryMode",
+      "canonicalVersion": null,
       "package": {
         "id": "hl7.fhir.uv.sdc",
         "version": "4.0.0"
@@ -571,11 +595,16 @@
       "inherited": false,
       "valueTypes": [
         "code"
-      ]
+      ],
+      "binding": {
+        "strength": "required",
+        "valueSet": "http://hl7.org/fhir/uv/sdc/ValueSet/entryMode"
+      }
     },
     {
       "id": "variable",
       "url": "http://hl7.org/fhir/StructureDefinition/variable",
+      "canonicalVersion": "5.4.0",
       "package": {
         "id": "hl7.fhir.uv.extensions.r4",
         "version": "5.4.0"
@@ -596,6 +625,7 @@
     {
       "id": "enableWhenExpression",
       "url": "http://hl7.org/fhir/uv/sdc/StructureDefinition/sdc-questionnaire-enableWhenExpression",
+      "canonicalVersion": null,
       "package": {
         "id": "hl7.fhir.uv.sdc",
         "version": "4.0.0"
@@ -616,6 +646,7 @@
     {
       "id": "initialExpression",
       "url": "http://hl7.org/fhir/uv/sdc/StructureDefinition/sdc-questionnaire-initialExpression",
+      "canonicalVersion": null,
       "package": {
         "id": "hl7.fhir.uv.sdc",
         "version": "4.0.0"
@@ -636,6 +667,7 @@
     {
       "id": "calculatedExpression",
       "url": "http://hl7.org/fhir/uv/sdc/StructureDefinition/sdc-questionnaire-calculatedExpression",
+      "canonicalVersion": null,
       "package": {
         "id": "hl7.fhir.uv.sdc",
         "version": "4.0.0"
@@ -658,6 +690,7 @@
     {
       "id": "targetConstraint",
       "url": "http://hl7.org/fhir/StructureDefinition/targetConstraint",
+      "canonicalVersion": "5.4.0",
       "package": {
         "id": "hl7.fhir.uv.extensions.r4",
         "version": "5.4.0"
@@ -724,6 +757,7 @@
     {
       "id": "minLength",
       "url": "http://hl7.org/fhir/StructureDefinition/minLength",
+      "canonicalVersion": "5.4.0",
       "package": {
         "id": "hl7.fhir.uv.extensions.r4",
         "version": "5.4.0"
@@ -750,6 +784,7 @@
     {
       "id": "minValue",
       "url": "http://hl7.org/fhir/StructureDefinition/minValue",
+      "canonicalVersion": "5.4.0",
       "package": {
         "id": "hl7.fhir.uv.extensions.r4",
         "version": "5.4.0"
@@ -781,6 +816,7 @@
     {
       "id": "maxValue",
       "url": "http://hl7.org/fhir/StructureDefinition/maxValue",
+      "canonicalVersion": "5.4.0",
       "package": {
         "id": "hl7.fhir.uv.extensions.r4",
         "version": "5.4.0"
@@ -812,6 +848,7 @@
     {
       "id": "minQuantity",
       "url": "http://hl7.org/fhir/uv/sdc/StructureDefinition/sdc-questionnaire-minQuantity",
+      "canonicalVersion": null,
       "package": {
         "id": "hl7.fhir.uv.sdc",
         "version": "4.0.0"
@@ -837,6 +874,7 @@
     {
       "id": "maxQuantity",
       "url": "http://hl7.org/fhir/uv/sdc/StructureDefinition/sdc-questionnaire-maxQuantity",
+      "canonicalVersion": null,
       "package": {
         "id": "hl7.fhir.uv.sdc",
         "version": "4.0.0"
@@ -862,6 +900,7 @@
     {
       "id": "maxDecimalPlaces",
       "url": "http://hl7.org/fhir/StructureDefinition/maxDecimalPlaces",
+      "canonicalVersion": "5.4.0",
       "package": {
         "id": "hl7.fhir.uv.extensions.r4",
         "version": "5.4.0"
@@ -885,6 +924,7 @@
     {
       "id": "unit",
       "url": "http://hl7.org/fhir/StructureDefinition/questionnaire-unit",
+      "canonicalVersion": "5.4.0",
       "package": {
         "id": "hl7.fhir.uv.extensions.r4",
         "version": "5.4.0"
@@ -911,6 +951,7 @@
     {
       "id": "observationExtract",
       "url": "http://hl7.org/fhir/uv/sdc/StructureDefinition/sdc-questionnaire-observationExtract",
+      "canonicalVersion": null,
       "package": {
         "id": "hl7.fhir.uv.sdc",
         "version": "4.0.0"
@@ -923,11 +964,16 @@
       "valueTypes": [
         "boolean",
         "code"
-      ]
+      ],
+      "binding": {
+        "strength": "required",
+        "valueSet": "http://hl7.org/fhir/uv/sdc/ValueSet/observation-extract-relationship"
+      }
     },
     {
       "id": "observationExtractCategory",
       "url": "http://hl7.org/fhir/uv/sdc/StructureDefinition/sdc-questionnaire-observation-extract-category",
+      "canonicalVersion": null,
       "package": {
         "id": "hl7.fhir.uv.sdc",
         "version": "4.0.0"
@@ -944,6 +990,7 @@
     {
       "id": "definitionExtract",
       "url": "http://hl7.org/fhir/uv/sdc/StructureDefinition/sdc-questionnaire-definitionExtract",
+      "canonicalVersion": null,
       "package": {
         "id": "hl7.fhir.uv.sdc",
         "version": "4.0.0"
@@ -1007,6 +1054,7 @@
     {
       "id": "definitionExtractValue",
       "url": "http://hl7.org/fhir/uv/sdc/StructureDefinition/sdc-questionnaire-definitionExtractValue",
+      "canonicalVersion": null,
       "package": {
         "id": "hl7.fhir.uv.sdc",
         "version": "4.0.0"
@@ -1095,6 +1143,7 @@
     {
       "id": "unitOption",
       "url": "http://hl7.org/fhir/StructureDefinition/questionnaire-unitOption",
+      "canonicalVersion": "5.4.0",
       "package": {
         "id": "hl7.fhir.uv.extensions.r4",
         "version": "5.4.0"
@@ -1120,6 +1169,7 @@
     {
       "id": "unitValueSet",
       "url": "http://hl7.org/fhir/StructureDefinition/questionnaire-unitValueSet",
+      "canonicalVersion": "5.4.0",
       "package": {
         "id": "hl7.fhir.uv.extensions.r4",
         "version": "5.4.0"
@@ -1145,6 +1195,7 @@
     {
       "id": "minOccurs",
       "url": "http://hl7.org/fhir/StructureDefinition/questionnaire-minOccurs",
+      "canonicalVersion": "5.4.0",
       "package": {
         "id": "hl7.fhir.uv.extensions.r4",
         "version": "5.4.0"
@@ -1168,6 +1219,7 @@
     {
       "id": "maxOccurs",
       "url": "http://hl7.org/fhir/StructureDefinition/questionnaire-maxOccurs",
+      "canonicalVersion": "5.4.0",
       "package": {
         "id": "hl7.fhir.uv.extensions.r4",
         "version": "5.4.0"
@@ -1191,6 +1243,7 @@
     {
       "id": "mimeType",
       "url": "http://hl7.org/fhir/StructureDefinition/mimeType",
+      "canonicalVersion": "5.4.0",
       "package": {
         "id": "hl7.fhir.uv.extensions.r4",
         "version": "5.4.0"
@@ -1203,6 +1256,10 @@
       "valueTypes": [
         "code"
       ],
+      "binding": {
+        "strength": "required",
+        "valueSet": "http://hl7.org/fhir/ValueSet/mimetypes"
+      },
       "itemTypes": [
         "attachment"
       ],
@@ -1213,6 +1270,7 @@
     {
       "id": "maxSize",
       "url": "http://hl7.org/fhir/StructureDefinition/maxSize",
+      "canonicalVersion": "5.4.0",
       "package": {
         "id": "hl7.fhir.uv.extensions.r4",
         "version": "5.4.0"
@@ -1235,6 +1293,7 @@
     {
       "id": "itemControl",
       "url": "http://hl7.org/fhir/StructureDefinition/questionnaire-itemControl",
+      "canonicalVersion": "5.4.0",
       "package": {
         "id": "hl7.fhir.uv.extensions.r4",
         "version": "5.4.0"
@@ -1246,11 +1305,16 @@
       "inherited": false,
       "valueTypes": [
         "CodeableConcept"
-      ]
+      ],
+      "binding": {
+        "strength": "extensible",
+        "valueSet": "http://hl7.org/fhir/ValueSet/questionnaire-item-control"
+      }
     },
     {
       "id": "sliderStepValue",
       "url": "http://hl7.org/fhir/StructureDefinition/questionnaire-sliderStepValue",
+      "canonicalVersion": "5.4.0",
       "package": {
         "id": "hl7.fhir.uv.extensions.r4",
         "version": "5.4.0"
@@ -1276,6 +1340,7 @@
     {
       "id": "choiceOrientation",
       "url": "http://hl7.org/fhir/StructureDefinition/questionnaire-choiceOrientation",
+      "canonicalVersion": "5.4.0",
       "package": {
         "id": "hl7.fhir.uv.extensions.r4",
         "version": "5.4.0"
@@ -1288,13 +1353,26 @@
       "valueTypes": [
         "code"
       ],
+      "binding": {
+        "strength": "required",
+        "valueSet": "http://hl7.org/fhir/ValueSet/choice-list-orientation"
+      },
       "contextInvariants": [
         "type.exists(code = 'Coding' or (hasValue() and $this != 'group' and $this != 'display'))"
+      ],
+      "itemTypes": [
+        "boolean",
+        "choice",
+        "open-choice"
+      ],
+      "invariants": [
+        "qg-presentation-1"
       ]
     },
     {
       "id": "keyboard",
       "url": "http://hl7.org/fhir/uv/sdc/StructureDefinition/sdc-questionnaire-keyboard",
+      "canonicalVersion": null,
       "package": {
         "id": "hl7.fhir.uv.sdc",
         "version": "4.0.0"
@@ -1306,11 +1384,16 @@
       "inherited": false,
       "valueTypes": [
         "Coding"
-      ]
+      ],
+      "binding": {
+        "strength": "extensible",
+        "valueSet": "http://hl7.org/fhir/uv/sdc/ValueSet/keyboardType"
+      }
     },
     {
       "id": "itemMedia",
       "url": "http://hl7.org/fhir/uv/sdc/StructureDefinition/sdc-questionnaire-itemMedia",
+      "canonicalVersion": null,
       "package": {
         "id": "hl7.fhir.uv.sdc",
         "version": "4.0.0"
@@ -1327,6 +1410,7 @@
     {
       "id": "openLabel",
       "url": "http://hl7.org/fhir/uv/sdc/StructureDefinition/sdc-questionnaire-openLabel",
+      "canonicalVersion": null,
       "package": {
         "id": "hl7.fhir.uv.sdc",
         "version": "4.0.0"
@@ -1352,6 +1436,7 @@
     {
       "id": "shortText",
       "url": "http://hl7.org/fhir/uv/sdc/StructureDefinition/sdc-questionnaire-shortText",
+      "canonicalVersion": null,
       "package": {
         "id": "hl7.fhir.uv.sdc",
         "version": "4.0.0"
@@ -1368,6 +1453,7 @@
     {
       "id": "supportHyperlink",
       "url": "http://hl7.org/fhir/StructureDefinition/questionnaire-supportHyperlink",
+      "canonicalVersion": "5.4.0",
       "package": {
         "id": "hl7.fhir.uv.extensions.r4",
         "version": "5.4.0"
@@ -1399,6 +1485,7 @@
     {
       "id": "usageMode",
       "url": "http://hl7.org/fhir/StructureDefinition/questionnaire-usageMode",
+      "canonicalVersion": "5.4.0",
       "package": {
         "id": "hl7.fhir.uv.extensions.r4",
         "version": "5.4.0"
@@ -1410,11 +1497,16 @@
       "inherited": false,
       "valueTypes": [
         "code"
-      ]
+      ],
+      "binding": {
+        "strength": "required",
+        "valueSet": "http://hl7.org/fhir/ValueSet/questionnaire-usage-mode"
+      }
     },
     {
       "id": "regex",
       "url": "http://hl7.org/fhir/StructureDefinition/regex",
+      "canonicalVersion": "5.4.0",
       "package": {
         "id": "hl7.fhir.uv.extensions.r4",
         "version": "5.4.0"
@@ -1430,7 +1522,8 @@
       "itemTypes": [
         "string",
         "text",
-        "url"
+        "url",
+        "open-choice"
       ],
       "invariants": [
         "qg-regex-1"
@@ -1439,6 +1532,7 @@
     {
       "id": "entryFormat",
       "url": "http://hl7.org/fhir/StructureDefinition/entryFormat",
+      "canonicalVersion": "5.4.0",
       "package": {
         "id": "hl7.fhir.uv.extensions.r4",
         "version": "5.4.0"
@@ -1455,6 +1549,7 @@
     {
       "id": "markdown",
       "url": "http://hl7.org/fhir/StructureDefinition/rendering-markdown",
+      "canonicalVersion": "5.4.0",
       "package": {
         "id": "hl7.fhir.uv.extensions.r4",
         "version": "5.4.0"
@@ -1471,6 +1566,7 @@
     {
       "id": "optionExclusive",
       "url": "http://hl7.org/fhir/StructureDefinition/questionnaire-optionExclusive",
+      "canonicalVersion": "5.4.0",
       "package": {
         "id": "hl7.fhir.uv.extensions.r4",
         "version": "5.4.0"
@@ -1487,6 +1583,7 @@
     {
       "id": "itemWeight",
       "url": "http://hl7.org/fhir/StructureDefinition/itemWeight",
+      "canonicalVersion": "5.4.0",
       "package": {
         "id": "hl7.fhir.uv.extensions.r4",
         "version": "5.4.0"
@@ -1506,6 +1603,7 @@
     {
       "id": "optionPrefix",
       "url": "http://hl7.org/fhir/StructureDefinition/questionnaire-optionPrefix",
+      "canonicalVersion": "5.4.0",
       "package": {
         "id": "hl7.fhir.uv.extensions.r4",
         "version": "5.4.0"
@@ -1522,6 +1620,7 @@
     {
       "id": "itemWeight",
       "url": "http://hl7.org/fhir/StructureDefinition/itemWeight",
+      "canonicalVersion": "5.4.0",
       "package": {
         "id": "hl7.fhir.uv.extensions.r4",
         "version": "5.4.0"
@@ -1541,6 +1640,7 @@
     {
       "id": "adheresTo",
       "url": "http://hl7.org/fhir/StructureDefinition/workflow-adheresTo",
+      "canonicalVersion": "5.3.0-ballot-tc1",
       "package": {
         "id": "hl7.fhir.uv.extensions.r4",
         "version": "5.4.0"
@@ -1559,6 +1659,7 @@
     {
       "id": "triggeredBy",
       "url": "http://hl7.org/fhir/StructureDefinition/workflow-triggeredBy",
+      "canonicalVersion": "5.3.0-ballot-tc1",
       "package": {
         "id": "hl7.fhir.uv.extensions.r4",
         "version": "5.4.0"
@@ -1577,6 +1678,7 @@
     {
       "id": "signature",
       "url": "http://hl7.org/fhir/StructureDefinition/questionnaireresponse-signature",
+      "canonicalVersion": "5.3.0-ballot-tc1",
       "package": {
         "id": "hl7.fhir.uv.extensions.r4",
         "version": "5.4.0"
@@ -1593,6 +1695,7 @@
     {
       "id": "completionMode",
       "url": "http://hl7.org/fhir/StructureDefinition/questionnaireresponse-completionMode",
+      "canonicalVersion": "5.3.0-ballot-tc1",
       "package": {
         "id": "hl7.fhir.uv.extensions.r4",
         "version": "5.4.0"
@@ -1605,6 +1708,10 @@
       "valueTypes": [
         "CodeableConcept"
       ],
+      "binding": {
+        "strength": "required",
+        "valueSet": "http://hl7.org/fhir/ValueSet/questionnaireresponse-mode"
+      },
       "profileConstraints": [
         "cardinality",
         "mustSupport",
@@ -1617,6 +1724,7 @@
     {
       "id": "questionnaireDisplay",
       "url": "http://hl7.org/fhir/StructureDefinition/display",
+      "canonicalVersion": "5.3.0-ballot-tc1",
       "package": {
         "id": "hl7.fhir.uv.extensions.r4",
         "version": "5.4.0"
@@ -1633,6 +1741,7 @@
     {
       "id": "r5Source",
       "url": "http://hl7.org/fhir/StructureDefinition/alternate-reference",
+      "canonicalVersion": "5.3.0-ballot-tc1",
       "package": {
         "id": "hl7.fhir.uv.extensions.r4",
         "version": "5.4.0"
@@ -1649,6 +1758,7 @@
     {
       "id": "itemMedia",
       "url": "http://hl7.org/fhir/uv/sdc/StructureDefinition/sdc-questionnaire-itemMedia",
+      "canonicalVersion": null,
       "package": {
         "id": "hl7.fhir.uv.sdc",
         "version": "4.0.0"
@@ -1665,6 +1775,7 @@
     {
       "id": "ItemSignature",
       "url": "http://hl7.org/fhir/StructureDefinition/questionnaireresponse-signature",
+      "canonicalVersion": "5.3.0-ballot-tc1",
       "package": {
         "id": "hl7.fhir.uv.extensions.r4",
         "version": "5.4.0"
@@ -1681,6 +1792,7 @@
     {
       "id": "itemAnswerMedia",
       "url": "http://hl7.org/fhir/uv/sdc/StructureDefinition/sdc-questionnaire-itemAnswerMedia",
+      "canonicalVersion": null,
       "package": {
         "id": "hl7.fhir.uv.sdc",
         "version": "4.0.0"
@@ -1697,6 +1809,7 @@
     {
       "id": "itemWeight",
       "url": "http://hl7.org/fhir/StructureDefinition/itemWeight",
+      "canonicalVersion": "5.3.0-ballot-tc1",
       "package": {
         "id": "hl7.fhir.uv.extensions.r4",
         "version": "5.4.0"
@@ -1713,6 +1826,7 @@
     {
       "id": "writerContext",
       "url": "https://grovealliance.org/fhir/questionnaire/StructureDefinition/grove-questionnaire-writer-context",
+      "canonicalVersion": null,
       "package": {
         "id": "org.grovealliance.fhir.questionnaire",
         "version": "0.10.0"
@@ -1792,6 +1906,7 @@
     {
       "id": "itemWeight",
       "url": "http://hl7.org/fhir/StructureDefinition/itemWeight",
+      "canonicalVersion": "5.4.0",
       "package": {
         "id": "hl7.fhir.uv.extensions.r4",
         "version": "5.4.0"
@@ -1804,6 +1919,236 @@
       "valueTypes": [
         "decimal"
       ]
+    }
+  ],
+  "elementRules": [
+    {
+      "r4Path": "Questionnaire.extension[versionAlgorithm].valueCoding.system",
+      "min": 1,
+      "max": "1",
+      "fixedValue": "http://hl7.org/fhir/version-algorithm"
+    },
+    {
+      "r4Path": "Questionnaire.extension[versionAlgorithm].valueCoding.code",
+      "min": 1,
+      "max": "1",
+      "fixedValue": "semver"
+    },
+    {
+      "r4Path": "Questionnaire.extension[variable].valueExpression.name",
+      "min": 1,
+      "max": "1",
+      "mustSupport": true
+    },
+    {
+      "r4Path": "Questionnaire.language",
+      "min": 1,
+      "max": "1",
+      "mustSupport": true
+    },
+    {
+      "r4Path": "Questionnaire.url",
+      "min": 1,
+      "max": "1",
+      "mustSupport": true
+    },
+    {
+      "r4Path": "Questionnaire.version",
+      "min": 1,
+      "max": "1",
+      "mustSupport": true
+    },
+    {
+      "r4Path": "Questionnaire.status",
+      "min": 1,
+      "max": "1",
+      "mustSupport": true
+    },
+    {
+      "r4Path": "Questionnaire.subjectType",
+      "min": 1,
+      "max": "1",
+      "mustSupport": true,
+      "fixedValue": "Patient"
+    },
+    {
+      "r4Path": "Questionnaire.item",
+      "min": 1,
+      "max": "*",
+      "mustSupport": true
+    },
+    {
+      "r4Path": "Questionnaire.item.linkId",
+      "min": 1,
+      "max": "1",
+      "mustSupport": true
+    },
+    {
+      "r4Path": "Questionnaire.item.definition",
+      "mustSupport": true
+    },
+    {
+      "r4Path": "Questionnaire.item.code",
+      "mustSupport": true
+    },
+    {
+      "r4Path": "Questionnaire.item.text",
+      "mustSupport": true
+    },
+    {
+      "r4Path": "Questionnaire.item.type",
+      "min": 1,
+      "max": "1",
+      "mustSupport": true
+    },
+    {
+      "r4Path": "Questionnaire.item.required",
+      "mustSupport": true
+    },
+    {
+      "r4Path": "Questionnaire.item.repeats",
+      "mustSupport": true
+    },
+    {
+      "r4Path": "Questionnaire.item.readOnly",
+      "mustSupport": true
+    },
+    {
+      "r4Path": "Questionnaire.item.enableWhen",
+      "mustSupport": true
+    },
+    {
+      "r4Path": "Questionnaire.item.enableBehavior",
+      "mustSupport": true
+    },
+    {
+      "r4Path": "Questionnaire.item.answerOption",
+      "mustSupport": true
+    },
+    {
+      "r4Path": "Questionnaire.item.answerValueSet",
+      "mustSupport": true
+    },
+    {
+      "r4Path": "Questionnaire.item.initial",
+      "mustSupport": true
+    },
+    {
+      "r4Path": "Questionnaire.item.maxLength",
+      "mustSupport": true
+    },
+    {
+      "r4Path": "Questionnaire.item.extension[variable].valueExpression.name",
+      "min": 1,
+      "max": "1",
+      "mustSupport": true
+    },
+    {
+      "r4Path": "QuestionnaireResponse.language",
+      "min": 1,
+      "max": "1",
+      "mustSupport": true
+    },
+    {
+      "r4Path": "QuestionnaireResponse.questionnaire",
+      "min": 1,
+      "max": "1",
+      "mustSupport": true,
+      "types": [
+        "Canonical(GroveQuestionnaire)"
+      ]
+    },
+    {
+      "r4Path": "QuestionnaireResponse.identifier",
+      "min": 1,
+      "max": "1",
+      "mustSupport": true
+    },
+    {
+      "r4Path": "QuestionnaireResponse.identifier.system",
+      "min": 1,
+      "max": "1",
+      "mustSupport": true
+    },
+    {
+      "r4Path": "QuestionnaireResponse.identifier.value",
+      "min": 1,
+      "max": "1",
+      "mustSupport": true
+    },
+    {
+      "r4Path": "QuestionnaireResponse.status",
+      "min": 1,
+      "max": "1",
+      "mustSupport": true
+    },
+    {
+      "r4Path": "QuestionnaireResponse.subject",
+      "min": 1,
+      "max": "1",
+      "mustSupport": true,
+      "types": [
+        "Reference(Patient)"
+      ]
+    },
+    {
+      "r4Path": "QuestionnaireResponse.authored",
+      "min": 1,
+      "max": "1",
+      "mustSupport": true
+    },
+    {
+      "r4Path": "QuestionnaireResponse.author",
+      "mustSupport": true
+    },
+    {
+      "r4Path": "QuestionnaireResponse.source",
+      "mustSupport": true
+    },
+    {
+      "r4Path": "QuestionnaireResponse.extension[completionMode].valueCodeableConcept.coding",
+      "min": 1,
+      "max": "1",
+      "mustSupport": true
+    },
+    {
+      "r4Path": "QuestionnaireResponse.extension[completionMode].valueCodeableConcept.coding.system",
+      "min": 1,
+      "max": "1",
+      "mustSupport": true,
+      "fixedValue": "http://terminology.hl7.org/CodeSystem/v3-ParticipationMode"
+    },
+    {
+      "r4Path": "QuestionnaireResponse.extension[completionMode].valueCodeableConcept.coding.code",
+      "min": 1,
+      "max": "1",
+      "mustSupport": true,
+      "fixedValue": "ELECTRONIC"
+    },
+    {
+      "r4Path": "QuestionnaireResponse.extension[completionMode].valueCodeableConcept",
+      "binding": {
+        "strength": "required",
+        "valueSet": "http://hl7.org/fhir/ValueSet/questionnaireresponse-mode|4.0.1"
+      }
+    },
+    {
+      "r4Path": "QuestionnaireResponse.item",
+      "mustSupport": true
+    },
+    {
+      "r4Path": "QuestionnaireResponse.item.linkId",
+      "min": 1,
+      "max": "1",
+      "mustSupport": true
+    },
+    {
+      "r4Path": "QuestionnaireResponse.item.text",
+      "mustSupport": true
+    },
+    {
+      "r4Path": "QuestionnaireResponse.item.answer",
+      "mustSupport": true
     }
   ],
   "invariants": [
@@ -1944,15 +2289,15 @@
       "key": "qg-regex-1",
       "profile": "https://grovealliance.org/fhir/questionnaire/StructureDefinition/grove-questionnaire",
       "severity": "error",
-      "human": "A regex pattern is used only on string, text, or url items.",
-      "expression": "repeat(item).where(extension('http://hl7.org/fhir/StructureDefinition/regex').exists()).all(type = 'string' or type = 'text' or type = 'url')"
+      "human": "A regex pattern is used only on string, text, url, or open-choice items.",
+      "expression": "repeat(item).where(extension('http://hl7.org/fhir/StructureDefinition/regex').exists()).all(type = 'string' or type = 'text' or type = 'url' or type = 'open-choice')"
     },
     {
       "key": "qg-presentation-1",
       "profile": "https://grovealliance.org/fhir/questionnaire/StructureDefinition/grove-questionnaire",
       "severity": "error",
-      "human": "A slider step is used only on integer items and an open label only on open-choice items.",
-      "expression": "repeat(item).where(extension('http://hl7.org/fhir/StructureDefinition/questionnaire-sliderStepValue').exists()).all(type = 'integer') and repeat(item).where(extension('http://hl7.org/fhir/uv/sdc/StructureDefinition/sdc-questionnaire-openLabel').exists()).all(type = 'open-choice')"
+      "human": "A slider step is used only on integer items, a choice orientation only on boolean, choice, or open-choice items, and an open label only on open-choice items.",
+      "expression": "repeat(item).where(extension('http://hl7.org/fhir/StructureDefinition/questionnaire-sliderStepValue').exists()).all(type = 'integer') and repeat(item).where(extension('http://hl7.org/fhir/StructureDefinition/questionnaire-choiceOrientation').exists()).all(type = 'boolean' or type = 'choice' or type = 'open-choice') and repeat(item).where(extension('http://hl7.org/fhir/uv/sdc/StructureDefinition/sdc-questionnaire-openLabel').exists()).all(type = 'open-choice')"
     },
     {
       "key": "qg-weight-1",

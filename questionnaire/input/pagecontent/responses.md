@@ -114,7 +114,8 @@ For quantities with coded units, equality compares the numeric `value` and the c
 The `unit` element is presentation text in that case, so `kg` and `kilogram` remain equal when both carry the same UCUM code.
 When both quantities omit coded unit identity, equality instead compares the numeric value and `unit` text; a coded and an uncoded Quantity are not equal.
 Order compares numeric values only when both quantities carry the same coded unit; quantities that differ in coded unit or carry only `unit` text have no determinate order, and the guide does not convert units.
-A condition whose `answerQuantity` has a `comparator`, or a unit `code` without a `system`, cannot be evaluated; the `comparator` of an answer takes no part in the comparison.
+`Quantity.comparator` is a modifier element: a Quantity with one states a bound, not a value.
+A comparison with an answer that has a `comparator` is therefore indeterminate, and a condition whose `answerQuantity` has a `comparator`, or a unit `code` without a `system`, cannot be evaluated.
 Unit-option membership is a separate Coding comparison against the Quantity's `system` and `code`; it is not equality with the complete Quantity.
 
 ### Enablement, required items, and repetition
@@ -134,8 +135,8 @@ Every item has an occurrence in every repetition of its enclosing groups and ben
 A question that precedes the item in the same repetition is therefore read from that repetition, also when the response omits it there.
 A question that follows the item in a repeating group is read from the previous repetition, and in the first repetition from that repetition.
 A condition of an item beneath an answer that refers to the enclosing question reads every answer of that question.
-An item beneath a question belongs to one of its answers and is disabled while the question has no answer.
-A `display` item with the `help` item control is the exception: it is enabled whenever its question is enabled and its own conditions hold, also before the question is answered.
+A question or group beneath a question belongs to one of its answers and is disabled while the question has no answer.
+A `display` item beneath a question annotates the question itself, such as help text or slider labels: it is enabled whenever its question is enabled and its own conditions hold, also before the question is answered.
 An answer without a value still counts as an answer here.
 A condition of an item after a repeating group that refers to a question inside the group reads the last repetition.
 The answers of a disabled question count as absent, also when an earlier occurrence of the question is enabled.

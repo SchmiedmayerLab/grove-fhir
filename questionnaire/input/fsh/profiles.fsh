@@ -102,14 +102,14 @@ Severity: #error
 Expression: "descendants().where(extension('http://hl7.org/fhir/StructureDefinition/translation').exists()).all(extension('http://hl7.org/fhir/StructureDefinition/translation').extension('lang').value.select(lower()).isDistinct() and extension('http://hl7.org/fhir/StructureDefinition/translation').extension('lang').value.all(lower() != %resource.language.lower()))"
 
 Invariant: qg-regex-1
-Description: "A regex pattern is used only on string, text, or url items."
+Description: "A regex pattern is used only on string, text, url, or open-choice items."
 Severity: #error
-Expression: "repeat(item).where(extension('http://hl7.org/fhir/StructureDefinition/regex').exists()).all(type = 'string' or type = 'text' or type = 'url')"
+Expression: "repeat(item).where(extension('http://hl7.org/fhir/StructureDefinition/regex').exists()).all(type = 'string' or type = 'text' or type = 'url' or type = 'open-choice')"
 
 Invariant: qg-presentation-1
-Description: "A slider step is used only on integer items and an open label only on open-choice items."
+Description: "A slider step is used only on integer items, a choice orientation only on boolean, choice, or open-choice items, and an open label only on open-choice items."
 Severity: #error
-Expression: "repeat(item).where(extension('http://hl7.org/fhir/StructureDefinition/questionnaire-sliderStepValue').exists()).all(type = 'integer') and repeat(item).where(extension('http://hl7.org/fhir/uv/sdc/StructureDefinition/sdc-questionnaire-openLabel').exists()).all(type = 'open-choice')"
+Expression: "repeat(item).where(extension('http://hl7.org/fhir/StructureDefinition/questionnaire-sliderStepValue').exists()).all(type = 'integer') and repeat(item).where(extension('http://hl7.org/fhir/StructureDefinition/questionnaire-choiceOrientation').exists()).all(type = 'boolean' or type = 'choice' or type = 'open-choice') and repeat(item).where(extension('http://hl7.org/fhir/uv/sdc/StructureDefinition/sdc-questionnaire-openLabel').exists()).all(type = 'open-choice')"
 
 Invariant: qg-weight-1
 Description: "An item weight is placed only on an inline answer option or its Coding, never in a contained ValueSet."

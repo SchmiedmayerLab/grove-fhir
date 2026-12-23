@@ -431,18 +431,18 @@
       "expected": true
     },
     {
-      "id": "quantity-comparator-does-not-change-equality",
+      "id": "quantity-comparator-answer-equality-is-indeterminate",
       "sourceAnswer": {"valueQuantity": {"value": 1, "system": "http://unitsofmeasure.org", "code": "kg", "comparator": "<"}},
       "operator": "=",
       "conditionAnswer": {"answerQuantity": {"value": 1, "system": "http://unitsofmeasure.org", "code": "kg"}},
-      "expected": true
+      "expected": null
     },
     {
-      "id": "quantity-comparator-does-not-change-ordering",
+      "id": "quantity-comparator-answer-order-is-indeterminate",
       "sourceAnswer": {"valueQuantity": {"value": 2, "system": "http://unitsofmeasure.org", "code": "kg", "comparator": "<"}},
       "operator": ">",
       "conditionAnswer": {"answerQuantity": {"value": 1, "system": "http://unitsofmeasure.org", "code": "kg"}},
-      "expected": true
+      "expected": null
     },
     {
       "id": "quantity-label-compares-exact-text",
@@ -680,10 +680,10 @@
       "enabled": {"smoke": true, "smoke-help": true, "smoke-amount": false}
     },
     {
-      "id": "display-without-help-control-waits-for-an-answer",
+      "id": "display-without-an-item-control-is-shown-before-an-answer",
       "items": [{"linkId": "smoke", "text": "Do you smoke?", "type": "boolean", "item": [{"linkId": "smoke-help", "text": "Count cigarettes and cigars.", "type": "display"}, {"linkId": "smoke-amount", "text": "How much per day?", "type": "string"}]}],
       "responseItems": [],
-      "enabled": {"smoke": true, "smoke-help": false, "smoke-amount": false}
+      "enabled": {"smoke": true, "smoke-help": true, "smoke-amount": false}
     },
     {
       "id": "help-beneath-a-disabled-question-is-disabled",
@@ -692,16 +692,16 @@
       "enabled": {"consent": true, "smoke": false, "smoke-help": false, "smoke-amount": false}
     },
     {
-      "id": "display-with-another-item-control-waits-for-an-answer",
+      "id": "display-with-another-item-control-is-shown-before-an-answer",
       "items": [{"linkId": "smoke", "text": "Do you smoke?", "type": "boolean", "item": [{"linkId": "smoke-help", "text": "Count cigarettes and cigars.", "type": "display", "extension": [{"url": "http://hl7.org/fhir/StructureDefinition/questionnaire-itemControl", "valueCodeableConcept": {"coding": [{"system": "http://hl7.org/fhir/questionnaire-item-control", "code": "flyover"}]}}]}, {"linkId": "smoke-amount", "text": "How much per day?", "type": "string"}]}],
       "responseItems": [],
-      "enabled": {"smoke": true, "smoke-help": false, "smoke-amount": false}
+      "enabled": {"smoke": true, "smoke-help": true, "smoke-amount": false}
     },
     {
-      "id": "help-code-from-another-system-waits-for-an-answer",
+      "id": "help-code-from-another-system-is-shown-before-an-answer",
       "items": [{"linkId": "smoke", "text": "Do you smoke?", "type": "boolean", "item": [{"linkId": "smoke-help", "text": "Count cigarettes and cigars.", "type": "display", "extension": [{"url": "http://hl7.org/fhir/StructureDefinition/questionnaire-itemControl", "valueCodeableConcept": {"coding": [{"system": "https://example.org/fhir/CodeSystem/controls", "code": "help"}]}}]}, {"linkId": "smoke-amount", "text": "How much per day?", "type": "string"}]}],
       "responseItems": [],
-      "enabled": {"smoke": true, "smoke-help": false, "smoke-amount": false}
+      "enabled": {"smoke": true, "smoke-help": true, "smoke-amount": false}
     },
     {
       "id": "help-in-a-group-beneath-an-unanswered-question-is-disabled",

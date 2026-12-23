@@ -308,6 +308,16 @@
       }
     },
     {
+      "id": "questionnaire-choice-orientation-placement",
+      "base": "valid/questionnaire-presentation.json",
+      "expectedRule": "qg-presentation-1",
+      "mutation": {
+        "op": "add",
+        "path": "/item/0/extension/-",
+        "value": {"url": "http://hl7.org/fhir/StructureDefinition/questionnaire-choiceOrientation", "valueCode": "horizontal"}
+      }
+    },
+    {
       "id": "questionnaire-open-label-placement",
       "base": "valid/questionnaire-presentation.json",
       "expectedRule": "qg-presentation-1",
