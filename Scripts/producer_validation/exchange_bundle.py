@@ -54,6 +54,7 @@ from .identity import (
 from .healthkit_metadata import validate_healthkit_metadata
 from .io import CanonicalJSONError, canonical_bytes, lossless_tree, read_json
 from .profiles import (
+    codeable_concept_codings,
     validate_active_adapter_only_output_profile_claim,
     validate_active_adapter_package_claims, validate_active_document_reference_profile_claim,
     validate_active_measurement_fixed_semantics, validate_active_observation_profile_claim,
@@ -65,7 +66,7 @@ from .profiles import (
 from .providers import validate_provider_claim, validate_provider_identity
 from .references import (
     all_reference_nodes, all_reference_nodes_with_paths, complete_identifier,
-    reference_target, validate_identity_system_role, validate_reference_policy,
+    extensions_with_url, reference_target, validate_identity_system_role, validate_reference_policy,
 )
 from .sensorkit import (
     exact_sensorkit_source_type, validate_sensor_contract, validate_sensorkit_ecg_contract,
@@ -74,6 +75,8 @@ from .sensorkit import (
 )
 
 
+GATEWAY_DEVICE_EXTENSION = "http://hl7.org/fhir/StructureDefinition/observation-gatewayDevice"
+PARTICIPANT_TYPE_SYSTEM = "http://terminology.hl7.org/CodeSystem/provenance-participant-type"
 ISO_LIFECYCLE_SYSTEM = "http://terminology.hl7.org/CodeSystem/iso-21089-lifecycle"
 SNAPSHOT_ROLE_BY_RESOURCE_TYPE = {
     "Device": "device-snapshot",
@@ -986,6 +989,52 @@ def _target_indexes(
     ]
 
 
+def validate_device_roles(
+    entry_resources: list[dict[str, Any]],
+    resources_by_full_url: dict[str, dict[str, Any]],
+    label: str,
+) -> None:
+    """Require each Device entry a reference names to claim the role that reference states."""
+
+    def names_role(reference: Any, role: str) -> bool:
+        literal = reference.get("reference") if isinstance(reference, dict) else None
+        device = resources_by_full_url.get(literal) if isinstance(literal, str) else None
+        if device is None:
+            return True
+        profiles = device.get("meta", {}).get("profile", [])
+        return any(DEVICE_NODE_ROLES.get(profile) == role for profile in profiles)
+
+    for index, resource in enumerate(entry_resources):
+        named = [
+            ("extension.valueReference", extension.get("valueReference"), "application")
+            for extension in extensions_with_url(resource, GATEWAY_DEVICE_EXTENSION)
+        ]
+        if resource.get("resourceType") == "Observation":
+            named.append(("device", resource.get("device"), "recording-device"))
+        for path, reference, role in named:
+            if not names_role(reference, role):
+                raise contract_failure(
+                    "mobile-exchange.reference-target-type",
+                    f"Bundle.entry[{index}].resource.{path}",
+                    f"{label} entry[{index}] {path} must name a Device in the role {role}",
+                )
+        if resource.get("resourceType") != "Provenance":
+            continue
+        for agent in resource.get("agent", []):
+            if not isinstance(agent, dict) or "type" not in agent:
+                continue
+            codings = codeable_concept_codings(agent["type"], f"{label} entry[{index}] agent.type")
+            if any(
+                coding.get("system") == PARTICIPANT_TYPE_SYSTEM and coding.get("code") == "assembler"
+                for coding in codings
+            ) and not names_role(agent.get("who"), "application"):
+                raise contract_failure(
+                    "mobile-exchange.reference-target-type",
+                    f"Bundle.entry[{index}].resource.agent",
+                    f"{label} entry[{index}] assembler must name an application Device",
+                )
+
+
 def validate_exchange_bundle(
     resource: dict[str, Any],
     label: str,
@@ -1164,6 +1213,7 @@ def validate_exchange_bundle(
             f"{label} entry[{index}].resource",
         )
 
+    validate_device_roles(entry_resources, resources_by_full_url, label)
     validate_patient_entries(entry_resources, label)
 
     provenances = [
