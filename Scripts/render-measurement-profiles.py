@@ -521,7 +521,7 @@ def render_profile(
     )
     if method:
         lines.append("* method 1..1 MS")
-        lines.append(f"* method = {method_cs}#{method['code']}")
+        lines.append(f"* method = {method.get('system', method_cs)}#{method['code']}")
     elif measurement.get("methodChoice"):
         lines.append("* method 1..1 MS")
         lines.append(f"* method from {method_vs} (required)")

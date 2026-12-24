@@ -4365,23 +4365,11 @@
       "reviewRef": "pending-integration-commit",
       "notes": "Judged platform-exclusive. Grove coding is honest only with 95738-1 explicitly considered and rejected — now documented. Flag for the standing reviewer since memory previously leaned intentionally-unsupported pending overrule."
     },
-    "withings-atrial-fibrillation-notification-ecg": {
+    "withings-ecg-classification": {
       "status": "approved",
-      "approvedBy": [
-        "P. Schmiedmayer (repository owner)"
-      ],
-      "approvedOn": "2026-08-26",
-      "digest": "sha256:b30e94553fd80ef80da2d5047a3895bf8556eda844b23b50a2ab68ad3ea8e207",
-      "provenance": "Withings meastype 130. No LOINC code is used: the value is a vendor screening notification, not a rhythm finding, so the code is minted in the providers code system on the same basis as the HealthKit irregular-heart-rhythm notification. The result value set is closed to one concept, signs-detected, because Withings publishes no encoding for the numeric measure.value; a negative or inconclusive classification therefore produces no output rather than a guessed code. LOINC was searched for an atrial-fibrillation screening notification concept and every candidate found is a rhythm finding or a diagnosis, which is exactly what this profile must not assert."
-    },
-    "withings-atrial-fibrillation-notification-ppg": {
-      "status": "approved",
-      "approvedBy": [
-        "P. Schmiedmayer (repository owner)"
-      ],
-      "approvedOn": "2026-08-26",
-      "digest": "sha256:3a0399bb4c2737ea8d0669ffc6815d510f632c0bc9500a498519d5d4b43ef0d1",
-      "provenance": "Withings meastype 139. Modelled exactly as the electrocardiogram notification and kept separate from it because it screens a photoplethysmographic signal rather than an electrocardiogram, and the two must not be merged under one code. No LOINC code is used: the value is a vendor screening notification, not a rhythm finding. The result value set is closed to one concept, signs-detected, because Withings publishes no encoding for the numeric measure.value."
+      "digest": "sha256:cb9d5e8e4502b1a3dcefa056466442a1ef68bcb0cf2bbdda4c0d172bcbacd866",
+      "provenance": "Withings meastype 130. The Withings API reference documents 14 results, 0 to 13. No LOINC code is used: the result is the output of one vendor's algorithm and not a rhythm finding, so the code is minted in the Withings code system.",
+      "ratification": "pending-owner-approval"
     },
     "withings-nerve-health-score": {
       "status": "approved",

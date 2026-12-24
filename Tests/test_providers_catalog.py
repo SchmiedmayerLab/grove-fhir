@@ -469,13 +469,17 @@ class ProviderCatalogTests(unittest.TestCase):
             withings["getmeas:10"]["elements"][0]["groupedMapping"],
             "getmeas:9+10",
         )
-        # The electrocardiogram intervals and the two atrial-fibrillation screening notifications
-        # are carried under provider-scoped profiles that name exactly what they are; only the body
-        # segment masses stay refused, because their consumed shape loses the segment.
-        for code in (130, 135, 136, 137, 138, 139):
+        # The electrocardiogram intervals and classification are carried under provider-scoped
+        # profiles that name exactly what they are. The body segment masses stay refused, because
+        # their consumed shape loses the segment.
+        for code in (130, 135, 136, 137, 138):
             row = withings[f"getmeas:{code}"]
             self.assertEqual(row["status"], "platform-exclusive")
             self.assertTrue(row["profiles"])
+        self.assertEqual(withings["getmeas:139"]["status"], "deferred")
+        classification = next(row for row in self.measurements["measurements"] if row["id"] == "withings-ecg-classification")
+        self.assertEqual(classification["allowedValues"], [str(value) for value in range(14)])
+        self.assertEqual([row["code"] for row in classification["resultCodes"]], classification["allowedValues"])
         for code in (174, 175):
             self.assertEqual(
                 withings[f"getmeas:{code}"]["status"],

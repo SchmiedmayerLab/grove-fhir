@@ -9760,73 +9760,115 @@
       }
     },
     {
-      "id": "withings-atrial-fibrillation-notification-ecg",
-      "profile": "withings-atrial-fibrillation-notification-ecg",
+      "id": "withings-ecg-classification",
+      "profile": "withings-ecg-classification",
       "standardProfile": null,
-      "title": "Withings Atrial Fibrillation Notification (ECG)",
-      "description": "Withings meastype 130: a screening notification from the vendor's proprietary electrocardiogram algorithm. It is emitted as a notification and never as a rhythm finding, exactly as the HealthKit irregular-heart-rhythm notification is: the recording itself remains the rhythm evidence. The adapter admits an Observation only for the vendor's positive screening classification; Withings publishes no encoding for the numeric measure.value, so no negative result, no inconclusive result, and no diagnosis is asserted. The code is deliberately taken from the providers code system so it cannot be interpreted as an atrial-fibrillation finding.",
+      "title": "Withings ECG Classification",
+      "description": "The result of the Withings algorithm that checks an electrocardiogram for atrial fibrillation, as Withings measure type 130 reports it. Withings delivers the result without the recording, so the Observation stands alone. The value is the exact Withings result, and the method names the Withings algorithm: it is not the HealthKit ECG classification and not a diagnosis.",
       "code": {
         "system": "https://grovealliance.org/fhir/withings/CodeSystem/withings-measurement",
-        "code": "withings-atrial-fibrillation-notification-ecg",
-        "display": "Withings atrial fibrillation notification (ECG)",
-        "definition": "A Withings screening notification stating that the vendor's electrocardiogram algorithm flagged signs of atrial fibrillation in the recording taken at the Observation effective instant."
+        "code": "withings-ecg-classification",
+        "display": "Withings ECG classification",
+        "definition": "The result the Withings electrocardiogram algorithm gave for the recording taken at the Observation effective instant."
       },
       "valueKind": "codeableConcept",
       "owner": "withings",
       "quantity": null,
-      "valueSet": "https://grovealliance.org/fhir/withings/ValueSet/withings-atrial-fibrillation-notification-ecg",
-      "resultCodeSystem": "https://grovealliance.org/fhir/withings/CodeSystem/withings-atrial-fibrillation-notification-ecg",
+      "valueSet": "https://grovealliance.org/fhir/withings/ValueSet/withings-ecg-classification",
+      "resultCodeSystem": "https://grovealliance.org/fhir/withings/CodeSystem/withings-ecg-classification",
       "allowedValues": [
-        "signs-detected"
+        "0",
+        "1",
+        "2",
+        "3",
+        "4",
+        "5",
+        "6",
+        "7",
+        "8",
+        "9",
+        "10",
+        "11",
+        "12",
+        "13"
       ],
       "resultCodes": [
         {
-          "code": "signs-detected",
-          "display": "Signs Detected",
-          "definition": "The vendor's electrocardiogram screening algorithm flagged signs of atrial fibrillation in this recording. Nothing beyond the notification is asserted."
-        }
-      ],
-      "effective": "dateTime",
-      "generation": {
-        "emit": true
-      },
-      "coverage": {
-        "healthkit": "unmodeled",
-        "health-connect": "unmodeled",
-        "sensorkit": "unmodeled",
-        "google-health-api": "unmodeled",
-        "oura": "unmodeled",
-        "withings": "platform-exclusive",
-        "questionnaire": "platform-exclusive"
-      }
-    },
-    {
-      "id": "withings-atrial-fibrillation-notification-ppg",
-      "profile": "withings-atrial-fibrillation-notification-ppg",
-      "standardProfile": null,
-      "title": "Withings Atrial Fibrillation Notification (PPG)",
-      "description": "Withings meastype 139: a screening notification from the vendor's proprietary photoplethysmography algorithm, kept separate from the electrocardiogram notification because it screens a different signal. It is emitted as a notification and never as a rhythm finding. The adapter admits an Observation only for the vendor's positive screening classification; Withings publishes no encoding for the numeric measure.value, so no negative result, no inconclusive result, and no diagnosis is asserted. The code is deliberately taken from the providers code system so it cannot be interpreted as an atrial-fibrillation finding.",
-      "code": {
-        "system": "https://grovealliance.org/fhir/withings/CodeSystem/withings-measurement",
-        "code": "withings-atrial-fibrillation-notification-ppg",
-        "display": "Withings atrial fibrillation notification (PPG)",
-        "definition": "A Withings screening notification stating that the vendor's photoplethysmography algorithm flagged signs of atrial fibrillation in the reading taken at the Observation effective instant."
-      },
-      "valueKind": "codeableConcept",
-      "owner": "withings",
-      "quantity": null,
-      "valueSet": "https://grovealliance.org/fhir/withings/ValueSet/withings-atrial-fibrillation-notification-ppg",
-      "resultCodeSystem": "https://grovealliance.org/fhir/withings/CodeSystem/withings-atrial-fibrillation-notification-ppg",
-      "allowedValues": [
-        "signs-detected"
-      ],
-      "resultCodes": [
+          "code": "0",
+          "display": "Negative",
+          "definition": "The Withings atrial fibrillation result 0, which Withings documents as Negative."
+        },
         {
-          "code": "signs-detected",
-          "display": "Signs Detected",
-          "definition": "The vendor's photoplethysmography screening algorithm flagged signs of atrial fibrillation in this reading. Nothing beyond the notification is asserted."
+          "code": "1",
+          "display": "Positive",
+          "definition": "The Withings atrial fibrillation result 1, which Withings documents as Positive."
+        },
+        {
+          "code": "2",
+          "display": "Inconclusive",
+          "definition": "The Withings atrial fibrillation result 2, which Withings documents as Inconclusive."
+        },
+        {
+          "code": "3",
+          "display": "No signal",
+          "definition": "The Withings atrial fibrillation result 3, which Withings documents as No signal."
+        },
+        {
+          "code": "4",
+          "display": "Other",
+          "definition": "The Withings atrial fibrillation result 4, which Withings documents as Other."
+        },
+        {
+          "code": "5",
+          "display": "Noise",
+          "definition": "The Withings atrial fibrillation result 5, which Withings documents as Noise."
+        },
+        {
+          "code": "6",
+          "display": "Low Heart Rate",
+          "definition": "The Withings atrial fibrillation result 6, which Withings documents as Low Heart Rate."
+        },
+        {
+          "code": "7",
+          "display": "High Heart Rate",
+          "definition": "The Withings atrial fibrillation result 7, which Withings documents as High Heart Rate."
+        },
+        {
+          "code": "8",
+          "display": "Inconclusive US",
+          "definition": "The Withings atrial fibrillation result 8, which Withings documents as Inconclusive US."
+        },
+        {
+          "code": "9",
+          "display": "Negative normal HR",
+          "definition": "The Withings atrial fibrillation result 9, which Withings documents as Negative normal HR."
+        },
+        {
+          "code": "10",
+          "display": "Negative high HR",
+          "definition": "The Withings atrial fibrillation result 10, which Withings documents as Negative high HR."
+        },
+        {
+          "code": "11",
+          "display": "Positive normal HR",
+          "definition": "The Withings atrial fibrillation result 11, which Withings documents as Positive normal HR."
+        },
+        {
+          "code": "12",
+          "display": "Positive high HR",
+          "definition": "The Withings atrial fibrillation result 12, which Withings documents as Positive high HR."
+        },
+        {
+          "code": "13",
+          "display": "No Diagnosis",
+          "definition": "The Withings atrial fibrillation result 13, which Withings documents as No Diagnosis."
         }
       ],
+      "method": {
+        "system": "https://grovealliance.org/fhir/withings/CodeSystem/withings-algorithm",
+        "code": "ecg-atrial-fibrillation",
+        "display": "Withings ECG atrial fibrillation algorithm"
+      },
       "effective": "dateTime",
       "generation": {
         "emit": true

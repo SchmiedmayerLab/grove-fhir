@@ -661,7 +661,15 @@
           }
         },
         "method": {
-          "$ref": "#/$defs/resultCode"
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["code", "display"],
+          "properties": {
+            "system": {"type": "string", "format": "uri", "description": "The Grove code system of the method; without it, the Grove aggregation methods."},
+            "code": {"type": "string", "minLength": 1},
+            "display": {"type": "string", "minLength": 1},
+            "definition": {"type": "string", "minLength": 1}
+          }
         },
         "methodChoice": {
           "type": "array",

@@ -1945,17 +1945,17 @@
           "token": "getmeas:130",
           "status": "platform-exclusive",
           "profiles": [
-            "https://grovealliance.org/fhir/withings/StructureDefinition/withings-atrial-fibrillation-notification-ecg"
+            "https://grovealliance.org/fhir/withings/StructureDefinition/withings-ecg-classification"
           ],
           "elements": [
             {
               "path": "measure.value",
               "status": "platform-exclusive",
               "measurementIds": [
-                "withings-atrial-fibrillation-notification-ecg"
+                "withings-ecg-classification"
               ],
               "effective": "measure group date",
-              "reason": "The Grove FHIR contracts carry the fact that Withings' electrocardiogram screening algorithm flagged signs of atrial fibrillation, as the provider-scoped withings-atrial-fibrillation-notification-ecg profile with a closed single-code result, on the same basis as the HealthKit irregular-heart-rhythm notification. An Observation is admitted only for the vendor's positive screening classification: Withings publishes no encoding for the numeric measure.value, so a negative or inconclusive classification produces no output. No rhythm finding, atrial-fibrillation burden, or diagnosis is asserted, and the code is taken from the providers code system so it cannot be interpreted as one."
+              "reason": "The value is one of the 14 results the Withings API reference documents for type 130, a classification and not a physical measurement, so unit does not apply. The Observation carries it as one code of Withings ECG Classification and names the Withings algorithm as its method. An undocumented value has no output and is reported as mobile-input.unsupported-source-value."
             }
           ]
         },
@@ -2037,19 +2037,12 @@
         },
         {
           "token": "getmeas:139",
-          "status": "platform-exclusive",
-          "profiles": [
-            "https://grovealliance.org/fhir/withings/StructureDefinition/withings-atrial-fibrillation-notification-ppg"
-          ],
+          "status": "deferred",
           "elements": [
             {
               "path": "measure.value",
-              "status": "platform-exclusive",
-              "measurementIds": [
-                "withings-atrial-fibrillation-notification-ppg"
-              ],
-              "effective": "measure group date",
-              "reason": "The Grove FHIR contracts carry the fact that Withings' photoplethysmography screening algorithm flagged signs of atrial fibrillation, as the provider-scoped withings-atrial-fibrillation-notification-ppg profile with a closed single-code result. It is kept separate from the electrocardiogram notification because it screens a different signal. An Observation is admitted only for the vendor's positive screening classification: Withings publishes no encoding for the numeric measure.value, so a negative or inconclusive classification produces no output. No rhythm finding, atrial-fibrillation burden, or diagnosis is asserted."
+              "status": "deferred",
+              "reason": "The Withings API reference names type 139 the atrial fibrillation result from the optical sensor and documents no values for it, so a producer cannot tell what a value means."
             }
           ]
         },

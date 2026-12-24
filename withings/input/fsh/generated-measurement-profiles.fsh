@@ -16,8 +16,7 @@ Description: "Measurement concepts defined by the Withings adapter for source-sp
 * ^content = #complete
 * #extracellular-water-mass "Extracellular water mass" "The mass of body water outside cells as estimated by bioelectrical impedance analysis."
 * #intracellular-water-mass "Intracellular water mass" "The mass of body water inside cells as estimated by bioelectrical impedance analysis."
-* #withings-atrial-fibrillation-notification-ecg "Withings atrial fibrillation notification (ECG)" "A Withings screening notification stating that the vendor's electrocardiogram algorithm flagged signs of atrial fibrillation in the recording taken at the Observation effective instant."
-* #withings-atrial-fibrillation-notification-ppg "Withings atrial fibrillation notification (PPG)" "A Withings screening notification stating that the vendor's photoplethysmography algorithm flagged signs of atrial fibrillation in the reading taken at the Observation effective instant."
+* #withings-ecg-classification "Withings ECG classification" "The result the Withings electrocardiogram algorithm gave for the recording taken at the Observation effective instant."
 * #withings-nerve-health-score "Withings nerve health score" "The bounded figure Withings' proprietary nerve-health algorithm computes from electrochemical skin conductance at the feet, at the Observation effective instant."
 * #withings-pulse-wave-velocity "Withings pulse wave velocity" "The aortic pulse-wave velocity Withings' proprietary scale algorithm estimates at the Observation effective instant, in metres per second."
 * #withings-vascular-age "Withings vascular age" "The age-scaled figure Withings' proprietary vascular-age algorithm derives from its own pulse-wave velocity estimate, at the Observation effective instant."
@@ -30,37 +29,34 @@ Description: "Measurement concepts defined by the Withings adapter for its sourc
 * ^experimental = false
 * include codes from system WithingsMeasurementCS
 
-CodeSystem: WithingsAtrialFibrillationNotificationEcgCS
-Id: withings-atrial-fibrillation-notification-ecg
-Title: "Withings Atrial Fibrillation Notification (ECG) Result"
-Description: "The closed result codes of the Withings Atrial Fibrillation Notification (ECG) measurement."
+CodeSystem: WithingsEcgClassificationCS
+Id: withings-ecg-classification
+Title: "Withings ECG Classification Result"
+Description: "The closed result codes of the Withings ECG Classification measurement."
 * ^experimental = false
 * ^caseSensitive = true
 * ^content = #complete
-* #signs-detected "Signs Detected" "The vendor's electrocardiogram screening algorithm flagged signs of atrial fibrillation in this recording. Nothing beyond the notification is asserted."
+* #0 "Negative" "The Withings atrial fibrillation result 0, which Withings documents as Negative."
+* #1 "Positive" "The Withings atrial fibrillation result 1, which Withings documents as Positive."
+* #2 "Inconclusive" "The Withings atrial fibrillation result 2, which Withings documents as Inconclusive."
+* #3 "No signal" "The Withings atrial fibrillation result 3, which Withings documents as No signal."
+* #4 "Other" "The Withings atrial fibrillation result 4, which Withings documents as Other."
+* #5 "Noise" "The Withings atrial fibrillation result 5, which Withings documents as Noise."
+* #6 "Low Heart Rate" "The Withings atrial fibrillation result 6, which Withings documents as Low Heart Rate."
+* #7 "High Heart Rate" "The Withings atrial fibrillation result 7, which Withings documents as High Heart Rate."
+* #8 "Inconclusive US" "The Withings atrial fibrillation result 8, which Withings documents as Inconclusive US."
+* #9 "Negative normal HR" "The Withings atrial fibrillation result 9, which Withings documents as Negative normal HR."
+* #10 "Negative high HR" "The Withings atrial fibrillation result 10, which Withings documents as Negative high HR."
+* #11 "Positive normal HR" "The Withings atrial fibrillation result 11, which Withings documents as Positive normal HR."
+* #12 "Positive high HR" "The Withings atrial fibrillation result 12, which Withings documents as Positive high HR."
+* #13 "No Diagnosis" "The Withings atrial fibrillation result 13, which Withings documents as No Diagnosis."
 
-ValueSet: WithingsAtrialFibrillationNotificationEcgVS
-Id: withings-atrial-fibrillation-notification-ecg
-Title: "Withings Atrial Fibrillation Notification (ECG) Result"
-Description: "Every admitted result code of the Withings Atrial Fibrillation Notification (ECG) measurement."
+ValueSet: WithingsEcgClassificationVS
+Id: withings-ecg-classification
+Title: "Withings ECG Classification Result"
+Description: "Every admitted result code of the Withings ECG Classification measurement."
 * ^experimental = false
-* include codes from system WithingsAtrialFibrillationNotificationEcgCS
-
-CodeSystem: WithingsAtrialFibrillationNotificationPpgCS
-Id: withings-atrial-fibrillation-notification-ppg
-Title: "Withings Atrial Fibrillation Notification (PPG) Result"
-Description: "The closed result codes of the Withings Atrial Fibrillation Notification (PPG) measurement."
-* ^experimental = false
-* ^caseSensitive = true
-* ^content = #complete
-* #signs-detected "Signs Detected" "The vendor's photoplethysmography screening algorithm flagged signs of atrial fibrillation in this reading. Nothing beyond the notification is asserted."
-
-ValueSet: WithingsAtrialFibrillationNotificationPpgVS
-Id: withings-atrial-fibrillation-notification-ppg
-Title: "Withings Atrial Fibrillation Notification (PPG) Result"
-Description: "Every admitted result code of the Withings Atrial Fibrillation Notification (PPG) measurement."
-* ^experimental = false
-* include codes from system WithingsAtrialFibrillationNotificationPpgCS
+* include codes from system WithingsEcgClassificationCS
 
 Profile: WithingsBodyFatMass
 Parent: GroveMobileObservation
@@ -184,29 +180,19 @@ Description: "The uncorrected QT interval a Withings device measures from its ow
 * valueQuantity.code 1..1 MS
 * valueQuantity.code = #ms (exactly)
 
-Profile: WithingsAtrialFibrillationNotificationEcg
+Profile: WithingsEcgClassification
 Parent: GroveMobileObservation
-Id: withings-atrial-fibrillation-notification-ecg
-Title: "Withings Atrial Fibrillation Notification (ECG)"
-Description: "Withings meastype 130: a screening notification from the vendor's proprietary electrocardiogram algorithm. It is emitted as a notification and never as a rhythm finding, exactly as the HealthKit irregular-heart-rhythm notification is: the recording itself remains the rhythm evidence. The adapter admits an Observation only for the vendor's positive screening classification; Withings publishes no encoding for the numeric measure.value, so no negative result, no inconclusive result, and no diagnosis is asserted. The code is deliberately taken from the providers code system so it cannot be interpreted as an atrial-fibrillation finding."
-* code = WithingsMeasurementCS#withings-atrial-fibrillation-notification-ecg
+Id: withings-ecg-classification
+Title: "Withings ECG Classification"
+Description: "The result of the Withings algorithm that checks an electrocardiogram for atrial fibrillation, as Withings measure type 130 reports it. Withings delivers the result without the recording, so the Observation stands alone. The value is the exact Withings result, and the method names the Withings algorithm: it is not the HealthKit ECG classification and not a diagnosis."
+* code = WithingsMeasurementCS#withings-ecg-classification
 * code from WithingsMeasurementVS (required)
 * effective[x] only dateTime
+* method 1..1 MS
+* method = https://grovealliance.org/fhir/withings/CodeSystem/withings-algorithm#ecg-atrial-fibrillation
 * value[x] only CodeableConcept
 * valueCodeableConcept 1..1 MS
-* valueCodeableConcept from WithingsAtrialFibrillationNotificationEcgVS (required)
-
-Profile: WithingsAtrialFibrillationNotificationPpg
-Parent: GroveMobileObservation
-Id: withings-atrial-fibrillation-notification-ppg
-Title: "Withings Atrial Fibrillation Notification (PPG)"
-Description: "Withings meastype 139: a screening notification from the vendor's proprietary photoplethysmography algorithm, kept separate from the electrocardiogram notification because it screens a different signal. It is emitted as a notification and never as a rhythm finding. The adapter admits an Observation only for the vendor's positive screening classification; Withings publishes no encoding for the numeric measure.value, so no negative result, no inconclusive result, and no diagnosis is asserted. The code is deliberately taken from the providers code system so it cannot be interpreted as an atrial-fibrillation finding."
-* code = WithingsMeasurementCS#withings-atrial-fibrillation-notification-ppg
-* code from WithingsMeasurementVS (required)
-* effective[x] only dateTime
-* value[x] only CodeableConcept
-* valueCodeableConcept 1..1 MS
-* valueCodeableConcept from WithingsAtrialFibrillationNotificationPpgVS (required)
+* valueCodeableConcept from WithingsEcgClassificationVS (required)
 
 Profile: WithingsNerveHealthScore
 Parent: GroveMobileObservation
@@ -432,45 +418,25 @@ Description: "A conformant QT Interval instance."
 * effectiveDateTime = "2026-08-19T10:30:00-07:00"
 * valueQuantity = 390 'ms'
 
-Instance: WithingsAtrialFibrillationNotificationEcgExample
-InstanceOf: WithingsAtrialFibrillationNotificationEcg
+Instance: WithingsEcgClassificationExample
+InstanceOf: WithingsEcgClassification
 Usage: #example
-Title: "Withings Atrial Fibrillation Notification (ECG) Example"
-Description: "A conformant Withings Atrial Fibrillation Notification (ECG) instance."
+Title: "Withings ECG Classification Example"
+Description: "A conformant Withings ECG Classification instance."
 * meta.profile[+] = "https://grovealliance.org/fhir/withings/StructureDefinition/withings-observation"
 * identifier[sourceRecord].system = "https://study.example.org/fhir/NamingSystem/grove-provider-record-v0/test-key/1"
-* identifier[sourceRecord].value = "v0:test-key:1:VvS1Snbd-FOoVigtXHtgl4FAVjX05v6A1lcQAu6nj2I"
+* identifier[sourceRecord].value = "v0:test-key:1:1q01YtK6NJo6dkbhP2iC1ofO3Gj6wsi563uH4Iop28c"
 * identifier[sourceOutput].system = "https://study.example.org/fhir/NamingSystem/grove-provider-output-v0/test-key/1"
-* identifier[sourceOutput].value = "v0:test-key:1:hTQkGujJGICSa61zKoqO4bvPFtsvYPP21S_4GQyjHGo"
+* identifier[sourceOutput].value = "v0:test-key:1:BWJACtqAE8WEPTZlOY3-_Dfu1NFUFMQfbuY7BDki29w"
 * status = #final
-* code = WithingsMeasurementCS#withings-atrial-fibrillation-notification-ecg
+* code = WithingsMeasurementCS#withings-ecg-classification
 * extension[+].url = "https://grovealliance.org/fhir/providers/StructureDefinition/provider"
 * extension[=].valueCode = #withings
 * extension[+].url = "https://grovealliance.org/fhir/providers/StructureDefinition/provider-source-type"
 * extension[=].valueCode = #withings/getmeas:130
 * subject = Reference(WithingsPatientExample)
 * effectiveDateTime = "2026-08-19T10:30:00-07:00"
-* valueCodeableConcept = WithingsAtrialFibrillationNotificationEcgCS#signs-detected "Signs Detected"
-
-Instance: WithingsAtrialFibrillationNotificationPpgExample
-InstanceOf: WithingsAtrialFibrillationNotificationPpg
-Usage: #example
-Title: "Withings Atrial Fibrillation Notification (PPG) Example"
-Description: "A conformant Withings Atrial Fibrillation Notification (PPG) instance."
-* meta.profile[+] = "https://grovealliance.org/fhir/withings/StructureDefinition/withings-observation"
-* identifier[sourceRecord].system = "https://study.example.org/fhir/NamingSystem/grove-provider-record-v0/test-key/1"
-* identifier[sourceRecord].value = "v0:test-key:1:9_exE6Jyj5meTQn3uGW0rUanJ879CSsrrf2I5sl3ghU"
-* identifier[sourceOutput].system = "https://study.example.org/fhir/NamingSystem/grove-provider-output-v0/test-key/1"
-* identifier[sourceOutput].value = "v0:test-key:1:e2r323CYzXIK5n2Pd5wWHUiMbfGCN6zQ0S0XAGKxCiQ"
-* status = #final
-* code = WithingsMeasurementCS#withings-atrial-fibrillation-notification-ppg
-* extension[+].url = "https://grovealliance.org/fhir/providers/StructureDefinition/provider"
-* extension[=].valueCode = #withings
-* extension[+].url = "https://grovealliance.org/fhir/providers/StructureDefinition/provider-source-type"
-* extension[=].valueCode = #withings/getmeas:139
-* subject = Reference(WithingsPatientExample)
-* effectiveDateTime = "2026-08-19T10:30:00-07:00"
-* valueCodeableConcept = WithingsAtrialFibrillationNotificationPpgCS#signs-detected "Signs Detected"
+* valueCodeableConcept = WithingsEcgClassificationCS#0 "Negative"
 
 Instance: WithingsNerveHealthScoreExample
 InstanceOf: WithingsNerveHealthScore
@@ -555,4 +521,4 @@ Description: "A conformant Withings Visceral Fat Index instance."
 Invariant: withings-source-type-1
 Description: "The Withings source type and one claimed semantic profile are a pair the adapter catalog admits."
 Severity: #error
-Expression: "meta.profile.exists((%resource.extension('https://grovealliance.org/fhir/providers/StructureDefinition/provider-source-type').value & ' ' & replace('https://grovealliance.org/fhir/', '')) in ('withings/getactivity:calories mobile/StructureDefinition/grove-mobile-active-energy' | 'withings/getmeas:9+10 mobile/StructureDefinition/grove-mobile-blood-pressure' | 'withings/getmeas:6 mobile/StructureDefinition/grove-mobile-body-fat-percentage' | 'withings/getmeas:4 mobile/StructureDefinition/grove-mobile-body-height' | 'withings/getmeas:71 mobile/StructureDefinition/grove-mobile-body-temperature' | 'withings/getmeas:77 mobile/StructureDefinition/grove-mobile-body-water-mass' | 'withings/getmeas:1 mobile/StructureDefinition/grove-mobile-body-weight' | 'withings/getmeas:88 mobile/StructureDefinition/grove-mobile-bone-mass' | 'withings/getsummary:deepsleepduration mobile/StructureDefinition/grove-mobile-deep-sleep-duration' | 'withings/getactivity:distance mobile/StructureDefinition/grove-mobile-distance' | 'withings/getmeas:11 mobile/StructureDefinition/grove-mobile-heart-rate' | 'withings/getmeas:5 mobile/StructureDefinition/grove-mobile-lean-body-mass' | 'withings/getsummary:lightsleepduration mobile/StructureDefinition/grove-mobile-light-sleep-duration' | 'withings/getmeas:54 mobile/StructureDefinition/grove-mobile-oxygen-saturation' | 'withings/getsummary:remsleepduration mobile/StructureDefinition/grove-mobile-rem-sleep-duration' | 'withings/getsummary:rr_average mobile/StructureDefinition/grove-mobile-respiratory-rate-average' | 'withings/getmeas:73 mobile/StructureDefinition/grove-mobile-skin-temperature' | 'withings/getsummary:wakeupduration mobile/StructureDefinition/grove-mobile-sleep-awake-duration' | 'withings/getsummary:hr_average mobile/StructureDefinition/grove-mobile-sleep-heart-rate' | 'withings/getactivity:steps mobile/StructureDefinition/grove-mobile-step-count' | 'withings/getmeas:123 mobile/StructureDefinition/grove-mobile-vo2-max' | 'withings/getworkouts:interval mobile/StructureDefinition/grove-mobile-workout' | 'withings/getmeas:130 withings/StructureDefinition/withings-atrial-fibrillation-notification-ecg' | 'withings/getmeas:139 withings/StructureDefinition/withings-atrial-fibrillation-notification-ppg' | 'withings/getmeas:8 withings/StructureDefinition/withings-body-fat-mass' | 'withings/getmeas:138 withings/StructureDefinition/withings-corrected-qt-interval' | 'withings/getmeas:168 withings/StructureDefinition/withings-extracellular-water-mass' | 'withings/getmeas:169 withings/StructureDefinition/withings-intracellular-water-mass' | 'withings/getmeas:76 withings/StructureDefinition/withings-muscle-mass' | 'withings/getmeas:167 withings/StructureDefinition/withings-nerve-health-score' | 'withings/getmeas:136 withings/StructureDefinition/withings-pr-interval' | 'withings/getmeas:91 withings/StructureDefinition/withings-pulse-wave-velocity' | 'withings/getmeas:135 withings/StructureDefinition/withings-qrs-duration' | 'withings/getmeas:137 withings/StructureDefinition/withings-qt-interval' | 'withings/getmeas:155 withings/StructureDefinition/withings-vascular-age' | 'withings/getmeas:170 withings/StructureDefinition/withings-visceral-fat-index'))"
+Expression: "meta.profile.exists((%resource.extension('https://grovealliance.org/fhir/providers/StructureDefinition/provider-source-type').value & ' ' & replace('https://grovealliance.org/fhir/', '')) in ('withings/getactivity:calories mobile/StructureDefinition/grove-mobile-active-energy' | 'withings/getmeas:9+10 mobile/StructureDefinition/grove-mobile-blood-pressure' | 'withings/getmeas:6 mobile/StructureDefinition/grove-mobile-body-fat-percentage' | 'withings/getmeas:4 mobile/StructureDefinition/grove-mobile-body-height' | 'withings/getmeas:71 mobile/StructureDefinition/grove-mobile-body-temperature' | 'withings/getmeas:77 mobile/StructureDefinition/grove-mobile-body-water-mass' | 'withings/getmeas:1 mobile/StructureDefinition/grove-mobile-body-weight' | 'withings/getmeas:88 mobile/StructureDefinition/grove-mobile-bone-mass' | 'withings/getsummary:deepsleepduration mobile/StructureDefinition/grove-mobile-deep-sleep-duration' | 'withings/getactivity:distance mobile/StructureDefinition/grove-mobile-distance' | 'withings/getmeas:11 mobile/StructureDefinition/grove-mobile-heart-rate' | 'withings/getmeas:5 mobile/StructureDefinition/grove-mobile-lean-body-mass' | 'withings/getsummary:lightsleepduration mobile/StructureDefinition/grove-mobile-light-sleep-duration' | 'withings/getmeas:54 mobile/StructureDefinition/grove-mobile-oxygen-saturation' | 'withings/getsummary:remsleepduration mobile/StructureDefinition/grove-mobile-rem-sleep-duration' | 'withings/getsummary:rr_average mobile/StructureDefinition/grove-mobile-respiratory-rate-average' | 'withings/getmeas:73 mobile/StructureDefinition/grove-mobile-skin-temperature' | 'withings/getsummary:wakeupduration mobile/StructureDefinition/grove-mobile-sleep-awake-duration' | 'withings/getsummary:hr_average mobile/StructureDefinition/grove-mobile-sleep-heart-rate' | 'withings/getactivity:steps mobile/StructureDefinition/grove-mobile-step-count' | 'withings/getmeas:123 mobile/StructureDefinition/grove-mobile-vo2-max' | 'withings/getworkouts:interval mobile/StructureDefinition/grove-mobile-workout' | 'withings/getmeas:8 withings/StructureDefinition/withings-body-fat-mass' | 'withings/getmeas:138 withings/StructureDefinition/withings-corrected-qt-interval' | 'withings/getmeas:130 withings/StructureDefinition/withings-ecg-classification' | 'withings/getmeas:168 withings/StructureDefinition/withings-extracellular-water-mass' | 'withings/getmeas:169 withings/StructureDefinition/withings-intracellular-water-mass' | 'withings/getmeas:76 withings/StructureDefinition/withings-muscle-mass' | 'withings/getmeas:167 withings/StructureDefinition/withings-nerve-health-score' | 'withings/getmeas:136 withings/StructureDefinition/withings-pr-interval' | 'withings/getmeas:91 withings/StructureDefinition/withings-pulse-wave-velocity' | 'withings/getmeas:135 withings/StructureDefinition/withings-qrs-duration' | 'withings/getmeas:137 withings/StructureDefinition/withings-qt-interval' | 'withings/getmeas:155 withings/StructureDefinition/withings-vascular-age' | 'withings/getmeas:170 withings/StructureDefinition/withings-visceral-fat-index'))"

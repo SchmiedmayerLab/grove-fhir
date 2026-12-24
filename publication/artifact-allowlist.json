@@ -5901,17 +5901,17 @@
       "canonical": "https://grovealliance.org/fhir/withings",
       "artifacts": [
         {
-          "fshName": "WithingsAtrialFibrillationNotificationEcgCS",
+          "fshName": "WithingsAlgorithmCS",
           "fshType": "CodeSystem",
           "resourceType": "CodeSystem",
-          "id": "withings-atrial-fibrillation-notification-ecg",
+          "id": "withings-algorithm",
           "classification": "definition"
         },
         {
-          "fshName": "WithingsAtrialFibrillationNotificationPpgCS",
+          "fshName": "WithingsEcgClassificationCS",
           "fshType": "CodeSystem",
           "resourceType": "CodeSystem",
-          "id": "withings-atrial-fibrillation-notification-ppg",
+          "id": "withings-ecg-classification",
           "classification": "definition"
         },
         {
@@ -5933,20 +5933,6 @@
           "fshType": "Instance",
           "resourceType": "Device",
           "id": "WithingsApplicationExample",
-          "classification": "example"
-        },
-        {
-          "fshName": "WithingsAtrialFibrillationNotificationEcgExample",
-          "fshType": "Instance",
-          "resourceType": "Observation",
-          "id": "WithingsAtrialFibrillationNotificationEcgExample",
-          "classification": "example"
-        },
-        {
-          "fshName": "WithingsAtrialFibrillationNotificationPpgExample",
-          "fshType": "Instance",
-          "resourceType": "Observation",
-          "id": "WithingsAtrialFibrillationNotificationPpgExample",
           "classification": "example"
         },
         {
@@ -5982,6 +5968,13 @@
           "fshType": "Instance",
           "resourceType": "Observation",
           "id": "WithingsCorrectedQtIntervalExample",
+          "classification": "example"
+        },
+        {
+          "fshName": "WithingsEcgClassificationExample",
+          "fshType": "Instance",
+          "resourceType": "Observation",
+          "id": "WithingsEcgClassificationExample",
           "classification": "example"
         },
         {
@@ -6069,20 +6062,6 @@
           "classification": "example"
         },
         {
-          "fshName": "WithingsAtrialFibrillationNotificationEcg",
-          "fshType": "Profile",
-          "resourceType": "StructureDefinition",
-          "id": "withings-atrial-fibrillation-notification-ecg",
-          "classification": "definition"
-        },
-        {
-          "fshName": "WithingsAtrialFibrillationNotificationPpg",
-          "fshType": "Profile",
-          "resourceType": "StructureDefinition",
-          "id": "withings-atrial-fibrillation-notification-ppg",
-          "classification": "definition"
-        },
-        {
           "fshName": "WithingsBodyFatMass",
           "fshType": "Profile",
           "resourceType": "StructureDefinition",
@@ -6094,6 +6073,13 @@
           "fshType": "Profile",
           "resourceType": "StructureDefinition",
           "id": "withings-corrected-qt-interval",
+          "classification": "definition"
+        },
+        {
+          "fshName": "WithingsEcgClassification",
+          "fshType": "Profile",
+          "resourceType": "StructureDefinition",
+          "id": "withings-ecg-classification",
           "classification": "definition"
         },
         {
@@ -6174,17 +6160,10 @@
           "classification": "definition"
         },
         {
-          "fshName": "WithingsAtrialFibrillationNotificationEcgVS",
+          "fshName": "WithingsEcgClassificationVS",
           "fshType": "ValueSet",
           "resourceType": "ValueSet",
-          "id": "withings-atrial-fibrillation-notification-ecg",
-          "classification": "definition"
-        },
-        {
-          "fshName": "WithingsAtrialFibrillationNotificationPpgVS",
-          "fshType": "ValueSet",
-          "resourceType": "ValueSet",
-          "id": "withings-atrial-fibrillation-notification-ppg",
+          "id": "withings-ecg-classification",
           "classification": "definition"
         },
         {
