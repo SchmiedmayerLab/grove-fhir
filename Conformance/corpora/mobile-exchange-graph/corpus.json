@@ -1,6 +1,6 @@
 {
   "schemaVersion": 0,
-  "purpose": "One record with its application, host and recording Devices, changed in one place per case, so that the graph breaks one rule of the Mobile exchange Bundle: which Device a reference names, whether a literal reference resolves, whether a Device is referenced, how many source Identifiers an output carries, and which profile an adapter source marker requires. The conforming neighbours in this directory are validated as resources. The opaque identities are published test vectors and are not recomputed for the changed content; Tests/test_mobile_graph_rules.py recomputes them and applies the producer check to the same files.",
+  "purpose": "One record with its application, host and recording Devices, changed in one place per case, so that the graph breaks one rule of the Mobile exchange Bundle: which Device a reference names, whether a literal reference resolves, whether a Device is referenced, how many source Identifiers an output carries, and which profile the source marker of an adapter requires. The conforming neighbours in this directory are validated as resources. The opaque identities are published test vectors and are not recomputed for the changed content; Tests/test_mobile_graph_rules.py recomputes them and applies the producer check to the same files.",
   "profile": "https://grovealliance.org/fhir/mobile/StructureDefinition/grove-mobile-exchange-bundle",
   "control": "control.json",
   "cases": [
@@ -41,7 +41,35 @@
       "expectedInvariant": "grove-active-source-identifier-1"
     },
     {
-      "path": "adapter-marker-without-profile.json",
+      "path": "second-sync-identifier.json",
+      "expectedInvariant": "grove-active-source-identifier-1"
+    },
+    {
+      "path": "healthkit-marker-without-profile.json",
+      "expectedInvariant": "grove-active-adapter-marker-1"
+    },
+    {
+      "path": "health-connect-marker-without-profile.json",
+      "expectedInvariant": "grove-active-adapter-marker-1"
+    },
+    {
+      "path": "sensorkit-marker-without-profile.json",
+      "expectedInvariant": "grove-active-adapter-marker-1"
+    },
+    {
+      "path": "provider-marker-without-profile.json",
+      "expectedInvariant": "grove-active-adapter-marker-1"
+    },
+    {
+      "path": "provider-source-type-without-profile.json",
+      "expectedInvariant": "grove-active-adapter-marker-1"
+    },
+    {
+      "path": "healthkit-document-without-profile.json",
+      "expectedInvariant": "grove-active-adapter-marker-1"
+    },
+    {
+      "path": "provider-document-without-profile.json",
       "expectedInvariant": "grove-active-adapter-marker-1"
     }
   ]

@@ -174,6 +174,10 @@ class ReceiverLifecycleTests(unittest.TestCase):
         ]
         self.assertEqual(len(attachment_rules), 1)
         diagnostics.remove(attachment_rules[0])
+        # Codes registered for rules the pinned text already stated elsewhere.
+        registered = {"mobile-exchange.device-role", "mobile-output.source-identifier-cap"}
+        self.assertEqual({rule["code"] for rule in diagnostics} & registered, registered)
+        diagnostics[:] = [rule for rule in diagnostics if rule["code"] not in registered]
         validation = protocol["governedSourceIdentifier"]["validation"]
         # The never-primary attachment profile is the shared Clinical Records one, which every
         # HealthKit attachment also claims.

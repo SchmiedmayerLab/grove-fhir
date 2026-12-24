@@ -9,7 +9,7 @@
     "mobile/input/fsh/terminology.fsh",
     "mobile/input/fsh/profiles.fsh"
   ],
-  "groundTruthDigest": "sha256:20c1bbf9abee5be14adb45a0707c5059ade42bad83acd2e022b0a4132ec0739b",
+  "groundTruthDigest": "sha256:e730833147d8a6fb34226e9ab5cf239b60d4fc8f5aa4d1a84a8319ad6028ecc7",
   "valueDomainReview": {
     "status": "prepared-pending-release-ratification",
     "preparedOn": "2026-08-27",
@@ -4750,7 +4750,7 @@
     },
     {
       "from": "sha256:442eff075814e05cee8e05ae29c49b013fde202f2946a9ede28c671e8d0141d5",
-      "to": "sha256:20c1bbf9abee5be14adb45a0707c5059ade42bad83acd2e022b0a4132ec0739b",
+      "to": "sha256:e730833147d8a6fb34226e9ab5cf239b60d4fc8f5aa4d1a84a8319ad6028ecc7",
       "baseCommit": "beeb156",
       "change": "Added invariants to the exchange and retraction Bundles for Device roles, literal reference resolution, unreferenced Devices, source Identifiers and adapter source markers, and limited Observation.focus to a Location.",
       "measurementImpact": "None. The change is confined to Bundle invariants and Observation.focus; no measurement code, binding, or per-measurement digest changes.",

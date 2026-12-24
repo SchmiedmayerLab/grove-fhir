@@ -35,6 +35,26 @@
       "version": "0.10.0"
     },
     {
+      "alias": "health-connect",
+      "packageId": "org.grovealliance.fhir.health-connect",
+      "version": "0.10.0"
+    },
+    {
+      "alias": "sensorkit",
+      "packageId": "org.grovealliance.fhir.sensorkit",
+      "version": "0.10.0"
+    },
+    {
+      "alias": "providers",
+      "packageId": "org.grovealliance.fhir.providers",
+      "version": "0.10.0"
+    },
+    {
+      "alias": "withings",
+      "packageId": "org.grovealliance.fhir.withings",
+      "version": "0.10.0"
+    },
+    {
       "alias": "study",
       "packageId": "org.grovealliance.fhir.study",
       "version": "0.10.0"
@@ -45,6 +65,9 @@
     {"path": "Conformance/corpora/mobile-exchange-graph/logical-recording-device.json", "profiles": ["https://grovealliance.org/fhir/mobile/StructureDefinition/grove-mobile-exchange-bundle"]},
     {"path": "Conformance/corpora/mobile-exchange-graph/no-recording-device.json", "profiles": ["https://grovealliance.org/fhir/mobile/StructureDefinition/grove-mobile-exchange-bundle"]},
     {"path": "Conformance/corpora/mobile-exchange-graph/healthkit-record.json", "profiles": ["https://grovealliance.org/fhir/mobile/StructureDefinition/grove-mobile-exchange-bundle"]},
+    {"path": "Conformance/corpora/mobile-exchange-graph/healthkit-synced-record.json", "profiles": ["https://grovealliance.org/fhir/mobile/StructureDefinition/grove-mobile-exchange-bundle"]},
+    {"path": "Conformance/corpora/mobile-exchange-graph/withings-record.json", "profiles": ["https://grovealliance.org/fhir/mobile/StructureDefinition/grove-mobile-exchange-bundle"]},
+    {"path": "Conformance/corpora/mobile-exchange-graph/provider-document.json", "profiles": ["https://grovealliance.org/fhir/mobile/StructureDefinition/grove-mobile-exchange-bundle"]},
     {"path": "Conformance/corpora/mobile-profile-invariants/focus-location.json", "profiles": ["https://grovealliance.org/fhir/mobile/StructureDefinition/grove-mobile-heart-rate"]},
     {"path": "Conformance/corpora/healthkit-state-of-mind/minimum.json", "profiles": ["https://grovealliance.org/fhir/healthkit/StructureDefinition/healthkit-state-of-mind"]},
     {"path": "Conformance/corpora/healthkit-state-of-mind/neutral.json", "profiles": ["https://grovealliance.org/fhir/healthkit/StructureDefinition/healthkit-state-of-mind"]},

@@ -66,7 +66,7 @@ from .profiles import (
 from .providers import validate_provider_claim, validate_provider_identity
 from .references import (
     all_reference_nodes, all_reference_nodes_with_paths, complete_identifier,
-    extensions_with_url, reference_target, validate_identity_system_role, validate_reference_policy,
+    reference_target, validate_identity_system_role, validate_reference_policy,
 )
 from .sensorkit import (
     exact_sensorkit_source_type, validate_sensor_contract, validate_sensorkit_ecg_contract,
@@ -1006,15 +1006,16 @@ def validate_device_roles(
 
     for index, resource in enumerate(entry_resources):
         named = [
-            ("extension.valueReference", extension.get("valueReference"), "application")
-            for extension in extensions_with_url(resource, GATEWAY_DEVICE_EXTENSION)
+            (f"extension[{position}].valueReference", extension.get("valueReference"), "application")
+            for position, extension in enumerate(resource.get("extension", []))
+            if isinstance(extension, dict) and extension.get("url") == GATEWAY_DEVICE_EXTENSION
         ]
         if resource.get("resourceType") == "Observation":
             named.append(("device", resource.get("device"), "recording-device"))
         for path, reference, role in named:
             if not names_role(reference, role):
                 raise contract_failure(
-                    "mobile-exchange.reference-target-type",
+                    "mobile-exchange.device-role",
                     f"Bundle.entry[{index}].resource.{path}",
                     f"{label} entry[{index}] {path} must name a Device in the role {role}",
                 )
@@ -1029,7 +1030,7 @@ def validate_device_roles(
                 for coding in codings
             ) and not names_role(agent.get("who"), "application"):
                 raise contract_failure(
-                    "mobile-exchange.reference-target-type",
+                    "mobile-exchange.device-role",
                     f"Bundle.entry[{index}].resource.agent",
                     f"{label} entry[{index}] assembler must name an application Device",
                 )

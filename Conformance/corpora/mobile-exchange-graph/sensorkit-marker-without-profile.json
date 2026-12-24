@@ -1,6 +1,6 @@
 {
   "resourceType": "Bundle",
-  "id": "adapter-marker-without-profile",
+  "id": "sensorkit-marker-without-profile",
   "meta": {
     "profile": [
       "https://grovealliance.org/fhir/mobile/StructureDefinition/grove-mobile-exchange-bundle"
@@ -284,8 +284,8 @@
             }
           },
           {
-            "url": "https://grovealliance.org/fhir/healthkit/StructureDefinition/healthkit-source-type",
-            "valueCode": "HKQuantityTypeIdentifierHeartRate"
+            "url": "https://grovealliance.org/fhir/sensorkit/StructureDefinition/sensorkit-source-type",
+            "valueCode": "accelerometer"
           }
         ],
         "status": "final",

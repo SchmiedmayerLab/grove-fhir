@@ -9,7 +9,7 @@ SPDX-License-Identifier: MIT
 Grove assigns separate FHIR Device resources to the hardware that measured a result and the software that saved or converted it.
 Keeping those roles separate prevents an application, host device, and sensor from being collapsed into one ambiguous record.
 The exchange Bundle profiles check the role: a Device entry named by `Observation.device` claims the Recording Device profile, and one named by the `assembler` agent or the gateway extension claims an application Device profile.
-Every Device entry is referenced by another entry of its Bundle.
+A literal reference in the Bundle names every Device entry.
 
 | Role | Resource | Link from Observation |
 |---|---|---|

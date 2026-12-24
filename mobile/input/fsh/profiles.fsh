@@ -117,7 +117,7 @@ Expression: "entry.resource.descendants().where($this is Reference).reference.ex
 Severity: #error
 
 Invariant: grove-exchange-device-connected-1
-Description: "Every Device entry is referenced by an entry of the same Bundle."
+Description: "Every Device entry is named by a literal reference in the same Bundle."
 Expression: "entry.where(resource is Device).fullUrl.exclude(entry.resource.descendants().where($this is Reference).reference).empty()"
 Severity: #error
 
@@ -132,13 +132,13 @@ Expression: "entry.resource.ofType(Provenance).agent.where(type.coding.where(sys
 Severity: #error
 
 Invariant: grove-active-source-identifier-1
-Description: "Every active output carries at most one source Identifier besides its Grove identities and a readable HealthKit sync Identifier."
-Expression: "entry.resource.where($this is Observation or $this is DocumentReference or $this is Specimen or $this is VisionPrescription or $this is MedicationAdministration or $this is MedicationStatement).all(identifier.where(type.coding.where(system = 'https://grovealliance.org/fhir/mobile/CodeSystem/grove-identifier-role' or (system = 'https://grovealliance.org/fhir/healthkit/CodeSystem/healthkit-identifier-type' and code = 'healthkit-sync-id')).empty()).count() <= 1)"
+Description: "Every active output carries at most one source Identifier besides its Grove identities, and at most one readable HealthKit sync Identifier."
+Expression: "entry.resource.where($this is Observation or $this is DocumentReference or $this is Specimen or $this is VisionPrescription or $this is MedicationAdministration or $this is MedicationStatement).all(identifier.where(type.coding.where(system = 'https://grovealliance.org/fhir/mobile/CodeSystem/grove-identifier-role' or (system = 'https://grovealliance.org/fhir/healthkit/CodeSystem/healthkit-identifier-type' and code = 'healthkit-sync-id')).empty()).count() <= 1 and identifier.where(type.coding.where(system = 'https://grovealliance.org/fhir/healthkit/CodeSystem/healthkit-identifier-type' and code = 'healthkit-sync-id').exists()).count() <= 1)"
 Severity: #error
 
 Invariant: grove-active-adapter-marker-1
-Description: "An Observation that carries the source marker of an adapter directly declares a profile of that adapter."
-Expression: "entry.resource.ofType(Observation).all((extension('https://grovealliance.org/fhir/healthkit/StructureDefinition/healthkit-source-type').exists() implies meta.profile.where(startsWith('https://grovealliance.org/fhir/healthkit/StructureDefinition/')).exists()) and (extension('https://grovealliance.org/fhir/health-connect/StructureDefinition/health-connect-record-type').exists() implies meta.profile.where(startsWith('https://grovealliance.org/fhir/health-connect/StructureDefinition/')).exists()) and (extension('https://grovealliance.org/fhir/sensorkit/StructureDefinition/sensorkit-source-type').exists() implies meta.profile.where(startsWith('https://grovealliance.org/fhir/sensorkit/StructureDefinition/')).exists()) and ((extension('https://grovealliance.org/fhir/providers/StructureDefinition/provider-source-type').exists() or extension('https://grovealliance.org/fhir/providers/StructureDefinition/provider').exists()) implies meta.profile.where($this = 'https://grovealliance.org/fhir/withings/StructureDefinition/withings-observation' or $this = 'https://grovealliance.org/fhir/oura/StructureDefinition/oura-observation' or $this = 'https://grovealliance.org/fhir/google-health/StructureDefinition/google-health-observation').exists()))"
+Description: "An Observation or DocumentReference that carries the source marker of an adapter directly declares a profile of that adapter."
+Expression: "entry.resource.where($this is Observation or $this is DocumentReference).all((extension('https://grovealliance.org/fhir/healthkit/StructureDefinition/healthkit-source-type').exists() implies meta.profile.where(startsWith('https://grovealliance.org/fhir/healthkit/StructureDefinition/')).exists()) and (extension('https://grovealliance.org/fhir/health-connect/StructureDefinition/health-connect-record-type').exists() implies meta.profile.where(startsWith('https://grovealliance.org/fhir/health-connect/StructureDefinition/')).exists()) and (extension('https://grovealliance.org/fhir/sensorkit/StructureDefinition/sensorkit-source-type').exists() implies meta.profile.where(startsWith('https://grovealliance.org/fhir/sensorkit/StructureDefinition/')).exists()) and ((extension('https://grovealliance.org/fhir/providers/StructureDefinition/provider-source-type').exists() or extension('https://grovealliance.org/fhir/providers/StructureDefinition/provider').exists()) implies meta.profile.where(startsWith('https://grovealliance.org/fhir/withings/StructureDefinition/withings-observation') or startsWith('https://grovealliance.org/fhir/oura/StructureDefinition/oura-observation') or startsWith('https://grovealliance.org/fhir/google-health/StructureDefinition/google-health-observation') or startsWith('https://grovealliance.org/fhir/providers/StructureDefinition/providers-recording-document')).exists()))"
 Severity: #error
 
 Invariant: grove-active-output-profile-1
@@ -217,8 +217,8 @@ Expression: "target.where(extension('https://grovealliance.org/fhir/mobile/Struc
 Severity: #error
 
 Invariant: grove-mobile-focus-1
-Description: "Every Observation.focus states the type Location; an exchange Bundle carries no Location entry, so the Reference is logical."
-Expression: "focus.all(type = 'Location')"
+Description: "Every Observation.focus is a logical Reference of type Location; an exchange Bundle carries no Location entry."
+Expression: "focus.all(type = 'Location' and reference.empty())"
 Severity: #error
 
 Invariant: grove-writer-version-requires-identity-1

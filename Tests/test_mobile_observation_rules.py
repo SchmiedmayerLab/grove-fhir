@@ -36,7 +36,7 @@ INVARIANTS = {
         "method.all(coding.exists() and coding.all(system = 'http://snomed.info/sct' or "
         f"({GROVE_CODE_SYSTEM})))"
     ),
-    "grove-mobile-focus-1": "focus.all(type = 'Location')",
+    "grove-mobile-focus-1": "focus.all(type = 'Location' and reference.empty())",
 }
 
 _spec = importlib.util.spec_from_file_location(

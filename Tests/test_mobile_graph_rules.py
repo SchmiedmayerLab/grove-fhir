@@ -9,30 +9,38 @@
 from __future__ import annotations
 
 import json
+import re
 import unittest
 from typing import Any
 
-from Scripts.producer_validation import exchange_bundle
+from Scripts.producer_validation import context, exchange_bundle
 from Tests.producer_validation_test_support import ROOT, rekey_records
 
 CORPORA = ROOT / "Conformance/corpora"
 SUBJECT = ("https://study.example.org/fhir/identifiers/participant", "participant-001")
-# The code of the producer check for each case, or None where that check has no registered code.
+# The code the producer check reports for each case.
 REFUSED = {
     "mobile-exchange-graph": {
-        "recording-device-is-application": "mobile-exchange.reference-target-type",
-        "recording-device-is-host": "mobile-exchange.reference-target-type",
-        "assembler-is-host": "mobile-exchange.reference-target-type",
-        "gateway-is-host": "mobile-exchange.reference-target-type",
+        "recording-device-is-application": "mobile-exchange.device-role",
+        "recording-device-is-host": "mobile-exchange.device-role",
+        "assembler-is-host": "mobile-exchange.device-role",
+        "gateway-is-host": "mobile-exchange.device-role",
         "device-missing": "mobile-exchange.resolved-reference",
         "device-relative": "mobile-exchange.resolved-reference",
         "device-external": "mobile-exchange.resolved-reference",
         "recording-device-unused": "mobile-support.connected",
-        "second-source-identifier": "mobile-exchange.unclassified",
-        "adapter-marker-without-profile": "mobile-output.adapter-source-marker",
+        "second-source-identifier": "mobile-output.source-identifier-cap",
+        "second-sync-identifier": "mobile-output.source-identifier-cap",
+        "healthkit-marker-without-profile": "mobile-output.adapter-source-marker",
+        "health-connect-marker-without-profile": "mobile-output.adapter-source-marker",
+        "sensorkit-marker-without-profile": "mobile-output.adapter-source-marker",
+        "provider-marker-without-profile": "mobile-output.adapter-source-marker",
+        "provider-source-type-without-profile": "mobile-output.adapter-source-marker",
+        "healthkit-document-without-profile": "mobile-output.adapter-source-marker",
+        "provider-document-without-profile": "mobile-output.adapter-source-marker",
     },
     "mobile-retraction-graph": {
-        "assembler-is-host": "mobile-exchange.reference-target-type",
+        "assembler-is-host": "mobile-exchange.device-role",
         "assembler-missing": "mobile-exchange.resolved-reference",
         "recording-device-unused": "mobile-support.connected",
     },
@@ -56,6 +64,39 @@ class MobileGraphRuleTests(unittest.TestCase):
                 with self.subTest(corpus=name, case=path.stem):
                     expected = [refused[path.stem]] if path.stem in refused else []
                     self.assertEqual(diagnostics(path), expected)
+
+    def test_invariants_name_the_markers_and_profiles_of_the_catalogs(self) -> None:
+        source = (ROOT / "mobile/input/fsh/profiles.fsh").read_text(encoding="utf-8")
+
+        def canonicals(invariant: str, function: str) -> set[str]:
+            block = source.split(f"Invariant: {invariant}\n", 1)[1].split("\n\n", 1)[0]
+            return set(re.findall(rf"{function}'(https://grovealliance[^']*)'", block))
+
+        catalogs = {
+            name: json.loads((ROOT / f"catalog/{name}-adapter.json").read_text(encoding="utf-8"))
+            for name in ("healthkit", "health-connect", "sensorkit", "providers")
+        }
+        providers = catalogs["providers"]
+        marker = "grove-active-adapter-marker-1"
+        self.assertEqual(
+            canonicals(marker, r"extension\("),
+            {catalog["sourceTypeExtension"]["url"] for catalog in catalogs.values()}
+            | {providers["providerExtension"]["url"]},
+        )
+        self.assertEqual(
+            canonicals(marker, r"startsWith\("),
+            {f"https://grovealliance.org/fhir/{name}/StructureDefinition/" for name in catalogs if name != "providers"}
+            | {provider["observationProfile"] for provider in providers["providers"]}
+            | {providers["recordingDocument"]["adapterProfile"]},
+        )
+        for invariant, role in (
+            ("grove-exchange-recording-device-1", "recording-device"),
+            ("grove-exchange-application-device-1", "application"),
+        ):
+            self.assertEqual(
+                canonicals(invariant, r"\$this = "),
+                {profile for profile, name in context.DEVICE_NODE_ROLES.items() if name == role},
+            )
 
 
 if __name__ == "__main__":

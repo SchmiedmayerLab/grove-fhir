@@ -925,7 +925,7 @@ class ProducerSensorkitProvidersTests(ProducerValidationTestCase):
         ]
         with self.assertRaisesRegex(
             diagnostics.ProducerValidationError,
-            "must directly claim exactly the source-neutral and SensorKit recording profiles",
+            "carries a SensorKit source marker without an exact SensorKit adapter profile",
         ):
             exchange_bundle.validate_exchange_bundle(rekey_records(unprofiled_raw), "Unprofiled raw-only Bundle"
             )
