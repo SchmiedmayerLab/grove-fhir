@@ -4833,7 +4833,7 @@
         "reviewRef": "pending-integration-commit",
         "ratification": "pending-pull-request-review"
       },
-      "notes": "Only HealthKit evidences the appleEffortScore scale, so both identifiers merge into one platform-exclusive measurement distinguished by rating method. The scale is Apple-proprietary (1-10 appleEffortScore), not the Borg RPE instruments LOINC carries (e.g., 89204-2 family), so relabeling to a Borg code would misstate the scale and a Grove code is defined. New annotation {score} (justification: a dimensionless ordinal rating on the source-defined scale); the score characterizes the associated workout interval, so effective is Period."
+      "notes": "Only HealthKit evidences the appleEffortScore scale, so both identifiers merge into one platform-exclusive measurement distinguished by rating method. The scale is Apple-proprietary (appleEffortScore), not the Borg RPE instruments LOINC carries (e.g., 89204-2 family), so relabeling to a Borg code would misstate the scale and a Grove code is defined. New annotation {score} (justification: a dimensionless ordinal rating on the source-defined scale); the score characterizes the associated workout interval, so effective is Period."
     },
     "workout-segment": {
       "status": "pending-owner-approval",
