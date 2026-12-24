@@ -210,6 +210,14 @@
                 "body-weight"
               ],
               "unitConversion": "grams divided by 1000 to UCUM kg by the shortest round-trip decimal, shifted and rounded once",
+              "scaling": "shortest-round-trip-decimal-shift-rounded-once",
+              "scalingVectors": [
+                {"source": "72501", "value": "72.501"},
+                {"source": "36468.826548000005", "value": "36.468826548"},
+                {"source": "36695.622733000004", "value": "36.69562273300001"},
+                {"source": "37239.933576999996", "value": "37.239933576999995"},
+                {"source": "36287.38960080283", "value": "36.28738960080283"}
+              ],
               "effective": "weight.sampleTime.physicalTime"
             }
           ]

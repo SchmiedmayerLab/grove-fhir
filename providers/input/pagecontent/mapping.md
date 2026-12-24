@@ -85,13 +85,14 @@ Withings and Google Health send some values in another unit than the profile fix
 Convert in decimal arithmetic, never in binary floating point.
 
 - An integer scales exactly by a power of ten, as Withings `value` and `unit` do.
-- A source member that the provider defines as a `double` follows the [HealthKit scaling procedure](https://grovealliance.org/fhir/healthkit/mapping.html#percentages): write the shortest round-trip decimal, move its decimal point, and convert the result once to the nearest binary64.
+- A source member that the provider defines as a `double` follows the [HealthKit scaling procedure](https://grovealliance.org/fhir/healthkit/mapping.html#percentages): write the shortest round-trip decimal, move its decimal point, convert the result once to the nearest binary64, and write that binary64 as its shortest round-trip decimal.
   A `double` that the conversion does not scale keeps its shortest round-trip decimal.
 - A duration that the conversion divides by 60 or 3600 is rounded half to even to four decimal places.
 
 Write every value in plain decimal notation, without an exponent and without trailing zeros after the decimal point: 70000 g is `70` kg, and 420 minutes are `7` h.
 For example, a Google Health weight of `36468.826548000005` g becomes `36.468826548` kg.
 Producers in different languages then write the same value and derive the same record version.
+The weight row of [`catalog/providers-adapter.json`](https://grovealliance.org/fhir/catalog/providers-adapter.json) states test values for the scaling in `scalingVectors`.
 
 ### Measurement time
 

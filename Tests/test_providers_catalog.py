@@ -9,6 +9,7 @@ from __future__ import annotations
 import json
 import re
 import unittest
+from decimal import ROUND_HALF_EVEN, Context, Decimal
 from pathlib import Path
 
 
@@ -241,6 +242,34 @@ class ProviderCatalogTests(unittest.TestCase):
         self.assertEqual(
             mappings["heartRateVariability.standardDeviationMilliseconds"],
             ["heart-rate-variability-sdnn"],
+        )
+
+    def test_scaling_vectors_follow_the_rounded_decimal_shift(self) -> None:
+        def plain(value: Decimal) -> str:
+            return format(value.normalize(), "f")
+
+        vectors = [
+            vector
+            for provider in self.catalog["providers"]
+            for source_type in provider["sourceTypes"]
+            for element in source_type["elements"]
+            for vector in element.get("scalingVectors", [])
+        ]
+        self.assertTrue(vectors)
+        shifted = {vector["source"]: Decimal(vector["source"]).scaleb(-3) for vector in vectors}
+        for vector in vectors:
+            with self.subTest(source=vector["source"]):
+                self.assertEqual(plain(Decimal(repr(float(vector["source"])))), vector["source"])
+                self.assertEqual(plain(Decimal(repr(float(shifted[vector["source"]])))), vector["value"])
+        # The vectors tell the rule apart from the shift alone and from 15 significant digits.
+        fifteen = Context(prec=15, rounding=ROUND_HALF_EVEN)
+        self.assertEqual(
+            {v["source"] for v in vectors if plain(shifted[v["source"]]) != v["value"]},
+            {"36468.826548000005", "36695.622733000004", "37239.933576999996"},
+        )
+        self.assertEqual(
+            {v["source"] for v in vectors if plain(fifteen.plus(shifted[v["source"]])) != v["value"]},
+            {"36695.622733000004", "37239.933576999996", "36287.38960080283"},
         )
 
     def test_workout_activities_map_to_the_shared_vocabulary_and_the_page(self) -> None:
