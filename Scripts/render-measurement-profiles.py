@@ -14,7 +14,7 @@ FSH file; one with emit false must match its hand-written block in
 mobile/input/fsh/profiles.fsh byte for byte, so the projection is proven
 against the shipped profiles before any cutover.
 
-Generation is review-gated: a measurement without an approved entry in
+Generation is review-gated: a measurement without an approved or pending entry in
 mobile/input/data/terminology-reviews.json whose digest matches the current
 terminology projection is refused with exit code 2.
 
@@ -1399,7 +1399,13 @@ def render_mobile_code_allowlist(measurements: list[dict]) -> str:
     return "\n".join(lines) + "\n"
 
 
-def render_code_set(name: str, terminology_id: str, title: str, codes: list) -> str:
+# A pending entry has a current digest and no approval; a release build refuses it.
+REVIEW_STATUSES = {"approved", "pending-owner-approval"}
+
+
+def render_code_set(
+    name: str, terminology_id: str, title: str, codes: list, copyright_text: str | None = None
+) -> str:
     lines = [
         f"CodeSystem: {name}CS",
         f"Id: {terminology_id}",
@@ -1409,6 +1415,8 @@ def render_code_set(name: str, terminology_id: str, title: str, codes: list) -> 
         "* ^caseSensitive = true",
         "* ^content = #complete",
     ]
+    if copyright_text:
+        lines.append(f'* ^copyright = "{copyright_text}"')
     for code in codes:
         lines.append(f'* #{code["code"]} "{code["display"]}" "{code["definition"]}"')
     lines.append("")
@@ -1433,6 +1441,7 @@ def render_result_terminology(measurement: dict) -> list[str]:
                 measurement["valueSet"].rsplit("/", 1)[1],
                 measurement["title"],
                 measurement["resultCodes"],
+                measurement.get("resultCopyright"),
             )
         )
     for component in measurement.get("components") or []:
@@ -1460,6 +1469,11 @@ def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--check", action="store_true")
     parser.add_argument("--root", type=Path, default=REPOSITORY_ROOT)
+    parser.add_argument(
+        "--require-approval",
+        action="store_true",
+        help="refuse a review entry that waits for the owner's approval, as a release build does",
+    )
     arguments = parser.parse_args()
     layout = Layout(arguments.root.resolve())
     contract = example_contract(layout.root)
@@ -1491,14 +1505,17 @@ def main() -> int:
     measurements = catalog["measurements"]
     by_id = {measurement["id"]: measurement for measurement in measurements}
 
+    pending: list[str] = []
     for measurement in measurements:
         entry = reviews.get(measurement["id"])
-        if entry is None or entry.get("status") != "approved":
+        if entry is None or entry.get("status") not in REVIEW_STATUSES:
             print(
-                f"{measurement['id']}: no approved terminology review entry; "
+                f"{measurement['id']}: no approved or pending terminology review entry; "
                 "generation refused"
             )
             return 2
+        if arguments.require_approval and entry["status"] != "approved":
+            pending.append(measurement["id"])
         digest = projection_digest(measurement)
         if entry.get("digest") != digest:
             print(
@@ -1507,6 +1524,10 @@ def main() -> int:
                 "generation refused"
             )
             return 2
+
+    if pending:
+        print(f"{len(pending)} terminology review entries wait for the owner's approval: {', '.join(pending)}")
+        return 2
 
     problems = 0
     emitted: dict[str, list[str]] = {}

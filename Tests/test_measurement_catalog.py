@@ -340,16 +340,6 @@ class MeasurementCatalogTests(unittest.TestCase):
         catalog = json.loads(
             (ROOT / "catalog/measurement-catalog.json").read_text(encoding="utf-8")
         )
-        integer_totals = {
-            "flights-climbed",
-            "inhaler-usage",
-            "number-of-alcoholic-beverages",
-            "number-of-times-fallen",
-            "step-count",
-            "swimming-stroke-count",
-            "wheelchair-push-count",
-        }
-        actual_integer_totals: set[str] = set()
         for measurement in catalog["measurements"]:
             quantity = measurement.get("quantity")
             if not isinstance(quantity, dict):
@@ -365,16 +355,6 @@ class MeasurementCatalogTests(unittest.TestCase):
                     },
                     measurement["id"],
                 )
-            if measurement["id"] in integer_totals:
-                self.assertEqual(
-                    domain,
-                    {
-                        "minimum": {"value": 0, "inclusive": True},
-                        "integerOnly": True,
-                    },
-                    measurement["id"],
-                )
-                actual_integer_totals.add(measurement["id"])
             if domain is None:
                 continue
             minimum = domain.get("minimum")
@@ -390,7 +370,14 @@ class MeasurementCatalogTests(unittest.TestCase):
                 assertion(value, maximum["value"], measurement["id"])
             if domain["integerOnly"]:
                 self.assertEqual(value, int(value), measurement["id"])
-        self.assertEqual(actual_integer_totals, integer_totals)
+        # Health Connect and HealthKit store counts as decimals, so only questionnaire scores are whole.
+        self.assertEqual(
+            {
+                row["id"] for row in catalog["measurements"]
+                if ((row.get("quantity") or {}).get("valueDomain") or {}).get("integerOnly")
+            },
+            {"gad7-assessment", "phq9-assessment"},
+        )
         measurements = {row["id"]: row for row in catalog["measurements"]}
         quantities = {
             row["id"]: row["quantity"] for row in measurements.values() if row.get("quantity")
@@ -407,7 +394,7 @@ class MeasurementCatalogTests(unittest.TestCase):
                 for name, quantity in quantities.items() if "valueDomain" not in quantity
             },
             {
-                "audiogram-panel", "environmental-audio-exposure", "environmental-sound-reduction",
+                "audiogram-panel", "elevation-gained", "environmental-audio-exposure", "environmental-sound-reduction",
                 "headphone-audio-exposure", "heart-rate-recovery-one-minute", "underwater-depth",
                 "oura-readiness-score", "withings-nerve-health-score", "withings-visceral-fat-index",
             },
@@ -419,7 +406,7 @@ class MeasurementCatalogTests(unittest.TestCase):
         for name, low, high, whole in (
             ("gad7-assessment", 0, 21, True),
             ("phq9-assessment", 0, 27, True),
-            ("workout-effort-score", 1, 10, False),
+            ("workout-effort-score", 0, 10, False),
             ("oura-cardiovascular-age", 18, 100, False),
         ):
             self.assertEqual(

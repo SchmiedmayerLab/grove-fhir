@@ -45,7 +45,11 @@
     },
     "quantity": {
       "type": "object", "additionalProperties": false, "required": ["system", "code", "unit"],
-      "properties": {"system": {"const": "http://unitsofmeasure.org"}, "code": {"$ref": "#/$defs/nonEmptyText"}, "unit": {"$ref": "#/$defs/nonEmptyText"}}
+      "properties": {"system": {"const": "http://unitsofmeasure.org"}, "code": {"$ref": "#/$defs/nonEmptyText"}, "unit": {"$ref": "#/$defs/nonEmptyText"}, "valueDomain": {"$ref": "#/$defs/minimumDomain"}}
+    },
+    "minimumDomain": {
+      "type": "object", "additionalProperties": false, "required": ["minimum", "integerOnly"],
+      "properties": {"minimum": {"type": "object", "additionalProperties": false, "required": ["value", "inclusive"], "properties": {"value": {"type": "number"}, "inclusive": {"type": "boolean"}}}, "integerOnly": {"type": "boolean"}}
     },
     "markerExtension": {
       "type": "object", "additionalProperties": false, "required": ["url", "codeSystem", "r4Element", "cardinality", "rule"],

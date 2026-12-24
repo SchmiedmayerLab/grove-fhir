@@ -4072,10 +4072,6 @@
         "example": 120,
         "dimension": {
           "m": 1
-        },
-        "valueDomain": {
-          "minimum": { "value": 0, "inclusive": true },
-          "integerOnly": false
         }
       },
       "effective": "Period",
@@ -4342,7 +4338,7 @@
         "dimension": {},
         "valueDomain": {
           "minimum": { "value": 0, "inclusive": true },
-          "integerOnly": true
+          "integerOnly": false
         }
       },
       "effective": "Period",
@@ -5028,7 +5024,7 @@
         "dimension": {},
         "valueDomain": {
           "minimum": { "value": 0, "inclusive": true },
-          "integerOnly": true
+          "integerOnly": false
         }
       },
       "effective": "Period",
@@ -5801,7 +5797,7 @@
         "dimension": {},
         "valueDomain": {
           "minimum": { "value": 0, "inclusive": true },
-          "integerOnly": true
+          "integerOnly": false
         }
       },
       "effective": "Period",
@@ -5840,7 +5836,7 @@
         "dimension": {},
         "valueDomain": {
           "minimum": { "value": 0, "inclusive": true },
-          "integerOnly": true
+          "integerOnly": false
         }
       },
       "effective": "Period",
@@ -7976,7 +7972,7 @@
         "dimension": {},
         "valueDomain": {
           "minimum": { "value": 0, "inclusive": true },
-          "integerOnly": true
+          "integerOnly": false
         },
         "unitMustSupport": true
       },
@@ -8029,7 +8025,7 @@
         "dimension": {},
         "valueDomain": {
           "minimum": { "value": 0, "inclusive": true },
-          "integerOnly": true
+          "integerOnly": false
         }
       },
       "effective": "Period",
@@ -10171,7 +10167,7 @@
         "dimension": {},
         "valueDomain": {
           "minimum": { "value": 0, "inclusive": true },
-          "integerOnly": true
+          "integerOnly": false
         }
       },
       "effective": "Period",
@@ -10243,7 +10239,7 @@
       "profile": "withings-ecg-classification",
       "standardProfile": null,
       "title": "Withings ECG Classification",
-      "description": "The result of the Withings algorithm that checks an electrocardiogram for atrial fibrillation, as Withings measure type 130 reports it. Withings delivers the result without the recording, so the Observation stands alone. The value is the exact Withings result, and the method names the Withings algorithm: it is not the HealthKit ECG classification and not a diagnosis.",
+      "description": "The result of the Withings algorithm that checks an electrocardiogram for atrial fibrillation, as Withings measure type 130 reports it. The Withings reference names type 130 the atrial fibrillation result. It is read as an electrocardiogram result, because the Heart v2 service documents the same values for its electrocardiogram recordings. Withings delivers the result without the recording, so the Observation stands alone. The value is the exact Withings result, and the method names the Withings algorithm: it is not the HealthKit ECG classification and not a diagnosis.",
       "code": {
         "system": "https://grovealliance.org/fhir/withings/CodeSystem/withings-measurement",
         "code": "withings-ecg-classification",
@@ -10275,12 +10271,12 @@
         {
           "code": "0",
           "display": "Negative",
-          "definition": "The Withings atrial fibrillation result 0, which Withings documents as Negative."
+          "definition": "The Withings atrial fibrillation result 0, which Withings documents as Negative. It concerns atrial fibrillation, not the recording as a whole."
         },
         {
           "code": "1",
           "display": "Positive",
-          "definition": "The Withings atrial fibrillation result 1, which Withings documents as Positive."
+          "definition": "The Withings atrial fibrillation result 1, which Withings documents as Positive. It concerns atrial fibrillation, not the recording as a whole."
         },
         {
           "code": "2",
@@ -10295,7 +10291,7 @@
         {
           "code": "4",
           "display": "Other",
-          "definition": "The Withings atrial fibrillation result 4, which Withings documents as Other."
+          "definition": "The Withings atrial fibrillation result 4, which Withings documents as Other. Withings documents no further meaning."
         },
         {
           "code": "5",
@@ -10315,7 +10311,7 @@
         {
           "code": "8",
           "display": "Inconclusive US",
-          "definition": "The Withings atrial fibrillation result 8, which Withings documents as Inconclusive US."
+          "definition": "The Withings atrial fibrillation result 8, which Withings documents as Inconclusive US. Withings documents no further meaning."
         },
         {
           "code": "9",
@@ -10340,9 +10336,10 @@
         {
           "code": "13",
           "display": "No Diagnosis",
-          "definition": "The Withings atrial fibrillation result 13, which Withings documents as No Diagnosis."
+          "definition": "The Withings atrial fibrillation result 13, which Withings documents as No Diagnosis. No result was calculated; it does not mean that nothing was found."
         }
       ],
+      "resultCopyright": "Withings originates the values and their names, which are used here only to identify source results for interoperability. The MIT license applies to Grove-authored definitions; it does not grant rights in that material.",
       "method": {
         "system": "https://grovealliance.org/fhir/withings/CodeSystem/withings-algorithm",
         "code": "ecg-atrial-fibrillation",
@@ -10824,7 +10821,7 @@
         "example": 7,
         "dimension": {},
         "valueDomain": {
-          "minimum": { "value": 1, "inclusive": true },
+          "minimum": { "value": 0, "inclusive": true },
           "maximum": { "value": 10, "inclusive": true },
           "integerOnly": false
         }

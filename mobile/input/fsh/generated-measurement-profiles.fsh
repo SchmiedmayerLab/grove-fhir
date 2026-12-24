@@ -1560,8 +1560,8 @@ Description: "Distance traveled during an exact effective Period, normalized to 
 * valueQuantity.value ^minValueDecimal = 0
 
 Invariant: grove-mobile-flights-climbed-value-domain-1
-Description: "A populated Flights Climbed value is >= 0, an integer."
-Expression: "value.empty() or (value.ofType(Quantity).value >= 0 and (value.ofType(Quantity).value mod 1) = 0)"
+Description: "A populated Flights Climbed value is >= 0."
+Expression: "value.empty() or (value.ofType(Quantity).value >= 0)"
 Severity: #error
 
 Profile: GroveMobileFlightsClimbed
@@ -2116,8 +2116,8 @@ Description: "A source-neutral instantaneous speed sample recorded during activi
 * valueQuantity.value ^minValueDecimal = 0
 
 Invariant: grove-mobile-step-count-value-domain-1
-Description: "A populated Grove Mobile Step Count value is >= 0, an integer."
-Expression: "value.empty() or (value.ofType(Quantity).value >= 0 and (value.ofType(Quantity).value mod 1) = 0)"
+Description: "A populated Grove Mobile Step Count value is >= 0."
+Expression: "value.empty() or (value.ofType(Quantity).value >= 0)"
 Severity: #error
 
 Profile: GroveMobileStepCount
@@ -2164,8 +2164,8 @@ Description: "The maximal oxygen consumption per body mass, normalized to UCUM m
 * valueQuantity.value ^minValueDecimal = 0
 
 Invariant: grove-mobile-wheelchair-push-count-value-domain-1
-Description: "A populated Wheelchair Push Count value is >= 0, an integer."
-Expression: "value.empty() or (value.ofType(Quantity).value >= 0 and (value.ofType(Quantity).value mod 1) = 0)"
+Description: "A populated Wheelchair Push Count value is >= 0."
+Expression: "value.empty() or (value.ofType(Quantity).value >= 0)"
 Severity: #error
 
 Profile: GroveMobileWheelchairPushCount

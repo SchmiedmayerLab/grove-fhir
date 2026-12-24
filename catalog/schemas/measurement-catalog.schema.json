@@ -622,6 +622,11 @@
           "type": "string",
           "format": "uri"
         },
+        "resultCopyright": {
+          "type": "string",
+          "minLength": 1,
+          "description": "The copyright statement of the generated result code system."
+        },
         "resultCodeSystem": {
           "type": "string",
           "format": "uri",

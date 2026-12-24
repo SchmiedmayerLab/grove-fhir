@@ -105,7 +105,14 @@
       "quantity": {
         "system": "http://unitsofmeasure.org",
         "code": "mg/dL",
-        "unit": "mg/dL"
+        "unit": "mg/dL",
+        "valueDomain": {
+          "minimum": {
+            "value": 0,
+            "inclusive": true
+          },
+          "integerOnly": false
+        }
       },
       "specimen": {
         "system": "http://snomed.info/sct",
@@ -126,7 +133,14 @@
       "quantity": {
         "system": "http://unitsofmeasure.org",
         "code": "mg/dL",
-        "unit": "mg/dL"
+        "unit": "mg/dL",
+        "valueDomain": {
+          "minimum": {
+            "value": 0,
+            "inclusive": true
+          },
+          "integerOnly": false
+        }
       },
       "specimen": {
         "system": "http://snomed.info/sct",
@@ -147,7 +161,14 @@
       "quantity": {
         "system": "http://unitsofmeasure.org",
         "code": "mg/dL",
-        "unit": "mg/dL"
+        "unit": "mg/dL",
+        "valueDomain": {
+          "minimum": {
+            "value": 0,
+            "inclusive": true
+          },
+          "integerOnly": false
+        }
       },
       "specimenAlternatives": [
         {
@@ -177,7 +198,14 @@
       "quantity": {
         "system": "http://unitsofmeasure.org",
         "code": "mg/dL",
-        "unit": "mg/dL"
+        "unit": "mg/dL",
+        "valueDomain": {
+          "minimum": {
+            "value": 0,
+            "inclusive": true
+          },
+          "integerOnly": false
+        }
       },
       "specimen": {
         "system": "http://snomed.info/sct",

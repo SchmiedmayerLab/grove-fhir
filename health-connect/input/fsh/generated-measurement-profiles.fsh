@@ -166,17 +166,11 @@ Description: "Health Connect-only synthetic folic acid mass consumed during an e
 * valueQuantity.code = #ug (exactly)
 * valueQuantity.value ^minValueDecimal = 0
 
-Invariant: health-connect-elevation-gained-value-domain-1
-Description: "A populated Elevation Gained value is >= 0."
-Expression: "value.empty() or (value.ofType(Quantity).value >= 0)"
-Severity: #error
-
 Profile: HealthConnectElevationGained
 Parent: HealthConnectObservation
 Id: health-connect-elevation-gained
 Title: "Elevation Gained"
 Description: "Vertical elevation gained during an exact effective Period, normalized to UCUM metres. Withings intraday elevation series remain in the provider recording document and do not implement this profile."
-* obeys health-connect-elevation-gained-value-domain-1
 * code = HealthConnectMeasurementCS#elevation-gained
 * code from HealthConnectMeasurementVS (required)
 * effective[x] only Period
@@ -188,7 +182,6 @@ Description: "Vertical elevation gained during an exact effective Period, normal
 * valueQuantity.system = $ucum (exactly)
 * valueQuantity.code 1..1 MS
 * valueQuantity.code = #m (exactly)
-* valueQuantity.value ^minValueDecimal = 0
 
 Profile: HealthConnectMenstruationPeriod
 Parent: HealthConnectObservation

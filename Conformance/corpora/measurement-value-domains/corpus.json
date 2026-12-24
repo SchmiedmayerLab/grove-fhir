@@ -9,7 +9,11 @@
     "https://grovealliance.org/fhir/healthkit/StructureDefinition/healthkit-workout-effort-score",
     "https://grovealliance.org/fhir/oura/StructureDefinition/oura-cardiovascular-age",
     "https://grovealliance.org/fhir/oura/StructureDefinition/oura-observation",
-    "https://grovealliance.org/fhir/mobile/StructureDefinition/grove-mobile-workout"
+    "https://grovealliance.org/fhir/mobile/StructureDefinition/grove-mobile-workout",
+    "https://grovealliance.org/fhir/healthkit/StructureDefinition/healthkit-number-of-alcoholic-beverages",
+    "https://grovealliance.org/fhir/mobile/StructureDefinition/grove-mobile-flights-climbed",
+    "https://grovealliance.org/fhir/health-connect/StructureDefinition/health-connect-elevation-gained",
+    "https://grovealliance.org/fhir/health-connect/StructureDefinition/health-connect-whole-blood-glucose"
   ],
   "control": "control.json",
   "cases": [
@@ -39,10 +43,10 @@
       "expectedInvariant": "healthkit-gad7-assessment-value-domain-1"
     },
     {
-      "path": "effort-below-scale.json",
+      "path": "negative-effort.json",
       "expectedInvariant": "healthkit-workout-effort-score-value-domain-1",
       "alsoRejected": [
-        "less than permitted minimum value of DecimalType[1]"
+        "less than permitted minimum value of DecimalType[0]"
       ]
     },
     {
@@ -58,6 +62,10 @@
     },
     {
       "path": "negative-workout-distance.json",
+      "expectedMinimum": "0"
+    },
+    {
+      "path": "negative-glucose.json",
       "expectedMinimum": "0"
     }
   ]

@@ -22,6 +22,7 @@ if [[ "$#" -eq 2 && "$1" != "--output" ]]; then
 fi
 
 cd "$REPOSITORY_ROOT"
+python3 Scripts/render-measurement-profiles.py --check --require-approval
 if [[ -n "$(git status --porcelain=v1 --untracked-files=all)" ]]; then
   echo "Release candidates must be built from a clean source tree." >&2
   exit 1

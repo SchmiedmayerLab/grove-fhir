@@ -23,6 +23,9 @@ from .payloads import validate_inline_recording_payload, validate_recording_atta
 from .references import complete_identifier, extensions_with_url
 
 
+AGGREGATION_METHOD_SYSTEM = "https://grovealliance.org/fhir/mobile/CodeSystem/grove-aggregation-method"
+
+
 def validate_writer_record_revision(resource: dict[str, Any], label: str) -> None:
     """Validate source-neutral and adapter-specific writer revision semantics."""
     identifiers = resource.get("identifier", [])
@@ -112,6 +115,37 @@ def adapter_profile_contract() -> tuple[set[str], set[str]]:
     adapters = set(claims["observationAdapterClaim"]["adapterProfiles"])
     return semantic, adapters
 
+def validate_result_contract(resource: dict[str, Any], label: str, semantic_profile: str) -> None:
+    """Enforce what the catalog states about the result of one claimed measurement."""
+    validate_quantity_value_domain(resource, label, semantic_profile)
+    validate_coded_result(resource, label, semantic_profile)
+
+
+def validate_coded_result(resource: dict[str, Any], label: str, semantic_profile: str) -> None:
+    """Admit only listed result codes, and require the method a measurement fixes."""
+    measurement = MEASUREMENT_BY_PROFILE.get(semantic_profile) or {}
+
+    def codes(element: str, system: str) -> list[Any]:
+        concept = resource.get(element)
+        codings = concept.get("coding") if isinstance(concept, dict) else None
+        return [
+            coding.get("code") for coding in codings or []
+            if isinstance(coding, dict) and coding.get("system") == system
+        ]
+
+    if measurement.get("allowedValues") and "valueCodeableConcept" in resource:
+        results = codes("valueCodeableConcept", measurement["resultCodeSystem"])
+        if not results or not set(results) <= set(measurement["allowedValues"]):
+            raise ProducerValidationError(
+                f"{label} {measurement['id']} must state a result code its measurement admits"
+            )
+    method = measurement.get("method")
+    if method and method["code"] not in codes("method", method.get("system", AGGREGATION_METHOD_SYSTEM)):
+        raise ProducerValidationError(
+            f"{label} {measurement['id']} must state the method {method['code']}"
+        )
+
+
 def validate_quantity_value_domain(
     resource: dict[str, Any], label: str, semantic_profile: str
 ) -> None:
@@ -119,7 +153,13 @@ def validate_quantity_value_domain(
 
     The domains invent no clinical range.
     """
-    measurement = MEASUREMENT_BY_PROFILE.get(semantic_profile)
+    measurement = MEASUREMENT_BY_PROFILE.get(semantic_profile) or next(
+        (
+            row for row in read_json(CATALOG_ROOT / "health-connect-adapter.json")["adapterMeasurements"]
+            if row["profile"] == semantic_profile
+        ),
+        None,
+    )
     if not measurement:
         return
     validate_quantity(resource.get("valueQuantity"), measurement.get("quantity"), label, "valueQuantity", measurement["id"])
@@ -239,13 +279,13 @@ def validate_active_observation_profile_claim(
         claims["healthKitSingleProfileObservationClaims"]["profiles"]
     )
     if len(direct) == 1 and direct <= healthkit_single:
-        validate_quantity_value_domain(resource, label, next(iter(direct)))
+        validate_result_contract(resource, label, next(iter(direct)))
         return
     health_connect_exclusive = set(
         claims["healthConnectPlatformExclusiveClaims"]["profiles"]
     )
     if len(direct) == 1 and direct <= health_connect_exclusive:
-        validate_quantity_value_domain(resource, label, next(iter(direct)))
+        validate_result_contract(resource, label, next(iter(direct)))
         return
     platform_exclusive = set(claims["sensorKitPlatformExclusiveClaims"]["profiles"])
     if len(direct) == 1 and direct <= platform_exclusive:
@@ -279,7 +319,7 @@ def validate_active_observation_profile_claim(
                 f"{label} provider-owned semantic profile must be paired with "
                 f"{expected_provider_adapter}"
             )
-    validate_quantity_value_domain(resource, label, semantic_profile)
+    validate_result_contract(resource, label, semantic_profile)
     if adapters and len(adapters) != 1:
         raise ProducerValidationError(
             f"{label} active Observation must claim at most one adapter profile"

@@ -510,9 +510,10 @@ class ProducerExchangeTests(ProducerValidationTestCase):
             "https://grovealliance.org/fhir/healthkit/StructureDefinition/"
             "healthkit-state-of-mind"
         )
+        gad7 = "https://grovealliance.org/fhir/healthkit/StructureDefinition/healthkit-gad7-assessment"
         for profile, values in (
             (body_fat, (0, Decimal("23.5"), 100)),
-            (step_count, (0, 12)),
+            (step_count, (0, 12, 1.5)),
             (state_of_mind, (-1, 0, 1)),
         ):
             for value in values:
@@ -545,7 +546,7 @@ class ProducerExchangeTests(ProducerValidationTestCase):
             (body_fat, -0.1, "inclusive minimum 0"),
             (body_fat, 100.1, "inclusive maximum 100"),
             (step_count, -1, "inclusive minimum 0"),
-            (step_count, 1.5, "must be an integer"),
+            (gad7, 7.5, "must be an integer"),
             (state_of_mind, -1.1, "inclusive minimum -1"),
             (state_of_mind, 1.1, "inclusive maximum 1"),
             (body_fat, "23.5", "must be a number"),
@@ -556,6 +557,23 @@ class ProducerExchangeTests(ProducerValidationTestCase):
                 profile_validation.validate_quantity_value_domain(
                     {"valueQuantity": {"value": value}}, "Observation/test", profile
                 )
+
+    def test_ecg_classification_cases_agree_with_the_official_validator(self) -> None:
+        root = ROOT / "Conformance/corpora/withings-ecg-classification"
+        for name, message in (
+            ("control", None),
+            ("no-diagnosis", None),
+            ("undocumented-result", "must state a result code"),
+            ("algorithm-missing", "must state the method ecg-atrial-fibrillation"),
+        ):
+            resource = json.loads((root / f"{name}.json").read_text(encoding="utf-8"))
+            with self.subTest(case=name):
+                if message is None:
+                    exchange_bundle.validate_resource_profile_claims(resource, "Observation/test")
+                    profile_validation.validate_active_observation_profile_claim(resource, "Observation/test", None)
+                    continue
+                with self.assertRaisesRegex(diagnostics.ProducerValidationError, message):
+                    profile_validation.validate_active_observation_profile_claim(resource, "Observation/test", None)
 
     def test_value_domain_cases_agree_with_the_official_validator(self) -> None:
         """The producer check accepts and refuses the same files as the fixture lane."""

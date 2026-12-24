@@ -121,6 +121,8 @@ jobs:
             echo "::error::Release manifest declares $manifest_version, not $VERSION."
             exit 1
           fi
+      - name: Refuse terminology that waits for approval
+        run: python3 Scripts/render-measurement-profiles.py --check --require-approval
       - name: Require the release tag at the reviewed revision
         if: ${{ !inputs.dryRun }}
         env:

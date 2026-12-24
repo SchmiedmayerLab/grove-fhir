@@ -1493,8 +1493,8 @@ Description: "HKCategoryTypeIdentifierInfrequentMenstrualCycles: a deviation der
 * valueCodeableConcept from HealthkitInfrequentMenstrualCyclesVS (required)
 
 Invariant: healthkit-inhaler-usage-value-domain-1
-Description: "A populated Inhaler Usage value is >= 0, an integer."
-Expression: "value.empty() or (value.ofType(Quantity).value >= 0 and (value.ofType(Quantity).value mod 1) = 0)"
+Description: "A populated Inhaler Usage value is >= 0."
+Expression: "value.empty() or (value.ofType(Quantity).value >= 0)"
 Severity: #error
 
 Profile: HealthkitInhalerUsage
@@ -1654,8 +1654,8 @@ Description: "The exact HKCategoryValueMenopausalState recorded at the source in
 * valueCodeableConcept from HealthkitMenopausalStateVS (required)
 
 Invariant: healthkit-number-of-alcoholic-beverages-value-domain-1
-Description: "A populated Number of Alcoholic Beverages value is >= 0, an integer."
-Expression: "value.empty() or (value.ofType(Quantity).value >= 0 and (value.ofType(Quantity).value mod 1) = 0)"
+Description: "A populated Number of Alcoholic Beverages value is >= 0."
+Expression: "value.empty() or (value.ofType(Quantity).value >= 0)"
 Severity: #error
 
 Profile: HealthkitNumberOfAlcoholicBeverages
@@ -1679,8 +1679,8 @@ Description: "The count of standard alcoholic drinks consumed during the exact e
 * valueQuantity.value ^minValueDecimal = 0
 
 Invariant: healthkit-number-of-times-fallen-value-domain-1
-Description: "A populated Number of Times Fallen value is >= 0, an integer."
-Expression: "value.empty() or (value.ofType(Quantity).value >= 0 and (value.ofType(Quantity).value mod 1) = 0)"
+Description: "A populated Number of Times Fallen value is >= 0."
+Expression: "value.empty() or (value.ofType(Quantity).value >= 0)"
 Severity: #error
 
 Profile: HealthkitNumberOfTimesFallen
@@ -2098,8 +2098,8 @@ Description: "HKStateOfMind: a self-reported reflection on how the participant f
 * component[association].valueCodeableConcept from HealthkitStateOfMindAssociationVS (required)
 
 Invariant: healthkit-swimming-stroke-count-value-domain-1
-Description: "A populated Swimming Stroke Count value is >= 0, an integer."
-Expression: "value.empty() or (value.ofType(Quantity).value >= 0 and (value.ofType(Quantity).value mod 1) = 0)"
+Description: "A populated Swimming Stroke Count value is >= 0."
+Expression: "value.empty() or (value.ofType(Quantity).value >= 0)"
 Severity: #error
 
 Profile: HealthkitSwimmingStrokeCount
@@ -2983,8 +2983,8 @@ Severity: #error
 Expression: "$this = 'HKQuantityTypeIdentifierEstimatedWorkoutEffortScore' or $this = 'HKQuantityTypeIdentifierWorkoutEffortScore'"
 
 Invariant: healthkit-workout-effort-score-value-domain-1
-Description: "A populated Workout Effort Score value is >= 1, <= 10."
-Expression: "value.empty() or (value.ofType(Quantity).value >= 1 and value.ofType(Quantity).value <= 10)"
+Description: "A populated Workout Effort Score value is >= 0, <= 10."
+Expression: "value.empty() or (value.ofType(Quantity).value >= 0 and value.ofType(Quantity).value <= 10)"
 Severity: #error
 
 Profile: HealthkitWorkoutEffortScore
@@ -3005,7 +3005,7 @@ Description: "Apple's 1-10 workout effort rating over the associated workout's e
 * valueQuantity.system = $ucum (exactly)
 * valueQuantity.code 1..1 MS
 * valueQuantity.code = #{score} (exactly)
-* valueQuantity.value ^minValueDecimal = 1
+* valueQuantity.value ^minValueDecimal = 0
 * valueQuantity.value ^maxValueDecimal = 10
 
 Invariant: healthkit-audiogram-panel-1

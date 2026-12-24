@@ -36,20 +36,21 @@ Description: "The closed result codes of the Withings ECG Classification measure
 * ^experimental = false
 * ^caseSensitive = true
 * ^content = #complete
-* #0 "Negative" "The Withings atrial fibrillation result 0, which Withings documents as Negative."
-* #1 "Positive" "The Withings atrial fibrillation result 1, which Withings documents as Positive."
+* ^copyright = "Withings originates the values and their names, which are used here only to identify source results for interoperability. The MIT license applies to Grove-authored definitions; it does not grant rights in that material."
+* #0 "Negative" "The Withings atrial fibrillation result 0, which Withings documents as Negative. It concerns atrial fibrillation, not the recording as a whole."
+* #1 "Positive" "The Withings atrial fibrillation result 1, which Withings documents as Positive. It concerns atrial fibrillation, not the recording as a whole."
 * #2 "Inconclusive" "The Withings atrial fibrillation result 2, which Withings documents as Inconclusive."
 * #3 "No signal" "The Withings atrial fibrillation result 3, which Withings documents as No signal."
-* #4 "Other" "The Withings atrial fibrillation result 4, which Withings documents as Other."
+* #4 "Other" "The Withings atrial fibrillation result 4, which Withings documents as Other. Withings documents no further meaning."
 * #5 "Noise" "The Withings atrial fibrillation result 5, which Withings documents as Noise."
 * #6 "Low Heart Rate" "The Withings atrial fibrillation result 6, which Withings documents as Low Heart Rate."
 * #7 "High Heart Rate" "The Withings atrial fibrillation result 7, which Withings documents as High Heart Rate."
-* #8 "Inconclusive US" "The Withings atrial fibrillation result 8, which Withings documents as Inconclusive US."
+* #8 "Inconclusive US" "The Withings atrial fibrillation result 8, which Withings documents as Inconclusive US. Withings documents no further meaning."
 * #9 "Negative normal HR" "The Withings atrial fibrillation result 9, which Withings documents as Negative normal HR."
 * #10 "Negative high HR" "The Withings atrial fibrillation result 10, which Withings documents as Negative high HR."
 * #11 "Positive normal HR" "The Withings atrial fibrillation result 11, which Withings documents as Positive normal HR."
 * #12 "Positive high HR" "The Withings atrial fibrillation result 12, which Withings documents as Positive high HR."
-* #13 "No Diagnosis" "The Withings atrial fibrillation result 13, which Withings documents as No Diagnosis."
+* #13 "No Diagnosis" "The Withings atrial fibrillation result 13, which Withings documents as No Diagnosis. No result was calculated; it does not mean that nothing was found."
 
 ValueSet: WithingsEcgClassificationVS
 Id: withings-ecg-classification
@@ -240,7 +241,7 @@ Profile: WithingsEcgClassification
 Parent: GroveMobileObservation
 Id: withings-ecg-classification
 Title: "Withings ECG Classification"
-Description: "The result of the Withings algorithm that checks an electrocardiogram for atrial fibrillation, as Withings measure type 130 reports it. Withings delivers the result without the recording, so the Observation stands alone. The value is the exact Withings result, and the method names the Withings algorithm: it is not the HealthKit ECG classification and not a diagnosis."
+Description: "The result of the Withings algorithm that checks an electrocardiogram for atrial fibrillation, as Withings measure type 130 reports it. The Withings reference names type 130 the atrial fibrillation result. It is read as an electrocardiogram result, because the Heart v2 service documents the same values for its electrocardiogram recordings. Withings delivers the result without the recording, so the Observation stands alone. The value is the exact Withings result, and the method names the Withings algorithm: it is not the HealthKit ECG classification and not a diagnosis."
 * code = WithingsMeasurementCS#withings-ecg-classification
 * code from WithingsMeasurementVS (required)
 * effective[x] only dateTime
