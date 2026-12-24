@@ -25,7 +25,6 @@ Description: "An already-obtained Google Health API step-count interval conformi
 * identifier[sourceOutput].system = "https://study.example.org/fhir/NamingSystem/grove-provider-output-v0/test-key/1"
 * identifier[sourceOutput].value = "v0:test-key:1:kTrVGXL6OJ9m89zrseMUqWnA0G4rghOLlTzcC20sE2M"
 * status = #final
-* category = http://terminology.hl7.org/CodeSystem/observation-category#activity "Activity"
 * code = https://grovealliance.org/fhir/mobile/CodeSystem/grove-mobile-measurement#step-count-total "Step count total"
 * subject = Reference(GoogleHealthPatientExample)
 * effectivePeriod.start = "2026-08-20T09:00:00-07:00"

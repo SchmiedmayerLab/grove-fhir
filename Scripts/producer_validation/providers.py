@@ -25,6 +25,14 @@ PROVIDER_IDENTITY_PROFILES = {
 }
 
 WORKOUT_ACTIVITY_SYSTEM = "https://grovealliance.org/fhir/mobile/CodeSystem/grove-workout-activity"
+# The canonical JSON keeps the order of an array, so the order is part of the record version.
+EXTENSION_ORDER = (
+    "https://grovealliance.org/fhir/mobile/StructureDefinition/grove-recording-method",
+    "http://hl7.org/fhir/StructureDefinition/observation-gatewayDevice",
+    "http://hl7.org/fhir/StructureDefinition/workflow-researchStudy",
+    "https://grovealliance.org/fhir/providers/StructureDefinition/provider",
+    "https://grovealliance.org/fhir/providers/StructureDefinition/provider-source-type",
+)
 ADMITTED_OBSERVATION_STATUSES = frozenset({"supported", "platform-exclusive"})
 
 def validate_provider_claim(resource: dict[str, Any], label: str) -> None:
@@ -113,12 +121,41 @@ def validate_displays(resource: dict[str, Any], label: str, measurement: dict[st
             raise ProducerValidationError(
                 f"{label} {measurement['id']} must state exactly the catalog's display on its measurement code"
             )
+    category = measurement.get("category")
+    categories = [concept.get("coding") for concept in resource.get("category") or []]
+    if categories != ([[category]] if category else []):
+        raise ProducerValidationError(
+            f"{label} {measurement['id']} must state exactly the catalog's category with its display, or none"
+        )
     if any(display is not None for display in displays("valueCodeableConcept")):
         raise ProducerValidationError(f"{label} {measurement['id']} must state no display on a result coding")
     expected = (measurement.get("method") or {}).get("display")
     if any(display != expected for display in displays("method")):
         raise ProducerValidationError(
             f"{label} {measurement['id']} must state the catalog's display on a fixed method and none on a selected one"
+        )
+
+
+def validate_recording_method(
+    resource: dict[str, Any], label: str, provider: dict[str, Any], source_type: str
+) -> None:
+    """Admit only a capture mode the provider documents, before the other shared extensions."""
+    extensions = [item for item in resource.get("extension") or [] if item.get("url") in EXTENSION_ORDER]
+    positions = [EXTENSION_ORDER.index(item["url"]) for item in extensions]
+    if positions != sorted(positions):
+        raise ProducerValidationError(
+            f"{label} must order its extensions as recording method, gateway Device, studies, provider, source type"
+        )
+    service = source_type.partition("/")[2].partition(":")[0]
+    admitted = [
+        mode["recordingMethod"]
+        for mode in provider["captureModes"]
+        if service in mode.get("appliesTo", [service])
+    ]
+    stated = [item.get("valueCoding") for item in extensions if item["url"] == EXTENSION_ORDER[0]]
+    if len(stated) > 1 or any(coding not in admitted for coding in stated):
+        raise ProducerValidationError(
+            f"{label} states a recording method that its source type does not document, or without the exact display"
         )
 
 
@@ -248,3 +285,4 @@ def validate_provider_identity(resource: dict[str, Any], label: str) -> None:
             )
         validate_workout_type(resource, label, catalog, provider, measurement["id"])
         validate_displays(resource, label, measurement)
+        validate_recording_method(resource, label, provider, source_types[0])

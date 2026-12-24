@@ -152,6 +152,20 @@
       "measurementOwner": "google-health",
       "observationProfile": "https://grovealliance.org/fhir/google-health/StructureDefinition/google-health-observation",
       "sourceTypeCount": 18,
+      "captureModes": [
+        {
+          "sourceField": "dataSource.recordingMethod",
+          "values": [
+            "MANUAL"
+          ],
+          "recordingMethod": {
+            "system": "https://grovealliance.org/fhir/mobile/CodeSystem/grove-recording-method",
+            "code": "manual-entry",
+            "display": "Manual entry"
+          },
+          "rule": "Google documents MANUAL as data manually entered by the user. The rule applies to a data point of every source type. Every other value, and a data point without the field, states no recording method, because Google does not define whether a measurement by a device was started by a person."
+        }
+      ],
       "providerScopeMode": "deployment-scoped-account-pseudonym",
       "sourceTypes": [
         {
@@ -1007,6 +1021,23 @@
       "measurementOwner": "oura",
       "observationProfile": "https://grovealliance.org/fhir/oura/StructureDefinition/oura-observation",
       "sourceTypeCount": 8,
+      "captureModes": [
+        {
+          "sourceField": "source",
+          "values": [
+            "manual"
+          ],
+          "appliesTo": [
+            "workout"
+          ],
+          "recordingMethod": {
+            "system": "https://grovealliance.org/fhir/mobile/CodeSystem/grove-recording-method",
+            "code": "manual-entry",
+            "display": "Manual entry"
+          },
+          "rule": "Oura lists manual as a workout source. Every other value states no recording method, because Oura does not define the values. No other Oura document states how it was captured."
+        }
+      ],
       "sourceTypes": [
         {
           "token": "daily_activity",
@@ -1217,6 +1248,25 @@
       "measurementOwner": "withings",
       "observationProfile": "https://grovealliance.org/fhir/withings/StructureDefinition/withings-observation",
       "sourceTypeCount": 43,
+      "captureModes": [
+        {
+          "sourceField": "attrib",
+          "values": [
+            2,
+            4
+          ],
+          "appliesTo": [
+            "getmeas",
+            "getworkouts"
+          ],
+          "recordingMethod": {
+            "system": "https://grovealliance.org/fhir/mobile/CodeSystem/grove-recording-method",
+            "code": "manual-entry",
+            "display": "Manual entry"
+          },
+          "rule": "Withings documents attrib 2 as entered manually for the user and 4 as entered manually during user creation. Every other value, and a workout without attrib, states no recording method. Activity and sleep rows state none, and the manual members of a workout describe single values and not the workout."
+        }
+      ],
       "rowExclusions": [
         {
           "sourceField": "attrib",

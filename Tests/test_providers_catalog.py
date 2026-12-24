@@ -467,6 +467,22 @@ class ProviderCatalogTests(unittest.TestCase):
         self.assertLessEqual({service for row in exclusions for service in row["services"]}, services)
         diagnostics = json.loads((ROOT / "catalog/exchange-protocol.json").read_text(encoding="utf-8"))["producerDiagnostics"]
         self.assertLessEqual({row["diagnostic"] for row in exclusions}, {row["code"] for row in diagnostics})
+        self.assertEqual(
+            {
+                name: [(row["sourceField"], row["values"], row.get("appliesTo")) for row in provider["captureModes"]]
+                for name, provider in providers.items()
+            },
+            {
+                "google-health-api": [("dataSource.recordingMethod", ["MANUAL"], None)],
+                "oura": [("source", ["manual"], ["workout"])],
+                "withings": [("attrib", [2, 4], ["getmeas", "getworkouts"])],
+            },
+        )
+        for provider in providers.values():
+            tokens = {row["token"].partition(":")[0] for row in provider["sourceTypes"]}
+            for row in provider["captureModes"]:
+                self.assertLessEqual(set(row.get("appliesTo", [])), tokens)
+                self.assertEqual((row["recordingMethod"]["code"], row["recordingMethod"]["display"]), ("manual-entry", "Manual entry"))
         grouped = providers["withings"]["groupedMappings"]
         self.assertEqual(len(grouped), 1)
         self.assertEqual(grouped[0]["token"], "getmeas:9+10")

@@ -45,14 +45,33 @@ See [`catalog/providers-adapter.json`](https://grovealliance.org/fhir/catalog/pr
 The [authoritative status matrix](status-matrix.html) lists every provider field and the atomic Withings grouped mapping in that contract.
 The [Withings walkthrough](walkthrough.html) shows the grouped blood-pressure mapping end to end, from measure-group JSON to the emitted exchange Bundle.
 
+### Capture mode
+
+A record that the provider documents as entered manually states `manual-entry` in the [Grove Recording Method](https://grovealliance.org/fhir/mobile/StructureDefinition-grove-recording-method.html) extension of every Observation derived from it.
+
+| Provider | Source field | Values | Records |
+|---|---|---|---|
+| Withings | `attrib` | `2`, `4` | measure groups and workouts |
+| Oura | `source` | `manual` | workouts |
+| Google Health | `dataSource.recordingMethod` | `MANUAL` | data points of every converted type |
+
+Every other value, and a record without the field, states no recording method.
+Oura does not define its workout sources, and Google does not document whether a person started a measurement that a device took, so no provider value states `actively-recorded` or `automatically-recorded`.
+Fields that describe a part of a record or a later edit, such as the Withings `manual_distance` or the Google `manuallyEdited`, state no recording method either.
+
+The extensions of a provider Observation stand in this order: recording method, gateway Device, research studies, provider, provider source type.
+
 ### Coding displays
 
 A display is part of an output's content, so two producers derive the same record version only if both state the same displays.
 The code of a measurement or component carries the `display` that the measurement catalog states for it, or none if the catalog states none.
+`Observation.category` carries exactly the coding that the measurement catalog states for the measurement, with its `display`, and is absent if the catalog states none.
 The codings of a result, including the provider's exact workout type, carry no `display`.
 A method that the measurement fixes carries the `display` that the measurement catalog states for it.
 A method that the adapter selects from several carries no `display`.
+The recording method carries the `display` `Manual entry`.
 The Withings, Google Health and Oura examples follow these rules; examples of the other guides are not provider outputs and may state other displays.
+The producer check enforces these rules; the official Validator does not.
 
 ### Workout activities
 

@@ -1068,6 +1068,23 @@ class ProducerSensorkitProvidersTests(ProducerValidationTestCase):
                 changed["code"]["coding"][0]["display"] = display
             with self.assertRaisesRegex(diagnostics.ProducerValidationError, "display on its measurement code"):
                 providers.validate_provider_identity(changed, "Observation")
+        record = json.loads((corpora / "mobile-exchange-graph/withings-record.json").read_text(encoding="utf-8"))
+        heart_rate = next(
+            entry["resource"] for entry in record["entry"] if entry["resource"]["resourceType"] == "Observation"
+        )
+        providers.validate_provider_identity(heart_rate, "Observation")
+        coding = heart_rate["category"][0]["coding"][0]
+        without_display = {key: value for key, value in coding.items() if key != "display"}
+        for resource, category in (
+            (heart_rate, None),
+            (heart_rate, [{"coding": [without_display]}]),
+            (heart_rate, [{"coding": [{**coding, "display": "Vitals"}]}]),
+            (workout, [{"coding": [coding]}]),
+        ):
+            changed = copy.deepcopy(resource)
+            changed["category"] = category
+            with self.assertRaisesRegex(diagnostics.ProducerValidationError, "exactly the catalog's category"):
+                providers.validate_provider_identity(changed, "Observation")
         for display in (None, "ECG algorithm"):
             changed = copy.deepcopy(classification)
             changed["method"]["coding"][0].pop("display")
@@ -1075,6 +1092,42 @@ class ProducerSensorkitProvidersTests(ProducerValidationTestCase):
                 changed["method"]["coding"][0]["display"] = display
             with self.assertRaisesRegex(diagnostics.ProducerValidationError, "display on a fixed method"):
                 providers.validate_provider_identity(changed, "Observation")
+
+    def test_provider_recording_method_follows_the_adapter_catalog(self) -> None:
+        corpora = ROOT / "Conformance/corpora"
+        workout = json.loads((corpora / "provider-workout-activity/control.json").read_text(encoding="utf-8"))
+        url = "https://grovealliance.org/fhir/mobile/StructureDefinition/grove-recording-method"
+        manual = {
+            "system": "https://grovealliance.org/fhir/mobile/CodeSystem/grove-recording-method",
+            "code": "manual-entry",
+            "display": "Manual entry",
+        }
+
+        for name in ("manual-entry", "manual-entry-google-health", "manual-entry-oura"):
+            stated = json.loads((corpora / f"provider-workout-activity/{name}.json").read_text(encoding="utf-8"))
+            self.assertEqual(stated["extension"][0], {"url": url, "valueCoding": manual})
+
+        def stating(*codings: dict[str, str]) -> dict[str, object]:
+            changed = copy.deepcopy(workout)
+            changed["extension"] = [{"url": url, "valueCoding": coding} for coding in codings] + changed["extension"]
+            return changed
+
+        providers.validate_provider_identity(stating(manual), "Observation")
+        without_display = {key: value for key, value in manual.items() if key != "display"}
+        automatic = {**manual, "code": "automatically-recorded", "display": "Automatically recorded"}
+        for codings in ((without_display,), (automatic,), (manual, manual)):
+            with self.assertRaisesRegex(diagnostics.ProducerValidationError, "recording method"):
+                providers.validate_provider_identity(stating(*codings), "Observation")
+        misplaced = stating(manual)
+        misplaced["extension"].append(misplaced["extension"].pop(0))
+        with self.assertRaisesRegex(diagnostics.ProducerValidationError, "order its extensions"):
+            providers.validate_provider_identity(misplaced, "Observation")
+        withings = next(
+            row for row in json.loads((ROOT / "catalog/providers-adapter.json").read_text(encoding="utf-8"))["providers"]
+            if row["id"] == "withings"
+        )
+        with self.assertRaisesRegex(diagnostics.ProducerValidationError, "does not document"):
+            providers.validate_recording_method(stating(manual), "Observation", withings, "withings/getactivity:steps")
 
     def test_provider_workouts_state_the_exact_type_and_its_shared_activity(self) -> None:
         directory = ROOT / "Conformance/corpora/provider-workout-activity"

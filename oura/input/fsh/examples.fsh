@@ -25,7 +25,6 @@ Description: "An already-obtained Oura daily activity step total conforming to b
 * identifier[sourceOutput].system = "https://study.example.org/fhir/NamingSystem/grove-provider-output-v0/test-key/1"
 * identifier[sourceOutput].value = "v0:test-key:1:Sb7djXcgOyzv7kDd5unYPxQKj8VR3Z6jYbbSFY8H2j4"
 * status = #final
-* category = http://terminology.hl7.org/CodeSystem/observation-category#activity
 * code = https://grovealliance.org/fhir/mobile/CodeSystem/grove-mobile-measurement#step-count-total "Step count total"
 * subject = Reference(OuraPatientExample)
 * effectivePeriod.start = "2026-08-20T04:00:00-07:00"
