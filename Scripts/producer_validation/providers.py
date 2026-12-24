@@ -97,6 +97,20 @@ def validate_workout_type(
         )
 
 
+def validate_displays(resource: dict[str, Any], label: str, measurement: dict[str, Any]) -> None:
+    """Require the displays that make two conversions of one provider record equal."""
+    def displays(element: str) -> list[Any]:
+        return [coding.get("display") for coding in (resource.get(element) or {}).get("coding", [])]
+
+    if any(display is not None for display in displays("valueCodeableConcept")):
+        raise ProducerValidationError(f"{label} {measurement['id']} must state no display on a result coding")
+    expected = (measurement.get("method") or {}).get("display")
+    if any(display != expected for display in displays("method")):
+        raise ProducerValidationError(
+            f"{label} {measurement['id']} must state the catalog's display on a fixed method and none on a selected one"
+        )
+
+
 def validate_provider_identity(resource: dict[str, Any], label: str) -> None:
     """Validate provider lineage and deterministic source/output business identity."""
     if resource.get("resourceType") not in {"Observation", "DocumentReference"}:
@@ -222,3 +236,4 @@ def validate_provider_identity(resource: dict[str, Any], label: str) -> None:
                 "claimed provider-owned profile"
             )
         validate_workout_type(resource, label, catalog, provider, measurement["id"])
+        validate_displays(resource, label, measurement)

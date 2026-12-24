@@ -174,6 +174,7 @@ class CatalogContractSchemaTests(unittest.TestCase):
                 ("providers", 0, "sourceTypes", 0),
                 ("providers", 0, "sourceTypes", 0, "elements", 0),
                 ("providers", 2, "groupedMappings", 0),
+                ("providers", 2, "rowExclusions", 0),
                 ("identity",),
                 ("recordingDeviceIdentity",),
             ),

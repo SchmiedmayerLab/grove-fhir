@@ -1217,6 +1217,20 @@
       "measurementOwner": "withings",
       "observationProfile": "https://grovealliance.org/fhir/withings/StructureDefinition/withings-observation",
       "sourceTypeCount": 43,
+      "rowExclusions": [
+        {
+          "element": "attrib",
+          "values": [
+            1
+          ],
+          "services": [
+            "getmeas",
+            "getworkouts"
+          ],
+          "diagnostic": "mobile-input.unsupported-source-value",
+          "rule": "Withings documents attrib 1 as captured by a device but possibly belonging to other users as well. The measure group or workout has no output. Every other value, and a workout without attrib, is converted."
+        }
+      ],
       "groupedMappings": [
         {
           "token": "getmeas:9+10",

@@ -1033,6 +1033,10 @@ def render_example(
             else "https://grovealliance.org/fhir/mobile/CodeSystem/grove-aggregation-method"
         )
         lines.append(f"* method = {method_system}#{method}")
+    elif owner_key in PROVIDER_OWNERS and measurement.get("method"):
+        fixed = measurement["method"]
+        system = fixed.get("system", "https://grovealliance.org/fhir/mobile/CodeSystem/grove-aggregation-method")
+        lines.append(f'* method = {system}#{fixed["code"]} "{fixed["display"]}"')
     lines.extend(example_result_lines(measurement, root))
     return "\n".join(lines) + "\n"
 
@@ -1266,6 +1270,7 @@ def example_result_lines(measurement: dict, root: Path) -> list[str]:
     that also counted swimming strokes.
     """
     kind = measurement.get("valueKind", "quantity")
+    owner_key = measurement.get("owner", "mobile")
     lines: list[str] = []
     if kind == "grouping":
         # A panel example must carry a member: the profile requires one, and an example without
@@ -1276,7 +1281,9 @@ def example_result_lines(measurement: dict, root: Path) -> list[str]:
         lines.append(f"* valueQuantity = {example_quantity(measurement['quantity'])}")
     elif kind == "codeableConcept":
         system, code, display = coded_example(measurement, root)
-        lines.append(f'* valueCodeableConcept = {system}#{code} "{display}"')
+        # A provider output states no display on a result coding.
+        shown = "" if owner_key in PROVIDER_OWNERS else f' "{display}"'
+        lines.append(f"* valueCodeableConcept = {system}#{code}{shown}")
     elif kind == "dateTime":
         lines.append(f'* valueDateTime = "{measurement["example"]}"')
     components = measurement.get("components", [])

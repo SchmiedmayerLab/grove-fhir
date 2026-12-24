@@ -48,6 +48,6 @@ Description: "An already-obtained Google Health workout with the shared activity
 * subject = Reference(GoogleHealthPatientExample)
 * effectivePeriod.start = "2026-08-20T07:00:00-07:00"
 * effectivePeriod.end = "2026-08-20T07:45:00-07:00"
-* valueCodeableConcept.coding[0] = https://grovealliance.org/fhir/mobile/CodeSystem/grove-workout-activity#running "Running"
-* valueCodeableConcept.coding[1] = GoogleHealthExerciseTypeCS#TRAIL_RUN "Trail run"
+* valueCodeableConcept.coding[0] = https://grovealliance.org/fhir/mobile/CodeSystem/grove-workout-activity#running
+* valueCodeableConcept.coding[1] = GoogleHealthExerciseTypeCS#TRAIL_RUN
 * extension[providerSourceType].valueCode = #google-health-api/exercise

@@ -507,7 +507,8 @@ Description: "A conformant Withings ECG Classification instance."
 * extension[=].valueCode = #withings/getmeas:130
 * subject = Reference(WithingsPatientExample)
 * effectiveDateTime = "2026-08-19T10:30:00-07:00"
-* valueCodeableConcept = WithingsEcgClassificationCS#0 "Negative"
+* method = https://grovealliance.org/fhir/withings/CodeSystem/withings-algorithm#ecg-atrial-fibrillation "Withings ECG atrial fibrillation algorithm"
+* valueCodeableConcept = WithingsEcgClassificationCS#0
 
 Instance: WithingsNerveHealthScoreExample
 InstanceOf: WithingsNerveHealthScore

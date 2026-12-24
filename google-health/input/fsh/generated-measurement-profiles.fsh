@@ -68,6 +68,7 @@ Description: "A conformant Resting Heart Rate Daily Average instance."
 * subject = Reference(GoogleHealthPatientExample)
 * effectivePeriod.start = "2026-08-19T00:00:00-07:00"
 * effectivePeriod.end = "2026-08-20T00:00:00-07:00"
+* method = https://grovealliance.org/fhir/mobile/CodeSystem/grove-aggregation-method#daily-mean "Daily mean"
 * valueQuantity = 58 '/min' "beats/minute"
 
 Invariant: google-health-source-type-1

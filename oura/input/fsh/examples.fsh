@@ -48,6 +48,6 @@ Description: "An already-obtained Oura workout with the shared activity other an
 * subject = Reference(OuraPatientExample)
 * effectivePeriod.start = "2026-08-20T07:00:00-07:00"
 * effectivePeriod.end = "2026-08-20T07:45:00-07:00"
-* valueCodeableConcept = https://grovealliance.org/fhir/mobile/CodeSystem/grove-workout-activity#other "Other activity"
+* valueCodeableConcept = https://grovealliance.org/fhir/mobile/CodeSystem/grove-workout-activity#other
 * valueCodeableConcept.text = "walking"
 * extension[providerSourceType].valueCode = #oura/workout

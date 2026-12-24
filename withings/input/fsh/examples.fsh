@@ -98,6 +98,6 @@ Description: "An already-obtained Withings workout with the shared activity firs
 * subject = Reference(WithingsPatientExample)
 * effectivePeriod.start = "2026-08-20T07:00:00-07:00"
 * effectivePeriod.end = "2026-08-20T07:45:00-07:00"
-* valueCodeableConcept.coding[0] = https://grovealliance.org/fhir/mobile/CodeSystem/grove-workout-activity#running "Running"
-* valueCodeableConcept.coding[1] = WithingsWorkoutCategoryCS#498 "Trail Running"
+* valueCodeableConcept.coding[0] = https://grovealliance.org/fhir/mobile/CodeSystem/grove-workout-activity#running
+* valueCodeableConcept.coding[1] = WithingsWorkoutCategoryCS#498
 * extension[providerSourceType].valueCode = #withings/getworkouts:interval

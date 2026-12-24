@@ -1044,6 +1044,25 @@ class ProducerSensorkitProvidersTests(ProducerValidationTestCase):
         ):
             exchange_bundle.validate_exchange_bundle(rekey_records(wrong_provenance_source), "Bundle")
 
+    def test_provider_displays_follow_the_guide(self) -> None:
+        corpora = ROOT / "Conformance/corpora"
+        workout = json.loads((corpora / "provider-workout-activity/control.json").read_text(encoding="utf-8"))
+        classification = json.loads((corpora / "withings-ecg-classification/control.json").read_text(encoding="utf-8"))
+        for resource in (workout, classification):
+            providers.validate_provider_identity(resource, "Observation")
+        for index in range(2):
+            changed = copy.deepcopy(workout)
+            changed["valueCodeableConcept"]["coding"][index]["display"] = "Running"
+            with self.assertRaisesRegex(diagnostics.ProducerValidationError, "no display on a result coding"):
+                providers.validate_provider_identity(changed, "Observation")
+        for display in (None, "ECG algorithm"):
+            changed = copy.deepcopy(classification)
+            changed["method"]["coding"][0].pop("display")
+            if display:
+                changed["method"]["coding"][0]["display"] = display
+            with self.assertRaisesRegex(diagnostics.ProducerValidationError, "display on a fixed method"):
+                providers.validate_provider_identity(changed, "Observation")
+
     def test_provider_workouts_state_the_exact_type_and_its_shared_activity(self) -> None:
         directory = ROOT / "Conformance/corpora/provider-workout-activity"
         corpus = json.loads((directory / "corpus.json").read_text(encoding="utf-8"))

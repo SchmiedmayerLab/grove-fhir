@@ -33,12 +33,23 @@ Important fail-closed boundaries include:
   Its `method` names the Withings algorithm, so the result is not read as the HealthKit classification or as a diagnosis.
   A value that Withings does not document has no output, and the producer reports `mobile-input.unsupported-source-value`.
 - Withings type 139, the atrial fibrillation result from the optical sensor, has no output, because Withings documents no values for it.
+- A Withings measure group or workout with `attrib` `1` has no output, because Withings documents that it may belong to other users as well.
+  The producer reports `mobile-input.unsupported-source-value`.
+  Every other `attrib` value, and a workout without `attrib`, is converted.
 - Withings body-segment fat and muscle masses stay refused: the consumed shape does not recover which segment a value belongs to.
 - Withings systolic and diastolic values become one blood-pressure panel only when both occur in the same provider measure group.
 
 See [`catalog/providers-adapter.json`](https://grovealliance.org/fhir/catalog/providers-adapter.json) for every exact source token, element, unit conversion, grouping rule, semantic profile, and definitive status.
 The [authoritative status matrix](status-matrix.html) lists every provider field and the atomic Withings grouped mapping in that contract.
 The [Withings walkthrough](walkthrough.html) shows the grouped blood-pressure mapping end to end, from measure-group JSON to the emitted exchange Bundle.
+
+### Coding displays
+
+A display is part of an output's content, so two producers derive the same record version only if both state the same displays.
+The codings of a result, including the provider's exact workout type, carry no `display`.
+A method that the measurement fixes carries the `display` that the measurement catalog states for it.
+A method that the adapter selects from several carries no `display`.
+The Withings, Google Health and Oura examples follow these rules; examples of the other guides are not provider outputs and may state other displays.
 
 ### Workout activities
 

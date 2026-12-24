@@ -458,6 +458,12 @@ class ProviderCatalogTests(unittest.TestCase):
         self.assertEqual(google["daily-respiratory-rate"]["status"], "supported")
 
         withings = {row["token"]: row for row in providers["withings"]["sourceTypes"]}
+        exclusion, = providers["withings"]["rowExclusions"]
+        self.assertEqual((exclusion["element"], exclusion["values"]), ("attrib", [1]))
+        services = {token.partition(":")[0] for token in withings}
+        self.assertLessEqual(set(exclusion["services"]), services)
+        diagnostics = json.loads((ROOT / "catalog/exchange-protocol.json").read_text(encoding="utf-8"))["producerDiagnostics"]
+        self.assertIn(exclusion["diagnostic"], {row["code"] for row in diagnostics})
         grouped = providers["withings"]["groupedMappings"]
         self.assertEqual(len(grouped), 1)
         self.assertEqual(grouped[0]["token"], "getmeas:9+10")
