@@ -62,7 +62,7 @@ def validate_workout_type(
     systems = {element["activityCodeSystem"] for element in elements}
     exact = [coding for coding in codings if coding.get("system") in systems]
     element = next(
-        (element for source in provider["sourceTypes"] for element in source["elements"] if "activityTypes" in element),
+        (element for source in provider["sourceTypes"] for element in source["elements"] if "activityPath" in element),
         None,
     )
     if measurement_id != "workout" or element is None:
@@ -70,6 +70,14 @@ def validate_workout_type(
             raise ProducerValidationError(f"{label} carries a workout type its source does not state")
         return
     shared = [coding.get("code") for coding in codings if coding.get("system") == WORKOUT_ACTIVITY_SYSTEM]
+    if "activityTypes" not in element:
+        # The provider documents no list of activities, so its text stands for the exact type.
+        if len(codings) != 1 or shared != ["other"] or not value.get("text"):
+            raise ProducerValidationError(
+                f"{label} workout must carry the shared activity other as its only coding and "
+                f"the exact {provider['title']} activity as text"
+            )
+        return
     if exact:
         code = exact[0].get("code")
         admitted = (

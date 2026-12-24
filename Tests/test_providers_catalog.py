@@ -288,6 +288,10 @@ class ProviderCatalogTests(unittest.TestCase):
             table["withings"].update(dict.fromkeys(re.findall(r"`(\d+)`", withings), code))
             table["google-health-api"].update(dict.fromkeys(re.findall(r"`([A-Z0-9_]+)`", google), code))
         self.assertEqual(table, mappings)
+        oura = next(provider for provider in self.catalog["providers"] if provider["id"] == "oura")
+        workouts = next(row for row in oura["sourceTypes"] if row["token"] == "workout")
+        self.assertEqual(workouts["elements"][0]["activityPath"], "activity")
+        self.assertIn("Every Oura workout carries the shared code `other` as its only coding", page)
         excluded = {
             provider["id"]: element["activityExclusions"]
             for provider in self.catalog["providers"]

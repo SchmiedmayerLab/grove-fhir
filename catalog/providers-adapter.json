@@ -1131,7 +1131,8 @@
               "status": "supported",
               "measurementIds": [
                 "workout"
-              ]
+              ],
+              "activityPath": "activity"
             }
           ]
         },

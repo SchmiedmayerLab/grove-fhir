@@ -81,7 +81,9 @@ A related activity that is not such a kind also maps to `other`: water aerobics 
 | `other` | every other value | every other value |
 | no output | `128` No activity | `EXERCISE_TYPE_UNSPECIFIED` |
 
-Oura documents `activity` as free text without a list of values, so this table does not cover it.
+Oura documents `activity` as text without a list of values, so there is no table and no code system for it.
+Every Oura workout carries the shared code `other` as its only coding and the exact `activity` text in `valueCodeableConcept.text`.
+A producer does not derive a shared activity from the text, also when the text reads like one.
 The machine-readable table is `activityMapping`, with every documented type in `activityTypes` and the values that have no output in `activityExclusions`, in [`catalog/providers-adapter.json`](https://grovealliance.org/fhir/catalog/providers-adapter.json).
 
 ### Scaled values

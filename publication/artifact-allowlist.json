@@ -6223,6 +6223,13 @@
           "classification": "example"
         },
         {
+          "fshName": "OuraWorkoutExample",
+          "fshType": "Instance",
+          "resourceType": "Observation",
+          "id": "OuraWorkoutExample",
+          "classification": "example"
+        },
+        {
           "fshName": "OuraCardiovascularAge",
           "fshType": "Profile",
           "resourceType": "StructureDefinition",
