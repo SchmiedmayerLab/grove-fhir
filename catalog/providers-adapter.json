@@ -1359,14 +1359,12 @@
         },
         {
           "token": "getmeas:196",
-          "status": "supported",
+          "status": "unmodeled",
           "elements": [
             {
               "path": "measure.value*10^unit",
-              "status": "supported",
-              "measurementIds": [
-                "electrodermal-activity"
-              ]
+              "status": "unmodeled",
+              "reason": "The Withings API reference names type 196 the Nerve Response Score (NRS) and documents neither its scale nor its unit. A score is not a skin conductance, so it is not electrodermal activity."
             }
           ]
         },

@@ -63,7 +63,7 @@ Description: "The complete provider-qualified Google Health API, Oura, and Withi
 * #withings/getmeas:170 "Withings: getmeas:170" "The Withings getmeas:170 source type. Grove converts it to withings-visceral-fat-index."
 * #withings/getmeas:174 "Withings: getmeas:174" "The Withings getmeas:174 source type. Grove admits no output for it."
 * #withings/getmeas:175 "Withings: getmeas:175" "The Withings getmeas:175 source type. Grove admits no output for it."
-* #withings/getmeas:196 "Withings: getmeas:196" "The Withings getmeas:196 source type. Grove converts it to electrodermal-activity."
+* #withings/getmeas:196 "Withings: getmeas:196" "The Withings getmeas:196 source type. Grove admits no output for it."
 * #withings/getmeas:229 "Withings: getmeas:229" "The Withings getmeas:229 source type. Grove admits no output for it."
 * #withings/getmeas:4 "Withings: getmeas:4" "The Withings getmeas:4 source type. Grove converts it to body-height."
 * #withings/getmeas:5 "Withings: getmeas:5" "The Withings getmeas:5 source type. Grove converts it to lean-body-mass."

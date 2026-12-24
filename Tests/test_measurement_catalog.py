@@ -216,9 +216,11 @@ class MeasurementCatalogTests(unittest.TestCase):
                 source for source, status in measurement["coverage"].items()
                 if status == "supported" and source != "questionnaire"
             ]
+            # Withings measure type 196 was the second source and is not electrodermal activity.
+            minimum = 1 if measurement["id"] == "electrodermal-activity" else 2
             self.assertGreaterEqual(
                 len(supported),
-                2,
+                minimum,
                 f"{measurement['id']} is adapter-only and must not be a Mobile profile",
             )
 

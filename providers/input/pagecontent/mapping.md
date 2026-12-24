@@ -27,7 +27,7 @@ Important fail-closed boundaries include:
 - sleep-stage duration summaries are not relabeled as stage intervals when the source does not provide their boundaries.
 - proprietary vendor scores are carried only under provider-scoped profiles that name the vendor.
   Withings vascular age and Oura cardiovascular age are separate measurements, because they are undisclosed algorithms over different inputs and are not comparable.
-- Withings type 229 (Electrochemical Skin Conductance) has no output: Withings documents no unit for it.
+- Withings types 196 (Nerve Response Score) and 229 (Electrochemical Skin Conductance) have no output: Withings documents no scale for the score and no unit for the conductance.
 - a Withings atrial-fibrillation screening result is carried as a notification and never as a rhythm finding, on the same basis as the HealthKit irregular-heart-rhythm notification.
 - Withings body-segment fat and muscle masses stay refused: the consumed shape does not recover which segment a value belongs to.
 - Withings systolic and diastolic values become one blood-pressure panel only when both occur in the same provider measure group.

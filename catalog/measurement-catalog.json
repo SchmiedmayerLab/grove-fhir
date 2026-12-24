@@ -3790,7 +3790,7 @@
         "sensorkit": "unmodeled",
         "google-health-api": "unmodeled",
         "oura": "unmodeled",
-        "withings": "supported",
+        "withings": "deferred",
         "questionnaire": "supported"
       }
     },
