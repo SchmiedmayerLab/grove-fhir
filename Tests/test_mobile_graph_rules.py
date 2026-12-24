@@ -32,6 +32,9 @@ REFUSED = {
         "second-source-identifier": "mobile-output.source-identifier-cap",
         "healthkit-other-source-type": "mobile-output.source-type-profile",
         "withings-other-source-type": "mobile-output.source-type-profile",
+        "withings-blood-pressure-member": "mobile-output.source-type-profile",
+        "oura-unsupported-measurement": "mobile-output.source-type-profile",
+        "google-health-other-source-type": "mobile-output.source-type-profile",
         "second-sync-identifier": "mobile-output.source-identifier-cap",
         "healthkit-marker-without-profile": "mobile-output.adapter-source-marker",
         "health-connect-marker-without-profile": "mobile-output.adapter-source-marker",
@@ -87,8 +90,11 @@ class MobileGraphRuleTests(unittest.TestCase):
         )
         self.assertEqual(
             canonicals(marker, r"startsWith\("),
-            {f"https://grovealliance.org/fhir/{name}/StructureDefinition/" for name in catalogs if name != "providers"}
-            | {provider["observationProfile"] for provider in providers["providers"]}
+            {f"https://grovealliance.org/fhir/{name}/StructureDefinition/" for name in catalogs if name != "providers"},
+        )
+        self.assertEqual(
+            canonicals(marker, r"\$this = "),
+            {provider["observationProfile"] for provider in providers["providers"]}
             | {providers["recordingDocument"]["adapterProfile"]},
         )
         for invariant, role in (

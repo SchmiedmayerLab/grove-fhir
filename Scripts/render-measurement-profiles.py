@@ -681,30 +681,30 @@ def admitted_source_types(root: Path) -> dict[str, dict[str, set[str]]]:
 
 
 def source_type_invariant(owner_key: str, admitted: dict[str, set[str]]) -> str:
-    """Bind the source type to the semantic profile an adapter Observation is paired with."""
+    """List the pairs of source type and semantic profile an adapter Observation may state."""
+    base = "https://grovealliance.org/fhir/"
     url, adapter = (
-        ("https://grovealliance.org/fhir/healthkit/StructureDefinition/healthkit-source-type", "HealthKit")
+        (f"{base}healthkit/StructureDefinition/healthkit-source-type", "HealthKit")
         if owner_key == "healthkit"
-        else ("https://grovealliance.org/fhir/providers/StructureDefinition/provider-source-type", owner_key.replace("-", " ").title())
+        else (f"{base}providers/StructureDefinition/provider-source-type", owner_key.replace("-", " ").title())
     )
-    own = "https://grovealliance.org/fhir/healthkit/StructureDefinition/"
-    clauses = []
-    for profile, tokens in sorted(admitted.items()):
-        # A HealthKit-owned profile is claimed alone and fixes its own source type.
-        if owner_key == "healthkit" and profile.startswith(own):
-            continue
-        values = " or ".join(f"$this = '{token}'" for token in sorted(tokens))
-        clauses.append(
-            f"(meta.profile.where($this = '{profile}').exists() implies "
-            f"extension('{url}').value.where({values}).exists())"
-        )
-    expression = " and ".join(clauses)
+    own = f"{base}healthkit/StructureDefinition/"
+    pairs = " | ".join(
+        f"'{token} {profile.removeprefix(base)}'"
+        for profile, tokens in sorted(admitted.items())
+        # A HealthKit-owned profile is claimed alone and binds its own source type.
+        if not (owner_key == "healthkit" and profile.startswith(own))
+        for token in sorted(tokens)
+    )
+    expression = (
+        f"meta.profile.exists((%resource.extension('{url}').value & ' ' & replace('{base}', '')) in ({pairs}))"
+    )
     if owner_key == "healthkit":
         # The electrocardiogram's average heart rate claims another adapter profile.
-        expression = f"meta.profile.where($this = '{own}healthkit-observation').exists() implies ({expression})"
+        expression = f"meta.profile.exists($this = '{own}healthkit-observation') implies {expression}"
     return "\n".join([
         f"Invariant: {owner_key}-source-type-1",
-        f'Description: "The {adapter} source type is one the adapter catalog admits for the claimed semantic profile."',
+        f'Description: "The {adapter} source type and one claimed semantic profile are a pair the adapter catalog admits."',
         "Severity: #error",
         f'Expression: "{expression}"',
     ]) + "\n"

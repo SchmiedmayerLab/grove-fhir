@@ -1,0 +1,12 @@
+{
+  "schemaVersion": 0,
+  "purpose": "A Workout Effort Score, which the HealthKit adapter admits from two source types. The official Validator must accept the control and estimated.json, one for each source type, and reject the source type of another measurement.",
+  "profile": "https://grovealliance.org/fhir/healthkit/StructureDefinition/healthkit-workout-effort-score",
+  "control": "control.json",
+  "cases": [
+    {
+      "path": "other-source-type.json",
+      "expectedInvariant": "healthkit-workout-effort-score-source-type-1"
+    }
+  ]
+}

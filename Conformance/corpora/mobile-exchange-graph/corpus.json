@@ -48,6 +48,27 @@
       ]
     },
     {
+      "path": "withings-blood-pressure-member.json",
+      "expectedInvariant": "withings-source-type-1",
+      "alsoRejected": [
+        "Unable to find a profile match for urn:uuid:a9b76bbc-f523-5ef4-9919-813ec70553e5"
+      ]
+    },
+    {
+      "path": "oura-unsupported-measurement.json",
+      "expectedInvariant": "oura-source-type-1",
+      "alsoRejected": [
+        "Unable to find a profile match for urn:uuid:a9b76bbc-f523-5ef4-9919-813ec70553e5"
+      ]
+    },
+    {
+      "path": "google-health-other-source-type.json",
+      "expectedInvariant": "google-health-source-type-1",
+      "alsoRejected": [
+        "Unable to find a profile match for urn:uuid:a9b76bbc-f523-5ef4-9919-813ec70553e5"
+      ]
+    },
+    {
       "path": "withings-other-source-type.json",
       "expectedInvariant": "withings-source-type-1",
       "alsoRejected": [

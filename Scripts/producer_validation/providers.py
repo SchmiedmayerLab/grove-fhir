@@ -150,7 +150,8 @@ def validate_provider_identity(resource: dict[str, Any], label: str) -> None:
             admitted_measurements = {
                 measurement_id: element["status"]
                 for element in source_row["elements"]
-                if element["status"] in ADMITTED_OBSERVATION_STATUSES
+                # A grouped member is admitted only under the token of its group.
+                if element["status"] in ADMITTED_OBSERVATION_STATUSES and "groupedMapping" not in element
                 for measurement_id in element.get("measurementIds", [])
             }
         status = admitted_measurements.get(measurement["id"])

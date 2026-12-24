@@ -13,7 +13,7 @@ from decimal import Decimal, InvalidOperation
 from typing import Any
 
 from .context import (
-    CATALOG_ROOT, EXCHANGE_PROTOCOL, HMAC_IDENTITY, KNOWN_ADAPTER_PROFILES,
+    ACTIVE_OUTPUT_RESOURCE_TYPES, CATALOG_ROOT, EXCHANGE_PROTOCOL, HMAC_IDENTITY, KNOWN_ADAPTER_PROFILES,
     MEASUREMENT_BY_PROFILE, WRITER_RECORD_VERSION_EXTENSION,
 )
 from .diagnostics import ProducerValidationError, contract_failure
@@ -494,8 +494,8 @@ def validate_active_measurement_fixed_semantics(
         )
 
 def validate_adapter_source_marker_claim(resource: dict[str, Any], label: str) -> None:
-    """Reject adapter source markers on an Observation or document without that adapter's profile."""
-    if resource.get("resourceType") not in {"Observation", "DocumentReference"}:
+    """Reject adapter source markers on an active output without that adapter's profile."""
+    if resource.get("resourceType") not in ACTIVE_OUTPUT_RESOURCE_TYPES:
         return
     profiles = resource.get("meta", {}).get("profile", [])
     if not isinstance(profiles, list) or any(
