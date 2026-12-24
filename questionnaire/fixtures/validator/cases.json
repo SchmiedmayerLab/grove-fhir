@@ -8,6 +8,11 @@
     "valid/questionnaire-presentation.json",
     "valid/questionnaire-response.json"
   ],
+  "warnings": [
+    {"id": "questionnaire-ucum-coding-display", "base": "valid/questionnaire-typed-constraints.json", "expectedRule": "qg-ucum-display-1", "expectedPath": "Questionnaire.item[1].extension[2].valueCoding", "mutation": {"op": "add", "path": "/item/1/extension/2/valueCoding/display", "value": "kilogram"}},
+    {"id": "questionnaire-ucum-include-concept-display", "base": "valid/questionnaire-presentation.json", "expectedRule": "qg-ucum-display-1", "expectedPath": "Questionnaire.contained[0].compose.include[0].concept[0]", "mutation": {"op": "replace", "path": "/contained/0/compose/include/0", "value": {"system": "http://unitsofmeasure.org", "concept": [{"code": "%", "display": "percent"}]}}},
+    {"id": "questionnaire-ucum-expansion-display", "base": "valid/questionnaire-presentation.json", "expectedRule": "qg-ucum-display-1", "expectedPath": "Questionnaire.contained[0].expansion.contains[0].contains[0]", "mutation": {"op": "add", "path": "/contained/0/expansion", "value": {"timestamp": "2026-01-01", "contains": [{"abstract": true, "display": "Metric", "contains": [{"system": "http://unitsofmeasure.org", "code": "mm[Hg]", "display": "mmHg"}]}]}}}
+  ],
   "invalid": [
     {
       "id": "questionnaire-canonical-fragment",

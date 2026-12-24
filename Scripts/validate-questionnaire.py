@@ -222,6 +222,23 @@ def elements_of(node: Any) -> Iterator[dict[str, Any]]:
             yield from elements_of(child)
 
 
+def ucum_display_paths(node: Any, path: str, member: str = "") -> Iterator[str]:
+    """Yield the path of every UCUM coding, expansion entry or include concept whose display is not its code."""
+    if isinstance(node, list):
+        for index, child in enumerate(node):
+            yield from ucum_display_paths(child, f"{path}[{index}]", member)
+    elif isinstance(node, dict):
+        if node.get("system") == UCUM_SYSTEM:
+            coded = [(path, node)]
+            if member == "include":
+                coded += [(f"{path}.concept[{index}]", concept) for index, concept in enumerate(node.get("concept", []))]
+            for coded_path, entry in coded:
+                if isinstance(entry, dict) and entry.get("display") and entry.get("code") and entry["display"] != entry["code"]:
+                    yield coded_path
+        for key, child in node.items():
+            yield from ucum_display_paths(child, f"{path}.{key}", key)
+
+
 def translated_elements(node: Any) -> Iterator[dict[str, Any]]:
     """Yield every element that carries at least one translation extension."""
     if isinstance(node, list):
@@ -877,6 +894,8 @@ def validate_questionnaire(questionnaire: dict[str, Any]) -> list[Issue]:
 
     if extensions(questionnaire, STYLE_SENSITIVE):
         issues.append(Issue("qg-style-sensitive-1", "Questionnaire.extension", "styleSensitive is not supported"))
+    for path in ucum_display_paths(questionnaire, "Questionnaire"):
+        issues.append(Issue("qg-ucum-display-1", path, "The display of a UCUM code is the code itself", "warning"))
     contained_value_sets = [
         resource
         for resource in questionnaire.get("contained", [])

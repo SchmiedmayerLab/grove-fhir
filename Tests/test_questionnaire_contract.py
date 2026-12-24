@@ -1100,6 +1100,7 @@ class QuestionnaireContractTests(unittest.TestCase):
                 "qg-weight-1",
                 "qg-contained-value-set-1",
                 "qg-hidden-required-1",
+                "qg-ucum-display-1",
             },
         )
         response_rules = {
@@ -1434,6 +1435,16 @@ class QuestionnaireContractTests(unittest.TestCase):
                 self.assertEqual(
                     [(issue.rule, issue.severity) for issue in issues],
                     [(case["expectedRule"], "error")],
+                )
+
+    def test_warning_corpus_is_reported_without_refusing_the_questionnaire(self) -> None:
+        manifest = load_json(VALIDATOR_FIXTURES / "cases.json")
+        for case in manifest["warnings"]:
+            with self.subTest(case=case["id"]):
+                resource = apply_mutation(load_json(VALIDATOR_FIXTURES / case["base"]), case["mutation"])
+                self.assertEqual(
+                    [(issue.rule, issue.path, issue.severity) for issue in validator.validate_questionnaire(resource)],
+                    [(case["expectedRule"], case["expectedPath"], "warning")],
                 )
 
     def test_official_validator_expectations_reject_extra_or_overlapping_errors(self) -> None:

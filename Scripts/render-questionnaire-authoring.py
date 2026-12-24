@@ -294,6 +294,7 @@ PRESENT = r"(?:extension\('[^']+'\)|maxLength)\.exists\(\)"
 LIMITED_WHERE = re.compile(
     rf"repeat\(item\)\.where\((?P<present>{PRESENT}(?: or {PRESENT})*)\)\.all\((?P<types>{TYPE_LIST})\)"
 )
+REQUIRED_QUESTIONS = re.compile(r"\.where\(required = true and type != 'group'\)")
 LIMITED_EMPTY = re.compile(rf"\(extension\('(?P<url>[^']+)'\)\.empty\(\) or (?P<types>{TYPE_LIST})\)")
 
 
@@ -314,8 +315,8 @@ def item_type_limits(invariants: list[dict[str, Any]]) -> dict[str, dict[str, An
                 add(subject[0] or subject[1], match.group("types"), invariant["key"])
         for match in LIMITED_EMPTY.finditer(invariant["expression"]):
             add(match.group("url"), match.group("types"), invariant["key"])
-        # A type comparison inside all() limits where an extension may be placed.
-        if re.search(r"\.all\([^()]*type !?= '", invariant["expression"]):
+        # A filter for required questions selects the items a rule reads and places no extension.
+        if re.search(r"type !?= '", REQUIRED_QUESTIONS.sub("", invariant["expression"])):
             for url in re.findall(r"extension\('([^']+)'\)", invariant["expression"]):
                 if invariant["key"] not in limits.get(url, {}).get("invariants", []):
                     raise RenderError(f"{invariant['key']} names {url} and item types in a form this renderer does not read")

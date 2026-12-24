@@ -30,9 +30,10 @@ This is the mechanism [FHIR language support](https://hl7.org/fhir/R4/languages.
 
 Translate every string a participant sees: `title`, `description`, `item.text` with its `rendering-markdown` equivalent, `item.prefix`, the answer option displays and string values with their `questionnaire-optionPrefix`, the concept displays of a contained ValueSet an item names in `answerValueSet` (from its expansion, nested levels included, when it has one, otherwise from its compose), the unit displays of `questionnaire-unit`, `questionnaire-unitOption`, and a contained `questionnaire-unitValueSet`, the `human` message of a `targetConstraint`, the title of an `itemMedia` attachment, the label of a `questionnaire-supportHyperlink`, and the values of the short-text, `entryFormat`, and open-label extensions.
 `purpose`, `useContext`, item codes and observation-extraction categories are not shown to participants and need no translation.
-The display of a coding from UCUM (`http://unitsofmeasure.org`) is its code, which is the same in every language, so it is not listed.
 The release lists these texts as data in `catalog/questionnaire-translatable-texts.json`, and `questionnaire/fixtures/translation/cases.json` holds the shared cases that every implementation checks.
 The texts of an item marked `questionnaire-hidden`, and of everything beneath it, are not listed, because a participant never sees them.
+The display of a coding from UCUM (`http://unitsofmeasure.org`) is its code, which is the same in every language, so it is not listed.
+`qg-ucum-display-1` warns about a UCUM code with another display.
 A language is offered when at least one listed string has a translation with content into it, and complete when every listed string with content has one; tags compare without regard to case.
 A translation never repeats the base language, and one string carries at most one translation per language; `qg-translation-1` checks both.
 A `valueString` answer option is data, not display.

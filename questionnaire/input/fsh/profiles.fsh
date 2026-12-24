@@ -131,6 +131,11 @@ Description: "A required question that is hidden during capture, or lies beneath
 Severity: #error
 Expression: "repeat(item).where(extension('http://hl7.org/fhir/StructureDefinition/questionnaire-hidden').value.ofType(boolean) = true or extension('http://hl7.org/fhir/StructureDefinition/questionnaire-usageMode').value.ofType(code).where($this = 'display' or $this = 'display-non-empty').exists()).select($this | repeat(item)).where(required = true and type != 'group').all(initial.exists() or extension('http://hl7.org/fhir/uv/sdc/StructureDefinition/sdc-questionnaire-initialExpression').exists() or extension('http://hl7.org/fhir/uv/sdc/StructureDefinition/sdc-questionnaire-calculatedExpression').exists())"
 
+Invariant: qg-ucum-display-1
+Description: "The display of a UCUM code, also in a contained ValueSet, is the code itself."
+Severity: #warning
+Expression: "descendants().ofType(Coding).where(system = 'http://unitsofmeasure.org' and display != code).empty() and contained.ofType(ValueSet).compose.include.where(system = 'http://unitsofmeasure.org').concept.where(display != code).empty() and contained.ofType(ValueSet).expansion.repeat(contains).where(system = 'http://unitsofmeasure.org' and display != code).empty()"
+
 Invariant: gqr-canonical-1
 Description: "The response names the exact instrument with an absolute url|Semantic-Version canonical; neither component contains a fragment or an extra separator."
 Severity: #error
@@ -151,7 +156,7 @@ Parent: http://hl7.org/fhir/uv/sdc/StructureDefinition/sdc-questionnaire
 Id: grove-questionnaire
 Title: "Grove Questionnaire"
 Description: "A versioned SDC Questionnaire that can be administered and answered without relying on renderer-specific semantics."
-* obeys qg-canonical-1 and qg-version-1 and qg-version-algorithm-1 and qg-item-text-1 and qg-reference-1 and qg-enable-1 and qg-expression-1 and qg-variable-name-1 and qg-initial-1 and qg-length-1 and qg-decimal-1 and qg-value-bounds-1 and qg-quantity-1 and qg-quantity-comparator-1 and qg-unit-1 and qg-attachment-1 and qg-occurrence-1 and qg-min-max-1 and qg-style-sensitive-1 and qg-translation-1 and qg-regex-1 and qg-presentation-1 and qg-weight-1 and qg-contained-value-set-1 and qg-hidden-required-1
+* obeys qg-canonical-1 and qg-version-1 and qg-version-algorithm-1 and qg-item-text-1 and qg-reference-1 and qg-enable-1 and qg-expression-1 and qg-variable-name-1 and qg-initial-1 and qg-length-1 and qg-decimal-1 and qg-value-bounds-1 and qg-quantity-1 and qg-quantity-comparator-1 and qg-unit-1 and qg-attachment-1 and qg-occurrence-1 and qg-min-max-1 and qg-style-sensitive-1 and qg-translation-1 and qg-regex-1 and qg-presentation-1 and qg-weight-1 and qg-contained-value-set-1 and qg-hidden-required-1 and qg-ucum-display-1
 * extension contains
     $variable named variable 0..* MS and
     $targetConstraint named targetConstraint 0..* MS and

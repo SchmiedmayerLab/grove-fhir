@@ -122,6 +122,8 @@ class QuestionnaireAuthoringCatalogTests(unittest.TestCase):
             "unknown alias": ("$regex named regex 0..1", "$unknownAlias named regex 0..1"),
             "undefined invariant": ("and qg-regex-1 and", "and qg-undefined-1 and qg-regex-1 and"),
             "rule set": ("* item.maxLength MS\n", "* item.maxLength MS\n* insert Presentation\n"),
+            "unread limit in parentheses": ("(extension('http://hl7.org/fhir/StructureDefinition/questionnaire-unitOption').empty() or type = 'quantity')", "(extension('http://hl7.org/fhir/StructureDefinition/questionnaire-unitOption').empty() or type != 'group')"),
+            "unread limit in a filter": ("repeat(item).where(extension('http://hl7.org/fhir/StructureDefinition/questionnaire-sliderStepValue').exists()).all(type = 'integer')", "repeat(item).where(type != 'integer').extension('http://hl7.org/fhir/StructureDefinition/questionnaire-sliderStepValue').empty()"),
             "unread negated limit": ("sliderStepValue').exists()).all(type = 'integer')", "sliderStepValue').exists()).all(type != 'string')"),
         }
         for name, (old, new) in edits.items():
