@@ -24,6 +24,7 @@ from .references import complete_identifier, extensions_with_url
 
 
 AGGREGATION_METHOD_SYSTEM = "https://grovealliance.org/fhir/mobile/CodeSystem/grove-aggregation-method"
+HEALTH_CONNECT_MEASUREMENTS = read_json(CATALOG_ROOT / "health-connect-adapter.json")["adapterMeasurements"]
 
 
 def validate_writer_record_revision(resource: dict[str, Any], label: str) -> None:
@@ -125,22 +126,24 @@ def validate_coded_result(resource: dict[str, Any], label: str, semantic_profile
     """Admit only listed result codes, and require the method a measurement fixes."""
     measurement = MEASUREMENT_BY_PROFILE.get(semantic_profile) or {}
 
-    def codes(element: str, system: str) -> list[Any]:
+    def codings(element: str) -> list[tuple[Any, Any]]:
         concept = resource.get(element)
-        codings = concept.get("coding") if isinstance(concept, dict) else None
-        return [
-            coding.get("code") for coding in codings or []
-            if isinstance(coding, dict) and coding.get("system") == system
-        ]
+        stated = concept.get("coding") if isinstance(concept, dict) else None
+        return [(coding.get("system"), coding.get("code")) for coding in stated or [] if isinstance(coding, dict)]
 
     if measurement.get("allowedValues") and "valueCodeableConcept" in resource:
-        results = codes("valueCodeableConcept", measurement["resultCodeSystem"])
-        if not results or not set(results) <= set(measurement["allowedValues"]):
+        admitted = {measurement["resultCodeSystem"]: measurement["allowedValues"]}
+        admitted |= {
+            binding["system"]: binding["allowedValues"]
+            for binding in measurement.get("additionalResultBindings") or []
+        }
+        results = [(system, code) for system, code in codings("valueCodeableConcept") if system in admitted]
+        if not results or any(code not in admitted[system] for system, code in results):
             raise ProducerValidationError(
                 f"{label} {measurement['id']} must state a result code its measurement admits"
             )
     method = measurement.get("method")
-    if method and method["code"] not in codes("method", method.get("system", AGGREGATION_METHOD_SYSTEM)):
+    if method and (method.get("system", AGGREGATION_METHOD_SYSTEM), method["code"]) not in codings("method"):
         raise ProducerValidationError(
             f"{label} {measurement['id']} must state the method {method['code']}"
         )
@@ -154,11 +157,7 @@ def validate_quantity_value_domain(
     The domains invent no clinical range.
     """
     measurement = MEASUREMENT_BY_PROFILE.get(semantic_profile) or next(
-        (
-            row for row in read_json(CATALOG_ROOT / "health-connect-adapter.json")["adapterMeasurements"]
-            if row["profile"] == semantic_profile
-        ),
-        None,
+        (row for row in HEALTH_CONNECT_MEASUREMENTS if row["profile"] == semantic_profile), None
     )
     if not measurement:
         return

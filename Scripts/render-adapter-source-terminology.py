@@ -442,7 +442,7 @@ def workout_invariant(provider_id: str) -> str:
     return f'''Invariant: {owner}-workout-1
 Description: "A workout carries one {title} coding and the shared activity the adapter catalog maps it to. An unlisted {noun} has the shared activity other and its exact value in the text. No other output carries a provider's workout type."
 Severity: #error
-Expression: "{foreign} and iif(code.coding.where(system = 'https://grovealliance.org/fhir/mobile/CodeSystem/grove-mobile-measurement' and code = 'workout').exists(), {shared}.count() = 1 and {own}.count() <= 1 and iif({own}.exists(), true, {shared}.code = 'other' and {value}.text.exists()) and '{table}'.contains(iif({own}.exists(), '|' & {own}.code & '=' & {shared}.code & '|', '|' & {value}.text & '=')) = {own}.exists(), {own}.empty())"
+Expression: "{foreign} and iif(code.coding.where(system = 'https://grovealliance.org/fhir/mobile/CodeSystem/grove-mobile-measurement' and code = 'workout').exists(), {shared}.count() = 1 and {own}.count() <= 1 and iif({own}.exists(), true, {shared}.code = 'other' and {value}.text.exists()) and '{table}'.contains(iif({own}.exists(), '|' & {own}.code & '=' & {shared}.code & '|', '|' & {value}.text.replace('=', ' ') & '=')) = {own}.exists(), {own}.empty())"
 '''
 
 

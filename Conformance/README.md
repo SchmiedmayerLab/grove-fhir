@@ -91,6 +91,7 @@ The lane requires the control to pass and each case to fail for exactly the inva
 `Conformance/corpora/provider-workout-activity` is its thirteenth: a Withings workout with the shared activity and the exact category. Its cases omit the provider type, repeat it, take it from another provider, pair it with another shared activity, keep a listed or excluded type as text, or state the category for no activity, and an Oura workout omits the activity text or derives an activity from it. The lane also requires the Validator to accept a Google Health workout, an Oura workout with its activity as text, an activity that maps to `other`, and a type outside the published list, kept as text.
 `Conformance/corpora/withings-ecg-classification` is its fourteenth: a Withings ECG Classification whose cases state an undocumented result or omit the algorithm. The lane also requires the Validator to accept the last documented result, 13.
 `Conformance/corpora/measurement-value-domains` is its fifteenth: measurements whose value, or the value of a component, is outside the range the measurement catalog states. The lane also requires the Validator to accept values on a boundary, such as 0 and -273.15 Cel, a count that is not a whole number, and an elevation gained that is negative.
+`Conformance/corpora/workout-segment` is its sixteenth: an activity segment of a HealthKit workout, and a case whose value has only the exact HealthKit code. The lane also requires the Validator to accept an event segment.
 
 ## Positive and negative corpus
 

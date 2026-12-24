@@ -575,6 +575,41 @@ class ProducerExchangeTests(ProducerValidationTestCase):
                 with self.assertRaisesRegex(diagnostics.ProducerValidationError, message):
                     profile_validation.validate_active_observation_profile_claim(resource, "Observation/test", None)
 
+    def test_workout_segment_cases_agree_with_the_official_validator(self) -> None:
+        root = ROOT / "Conformance/corpora/workout-segment"
+        for name, refused in (("control", False), ("event", False), ("shared-code-missing", True)):
+            resource = json.loads((root / f"{name}.json").read_text(encoding="utf-8"))
+            with self.subTest(case=name):
+                if not refused:
+                    exchange_bundle.validate_resource_profile_claims(resource, "Observation/test")
+                    profile_validation.validate_active_observation_profile_claim(resource, "Observation/test", None)
+                    continue
+                with self.assertRaisesRegex(diagnostics.ProducerValidationError, "must state a result code"):
+                    profile_validation.validate_active_observation_profile_claim(resource, "Observation/test", None)
+
+    def test_every_catalog_result_code_is_admitted(self) -> None:
+        """A measurement admits the codes of its own result system and of each additional binding."""
+        for profile, measurement in context.MEASUREMENT_BY_PROFILE.items():
+            if not measurement.get("allowedValues"):
+                continue
+            method = measurement.get("method")
+            bindings = [
+                {"system": measurement["resultCodeSystem"], "allowedValues": measurement["allowedValues"]},
+                *(measurement.get("additionalResultBindings") or []),
+            ]
+            for binding in bindings:
+                for code in (*binding["allowedValues"], "not-a-listed-code"):
+                    resource = {"valueCodeableConcept": {"coding": [{"system": binding["system"], "code": code}]}}
+                    if method:
+                        system = method.get("system", profile_validation.AGGREGATION_METHOD_SYSTEM)
+                        resource["method"] = {"coding": [{"system": system, "code": method["code"]}]}
+                    with self.subTest(measurement=measurement["id"], system=binding["system"], code=code):
+                        if code in binding["allowedValues"]:
+                            profile_validation.validate_coded_result(resource, "Observation/test", profile)
+                            continue
+                        with self.assertRaisesRegex(diagnostics.ProducerValidationError, "must state a result code"):
+                            profile_validation.validate_coded_result(resource, "Observation/test", profile)
+
     def test_value_domain_cases_agree_with_the_official_validator(self) -> None:
         """The producer check accepts and refuses the same files as the fixture lane."""
         root = ROOT / "Conformance/corpora/measurement-value-domains"

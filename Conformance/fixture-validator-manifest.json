@@ -82,7 +82,9 @@
     {"path": "Conformance/corpora/provider-workout-activity/google-health.json", "profiles": ["https://grovealliance.org/fhir/mobile/StructureDefinition/grove-mobile-workout", "https://grovealliance.org/fhir/google-health/StructureDefinition/google-health-observation"]},
     {"path": "Conformance/corpora/provider-workout-activity/other-activity.json", "profiles": ["https://grovealliance.org/fhir/mobile/StructureDefinition/grove-mobile-workout", "https://grovealliance.org/fhir/withings/StructureDefinition/withings-observation"]},
     {"path": "Conformance/corpora/provider-workout-activity/unlisted-type.json", "profiles": ["https://grovealliance.org/fhir/mobile/StructureDefinition/grove-mobile-workout", "https://grovealliance.org/fhir/google-health/StructureDefinition/google-health-observation"]},
+    {"path": "Conformance/corpora/provider-workout-activity/text-with-table-syntax.json", "profiles": ["https://grovealliance.org/fhir/mobile/StructureDefinition/grove-mobile-workout", "https://grovealliance.org/fhir/google-health/StructureDefinition/google-health-observation"]},
     {"path": "Conformance/corpora/provider-workout-activity/oura.json", "profiles": ["https://grovealliance.org/fhir/mobile/StructureDefinition/grove-mobile-workout", "https://grovealliance.org/fhir/oura/StructureDefinition/oura-observation"]},
+    {"path": "Conformance/corpora/workout-segment/event.json", "profiles": ["https://grovealliance.org/fhir/mobile/StructureDefinition/grove-mobile-workout-segment", "https://grovealliance.org/fhir/healthkit/StructureDefinition/healthkit-observation"]},
     {"path": "Conformance/corpora/withings-ecg-classification/no-diagnosis.json", "profiles": ["https://grovealliance.org/fhir/withings/StructureDefinition/withings-ecg-classification", "https://grovealliance.org/fhir/withings/StructureDefinition/withings-observation"]},
     {"path": "Conformance/corpora/measurement-value-domains/coldest-temperature.json", "profiles": ["https://grovealliance.org/fhir/mobile/StructureDefinition/grove-mobile-body-temperature"]},
     {"path": "Conformance/corpora/measurement-value-domains/lowest-score.json", "profiles": ["https://grovealliance.org/fhir/healthkit/StructureDefinition/healthkit-gad7-assessment"]},
@@ -280,7 +282,8 @@
     "Conformance/corpora/mobile-retraction-graph/corpus.json",
     "Conformance/corpora/provider-workout-activity/corpus.json",
     "Conformance/corpora/withings-ecg-classification/corpus.json",
-    "Conformance/corpora/measurement-value-domains/corpus.json"
+    "Conformance/corpora/measurement-value-domains/corpus.json",
+    "Conformance/corpora/workout-segment/corpus.json"
   ],
   "excluded": [
     {
