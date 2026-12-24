@@ -1831,7 +1831,7 @@ Description: "The vertical speed at which the subject descends stairs, recorded 
 
 Invariant: healthkit-state-of-mind-value-domain-1
 Description: "A populated State of Mind value is >= -1, <= 1."
-Expression: "value.empty() or (value.ofType(Quantity).value >= -1 and value.ofType(Quantity).value <= 1)"
+Expression: "value.empty() or (value.ofType(Quantity).value >= (-1) and value.ofType(Quantity).value <= 1)"
 Severity: #error
 
 Profile: HealthkitStateOfMind

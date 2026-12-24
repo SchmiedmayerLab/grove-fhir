@@ -286,6 +286,17 @@ def quantity_rules(
     return rules
 
 
+def fhirpath_number(value: int | float) -> str:
+    """Write a FHIRPath number, a negative one in parentheses.
+
+    The FHIR Validator 7.0.6 evaluates `x >= -1 and y` as `x >= 0 and y`.
+    """
+    number = str(value)
+    if not re.fullmatch(r"-?\d+(\.\d+)?", number):
+        raise SystemExit(f"{number} has no FHIRPath number form")
+    return f"({number})" if number.startswith("-") else number
+
+
 def quantity_domain_invariant(measurement: dict) -> tuple[str, str] | None:
     domain = measurement["quantity"].get("valueDomain")
     if not domain:
@@ -297,14 +308,14 @@ def quantity_domain_invariant(measurement: dict) -> tuple[str, str] | None:
     minimum = domain.get("minimum")
     if minimum:
         operator = ">=" if minimum["inclusive"] else ">"
-        conditions.append(f"{value} {operator} {minimum['value']}")
+        conditions.append(f"{value} {operator} {fhirpath_number(minimum['value'])}")
         descriptions.append(
             f"{operator} {minimum['value']}"
         )
     maximum = domain.get("maximum")
     if maximum:
         operator = "<=" if maximum["inclusive"] else "<"
-        conditions.append(f"{value} {operator} {maximum['value']}")
+        conditions.append(f"{value} {operator} {fhirpath_number(maximum['value'])}")
         descriptions.append(
             f"{operator} {maximum['value']}"
         )
@@ -387,7 +398,7 @@ def component_invariant(measurement: dict) -> str | None:
             if "valueCode" in member
         )
         value = next(member for member in component["extensionValues"] if "valueQuantity" in member)
-        coordinates.setdefault(codes, []).append(str(value["valueQuantity"]["value"]))
+        coordinates.setdefault(codes, []).append(fhirpath_number(value["valueQuantity"]["value"]))
         catalog_codes.setdefault(component["system"], []).append(component["code"])
     codings = " or ".join(
         f"(system = '{system}' and code in (" + " | ".join(f"'{code}'" for code in codes) + "))"

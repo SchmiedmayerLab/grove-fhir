@@ -42,6 +42,9 @@
   ],
   "resources": [
     {"path": "Conformance/corpora/healthkit-metadata/observation.json", "profiles": ["https://grovealliance.org/fhir/healthkit/StructureDefinition/healthkit-insulin-delivery"]},
+    {"path": "Conformance/corpora/healthkit-state-of-mind/minimum.json", "profiles": ["https://grovealliance.org/fhir/healthkit/StructureDefinition/healthkit-state-of-mind"]},
+    {"path": "Conformance/corpora/healthkit-state-of-mind/neutral.json", "profiles": ["https://grovealliance.org/fhir/healthkit/StructureDefinition/healthkit-state-of-mind"]},
+    {"path": "Conformance/corpora/healthkit-state-of-mind/maximum.json", "profiles": ["https://grovealliance.org/fhir/healthkit/StructureDefinition/healthkit-state-of-mind"]},
     {"path": "Conformance/corpora/healthkit-sync-identifier/observation.json", "profiles": ["https://grovealliance.org/fhir/mobile/StructureDefinition/grove-mobile-body-weight", "https://grovealliance.org/fhir/healthkit/StructureDefinition/healthkit-observation"]},
     {"path": "Conformance/corpora/healthkit-sync-identifier/document.json", "profiles": ["https://grovealliance.org/fhir/sensor/StructureDefinition/grove-sensor-recording-document", "https://grovealliance.org/fhir/healthkit/StructureDefinition/healthkit-recording-document"]},
     {"path": "Conformance/corpora/clinical-records/document.json", "profiles": ["https://grovealliance.org/fhir/clinical-records/StructureDefinition/grove-clinical-record-document"]},
@@ -218,7 +221,8 @@
     "Conformance/corpora/healthkit-ecg-symptoms/corpus.json",
     "study/fixtures/structural/questionnaire-task/corpus.json",
     "study/fixtures/structural/task/corpus.json",
-    "Conformance/corpora/healthkit-application-device/corpus.json"
+    "Conformance/corpora/healthkit-application-device/corpus.json",
+    "Conformance/corpora/healthkit-state-of-mind/corpus.json"
   ],
   "excluded": [
     {

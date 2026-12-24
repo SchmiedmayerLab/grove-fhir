@@ -59,12 +59,14 @@ def profile_snapshots(archive_path: Path) -> dict[str, dict[str, Any]]:
     return {definition["url"]: definition for definition in definitions}
 
 
-def identifier_minimums(definition: dict[str, Any]) -> dict[str, dict[str, int | None]]:
-    """The minimum of system and value for each Identifier element that is sliced or a slice."""
+def identifier_requirements(definition: dict[str, Any]) -> dict[str, dict[str, tuple[Any, Any]]]:
+    """The minimum and mustSupport of system and value for each Identifier element that is sliced or a slice."""
     elements = {element["id"]: element for element in definition["snapshot"]["element"]}
     return {
         element_id: {
-            name: elements.get(f"{element_id}.{name}", {}).get("min") for name in ("system", "value")
+            name: (member.get("min"), member.get("mustSupport"))
+            for name in ("system", "value")
+            for member in (elements.get(f"{element_id}.{name}", {}),)
         }
         for element_id, element in elements.items()
         if [kind["code"] for kind in element.get("type", [])] == ["Identifier"]
@@ -312,7 +314,7 @@ class ArtifactAllowlistTests(unittest.TestCase):
 
     def test_built_profiles_publish_every_identifier_requirement(self) -> None:
         """A rule SUSHI leaves out of the differential is missing only from the published snapshot."""
-        complete = {"system": 1, "value": 1}
+        complete = {"system": (1, True), "value": (1, True)}
         definitions: dict[str, dict[str, Any]] = {}
         for package in self.packages:
             archive_path = ROOT / package["source"] / "output/package.tgz"
@@ -322,15 +324,15 @@ class ArtifactAllowlistTests(unittest.TestCase):
             self.skipTest("no guide package is built")
         for definition in definitions.values():
             parent = definition["baseDefinition"]
-            inherited: dict[str, dict[str, int | None]] = {}
+            inherited: dict[str, dict[str, tuple[Any, Any]]] = {}
             if parent.startswith("https://grovealliance.org/fhir/"):
                 self.assertIn(parent, definitions, f"build the parent guide of {definition['id']}")
-                inherited = identifier_minimums(definitions[parent])
-            for element_id, minimums in identifier_minimums(definition).items():
+                inherited = identifier_requirements(definitions[parent])
+            for element_id, requirements in identifier_requirements(definition).items():
                 # Outside the slices a profile keeps what its parent requires.
                 if ":" in element_id or inherited.get(element_id) == complete:
                     with self.subTest(profile=definition["id"], element=element_id):
-                        self.assertEqual(minimums, complete)
+                        self.assertEqual(requirements, complete)
 
     def test_built_healthkit_package_carries_attribution_and_exact_mobile_dependency(
         self,

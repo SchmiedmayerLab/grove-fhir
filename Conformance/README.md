@@ -78,6 +78,7 @@ The lane requires the control to pass and each case to fail for exactly the inva
 `study/fixtures/structural/questionnaire-task` is its sixth: a completed questionnaire occurrence Task whose cases each break the Grove Study Questionnaire Task profile, or the Grove Study Task profile it derives from, for one named reason, including a pending status, a result link that disagrees with the status, a reversed or date-only performance window, and unpinned canonicals.
 `study/fixtures/structural/task` is its seventh: an assigned welcome occurrence Task that claims only the Grove Study Task profile, whose cases break that profile with an output on a ready Task, a missing participant, and a Period input without an end that is not the performance window.
 `Conformance/corpora/healthkit-application-device` is its eighth: a HealthKit Application Device whose cases each drop the `system` or `value` of one Identifier: the `device-snapshot` slice inherited from Mobile, the Apple bundle identifier slice HealthKit adds, or an untyped Identifier outside the slices. The lane requires the Validator to reject each case for exactly the missing member; a slice case also declares the same requirement on the unsliced element.
+`Conformance/corpora/healthkit-state-of-mind` is its ninth: a State of Mind Observation with a valence of -0.75; the lane requires the Validator to accept that control and the values -1, 0 and 1, and to reject -1.01 and 1.01 through `healthkit-state-of-mind-value-domain-1`.
 
 ## Positive and negative corpus
 
