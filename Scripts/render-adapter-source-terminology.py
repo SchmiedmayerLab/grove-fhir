@@ -409,6 +409,51 @@ WORKOUT_TYPES = {
 }
 
 
+def workout_invariant(provider_id: str) -> str:
+    """Refuse every workout value the activity table of one provider does not admit.
+
+    The table is one string, "|498=running|456=other|128=-|": a listed type with its shared
+    activity, and an excluded value with "-". A coded type must form a pair of the table with the
+    shared activity, and a type kept as text must not be in the table.
+    """
+    systems = {
+        provider["id"]: element["activityCodeSystem"]
+        for provider in catalog("providers-adapter.json")["providers"]
+        for source in provider["sourceTypes"]
+        for element in source["elements"] if "activityTypes" in element
+    }
+    provider = next(row for row in catalog("providers-adapter.json")["providers"] if row["id"] == provider_id)
+    element = next(
+        element for source in provider["sourceTypes"] for element in source["elements"] if "activityTypes" in element
+    )
+    table = "|" + "".join(
+        f'{code}={element["activityMapping"].get(code, "other")}|' for code in element["activityTypes"]
+    ) + "".join(f"{code}=-|" for code in element["activityExclusions"])
+    value = "%resource.value.ofType(CodeableConcept)"
+
+    def coding(system: str) -> str:
+        return f"{value}.coding.where(system = '{system}')"
+
+    own = coding(systems[provider_id])
+    shared = coding("https://grovealliance.org/fhir/mobile/CodeSystem/grove-workout-activity")
+    foreign = " and ".join(f"{coding(system)}.empty()" for key, system in systems.items() if key != provider_id)
+    _, title, noun, _, _ = WORKOUT_TYPES[provider_id]
+    owner = provider["measurementOwner"]
+    return f'''Invariant: {owner}-workout-1
+Description: "A workout carries one {title} coding and the shared activity the adapter catalog maps it to. An unlisted {noun} has the shared activity other and its exact value in the text. No other output carries a provider's workout type."
+Severity: #error
+Expression: "{foreign} and iif(code.coding.where(system = 'https://grovealliance.org/fhir/mobile/CodeSystem/grove-mobile-measurement' and code = 'workout').exists(), {shared}.count() = 1 and {own}.count() <= 1 and iif({own}.exists(), true, {shared}.code = 'other' and {value}.text.exists()) and '{table}'.contains(iif({own}.exists(), '|' & {own}.code & '=' & {shared}.code & '|', '|' & {value}.text & '=')) = {own}.exists(), {own}.empty())"
+'''
+
+
+WORKOUT_COPYRIGHT = {
+    "google-health-api": (
+        " Google licenses its API reference under CC BY 4.0. "
+        "Names of brands and studios belong to their owners."
+    ),
+}
+
+
 def workout_types(provider_id: str) -> str:
     provider = next(row for row in catalog("providers-adapter.json")["providers"] if row["id"] == provider_id)
     element = next(
@@ -429,7 +474,7 @@ Description: "The {plural} {provider["title"]} documents, retained as the exact 
 * ^experimental = false
 * ^caseSensitive = true
 * ^content = #complete
-* ^copyright = "{provider["title"]} API identifiers and type names originate from {owner} and are used here only to identify source API concepts for interoperability. The MIT license applies to Grove-authored definitions; it does not grant rights in that material."
+* ^copyright = "{title} identifiers and type names originate from {owner} and are used here only to identify source API concepts for interoperability. The MIT license applies to Grove-authored definitions; it does not grant rights in that material.{WORKOUT_COPYRIGHT.get(provider_id, "")}"
 {concepts}
 
 ValueSet: {name}VS
@@ -438,7 +483,8 @@ Title: "{title}"
 Description: "The {plural} {provider["title"]} documents that state an activity."
 * ^experimental = false
 * include codes from system {name}CS
-'''
+
+{workout_invariant(provider_id)}'''
 
 
 OUTPUTS = {

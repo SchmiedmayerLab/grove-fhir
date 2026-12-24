@@ -1,6 +1,6 @@
 {
   "schemaVersion": 0,
-  "purpose": "Workouts of Withings, Google Health and Oura. The value states the shared activity and the provider's exact type. google-health.json, other-activity.json, unlisted-type.json and oura.json are validated as conforming resources. unlisted-type.json keeps a type the provider added later as text, and oura.json keeps Oura's activity as text, because Oura documents no list of activities. The opaque identities are published test vectors. The profile does not compare the two codings with each other; the producer check does, and Tests/test_producer_sensorkit_providers.py applies it to the same files.",
+  "purpose": "Workouts of Withings, Google Health and Oura. The value states the shared activity and the provider's exact type. google-health.json, other-activity.json, unlisted-type.json and oura.json are validated as conforming resources. unlisted-type.json keeps a type the provider added later as text, and oura.json keeps Oura's activity as text, because Oura documents no list of activities. The opaque identities are published test vectors. Tests/test_producer_sensorkit_providers.py applies the producer check to the same files.",
   "profile": [
     "https://grovealliance.org/fhir/mobile/StructureDefinition/grove-mobile-workout",
     "https://grovealliance.org/fhir/withings/StructureDefinition/withings-observation",
@@ -40,6 +40,30 @@
     {
       "path": "activity-derived-from-text-oura.json",
       "expectedInvariant": "oura-workout-1"
+    },
+    {
+      "path": "other-shared-activity.json",
+      "expectedInvariant": "withings-workout-1"
+    },
+    {
+      "path": "type-of-other-provider-beside-text.json",
+      "expectedInvariant": "withings-workout-1"
+    },
+    {
+      "path": "excluded-type-as-text.json",
+      "expectedInvariant": "withings-workout-1"
+    },
+    {
+      "path": "listed-type-as-text.json",
+      "expectedInvariant": "withings-workout-1"
+    },
+    {
+      "path": "listed-type-as-text-google-health.json",
+      "expectedInvariant": "google-health-workout-1"
+    },
+    {
+      "path": "excluded-type-as-text-google-health.json",
+      "expectedInvariant": "google-health-workout-1"
     }
   ]
 }

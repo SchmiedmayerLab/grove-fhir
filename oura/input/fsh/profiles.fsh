@@ -7,9 +7,9 @@
 //
 
 Invariant: oura-workout-1
-Description: "A workout carries the shared activity other as its only coding and Oura's exact activity text, because Oura documents no list of activities."
+Description: "A workout carries the shared activity other as its only coding and Oura's exact activity text, because Oura documents no list of activities. No other output carries a provider's workout type."
 Severity: #error
-Expression: "code.coding.where(system = 'https://grovealliance.org/fhir/mobile/CodeSystem/grove-mobile-measurement' and code = 'workout').empty() or (value.ofType(CodeableConcept).coding.count() = 1 and value.ofType(CodeableConcept).coding.where(system = 'https://grovealliance.org/fhir/mobile/CodeSystem/grove-workout-activity' and code = 'other').exists() and value.ofType(CodeableConcept).text.exists())"
+Expression: "iif(code.coding.where(system = 'https://grovealliance.org/fhir/mobile/CodeSystem/grove-mobile-measurement' and code = 'workout').exists(), value.ofType(CodeableConcept).coding.count() = 1 and value.ofType(CodeableConcept).coding.where(system = 'https://grovealliance.org/fhir/mobile/CodeSystem/grove-workout-activity' and code = 'other').exists() and value.ofType(CodeableConcept).text.exists(), value.ofType(CodeableConcept).coding.where(system = 'https://grovealliance.org/fhir/withings/CodeSystem/withings-workout-category' or system = 'https://grovealliance.org/fhir/google-health/CodeSystem/google-health-exercise-type').empty())"
 
 Profile: OuraObservation
 Parent: ProvidersObservation

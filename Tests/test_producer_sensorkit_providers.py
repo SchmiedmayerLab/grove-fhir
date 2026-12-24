@@ -1058,13 +1058,3 @@ class ProducerSensorkitProvidersTests(ProducerValidationTestCase):
                         providers.validate_provider_identity(resource, "Observation")
                 else:
                     providers.validate_provider_identity(resource, "Observation")
-        control = json.loads((directory / "control.json").read_text(encoding="utf-8"))
-        control["valueCodeableConcept"]["coding"][0]["code"] = "swimming"
-        unlisted = json.loads((directory / "unlisted-type.json").read_text(encoding="utf-8"))
-        listed = json.loads(json.dumps(unlisted))
-        listed["valueCodeableConcept"]["text"] = "RUNNING"
-        unspecified = json.loads(json.dumps(unlisted))
-        unspecified["valueCodeableConcept"]["text"] = "EXERCISE_TYPE_UNSPECIFIED"
-        for resource in (control, listed, unspecified):
-            with self.assertRaisesRegex(diagnostics.ProducerValidationError, "workout must carry"):
-                providers.validate_provider_identity(resource, "Observation")

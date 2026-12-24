@@ -47,12 +47,12 @@ def validate_provider_claim(resource: dict[str, Any], label: str) -> None:
 
 
 def validate_workout_type(
-    resource: dict[str, Any], label: str, provider: dict[str, Any], measurement_id: str
+    resource: dict[str, Any], label: str, catalog: dict[str, Any], provider: dict[str, Any], measurement_id: str
 ) -> None:
     """Require the provider's exact workout type beside the shared activity its table gives."""
     elements = [
         element
-        for candidate in read_json(CATALOG_ROOT / "providers-adapter.json")["providers"]
+        for candidate in catalog["providers"]
         for source in candidate["sourceTypes"]
         for element in source["elements"]
         if "activityTypes" in element
@@ -221,4 +221,4 @@ def validate_provider_identity(resource: dict[str, Any], label: str) -> None:
                 f"{label} Provider platform-exclusive source type does not list its "
                 "claimed provider-owned profile"
             )
-        validate_workout_type(resource, label, provider, measurement["id"])
+        validate_workout_type(resource, label, catalog, provider, measurement["id"])

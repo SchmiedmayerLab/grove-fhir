@@ -28,10 +28,11 @@ Important fail-closed boundaries include:
 - proprietary vendor scores are carried only under provider-scoped profiles that name the vendor.
   Withings vascular age and Oura cardiovascular age are separate measurements, because they are undisclosed algorithms over different inputs and are not comparable.
 - Withings types 196 (Nerve Response Score) and 229 (Electrochemical Skin Conductance) have no output: Withings documents no scale for the score and no unit for the conductance.
-- Withings type 130, the result of the electrocardiogram check for atrial fibrillation, is carried as one of the 14 values Withings documents, in [Withings ECG Classification](https://grovealliance.org/fhir/withings/StructureDefinition-withings-ecg-classification.html).
+- Withings type 130, the atrial fibrillation result, is carried as one of the 14 values Withings documents, in [Withings ECG Classification](https://grovealliance.org/fhir/withings/StructureDefinition-withings-ecg-classification.html).
+  It is read as the result of an electrocardiogram, because the Heart v2 service documents the same values for its electrocardiogram recordings, and type 139 is the result from the optical sensor.
   Its `method` names the Withings algorithm, so the result is not read as the HealthKit classification or as a diagnosis.
   A value that Withings does not document has no output, and the producer reports `mobile-input.unsupported-source-value`.
-- Withings type 139, the same check with the optical sensor, has no output, because Withings documents no values for it.
+- Withings type 139, the atrial fibrillation result from the optical sensor, has no output, because Withings documents no values for it.
 - Withings body-segment fat and muscle masses stay refused: the consumed shape does not recover which segment a value belongs to.
 - Withings systolic and diastolic values become one blood-pressure panel only when both occur in the same provider measure group.
 
@@ -48,6 +49,7 @@ The classification follows the [HealthKit adapter](https://grovealliance.org/fhi
 Every other value maps to `other`.
 A value that the provider adds later is not in the code system: it carries only the shared code `other`, and its exact text in `valueCodeableConcept.text`.
 A related activity that is not such a kind also maps to `other`: water aerobics is not swimming, and a treadmill session can be running or walking.
+Withings `22` Football is American football, because Withings lists Soccer and Australian Rules Football under other numbers.
 
 | Grove workout-activity code | Withings `category` | Google Health `exerciseType` |
 | --- | --- | --- |
@@ -75,7 +77,7 @@ A related activity that is not such a kind also maps to `other`: water aerobics 
 | `volleyball` | `24` Volley-ball, `490` Beach volleyball | `VOLLEYBALL`, `VOLLEYBALL_BEACH` |
 | `golf` | `27` Golf | `GOLF` |
 | `boxing` | `30` Boxing | `BOXING`, `RUMBLE_BOXING`, `TITLE_BOXING_CLUB` |
-| `martial-arts` | `32` Wrestling, `33` Martial arts, `535` Muaythai, `536` Taekwondo, `537` Judo, `567` Sumo Wrestling, `577` Tai Chi, `581` Karate, `582` Kickboxing | `AIKIDO`, `CAPOEIRA`, `CATCH_WRESTLING`, `HEMA`, `JIU_JITSU`, `JUDO`, `KARATE`, `KENDO`, `KICKBOXING`, `KRAV_MAGA`, `KUNG_FU`, `KYUDO`, `LETHWEI`, `MARTIAL_ARTS`, `MIXED_MARTIAL_ARTS`, `MUAY_THAI`, `SAMBO`, `SAVATE`, `SUMO_WRESTLING`, `TAEKWONDO`, `TAI_CHI`, `WING_CHUN`, `WRESTLING` |
+| `martial-arts` | `32` Wrestling, `33` Martial arts, `535` Muaythai, `536` Taekwondo, `537` Judo, `567` Sumo Wrestling, `577` Tai Chi, `578` Qigong, `581` Karate, `582` Kickboxing | `AIKIDO`, `CAPOEIRA`, `CATCH_WRESTLING`, `HEMA`, `JIU_JITSU`, `JUDO`, `KARATE`, `KENDO`, `KICKBOXING`, `KRAV_MAGA`, `KUNG_FU`, `KYUDO`, `LETHWEI`, `MARTIAL_ARTS`, `MIXED_MARTIAL_ARTS`, `MUAY_THAI`, `SAMBO`, `SAVATE`, `SUMO_WRESTLING`, `TAEKWONDO`, `TAI_CHI`, `WING_CHUN`, `WRESTLING` |
 | `skiing` | `34` Skiing, `529` Backcountry Skiing, `530` Nordic Skiing | `BACKCOUNTRY_SKIING`, `CROSS_COUNTRY_SKI`, `DOWNHILL_SKI`, `SKIING` |
 | `snowboarding` | `35` Snowboarding | `SNOWBOARDING`, `SPLITBOARDING` |
 | `other` | every other value | every other value |
