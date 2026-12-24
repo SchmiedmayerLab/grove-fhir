@@ -284,7 +284,7 @@ class ProviderCatalogTests(unittest.TestCase):
         self.assertEqual(set(mappings), {"google-health-api", "withings"})
         page = (ROOT / "providers/input/pagecontent/mapping.md").read_text(encoding="utf-8")
         table: dict[str, dict[str, str]] = {"google-health-api": {}, "withings": {}}
-        for code, withings, google in re.findall(r"^\| `([a-z-]+)` \| (`\d.*?) \| (`[A-Z].*?) \|$", page, re.M):
+        for code, withings, google in re.findall(r"^\| `([a-z-]+)` \| (`\d.*?|none) \| (`[A-Z].*?) \|$", page, re.M):
             table["withings"].update(dict.fromkeys(re.findall(r"`(\d+)`", withings), code))
             table["google-health-api"].update(dict.fromkeys(re.findall(r"`([A-Z0-9_]+)`", google), code))
         self.assertEqual(table, mappings)
@@ -315,8 +315,13 @@ class ProviderCatalogTests(unittest.TestCase):
         for code, display in re.findall(r"`(\d+)` ([^,|`]+?)(?=, `| \|)", page):
             if code != "128":
                 self.assertEqual(types["withings"][code], display)
-        for mapping in mappings.values():
-            self.assertEqual(set(mapping.values()), set(workout["allowedValues"]) - {"other"})
+        shared = set(workout["allowedValues"]) - {"other"}
+        self.assertEqual(set(mappings["google-health-api"].values()), shared)
+        self.assertEqual(set(mappings["withings"].values()), shared - {"american-football"})
+        # These types stay listed and map to other.
+        for provider, codes in {"google-health-api": {"ARCHERY", "FENCING", "HEMA", "KYUDO"}, "withings": {"22", "31", "501", "578"}}.items():
+            self.assertLessEqual(codes, set(types[provider]))
+            self.assertFalse(codes & set(mappings[provider]))
 
     def test_every_source_element_has_one_definitive_status(self) -> None:
         statuses = set(self.catalog["statusVocabulary"])

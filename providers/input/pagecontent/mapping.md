@@ -82,7 +82,9 @@ The classification follows the [HealthKit adapter](https://grovealliance.org/fhi
 Every other value maps to `other`.
 A value that the provider adds later is not in the code system: it carries only the shared code `other`, and its exact text in `valueCodeableConcept.text`.
 A related activity that is not such a kind also maps to `other`: water aerobics is not swimming, and a treadmill session can be running or walking.
-Withings `22` Football is American football, because Withings lists Soccer and Australian Rules Football under other numbers.
+Withings `22` Football maps to `other`, because Withings does not say which kind of football it means.
+Google Health `KYUDO` and `HEMA` map to `other`, as archery and fencing do.
+Withings `578` Qigong maps to `other`, because the shared vocabulary has no activity for it.
 
 | Grove workout-activity code | Withings `category` | Google Health `exerciseType` |
 | --- | --- | --- |
@@ -105,12 +107,12 @@ Withings `22` Football is American football, because Withings lists Soccer and A
 | `squash` | `14` Squash | `SQUASH` |
 | `basketball` | `20` Basket-ball | `BASKETBALL`, `WHEELCHAIR_BASKETBALL` |
 | `soccer` | `21` Soccer, `585` Futsal | `BLIND_FOOTBALL`, `FUTSAL`, `SOCCER` |
-| `american-football` | `22` Football | `FOOTBALL_AMERICAN` |
+| `american-football` | none | `FOOTBALL_AMERICAN` |
 | `baseball` | `191` Baseball | `BASEBALL` |
 | `volleyball` | `24` Volley-ball, `490` Beach volleyball | `VOLLEYBALL`, `VOLLEYBALL_BEACH` |
 | `golf` | `27` Golf | `GOLF` |
 | `boxing` | `30` Boxing | `BOXING`, `RUMBLE_BOXING`, `TITLE_BOXING_CLUB` |
-| `martial-arts` | `32` Wrestling, `33` Martial arts, `535` Muaythai, `536` Taekwondo, `537` Judo, `567` Sumo Wrestling, `577` Tai Chi, `578` Qigong, `581` Karate, `582` Kickboxing | `AIKIDO`, `CAPOEIRA`, `CATCH_WRESTLING`, `HEMA`, `JIU_JITSU`, `JUDO`, `KARATE`, `KENDO`, `KICKBOXING`, `KRAV_MAGA`, `KUNG_FU`, `KYUDO`, `LETHWEI`, `MARTIAL_ARTS`, `MIXED_MARTIAL_ARTS`, `MUAY_THAI`, `SAMBO`, `SAVATE`, `SUMO_WRESTLING`, `TAEKWONDO`, `TAI_CHI`, `WING_CHUN`, `WRESTLING` |
+| `martial-arts` | `32` Wrestling, `33` Martial arts, `535` Muaythai, `536` Taekwondo, `537` Judo, `567` Sumo Wrestling, `577` Tai Chi, `581` Karate, `582` Kickboxing | `AIKIDO`, `CAPOEIRA`, `CATCH_WRESTLING`, `JIU_JITSU`, `JUDO`, `KARATE`, `KENDO`, `KICKBOXING`, `KRAV_MAGA`, `KUNG_FU`, `LETHWEI`, `MARTIAL_ARTS`, `MIXED_MARTIAL_ARTS`, `MUAY_THAI`, `SAMBO`, `SAVATE`, `SUMO_WRESTLING`, `TAEKWONDO`, `TAI_CHI`, `WING_CHUN`, `WRESTLING` |
 | `skiing` | `34` Skiing, `529` Backcountry Skiing, `530` Nordic Skiing | `BACKCOUNTRY_SKIING`, `CROSS_COUNTRY_SKI`, `DOWNHILL_SKI`, `SKIING` |
 | `snowboarding` | `35` Snowboarding | `SNOWBOARDING`, `SPLITBOARDING` |
 | `other` | every other value | every other value |
