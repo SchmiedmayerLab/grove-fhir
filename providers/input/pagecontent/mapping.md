@@ -36,6 +36,49 @@ See [`catalog/providers-adapter.json`](https://grovealliance.org/fhir/catalog/pr
 The [authoritative status matrix](status-matrix.html) lists every provider field and the atomic Withings grouped mapping in that contract.
 The [Withings walkthrough](walkthrough.html) shows the grouped blood-pressure mapping end to end, from measure-group JSON to the emitted exchange Bundle.
 
+### Workout activities
+
+A workout Observation states a code of the shared [Grove Workout Activity](https://grovealliance.org/fhir/mobile/CodeSystem-grove-workout-activity.html) vocabulary.
+Withings states the activity in the workout's `category`, and Google Health in `exercise.exerciseType`.
+The classification follows the [HealthKit adapter](https://grovealliance.org/fhir/healthkit/mapping.html#workouts): a value that the shared vocabulary names, or whose activities are all a kind of one shared activity, maps to that activity.
+Every other value maps to `other`, including a value that the provider adds later.
+A related activity that is not such a kind also maps to `other`: water aerobics is not swimming, and a treadmill session can be running or walking.
+
+| Grove workout-activity code | Withings `category` | Google Health `exerciseType` |
+| --- | --- | --- |
+| `running` | `2` Run, `307` Indoor running, `498` Trail Running | `CANICROSS`, `INCLINE_RUN`, `RUNNING`, `SKYRUNNING`, `STROLLER_RUN`, `TRACK_RUN`, `TRAIL_RUN`, `ULTRA_RUNNING` |
+| `walking` | `1` Walk, `306` Indoor walk, `542` Walk With Walker, `543` Walk With Cane, `559` Dog Walking, `566` Nordic Walking, `594` Rucking | `DOG_WALKING`, `INCLINE_WALK`, `NORDIC_WALKING`, `POWER_WALKING`, `RACE_WALKING`, `RUCKING`, `STROLLER_WALK`, `TREADMILL_WALK`, `WALKING`, `WALK_WITH_WEIGHTS` |
+| `cycling` | `5` BMX, `6` Bicycling, `308` Indoor cycling, `518` Track Cycling, `523` Mountain Biking, `524` Gravel Biking, `525` E-Biking, `526` E-Mountain Biking, `527` Handcycling, `528` Velomobile, `547` Spinclass | `ASSAULT_BIKE`, `BIKEPACKING`, `BIKING`, `BMX`, `CYCLOCROSS`, `ELECTRIC_BIKE`, `GRAVEL_BIKING`, `HAND_CYCLING`, `MOUNTAIN_BIKE`, `OUTDOOR_BIKE`, `SOULCYCLE`, `SPINNING`, `STATIONARY_BIKE`, `TRACK_CYCLING` |
+| `hiking` | `3` Hiking | `BACKPACKING`, `HIKING` |
+| `swimming` | `7` Swimming | `SWIMMING`, `SWIMMING_OPEN_WATER`, `SWIMMING_POOL` |
+| `strength-training` | `16` Lift weights, `540` Seated Strenght, `571` Calisthenics, `596` Resistance Band Training | `BODY_WEIGHT`, `CALISTHENICS`, `CORE_TRAINING`, `FREE_WEIGHTS`, `FUNCTIONAL_STRENGTH_TRAINING`, `ISOMETRIC_TRAINING`, `OLYMPIC_WEIGHTLIFTING`, `POWERLIFTING`, `RESISTANCE_BANDS`, `SANDBAG_TRAINING`, `STRENGTH_TRAINING`, `TRX`, `WEIGHTLIFTING`, `WEIGHTS`, `WEIGHT_MACHINES` |
+| `high-intensity-interval-training` | `550` HIIT | `HIIT`, `TABATA_WORKOUT` |
+| `yoga` | `28` Yoga | `COREPOWER_YOGA`, `Y7_STUDIO`, `YOGA`, `YOGA_ACRO`, `YOGA_AERIAL`, `YOGA_ASHTANGA`, `YOGA_BIKRAM`, `YOGA_HATHA`, `YOGA_KUNDALINI`, `YOGA_POWER`, `YOGA_RESTORATIVE`, `YOGA_VINYASA`, `YOGA_YIN` |
+| `pilates` | `19` Pilates | `CLUB_PILATES`, `MAT_PILATES`, `PILATES`, `PILATES_REFORMER` |
+| `rowing` | `187` Rowing, `595` Indoor Rowing | `ROWING`, `ROWING_MACHINE`, `ROW_HOUSE` |
+| `elliptical` | `18` Elliptical | `ELLIPTICAL` |
+| `stair-climbing` | `491` Stair Stepper | `STAIRCLIMBER` |
+| `dancing` | `29` Dancing, `188` Zumba, `534` Hip Hop, `544` Breaking, `549` Flamenco Dancing | `AFROBEATS`, `BACHATA`, `BALLET`, `BALLROOM_DANCE`, `BELLY_DANCE`, `BHANGRA`, `BOLLYWOOD_DANCE`, `BOLLYX`, `BREAKDANCING`, `CLOGGING`, `CONTEMPORARY_DANCE`, `COUNTRY_TWO_STEP`, `DANCEHALL_DANCE`, `DANCE_CARDIO`, `DANCING`, `FLAMENCO`, `HEELS_DANCE`, `HIP_HOP`, `HOUSE_DANCE`, `JAZZ_DANCE`, `KIZOMBA`, `KRUMPING`, `LATIN_BALLROOM`, `LINE_DANCING`, `LYRICAL_DANCE`, `MERENGUE`, `MODERN_DANCE`, `MUSICAL_THEATRE_DANCE`, `POPPING_AND_LOCKING`, `SALSA`, `SHUFFLE_DANCE`, `SWING_DANCE`, `TANGO`, `TAP_DANCE`, `VOGUING`, `ZUMBA` |
+| `tennis` | `12` Tennis | `TENNIS`, `WHEELCHAIR_TENNIS` |
+| `table-tennis` | `13` Table tennis | `TABLE_TENNIS` |
+| `badminton` | `15` Badminton | `BADMINTON` |
+| `squash` | `14` Squash | `SQUASH` |
+| `basketball` | `20` Basket-ball | `BASKETBALL`, `WHEELCHAIR_BASKETBALL` |
+| `soccer` | `21` Soccer, `585` Futsal | `BLIND_FOOTBALL`, `FUTSAL`, `SOCCER` |
+| `american-football` | `22` Football | `FOOTBALL_AMERICAN` |
+| `baseball` | `191` Baseball | `BASEBALL` |
+| `volleyball` | `24` Volley-ball, `490` Beach volleyball | `VOLLEYBALL`, `VOLLEYBALL_BEACH` |
+| `golf` | `27` Golf | `GOLF` |
+| `boxing` | `30` Boxing | `BOXING`, `RUMBLE_BOXING`, `TITLE_BOXING_CLUB` |
+| `martial-arts` | `32` Wrestling, `33` Martial arts, `535` Muaythai, `536` Taekwondo, `537` Judo, `567` Sumo Wrestling, `577` Tai Chi, `581` Karate, `582` Kickboxing | `AIKIDO`, `CAPOEIRA`, `CATCH_WRESTLING`, `HEMA`, `JIU_JITSU`, `JUDO`, `KARATE`, `KENDO`, `KICKBOXING`, `KRAV_MAGA`, `KUNG_FU`, `KYUDO`, `LETHWEI`, `MARTIAL_ARTS`, `MIXED_MARTIAL_ARTS`, `MUAY_THAI`, `SAMBO`, `SAVATE`, `SUMO_WRESTLING`, `TAEKWONDO`, `TAI_CHI`, `WING_CHUN`, `WRESTLING` |
+| `skiing` | `34` Skiing, `529` Backcountry Skiing, `530` Nordic Skiing | `BACKCOUNTRY_SKIING`, `CROSS_COUNTRY_SKI`, `DOWNHILL_SKI`, `SKIING` |
+| `snowboarding` | `35` Snowboarding | `SNOWBOARDING`, `SPLITBOARDING` |
+| `other` | every other value | every other value |
+| no output | `128` No activity | `EXERCISE_TYPE_UNSPECIFIED` |
+
+Oura documents `activity` as free text without a list of values, so this table does not cover it.
+The machine-readable table is `activityMapping`, with the values that have no output in `activityExclusions`, in [`catalog/providers-adapter.json`](https://grovealliance.org/fhir/catalog/providers-adapter.json).
+
 ### Scaled values
 
 Withings and Google Health send some values in another unit than the profile fixes.

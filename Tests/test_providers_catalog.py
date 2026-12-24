@@ -7,6 +7,7 @@
 from __future__ import annotations
 
 import json
+import re
 import unittest
 from pathlib import Path
 
@@ -241,6 +242,36 @@ class ProviderCatalogTests(unittest.TestCase):
             mappings["heartRateVariability.standardDeviationMilliseconds"],
             ["heart-rate-variability-sdnn"],
         )
+
+    def test_workout_activities_map_to_the_shared_vocabulary_and_the_page(self) -> None:
+        workout = next(row for row in self.measurements["measurements"] if row["id"] == "workout")
+        mappings = {
+            provider["id"]: element["activityMapping"]
+            for provider in self.catalog["providers"]
+            for source_type in provider["sourceTypes"]
+            for element in source_type["elements"]
+            if "activityMapping" in element
+        }
+        self.assertEqual(set(mappings), {"google-health-api", "withings"})
+        page = (ROOT / "providers/input/pagecontent/mapping.md").read_text(encoding="utf-8")
+        table: dict[str, dict[str, str]] = {"google-health-api": {}, "withings": {}}
+        for code, withings, google in re.findall(r"^\| `([a-z-]+)` \| (`\d.*?) \| (`[A-Z].*?) \|$", page, re.M):
+            table["withings"].update(dict.fromkeys(re.findall(r"`(\d+)`", withings), code))
+            table["google-health-api"].update(dict.fromkeys(re.findall(r"`([A-Z0-9_]+)`", google), code))
+        self.assertEqual(table, mappings)
+        excluded = {
+            provider["id"]: element["activityExclusions"]
+            for provider in self.catalog["providers"]
+            for source_type in provider["sourceTypes"]
+            for element in source_type["elements"]
+            if "activityExclusions" in element
+        }
+        self.assertEqual(excluded, {"google-health-api": ["EXERCISE_TYPE_UNSPECIFIED"], "withings": ["128"]})
+        self.assertIn("| no output | `128` No activity | `EXERCISE_TYPE_UNSPECIFIED` |", page)
+        for provider, values in excluded.items():
+            self.assertFalse(set(values) & set(mappings[provider]))
+        for mapping in mappings.values():
+            self.assertEqual(set(mapping.values()), set(workout["allowedValues"]) - {"other"})
 
     def test_every_source_element_has_one_definitive_status(self) -> None:
         statuses = set(self.catalog["statusVocabulary"])
