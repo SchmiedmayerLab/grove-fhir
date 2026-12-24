@@ -431,6 +431,7 @@ def render_profile(
     aliases: dict[str, str],
     by_id: dict,
     include_domain_definition: bool = True,
+    source_types: frozenset[str] = frozenset(),
 ) -> str:
     owner = OWNERS[measurement.get("owner", "mobile")]
     name = fsh_name(measurement["profile"])
@@ -441,6 +442,12 @@ def render_profile(
         f'Title: "{measurement["title"]}"',
         f'Description: "{measurement["description"]}"',
     ]
+    if measurement.get("owner") == "healthkit":
+        slice_name = "extension[healthKitSourceType]"
+        if len(source_types) == 1:
+            lines.append(f"* {slice_name}.valueCode = #{next(iter(source_types))} (exactly)")
+        else:
+            lines.append(f"* {slice_name}.value[x] obeys {measurement['profile']}-source-type-1")
     domain_invariant = (
         quantity_domain_invariant(measurement)
         if measurement["valueKind"] == "quantity"
@@ -612,7 +619,15 @@ def render_profile(
         )
     rendered = "\n".join(lines) + "\n"
     if domain_invariant and include_domain_definition:
-        return domain_invariant[1] + "\n\n" + rendered
+        rendered = domain_invariant[1] + "\n\n" + rendered
+    if measurement.get("owner") == "healthkit" and len(source_types) > 1:
+        values = " or ".join(f"$this = '{token}'" for token in sorted(source_types))
+        rendered = "\n".join([
+            f"Invariant: {measurement['profile']}-source-type-1",
+            f'Description: "The source type is one the adapter catalog admits for {measurement["title"]}."',
+            "Severity: #error",
+            f'Expression: "{values}"',
+        ]) + "\n\n" + rendered
     return rendered
 
 
@@ -634,6 +649,65 @@ SOURCE_TYPE_MARKERS = {
     "health-connect": "* extension[healthConnectRecordType].valueCode = #{token}",
     **{owner: "* extension[providerSourceType].valueCode = #{token}" for owner in PROVIDER_OWNERS},
 }
+
+
+def admitted_source_types(root: Path) -> dict[str, dict[str, set[str]]]:
+    """The source types each adapter catalog admits for each semantic profile, by guide."""
+    measurements = {row["id"]: row for row in load_catalog(root, "measurement-catalog.json")["measurements"]}
+    admitted: dict[str, dict[str, set[str]]] = {"healthkit": {}, **{guide: {} for guide in PROVIDER_GUIDES.values()}}
+    for row in load_catalog(root, "healthkit-adapter.json")["rows"]:
+        for profile in row.get("profiles", []):
+            admitted["healthkit"].setdefault(profile, set()).add(row["sourceTypeIdentifier"])
+    for provider in load_catalog(root, "providers-adapter.json")["providers"]:
+        pairs = [
+            (group["token"], measurement)
+            for group in provider.get("groupedMappings", [])
+            for measurement in group["measurementIds"]
+        ] + [
+            (source_type["token"], measurement)
+            for source_type in provider["sourceTypes"]
+            for element in source_type["elements"]
+            if "groupedMapping" not in element
+            for measurement in element.get("measurementIds", [])
+        ]
+        for token, identifier in pairs:
+            measurement = measurements[identifier]
+            profile = (
+                f"https://grovealliance.org/fhir/{measurement.get('owner', 'mobile')}"
+                f"/StructureDefinition/{measurement['profile']}"
+            )
+            admitted[PROVIDER_GUIDES[provider["id"]]].setdefault(profile, set()).add(f"{provider['id']}/{token}")
+    return admitted
+
+
+def source_type_invariant(owner_key: str, admitted: dict[str, set[str]]) -> str:
+    """Bind the source type to the semantic profile an adapter Observation is paired with."""
+    url, adapter = (
+        ("https://grovealliance.org/fhir/healthkit/StructureDefinition/healthkit-source-type", "HealthKit")
+        if owner_key == "healthkit"
+        else ("https://grovealliance.org/fhir/providers/StructureDefinition/provider-source-type", owner_key.replace("-", " ").title())
+    )
+    own = "https://grovealliance.org/fhir/healthkit/StructureDefinition/"
+    clauses = []
+    for profile, tokens in sorted(admitted.items()):
+        # A HealthKit-owned profile is claimed alone and fixes its own source type.
+        if owner_key == "healthkit" and profile.startswith(own):
+            continue
+        values = " or ".join(f"$this = '{token}'" for token in sorted(tokens))
+        clauses.append(
+            f"(meta.profile.where($this = '{profile}').exists() implies "
+            f"extension('{url}').value.where({values}).exists())"
+        )
+    expression = " and ".join(clauses)
+    if owner_key == "healthkit":
+        # The electrocardiogram's average heart rate claims another adapter profile.
+        expression = f"meta.profile.where($this = '{own}healthkit-observation').exists() implies ({expression})"
+    return "\n".join([
+        f"Invariant: {owner_key}-source-type-1",
+        f'Description: "The {adapter} source type is one the adapter catalog admits for the claimed semantic profile."',
+        "Severity: #error",
+        f'Expression: "{expression}"',
+    ]) + "\n"
 
 
 def example_contract(root: Path) -> dict:
@@ -1387,6 +1461,7 @@ def main() -> int:
     layout = Layout(arguments.root.resolve())
     contract = example_contract(layout.root)
     projections = source_identity_projections(layout.root, contract)
+    source_types = admitted_source_types(layout.root)
 
     catalog = json.loads(layout.catalog.read_text(encoding="utf-8"))
     review_file = json.loads(layout.reviews.read_text(encoding="utf-8"))
@@ -1439,6 +1514,9 @@ def main() -> int:
             aliases,
             by_id,
             include_domain_definition=emitted_profile,
+            source_types=frozenset(source_types.get("healthkit", {}).get(
+                f"https://grovealliance.org/fhir/healthkit/StructureDefinition/{measurement['profile']}", ()
+            )),
         )
         owner_key = measurement.get("owner", "mobile")
         if emitted_profile:
@@ -1505,6 +1583,8 @@ def main() -> int:
             render_example(measurement, projections, contract, layout.root)
             for measurement in example_measurements
         )
+        if owner_key in source_types:
+            blocks.append(source_type_invariant(owner_key, source_types[owner_key]))
         if blocks:
             rendered_file = HEADER + "\n".join(blocks)
             if arguments.check:

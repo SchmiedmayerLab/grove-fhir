@@ -91,8 +91,10 @@ def validate_healthkit_source_type(resource: dict[str, Any], label: str) -> None
             for profile in row["profiles"]
         ]
     if set(profiles) not in admitted_claims:
-        raise ProducerValidationError(
-            f"{label} HealthKit source type does not match its exact direct profile claims"
+        raise contract_failure(
+            "mobile-output.source-type-profile",
+            "Observation.extension",
+            f"{label} HealthKit source type does not match its exact direct profile claims",
         )
 
 def _extension_count(value: Any, url: str) -> int:

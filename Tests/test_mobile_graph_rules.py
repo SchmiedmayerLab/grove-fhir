@@ -30,6 +30,8 @@ REFUSED = {
         "device-external": "mobile-exchange.resolved-reference",
         "recording-device-unused": "mobile-support.connected",
         "second-source-identifier": "mobile-output.source-identifier-cap",
+        "healthkit-other-source-type": "mobile-output.source-type-profile",
+        "withings-other-source-type": "mobile-output.source-type-profile",
         "second-sync-identifier": "mobile-output.source-identifier-cap",
         "healthkit-marker-without-profile": "mobile-output.adapter-source-marker",
         "health-connect-marker-without-profile": "mobile-output.adapter-source-marker",

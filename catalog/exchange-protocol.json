@@ -206,6 +206,11 @@
       "emittedBy": "conformance-kit"
     },
     {
+      "code": "mobile-output.source-type-profile",
+      "reason": "The source type an adapter Observation states is one its adapter catalog admits for the claimed semantic profile.",
+      "emittedBy": "conformance-kit"
+    },
+    {
       "code": "mobile-exchange.reference-declared-type",
       "reason": "When Reference.type is present it must equal the referenced entry's actual resourceType token.",
       "emittedBy": "conformance-kit"

@@ -134,7 +134,7 @@ Id: healthkit-observation
 Title: "HealthKit Observation"
 Description: "The source identity and allowlisted HealthKit context for an Observation that also conforms to an appropriate clinical or research profile."
 * extension contains HealthKitSourceMetadata named sourceMetadata 0..1 MS
-* obeys healthkit-motion-context-1 and healthkit-sleep-stage-1 and healthkit-writer-record-1
+* obeys healthkit-motion-context-1 and healthkit-sleep-stage-1 and healthkit-writer-record-1 and healthkit-source-type-1
 * insert RelaxInheritedIdentifierPairs
 * insert HealthKitSyncIdentifierSlice
 * insert RestoreInheritedIdentifierPairs

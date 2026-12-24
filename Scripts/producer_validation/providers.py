@@ -155,8 +155,10 @@ def validate_provider_identity(resource: dict[str, Any], label: str) -> None:
             }
         status = admitted_measurements.get(measurement["id"])
         if status is None:
-            raise ProducerValidationError(
-                f"{label} Provider source type does not admit its claimed measurement"
+            raise contract_failure(
+                "mobile-output.source-type-profile",
+                "Observation.extension",
+                f"{label} Provider source type does not admit its claimed measurement",
             )
         if status == "platform-exclusive" and (
             source_row is None
