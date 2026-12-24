@@ -10805,12 +10805,12 @@
       "profile": "healthkit-workout-effort-score",
       "standardProfile": null,
       "title": "Workout Effort Score",
-      "description": "Apple's 1-10 workout effort rating over the associated workout's exact effective Period, covering both the user-entered WorkoutEffortScore and the system-computed EstimatedWorkoutEffortScore; the rating method (user-entered versus estimated) is a required adapter distinction. The value is normalized to the UCUM annotation {score}.",
+      "description": "Apple's workout effort rating over the associated workout's exact effective Period, covering both the user-entered WorkoutEffortScore and the system-computed EstimatedWorkoutEffortScore; the rating method (user-entered versus estimated) is a required adapter distinction. The value is normalized to the UCUM annotation {score}.",
       "code": {
         "system": "https://grovealliance.org/fhir/healthkit/CodeSystem/healthkit-measurement",
         "code": "workout-effort-score",
         "display": "Workout effort score",
-        "definition": "An Apple-proprietary 1-10 rating of perceived or estimated workout effort for the exact associated workout Period."
+        "definition": "An Apple-proprietary rating of perceived or estimated workout effort for the exact associated workout Period."
       },
       "valueKind": "quantity",
       "owner": "healthkit",
@@ -10822,7 +10822,6 @@
         "dimension": {},
         "valueDomain": {
           "minimum": { "value": 0, "inclusive": true },
-          "maximum": { "value": 10, "inclusive": true },
           "integerOnly": false
         }
       },

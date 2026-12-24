@@ -406,7 +406,6 @@ class MeasurementCatalogTests(unittest.TestCase):
         for name, low, high, whole in (
             ("gad7-assessment", 0, 21, True),
             ("phq9-assessment", 0, 27, True),
-            ("workout-effort-score", 0, 10, False),
             ("oura-cardiovascular-age", 18, 100, False),
         ):
             self.assertEqual(

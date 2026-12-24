@@ -99,7 +99,7 @@ Quantity profiles fix the UCUM system and code and, when source semantics define
 A quantity that cannot be negative admits 0 and every larger value; this also applies to components such as systolic pressure and the workout statistics.
 Temperatures admit values from -273.15 Cel, and UCUM-percent results values from 0 through 100.
 Totals such as steps, wheelchair pushes, flights, puffs, drinks, falls, and swimming strokes are not limited to whole numbers, because source platforms store them as decimals.
-A score admits the values of its scale: GAD-7 whole numbers from 0 through 21, PHQ-9 whole numbers from 0 through 27, workout effort 0 through 10, Oura cardiovascular age 18 through 100, and HealthKit state-of-mind valence -1 through 1.
+A score admits the values of its scale: GAD-7 whole numbers from 0 through 21, PHQ-9 whole numbers from 0 through 27, Oura cardiovascular age 18 through 100, and HealthKit state-of-mind valence -1 through 1.
 Sound levels, sound reduction, heart rate recovery and elevation gained can be negative, underwater depth has no documented limit, and some vendor scores have no documented scale, so they state no range.
 These are source-representation rules, not invented physiologic plausibility ranges.
 

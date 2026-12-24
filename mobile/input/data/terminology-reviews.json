@@ -13,7 +13,7 @@
   "valueDomainReview": {
     "status": "pending-owner-approval",
     "preparedOn": "2026-12-24",
-    "scope": "Representational ranges only. A quantity that cannot be negative, a component included, has a minimum of 0. A temperature has a minimum of -273.15 Cel. A score has the bounds of its scale: GAD-7 0 through 21, PHQ-9 0 through 27, workout effort 0 through 10, Oura cardiovascular age 18 through 100, UCUM percent 0 through 100, and HealthKit state-of-mind valence -1 through 1. Only questionnaire scores are whole numbers. No physiologic plausibility ranges were invented.",
+    "scope": "Representational ranges only. A quantity that cannot be negative, a component included, has a minimum of 0. A temperature has a minimum of -273.15 Cel. A score has the bounds of its scale: GAD-7 0 through 21, PHQ-9 0 through 27, Oura cardiovascular age 18 through 100, UCUM percent 0 through 100, and HealthKit state-of-mind valence -1 through 1. Only questionnaire scores are whole numbers. No physiologic plausibility ranges were invented.",
     "ratification": "The repository owner approves the pending entries before a release."
   },
   "bootstrap": "Entries with provenance 'bootstrap' cite the initial terminology review during which their codes, units, and effective semantics were approved, proven byte-identical by the generation parity gate; the bootstrap set is closed and every new approved entry carries a named two-role review with a commit-SHA reviewRef.",
@@ -4812,7 +4812,7 @@
     },
     "workout-effort-score": {
       "status": "pending-owner-approval",
-      "digest": "sha256:73aba6189fd3006852629fc729b32cd581cfc7e1886d8c9f1d818a89d87ee973",
+      "digest": "sha256:340edb6897bc85a0f94b0302c591eaa9d986719e7b2fd2282fd7433da5b0d5d1",
       "provenance": "reviewed",
       "previousReview": {
         "digest": "sha256:14484b2d238f3c63070bf7f6d6cb17ed5cfae64a83101d1c050faeec81442b90",

@@ -105,7 +105,7 @@ Description: "Measurement concepts defined by the HealthKit adapter for platform
 * #walking-step-length "Walking step length" "The distance covered by a single step during ordinary walking, as sampled by the source."
 * #water-temperature "Water temperature" "The temperature of the water surrounding the wearer during a water activity, as sampled by the device."
 * #wheelchair-use "Wheelchair use" "Whether the subject uses a wheelchair, as recorded in the HealthKit wheelchair-use characteristic."
-* #workout-effort-score "Workout effort score" "An Apple-proprietary 1-10 rating of perceived or estimated workout effort for the exact associated workout Period."
+* #workout-effort-score "Workout effort score" "An Apple-proprietary rating of perceived or estimated workout effort for the exact associated workout Period."
 * #high-heart-rate-threshold "Notification threshold" "The wearer-configured heart rate above which the device raises this notification."
 * #low-cardio-fitness-threshold "Notification threshold" "The cardio fitness estimate below which the device raises this notification."
 * #low-heart-rate-threshold "Notification threshold" "The wearer-configured heart rate below which the device raises this notification."
@@ -2983,15 +2983,15 @@ Severity: #error
 Expression: "$this = 'HKQuantityTypeIdentifierEstimatedWorkoutEffortScore' or $this = 'HKQuantityTypeIdentifierWorkoutEffortScore'"
 
 Invariant: healthkit-workout-effort-score-value-domain-1
-Description: "A populated Workout Effort Score value is >= 0, <= 10."
-Expression: "value.empty() or (value.ofType(Quantity).value >= 0 and value.ofType(Quantity).value <= 10)"
+Description: "A populated Workout Effort Score value is >= 0."
+Expression: "value.empty() or (value.ofType(Quantity).value >= 0)"
 Severity: #error
 
 Profile: HealthkitWorkoutEffortScore
 Parent: HealthKitObservation
 Id: healthkit-workout-effort-score
 Title: "Workout Effort Score"
-Description: "Apple's 1-10 workout effort rating over the associated workout's exact effective Period, covering both the user-entered WorkoutEffortScore and the system-computed EstimatedWorkoutEffortScore; the rating method (user-entered versus estimated) is a required adapter distinction. The value is normalized to the UCUM annotation {score}."
+Description: "Apple's workout effort rating over the associated workout's exact effective Period, covering both the user-entered WorkoutEffortScore and the system-computed EstimatedWorkoutEffortScore; the rating method (user-entered versus estimated) is a required adapter distinction. The value is normalized to the UCUM annotation {score}."
 * extension[healthKitSourceType].value[x] obeys healthkit-workout-effort-score-source-type-1
 * obeys healthkit-workout-effort-score-value-domain-1
 * code = HealthKitMeasurementCS#workout-effort-score
@@ -3006,7 +3006,6 @@ Description: "Apple's 1-10 workout effort rating over the associated workout's e
 * valueQuantity.code 1..1 MS
 * valueQuantity.code = #{score} (exactly)
 * valueQuantity.value ^minValueDecimal = 0
-* valueQuantity.value ^maxValueDecimal = 10
 
 Invariant: healthkit-audiogram-panel-1
 Description: "A component without a catalog coding does not carry the frequency and ear of a catalog component, and states its result in dB; no two components carry the same frequency and ear. Quantities compare by their exact value."
