@@ -209,7 +209,7 @@
               "measurementIds": [
                 "body-weight"
               ],
-              "unitConversion": "grams divided by 1000 to UCUM kg",
+              "unitConversion": "grams divided by 1000 to UCUM kg by the shortest round-trip decimal, shifted and rounded once",
               "effective": "weight.sampleTime.physicalTime"
             }
           ]
@@ -326,7 +326,8 @@
               "status": "supported",
               "measurementIds": [
                 "blood-glucose-unspecified-specimen"
-              ]
+              ],
+              "reason": "Admitted only when bloodGlucose.specimen is absent or SPECIMEN_UNSPECIFIED, because the profile states that the source supplies no specimen evidence. A data point that names a specimen has no output."
             }
           ]
         },
@@ -381,7 +382,7 @@
               "measurementIds": [
                 "sleep-duration"
               ],
-              "unitConversion": "minutes divided by 60 to UCUM h",
+              "unitConversion": "minutes divided by 60 to UCUM h, rounded half to even to four decimal places",
               "effective": "sleep.interval"
             },
             {
@@ -500,7 +501,7 @@
               "measurementIds": [
                 "sleep-duration"
               ],
-              "unitConversion": "seconds divided by 3600 to UCUM h",
+              "unitConversion": "seconds divided by 3600 to UCUM h, rounded half to even to four decimal places",
               "effective": "bedtime_start through bedtime_end; output deferred when either boundary is absent"
             },
             {
@@ -664,7 +665,7 @@
       "title": "Withings",
       "measurementOwner": "withings",
       "observationProfile": "https://grovealliance.org/fhir/withings/StructureDefinition/withings-observation",
-      "sourceTypeCount": 42,
+      "sourceTypeCount": 43,
       "groupedMappings": [
         {
           "token": "getmeas:9+10",
@@ -1366,6 +1367,17 @@
               "measurementIds": [
                 "electrodermal-activity"
               ]
+            }
+          ]
+        },
+        {
+          "token": "getmeas:229",
+          "status": "deferred",
+          "elements": [
+            {
+              "path": "measure.value*10^unit",
+              "status": "deferred",
+              "reason": "The Withings API reference names type 229 the Electrochemical Skin Conductance (ESC) and states no unit for it beyond S.I. units in general. Electrodermal activity is a plausible shared mapping, but the unit and the equivalence of the two measurements are not established."
             }
           ]
         }

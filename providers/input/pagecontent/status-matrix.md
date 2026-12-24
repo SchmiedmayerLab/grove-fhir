@@ -18,7 +18,7 @@ This table lists every provider field in the published Google Health API, Oura, 
 | `google-health-api` | `steps` | `supported` | `steps.count` | `supported` | step-count | integer count to UCUM {steps} | steps.interval |
 | `google-health-api` | `distance` | `supported` | `distance.millimeters` | `supported` | distance | millimetres divided by 1000 to UCUM m | distance.interval |
 | `google-health-api` | `active-energy-burned` | `supported` | `activeEnergyBurned.kcal` | `supported` | active-energy | identity UCUM kcal | activeEnergyBurned.interval |
-| `google-health-api` | `weight` | `supported` | `weight.weightGrams` | `supported` | body-weight | grams divided by 1000 to UCUM kg | weight.sampleTime.physicalTime |
+| `google-health-api` | `weight` | `supported` | `weight.weightGrams` | `supported` | body-weight | grams divided by 1000 to UCUM kg by the shortest round-trip decimal, shifted and rounded once | weight.sampleTime.physicalTime |
 | `google-health-api` | `body-fat` | `supported` | `bodyFat.percentage` | `supported` | body-fat-percentage | — | — |
 | `google-health-api` | `height` | `supported` | `height.heightMillimeters` | `supported` | body-height | millimetres divided by 10 to UCUM cm | height.sampleTime.physicalTime |
 | `google-health-api` | `vo2-max` | `supported` | `vo2Max.vo2Max` | `supported` | vo2-max | — | — |
@@ -27,11 +27,11 @@ This table lists every provider field in the published Google Health API, Oura, 
 | `google-health-api` | `heart-rate-variability` | `supported` | `heartRateVariability.standardDeviationMilliseconds` | `supported` | heart-rate-variability-sdnn | — | — |
 | `google-health-api` | `daily-resting-heart-rate` | `supported` | `dailyRestingHeartRate.beatsPerMinute` | `supported` | resting-heart-rate-daily-average | — | — |
 | `google-health-api` | `daily-respiratory-rate` | `supported` | `dailyRespiratoryRate.breathsPerMinute` | `supported` | respiratory-rate-average | — | method = daily-mean |
-| `google-health-api` | `blood-glucose` | `supported` | `bloodGlucose.bloodGlucoseMilligramsPerDeciliter` | `supported` | blood-glucose-unspecified-specimen | — | — |
+| `google-health-api` | `blood-glucose` | `supported` | `bloodGlucose.bloodGlucoseMilligramsPerDeciliter` | `supported` | blood-glucose-unspecified-specimen | — | Admitted only when bloodGlucose.specimen is absent or SPECIMEN_UNSPECIFIED, because the profile states that the source supplies no specimen evidence. A data point that names a specimen has no output. |
 | `google-health-api` | `core-body-temperature` | `supported` | `coreBodyTemperature.temperatureCelsius` | `supported` | body-temperature | identity UCUM Cel | coreBodyTemperature.sampleTime.physicalTime |
 | `google-health-api` | `floors` | `supported` | `floors.count` | `supported` | flights-climbed | — | — |
 | `google-health-api` | `basal-energy-burned` | `supported` | `basalEnergyBurned.kcal` | `supported` | basal-energy | — | — |
-| `google-health-api` | `sleep` | `supported` | `sleep.summary.minutesAsleep` | `supported` | sleep-duration | minutes divided by 60 to UCUM h | sleep.interval |
+| `google-health-api` | `sleep` | `supported` | `sleep.summary.minutesAsleep` | `supported` | sleep-duration | minutes divided by 60 to UCUM h, rounded half to even to four decimal places | sleep.interval |
 | `google-health-api` | `sleep` | `supported` | `sleep.summary.stagesSummary[type=DEEP].minutes` | `supported` | deep-sleep-duration | — | — |
 | `google-health-api` | `sleep` | `supported` | `sleep.summary.stagesSummary[type=REM].minutes` | `supported` | rem-sleep-duration | — | — |
 | `google-health-api` | `sleep` | `supported` | `sleep.summary.stagesSummary[type=LIGHT].minutes` | `supported` | light-sleep-duration | — | — |
@@ -41,7 +41,7 @@ This table lists every provider field in the published Google Health API, Oura, 
 | `oura` | `daily_activity` | `supported` | `steps` | `supported` | step-count | integer count to UCUM {steps} | the source activity day, from 04:00 on its named date to 04:00 on the following date in the evidenced source zone; midnight substitution is forbidden |
 | `oura` | `daily_activity` | `supported` | `active_calories` | `supported` | active-energy | identity UCUM kcal | the source activity day, from 04:00 on its named date to 04:00 on the following date in the evidenced source zone; midnight substitution is forbidden |
 | `oura` | `daily_activity` | `supported` | `equivalent_walking_distance` | `supported` | distance | identity UCUM m | the source activity day, from 04:00 on its named date to 04:00 on the following date in the evidenced source zone; midnight substitution is forbidden |
-| `oura` | `sleep` | `supported` | `total_sleep_duration` | `supported` | sleep-duration | seconds divided by 3600 to UCUM h | bedtime_start through bedtime_end; output deferred when either boundary is absent |
+| `oura` | `sleep` | `supported` | `total_sleep_duration` | `supported` | sleep-duration | seconds divided by 3600 to UCUM h, rounded half to even to four decimal places | bedtime_start through bedtime_end; output deferred when either boundary is absent |
 | `oura` | `sleep` | `supported` | `deep_sleep_duration` | `supported` | deep-sleep-duration | — | — |
 | `oura` | `sleep` | `supported` | `rem_sleep_duration` | `supported` | rem-sleep-duration | — | — |
 | `oura` | `sleep` | `supported` | `light_sleep_duration` | `supported` | light-sleep-duration | — | — |
@@ -106,6 +106,7 @@ This table lists every provider field in the published Google Health API, Oura, 
 | `withings` | `getmeas:174` | `intentionally-unsupported` | `measure.value*10^unit` | `intentionally-unsupported` | — | — | The consumed source shape (measure.value*10^unit) does not recover which body segment a value belongs to, and the shared model has no body-segment site; emitting a segment mass under whole-body fat-mass or muscle-mass semantics would be wrong, so conversion is refused rather than mislabeled. |
 | `withings` | `getmeas:175` | `intentionally-unsupported` | `measure.value*10^unit` | `intentionally-unsupported` | — | — | The consumed source shape (measure.value*10^unit) does not recover which body segment a value belongs to, and the shared model has no body-segment site; emitting a segment mass under whole-body fat-mass or muscle-mass semantics would be wrong, so conversion is refused rather than mislabeled. |
 | `withings` | `getmeas:196` | `supported` | `measure.value*10^unit` | `supported` | electrodermal-activity | — | — |
+| `withings` | `getmeas:229` | `deferred` | `measure.value*10^unit` | `deferred` | — | — | The Withings API reference names type 229 the Electrochemical Skin Conductance (ESC) and states no unit for it beyond S.I. units in general. Electrodermal activity is a plausible shared mapping, but the unit and the equivalence of the two measurements are not established. |
 
 #### Mappings that require a complete source group
 

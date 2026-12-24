@@ -190,7 +190,7 @@ class ProviderCatalogTests(unittest.TestCase):
             *(f"getmeas:{code}" for code in (
                 1, 4, 5, 6, 8, 9, 10, 11, 54, 71, 73, 76, 77, 88, 91,
                 123, 130, 135, 136, 137, 138, 139, 155, 167, 168, 169,
-                170, 174, 175, 196,
+                170, 174, 175, 196, 229,
             )),
             "getactivity:steps",
             "getactivity:distance",
