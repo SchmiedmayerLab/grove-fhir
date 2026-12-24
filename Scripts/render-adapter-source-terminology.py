@@ -402,11 +402,52 @@ Description: "The complete closed provider-qualified source-type inventory for t
 '''
 
 
+# The guide, the terminology name and title, and the noun of each provider's workout types.
+WORKOUT_TYPES = {
+    "google-health-api": ("GoogleHealthExerciseType", "Google Health Exercise Type", "exercise type", "exercise types", "Google LLC"),
+    "withings": ("WithingsWorkoutCategory", "Withings Workout Category", "workout category", "workout categories", "Withings"),
+}
+
+
+def workout_types(provider_id: str) -> str:
+    provider = next(row for row in catalog("providers-adapter.json")["providers"] if row["id"] == provider_id)
+    element = next(
+        element for source in provider["sourceTypes"] for element in source["elements"] if "activityTypes" in element
+    )
+    name, title, noun, plural, owner = WORKOUT_TYPES[provider_id]
+    terminology_id = element["activityCodeSystem"].rsplit("/", 1)[-1]
+    excluded = human_list(element["activityExclusions"])
+    concepts = "\n".join(
+        f'* #{code} "{fsh_text(display)}" "The {provider["title"]} {noun} {code}. '
+        f'Grove maps it to {element["activityMapping"].get(code, "other")}."'
+        for code, display in element["activityTypes"].items()
+    )
+    return HEADER + f'''CodeSystem: {name}CS
+Id: {terminology_id}
+Title: "{title}"
+Description: "The {plural} {provider["title"]} documents, retained as the exact source activity beside the shared Grove workout-activity coding. {excluded} is not a code, because it states no activity and has no output."
+* ^experimental = false
+* ^caseSensitive = true
+* ^content = #complete
+* ^copyright = "{provider["title"]} API identifiers and type names originate from {owner} and are used here only to identify source API concepts for interoperability. The MIT license applies to Grove-authored definitions; it does not grant rights in that material."
+{concepts}
+
+ValueSet: {name}VS
+Id: {terminology_id}
+Title: "{title}"
+Description: "The {plural} {provider["title"]} documents that state an activity."
+* ^experimental = false
+* include codes from system {name}CS
+'''
+
+
 OUTPUTS = {
     ROOT / "healthkit/input/fsh/generated-source-types.fsh": healthkit,
     ROOT / "sensorkit/input/fsh/generated-source-types.fsh": sensorkit,
     ROOT / "health-connect/input/fsh/generated-source-types.fsh": health_connect,
     ROOT / "providers/input/fsh/generated-source-types.fsh": providers,
+    ROOT / "google-health/input/fsh/generated-workout-types.fsh": lambda: workout_types("google-health-api"),
+    ROOT / "withings/input/fsh/generated-workout-types.fsh": lambda: workout_types("withings"),
 }
 
 

@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 0,
+  "purpose": "Workouts of Withings and Google Health. The value states the shared activity and the provider's exact type. google-health.json, other-activity.json and unlisted-type.json are validated as conforming resources; the last one keeps a type the provider added later as text. The opaque identities are published test vectors. The profile does not compare the two codings with each other; the producer check does, and Tests/test_producer_sensorkit_providers.py applies it to the same files.",
+  "profile": [
+    "https://grovealliance.org/fhir/mobile/StructureDefinition/grove-mobile-workout",
+    "https://grovealliance.org/fhir/withings/StructureDefinition/withings-observation",
+    "https://grovealliance.org/fhir/google-health/StructureDefinition/google-health-observation"
+  ],
+  "control": "control.json",
+  "cases": [
+    {
+      "path": "type-missing.json",
+      "expectedInvariant": "withings-workout-1"
+    },
+    {
+      "path": "type-missing-google-health.json",
+      "expectedInvariant": "google-health-workout-1"
+    },
+    {
+      "path": "two-types.json",
+      "expectedInvariant": "withings-workout-1"
+    },
+    {
+      "path": "no-activity.json",
+      "expectedInvariant": "withings-workout-1",
+      "alsoRejected": [
+        "Unknown code '128'",
+        "None of the codings provided are in the value set 'Grove Workout Activity'"
+      ]
+    },
+    {
+      "path": "type-of-other-provider.json",
+      "expectedInvariant": "withings-workout-1"
+    }
+  ]
+}

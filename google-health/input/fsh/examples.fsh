@@ -32,3 +32,22 @@ Description: "An already-obtained Google Health API step-count interval conformi
 * effectivePeriod.end = "2026-08-20T10:00:00-07:00"
 * valueQuantity = 1042 '{steps}' "steps"
 * extension[providerSourceType].valueCode = #google-health-api/steps
+
+Instance: GoogleHealthWorkoutExample
+InstanceOf: GoogleHealthObservation
+Usage: #example
+Title: "Google Health Workout"
+Description: "An already-obtained Google Health workout with the shared activity first and the exact provider type second."
+* meta.profile[+] = "https://grovealliance.org/fhir/mobile/StructureDefinition/grove-mobile-workout"
+* identifier[sourceRecord].system = "https://study.example.org/fhir/NamingSystem/grove-provider-record-v0/test-key/1"
+* identifier[sourceRecord].value = "v0:test-key:1:wUEDLqxPT9F7c92a4QluCKcL7FG-aSmM7m7euKHT4Q4"
+* identifier[sourceOutput].system = "https://study.example.org/fhir/NamingSystem/grove-provider-output-v0/test-key/1"
+* identifier[sourceOutput].value = "v0:test-key:1:dQo7pJr5VpjQnyqfVFtEpZ6RcWX9h9cYT1qR1LVPs9E"
+* status = #final
+* code = https://grovealliance.org/fhir/mobile/CodeSystem/grove-mobile-measurement#workout "Workout session"
+* subject = Reference(GoogleHealthPatientExample)
+* effectivePeriod.start = "2026-08-20T07:00:00-07:00"
+* effectivePeriod.end = "2026-08-20T07:45:00-07:00"
+* valueCodeableConcept.coding[0] = https://grovealliance.org/fhir/mobile/CodeSystem/grove-workout-activity#running "Running"
+* valueCodeableConcept.coding[1] = GoogleHealthExerciseTypeCS#TRAIL_RUN "Trail run"
+* extension[providerSourceType].valueCode = #google-health-api/exercise

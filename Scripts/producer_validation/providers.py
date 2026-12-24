@@ -24,6 +24,7 @@ PROVIDER_IDENTITY_PROFILES = {
     "https://grovealliance.org/fhir/google-health/StructureDefinition/google-health-observation",
 }
 
+WORKOUT_ACTIVITY_SYSTEM = "https://grovealliance.org/fhir/mobile/CodeSystem/grove-workout-activity"
 ADMITTED_OBSERVATION_STATUSES = frozenset({"supported", "platform-exclusive"})
 
 def validate_provider_claim(resource: dict[str, Any], label: str) -> None:
@@ -42,6 +43,49 @@ def validate_provider_claim(resource: dict[str, Any], label: str) -> None:
         raise ProducerValidationError(
             f"{label} Provider Recording Document must directly claim exactly "
             "the source-neutral and connected adapter profiles"
+        )
+
+
+def validate_workout_type(
+    resource: dict[str, Any], label: str, provider: dict[str, Any], measurement_id: str
+) -> None:
+    """Require the provider's exact workout type beside the shared activity its table gives."""
+    elements = [
+        element
+        for candidate in read_json(CATALOG_ROOT / "providers-adapter.json")["providers"]
+        for source in candidate["sourceTypes"]
+        for element in source["elements"]
+        if "activityTypes" in element
+    ]
+    value = resource.get("valueCodeableConcept") or {}
+    codings = value.get("coding", [])
+    systems = {element["activityCodeSystem"] for element in elements}
+    exact = [coding for coding in codings if coding.get("system") in systems]
+    element = next(
+        (element for source in provider["sourceTypes"] for element in source["elements"] if "activityTypes" in element),
+        None,
+    )
+    if measurement_id != "workout" or element is None:
+        if exact:
+            raise ProducerValidationError(f"{label} carries a workout type its source does not state")
+        return
+    shared = [coding.get("code") for coding in codings if coding.get("system") == WORKOUT_ACTIVITY_SYSTEM]
+    if exact:
+        code = exact[0].get("code")
+        admitted = (
+            len(exact) == 1
+            and exact[0]["system"] == element["activityCodeSystem"]
+            and code in element["activityTypes"]
+        )
+        activity = element["activityMapping"].get(code, "other")
+    else:
+        text = value.get("text")
+        admitted = bool(text) and text not in {*element["activityTypes"], *element["activityExclusions"]}
+        activity = "other"
+    if not admitted or shared != [activity]:
+        raise ProducerValidationError(
+            f"{label} workout must carry one exact {provider['title']} type and the shared activity "
+            "the adapter catalog maps it to, or the shared activity other and an unlisted type as text"
         )
 
 
@@ -169,3 +213,4 @@ def validate_provider_identity(resource: dict[str, Any], label: str) -> None:
                 f"{label} Provider platform-exclusive source type does not list its "
                 "claimed provider-owned profile"
             )
+        validate_workout_type(resource, label, provider, measurement["id"])

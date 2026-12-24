@@ -5922,6 +5922,13 @@
           "classification": "definition"
         },
         {
+          "fshName": "WithingsWorkoutCategoryCS",
+          "fshType": "CodeSystem",
+          "resourceType": "CodeSystem",
+          "id": "withings-workout-category",
+          "classification": "definition"
+        },
+        {
           "fshName": "WithingsApplicationExample",
           "fshType": "Instance",
           "resourceType": "Device",
@@ -6055,6 +6062,13 @@
           "classification": "example"
         },
         {
+          "fshName": "WithingsWorkoutExample",
+          "fshType": "Instance",
+          "resourceType": "Observation",
+          "id": "WithingsWorkoutExample",
+          "classification": "example"
+        },
+        {
           "fshName": "WithingsAtrialFibrillationNotificationEcg",
           "fshType": "Profile",
           "resourceType": "StructureDefinition",
@@ -6179,6 +6193,13 @@
           "resourceType": "ValueSet",
           "id": "withings-measurement",
           "classification": "definition"
+        },
+        {
+          "fshName": "WithingsWorkoutCategoryVS",
+          "fshType": "ValueSet",
+          "resourceType": "ValueSet",
+          "id": "withings-workout-category",
+          "classification": "definition"
         }
       ]
     },
@@ -6258,6 +6279,13 @@
       "canonical": "https://grovealliance.org/fhir/google-health",
       "artifacts": [
         {
+          "fshName": "GoogleHealthExerciseTypeCS",
+          "fshType": "CodeSystem",
+          "resourceType": "CodeSystem",
+          "id": "google-health-exercise-type",
+          "classification": "definition"
+        },
+        {
           "fshName": "GoogleHealthMeasurementCS",
           "fshType": "CodeSystem",
           "resourceType": "CodeSystem",
@@ -6286,6 +6314,13 @@
           "classification": "example"
         },
         {
+          "fshName": "GoogleHealthWorkoutExample",
+          "fshType": "Instance",
+          "resourceType": "Observation",
+          "id": "GoogleHealthWorkoutExample",
+          "classification": "example"
+        },
+        {
           "fshName": "GoogleHealthDailyRestingHeartRate",
           "fshType": "Profile",
           "resourceType": "StructureDefinition",
@@ -6297,6 +6332,13 @@
           "fshType": "Profile",
           "resourceType": "StructureDefinition",
           "id": "google-health-observation",
+          "classification": "definition"
+        },
+        {
+          "fshName": "GoogleHealthExerciseTypeVS",
+          "fshType": "ValueSet",
+          "resourceType": "ValueSet",
+          "id": "google-health-exercise-type",
           "classification": "definition"
         },
         {

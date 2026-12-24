@@ -82,3 +82,22 @@ Description: "The one conversion Provenance of the record whose output is the gr
 * entity.what.identifier.type = $groveIdentifierRole#source-record "Source record"
 * entity.what.identifier.system = "https://study.example.org/fhir/NamingSystem/grove-provider-record-v0/test-key/1"
 * entity.what.identifier.value = "v0:test-key:1:hLs7ljU3fw_38iQ8d8ZZYSwX0za7TE42EwXnhhf5iII"
+
+Instance: WithingsWorkoutExample
+InstanceOf: WithingsObservation
+Usage: #example
+Title: "Withings Workout"
+Description: "An already-obtained Withings workout with the shared activity first and the exact provider type second."
+* meta.profile[+] = "https://grovealliance.org/fhir/mobile/StructureDefinition/grove-mobile-workout"
+* identifier[sourceRecord].system = "https://study.example.org/fhir/NamingSystem/grove-provider-record-v0/test-key/1"
+* identifier[sourceRecord].value = "v0:test-key:1:rypPb_NFE1zPlHIHHGcAlpKxXoq0ADFe0-bw-2OBSE0"
+* identifier[sourceOutput].system = "https://study.example.org/fhir/NamingSystem/grove-provider-output-v0/test-key/1"
+* identifier[sourceOutput].value = "v0:test-key:1:6mkt561KBi-wPaHr21QcHcoQsWGYSCaPckVsiHaN8Wc"
+* status = #final
+* code = https://grovealliance.org/fhir/mobile/CodeSystem/grove-mobile-measurement#workout "Workout session"
+* subject = Reference(WithingsPatientExample)
+* effectivePeriod.start = "2026-08-20T07:00:00-07:00"
+* effectivePeriod.end = "2026-08-20T07:45:00-07:00"
+* valueCodeableConcept.coding[0] = https://grovealliance.org/fhir/mobile/CodeSystem/grove-workout-activity#running "Running"
+* valueCodeableConcept.coding[1] = WithingsWorkoutCategoryCS#498 "Trail Running"
+* extension[providerSourceType].valueCode = #withings/getworkouts:interval

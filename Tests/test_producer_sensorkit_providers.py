@@ -1043,3 +1043,28 @@ class ProducerSensorkitProvidersTests(ProducerValidationTestCase):
             "targets an output of another source record",
         ):
             exchange_bundle.validate_exchange_bundle(rekey_records(wrong_provenance_source), "Bundle")
+
+    def test_provider_workouts_state_the_exact_type_and_its_shared_activity(self) -> None:
+        directory = ROOT / "Conformance/corpora/provider-workout-activity"
+        corpus = json.loads((directory / "corpus.json").read_text(encoding="utf-8"))
+        refused = {case["path"] for case in corpus["cases"]}
+        for path in sorted(directory.glob("*.json")):
+            if path.name == "corpus.json":
+                continue
+            resource = json.loads(path.read_text(encoding="utf-8"))
+            with self.subTest(case=path.stem):
+                if path.name in refused:
+                    with self.assertRaisesRegex(diagnostics.ProducerValidationError, "workout must carry"):
+                        providers.validate_provider_identity(resource, "Observation")
+                else:
+                    providers.validate_provider_identity(resource, "Observation")
+        control = json.loads((directory / "control.json").read_text(encoding="utf-8"))
+        control["valueCodeableConcept"]["coding"][0]["code"] = "swimming"
+        unlisted = json.loads((directory / "unlisted-type.json").read_text(encoding="utf-8"))
+        listed = json.loads(json.dumps(unlisted))
+        listed["valueCodeableConcept"]["text"] = "RUNNING"
+        unspecified = json.loads(json.dumps(unlisted))
+        unspecified["valueCodeableConcept"]["text"] = "EXERCISE_TYPE_UNSPECIFIED"
+        for resource in (control, listed, unspecified):
+            with self.assertRaisesRegex(diagnostics.ProducerValidationError, "workout must carry"):
+                providers.validate_provider_identity(resource, "Observation")

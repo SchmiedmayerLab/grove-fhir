@@ -40,8 +40,10 @@ The [Withings walkthrough](walkthrough.html) shows the grouped blood-pressure ma
 
 A workout Observation states a code of the shared [Grove Workout Activity](https://grovealliance.org/fhir/mobile/CodeSystem-grove-workout-activity.html) vocabulary.
 Withings states the activity in the workout's `category`, and Google Health in `exercise.exerciseType`.
+The value carries the shared coding first and the provider's exact type second, from [Withings Workout Category](https://grovealliance.org/fhir/withings/CodeSystem-withings-workout-category.html) or [Google Health Exercise Type](https://grovealliance.org/fhir/google-health/CodeSystem-google-health-exercise-type.html).
 The classification follows the [HealthKit adapter](https://grovealliance.org/fhir/healthkit/mapping.html#workouts): a value that the shared vocabulary names, or whose activities are all a kind of one shared activity, maps to that activity.
-Every other value maps to `other`, including a value that the provider adds later.
+Every other value maps to `other`.
+A value that the provider adds later is not in the code system: it carries only the shared code `other`, and its exact text in `valueCodeableConcept.text`.
 A related activity that is not such a kind also maps to `other`: water aerobics is not swimming, and a treadmill session can be running or walking.
 
 | Grove workout-activity code | Withings `category` | Google Health `exerciseType` |
@@ -77,7 +79,7 @@ A related activity that is not such a kind also maps to `other`: water aerobics 
 | no output | `128` No activity | `EXERCISE_TYPE_UNSPECIFIED` |
 
 Oura documents `activity` as free text without a list of values, so this table does not cover it.
-The machine-readable table is `activityMapping`, with the values that have no output in `activityExclusions`, in [`catalog/providers-adapter.json`](https://grovealliance.org/fhir/catalog/providers-adapter.json).
+The machine-readable table is `activityMapping`, with every documented type in `activityTypes` and the values that have no output in `activityExclusions`, in [`catalog/providers-adapter.json`](https://grovealliance.org/fhir/catalog/providers-adapter.json).
 
 ### Scaled values
 

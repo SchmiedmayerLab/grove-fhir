@@ -297,8 +297,20 @@ class ProviderCatalogTests(unittest.TestCase):
         }
         self.assertEqual(excluded, {"google-health-api": ["EXERCISE_TYPE_UNSPECIFIED"], "withings": ["128"]})
         self.assertIn("| no output | `128` No activity | `EXERCISE_TYPE_UNSPECIFIED` |", page)
+        types = {
+            provider["id"]: element["activityTypes"]
+            for provider in self.catalog["providers"]
+            for source_type in provider["sourceTypes"]
+            for element in source_type["elements"]
+            if "activityTypes" in element
+        }
+        self.assertEqual({provider: len(values) for provider, values in types.items()}, {"google-health-api": 374, "withings": 158})
         for provider, values in excluded.items():
-            self.assertFalse(set(values) & set(mappings[provider]))
+            self.assertFalse(set(values) & set(types[provider]))
+            self.assertLessEqual(set(mappings[provider]), set(types[provider]))
+        for code, display in re.findall(r"`(\d+)` ([^,|`]+?)(?=, `| \|)", page):
+            if code != "128":
+                self.assertEqual(types["withings"][code], display)
         for mapping in mappings.values():
             self.assertEqual(set(mapping.values()), set(workout["allowedValues"]) - {"other"})
 

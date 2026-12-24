@@ -79,6 +79,9 @@
     {"path": "Conformance/corpora/mobile-exchange-graph/withings-record.json", "profiles": ["https://grovealliance.org/fhir/mobile/StructureDefinition/grove-mobile-exchange-bundle"]},
     {"path": "Conformance/corpora/mobile-exchange-graph/withings-blood-pressure.json", "profiles": ["https://grovealliance.org/fhir/mobile/StructureDefinition/grove-mobile-exchange-bundle"]},
     {"path": "Conformance/corpora/healthkit-workout-effort-score/estimated.json", "profiles": ["https://grovealliance.org/fhir/healthkit/StructureDefinition/healthkit-workout-effort-score"]},
+    {"path": "Conformance/corpora/provider-workout-activity/google-health.json", "profiles": ["https://grovealliance.org/fhir/mobile/StructureDefinition/grove-mobile-workout", "https://grovealliance.org/fhir/google-health/StructureDefinition/google-health-observation"]},
+    {"path": "Conformance/corpora/provider-workout-activity/other-activity.json", "profiles": ["https://grovealliance.org/fhir/mobile/StructureDefinition/grove-mobile-workout", "https://grovealliance.org/fhir/withings/StructureDefinition/withings-observation"]},
+    {"path": "Conformance/corpora/provider-workout-activity/unlisted-type.json", "profiles": ["https://grovealliance.org/fhir/mobile/StructureDefinition/grove-mobile-workout", "https://grovealliance.org/fhir/google-health/StructureDefinition/google-health-observation"]},
     {"path": "Conformance/corpora/mobile-exchange-graph/provider-document.json", "profiles": ["https://grovealliance.org/fhir/mobile/StructureDefinition/grove-mobile-exchange-bundle"]},
     {"path": "Conformance/corpora/mobile-profile-invariants/focus-location.json", "profiles": ["https://grovealliance.org/fhir/mobile/StructureDefinition/grove-mobile-heart-rate"]},
     {"path": "Conformance/corpora/healthkit-state-of-mind/minimum.json", "profiles": ["https://grovealliance.org/fhir/healthkit/StructureDefinition/healthkit-state-of-mind"]},
@@ -264,7 +267,8 @@
     "Conformance/corpora/healthkit-state-of-mind/corpus.json",
     "Conformance/corpora/healthkit-workout-effort-score/corpus.json",
     "Conformance/corpora/mobile-exchange-graph/corpus.json",
-    "Conformance/corpora/mobile-retraction-graph/corpus.json"
+    "Conformance/corpora/mobile-retraction-graph/corpus.json",
+    "Conformance/corpora/provider-workout-activity/corpus.json"
   ],
   "excluded": [
     {

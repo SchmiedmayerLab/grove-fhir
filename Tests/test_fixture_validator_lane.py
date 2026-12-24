@@ -96,7 +96,7 @@ class FixtureValidatorLaneTests(unittest.TestCase):
         for corpus in manifest["negativeCorpora"]:
             with self.subTest(corpus=corpus):
                 profile = json.loads((ROOT / corpus).read_text(encoding="utf-8"))["profile"]
-                self.assertIn(profile, available)
+                self.assertLessEqual(set(profile if isinstance(profile, list) else [profile]), available)
 
     def test_a_negative_case_must_fail_for_exactly_its_declared_reason(self) -> None:
         case = {
