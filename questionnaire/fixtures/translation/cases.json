@@ -265,7 +265,7 @@
                     "valueCoding": {
                       "system": "http://unitsofmeasure.org",
                       "code": "kg",
-                      "display": "kilograms"
+                      "display": "kg"
                     }
                   }
                 ]
@@ -346,14 +346,6 @@
           "source": "Weight"
         },
         {
-          "path": "Questionnaire.item[0].item[2].extension[0].valueCoding.display",
-          "source": "kilograms"
-        },
-        {
-          "path": "Questionnaire.item[0].item[3].extension[0].valueCoding.display",
-          "source": "cm"
-        },
-        {
           "path": "Questionnaire.item[1].text",
           "source": "Name"
         },
@@ -405,8 +397,6 @@
           "Questionnaire.item[0].item[0].extension[2].extension[1].valueString",
           "Questionnaire.item[0].item[0].extension[3].valueAttachment.title",
           "Questionnaire.item[0].item[2].text",
-          "Questionnaire.item[0].item[2].extension[0].valueCoding.display",
-          "Questionnaire.item[0].item[3].extension[0].valueCoding.display",
           "Questionnaire.item[1].text",
           "Questionnaire.item[1].extension[0].valueString",
           "Questionnaire.item[0].item[1].text",
@@ -1189,7 +1179,7 @@
       }
     },
     {
-      "name": "reads the unit displays of a contained unitValueSet",
+      "name": "leaves out the UCUM units of a contained unitValueSet, and a language only they are translated into",
       "questionnaire": {
         "resourceType": "Questionnaire",
         "status": "draft",
@@ -1206,7 +1196,7 @@
                   "concept": [
                     {
                       "code": "kg",
-                      "display": "kilogram",
+                      "display": "kg",
                       "_display": {
                         "extension": [
                           {
@@ -1214,7 +1204,7 @@
                             "extension": [
                               {
                                 "url": "lang",
-                                "valueCode": "de"
+                                "valueCode": "fr"
                               },
                               {
                                 "url": "content",
@@ -1227,7 +1217,7 @@
                     },
                     {
                       "code": "[lb_av]",
-                      "display": "pound"
+                      "display": "[lb_av]"
                     }
                   ]
                 }
@@ -1270,14 +1260,6 @@
         {
           "path": "Questionnaire.item[0].text",
           "source": "Weight"
-        },
-        {
-          "path": "Questionnaire.contained[0].compose.include[0].concept[0].display",
-          "source": "kilogram"
-        },
-        {
-          "path": "Questionnaire.contained[0].compose.include[0].concept[1].display",
-          "source": "pound"
         }
       ],
       "languages": [
@@ -1285,13 +1267,11 @@
         "de"
       ],
       "untranslated": {
-        "de": [
-          "Questionnaire.contained[0].compose.include[0].concept[1].display"
-        ]
+        "de": []
       }
     },
     {
-      "name": "reads a contained unitValueSet's expansion, nested levels included, by url",
+      "name": "leaves out the UCUM units of a contained unitValueSet's expansion, but not a level without a system",
       "questionnaire": {
         "resourceType": "Questionnaire",
         "status": "draft",
@@ -1309,7 +1289,7 @@
                   "concept": [
                     {
                       "code": "m",
-                      "display": "metre, as composed"
+                      "display": "m"
                     }
                   ]
                 }
@@ -1342,7 +1322,7 @@
                     {
                       "system": "http://unitsofmeasure.org",
                       "code": "cm",
-                      "display": "centimetre",
+                      "display": "cm",
                       "_display": {
                         "extension": [
                           {
@@ -1364,7 +1344,7 @@
                     {
                       "system": "http://unitsofmeasure.org",
                       "code": "m",
-                      "display": "metre"
+                      "display": "m"
                     }
                   ]
                 }
@@ -1411,14 +1391,316 @@
         {
           "path": "Questionnaire.contained[0].expansion.contains[0].display",
           "source": "Metric"
+        }
+      ],
+      "languages": [
+        "en",
+        "de"
+      ],
+      "untranslated": {
+        "de": []
+      }
+    },
+    {
+      "name": "lists units outside UCUM and leaves out the UCUM codings beside them",
+      "questionnaire": {
+        "resourceType": "Questionnaire",
+        "status": "draft",
+        "language": "en",
+        "contained": [
+          {
+            "resourceType": "ValueSet",
+            "id": "doses",
+            "status": "active",
+            "compose": {
+              "include": [
+                {
+                  "system": "https://example.org/fhir/CodeSystem/dose-units",
+                  "concept": [
+                    {
+                      "code": "tablet",
+                      "display": "tablets",
+                      "_display": {
+                        "extension": [
+                          {
+                            "url": "http://hl7.org/fhir/StructureDefinition/translation",
+                            "extension": [
+                              {
+                                "url": "lang",
+                                "valueCode": "de"
+                              },
+                              {
+                                "url": "content",
+                                "valueString": "Tabletten"
+                              }
+                            ]
+                          }
+                        ]
+                      }
+                    }
+                  ]
+                },
+                {
+                  "system": "http://unitsofmeasure.org",
+                  "concept": [
+                    {
+                      "code": "mg",
+                      "display": "mg"
+                    }
+                  ]
+                }
+              ]
+            }
+          },
+          {
+            "resourceType": "ValueSet",
+            "id": "drops",
+            "status": "active",
+            "expansion": {
+              "timestamp": "2026-01-01",
+              "contains": [
+                {
+                  "system": "http://unitsofmeasure.org",
+                  "code": "mL",
+                  "display": "mL",
+                  "contains": [
+                    {
+                      "system": "https://example.org/fhir/CodeSystem/dose-units",
+                      "code": "drop",
+                      "display": "drops"
+                    }
+                  ]
+                }
+              ]
+            }
+          }
+        ],
+        "item": [
+          {
+            "linkId": "cigarettes",
+            "text": "Cigarettes per day",
+            "_text": {
+              "extension": [
+                {
+                  "url": "http://hl7.org/fhir/StructureDefinition/translation",
+                  "extension": [
+                    {
+                      "url": "lang",
+                      "valueCode": "de"
+                    },
+                    {
+                      "url": "content",
+                      "valueString": "Zigaretten pro Tag"
+                    }
+                  ]
+                }
+              ]
+            },
+            "type": "integer",
+            "extension": [
+              {
+                "url": "http://hl7.org/fhir/StructureDefinition/questionnaire-unit",
+                "valueCoding": {
+                  "system": "https://example.org/fhir/CodeSystem/dose-units",
+                  "code": "cigarette",
+                  "display": "cigarettes"
+                }
+              }
+            ]
+          },
+          {
+            "linkId": "dose",
+            "text": "Dose",
+            "_text": {
+              "extension": [
+                {
+                  "url": "http://hl7.org/fhir/StructureDefinition/translation",
+                  "extension": [
+                    {
+                      "url": "lang",
+                      "valueCode": "de"
+                    },
+                    {
+                      "url": "content",
+                      "valueString": "Dosis"
+                    }
+                  ]
+                }
+              ]
+            },
+            "type": "quantity",
+            "extension": [
+              {
+                "url": "http://hl7.org/fhir/StructureDefinition/questionnaire-unitOption",
+                "valueCoding": {
+                  "system": "https://example.org/fhir/CodeSystem/dose-units",
+                  "code": "puff",
+                  "display": "puffs",
+                  "_display": {
+                    "extension": [
+                      {
+                        "url": "http://hl7.org/fhir/StructureDefinition/translation",
+                        "extension": [
+                          {
+                            "url": "lang",
+                            "valueCode": "de"
+                          },
+                          {
+                            "url": "content",
+                            "valueString": "Hübe"
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                }
+              },
+              {
+                "url": "http://hl7.org/fhir/StructureDefinition/questionnaire-unitOption",
+                "valueCoding": {
+                  "system": "http://unitsofmeasure.org",
+                  "code": "ug",
+                  "display": "ug"
+                }
+              }
+            ]
+          },
+          {
+            "linkId": "oral",
+            "text": "Oral dose",
+            "_text": {
+              "extension": [
+                {
+                  "url": "http://hl7.org/fhir/StructureDefinition/translation",
+                  "extension": [
+                    {
+                      "url": "lang",
+                      "valueCode": "de"
+                    },
+                    {
+                      "url": "content",
+                      "valueString": "Orale Dosis"
+                    }
+                  ]
+                }
+              ]
+            },
+            "type": "quantity",
+            "extension": [
+              {
+                "url": "http://hl7.org/fhir/StructureDefinition/questionnaire-unitValueSet",
+                "valueCanonical": "#doses"
+              }
+            ]
+          },
+          {
+            "linkId": "eye",
+            "text": "Eye drops",
+            "_text": {
+              "extension": [
+                {
+                  "url": "http://hl7.org/fhir/StructureDefinition/translation",
+                  "extension": [
+                    {
+                      "url": "lang",
+                      "valueCode": "de"
+                    },
+                    {
+                      "url": "content",
+                      "valueString": "Augentropfen"
+                    }
+                  ]
+                }
+              ]
+            },
+            "type": "quantity",
+            "extension": [
+              {
+                "url": "http://hl7.org/fhir/StructureDefinition/questionnaire-unitValueSet",
+                "valueCanonical": "#drops"
+              }
+            ]
+          },
+          {
+            "linkId": "interval",
+            "text": "Unit of the interval",
+            "_text": {
+              "extension": [
+                {
+                  "url": "http://hl7.org/fhir/StructureDefinition/translation",
+                  "extension": [
+                    {
+                      "url": "lang",
+                      "valueCode": "de"
+                    },
+                    {
+                      "url": "content",
+                      "valueString": "Einheit des Abstands"
+                    }
+                  ]
+                }
+              ]
+            },
+            "type": "choice",
+            "answerOption": [
+              {
+                "valueCoding": {
+                  "system": "http://unitsofmeasure.org",
+                  "code": "h",
+                  "display": "h"
+                }
+              },
+              {
+                "valueCoding": {
+                  "system": "https://example.org/fhir/CodeSystem/dose-units",
+                  "code": "meal",
+                  "display": "meals"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "texts": [
+        {
+          "path": "Questionnaire.item[0].text",
+          "source": "Cigarettes per day"
         },
         {
-          "path": "Questionnaire.contained[0].expansion.contains[0].contains[0].display",
-          "source": "centimetre"
+          "path": "Questionnaire.item[1].text",
+          "source": "Dose"
         },
         {
-          "path": "Questionnaire.contained[0].expansion.contains[0].contains[1].display",
-          "source": "metre"
+          "path": "Questionnaire.item[2].text",
+          "source": "Oral dose"
+        },
+        {
+          "path": "Questionnaire.item[3].text",
+          "source": "Eye drops"
+        },
+        {
+          "path": "Questionnaire.item[4].text",
+          "source": "Unit of the interval"
+        },
+        {
+          "path": "Questionnaire.item[0].extension[0].valueCoding.display",
+          "source": "cigarettes"
+        },
+        {
+          "path": "Questionnaire.item[1].extension[0].valueCoding.display",
+          "source": "puffs"
+        },
+        {
+          "path": "Questionnaire.contained[0].compose.include[0].concept[0].display",
+          "source": "tablets"
+        },
+        {
+          "path": "Questionnaire.contained[1].expansion.contains[0].contains[0].display",
+          "source": "drops"
+        },
+        {
+          "path": "Questionnaire.item[4].answerOption[1].valueCoding.display",
+          "source": "meals"
         }
       ],
       "languages": [
@@ -1427,7 +1709,9 @@
       ],
       "untranslated": {
         "de": [
-          "Questionnaire.contained[0].expansion.contains[0].contains[1].display"
+          "Questionnaire.item[0].extension[0].valueCoding.display",
+          "Questionnaire.contained[1].expansion.contains[0].contains[0].display",
+          "Questionnaire.item[4].answerOption[1].valueCoding.display"
         ]
       }
     }

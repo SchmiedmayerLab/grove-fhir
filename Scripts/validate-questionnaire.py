@@ -293,6 +293,9 @@ def translatable_texts(
         elif isinstance(step, dict) and "unless" in step:
             if node.get(step["unless"]) in (None, [], {}, ""):
                 yield from walk(node, rest, path)
+        elif isinstance(step, dict) and "unlessSystem" in step:
+            if node.get("system") != step["unlessSystem"]:
+                yield from walk(node, rest, path)
         elif isinstance(step, dict) and "repeat" in step:
             member = step["repeat"]
             children = node.get(member)

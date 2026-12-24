@@ -99,6 +99,9 @@
           "extension": "http://hl7.org/fhir/StructureDefinition/questionnaire-unit"
         },
         "valueCoding",
+        {
+          "unlessSystem": "http://unitsofmeasure.org"
+        },
         "display"
       ]
     },
@@ -110,6 +113,9 @@
           "extension": "http://hl7.org/fhir/StructureDefinition/questionnaire-unitOption"
         },
         "valueCoding",
+        {
+          "unlessSystem": "http://unitsofmeasure.org"
+        },
         "display"
       ]
     },
@@ -128,6 +134,9 @@
         },
         "compose",
         "include",
+        {
+          "unlessSystem": "http://unitsofmeasure.org"
+        },
         "concept",
         "display"
       ]
@@ -145,6 +154,9 @@
         "expansion",
         {
           "repeat": "contains"
+        },
+        {
+          "unlessSystem": "http://unitsofmeasure.org"
         },
         "display"
       ]
@@ -192,6 +204,9 @@
         "item",
         "answerOption",
         "valueCoding",
+        {
+          "unlessSystem": "http://unitsofmeasure.org"
+        },
         "display"
       ]
     },
@@ -226,6 +241,9 @@
         },
         "compose",
         "include",
+        {
+          "unlessSystem": "http://unitsofmeasure.org"
+        },
         "concept",
         "display"
       ]
@@ -240,6 +258,9 @@
         "expansion",
         {
           "repeat": "contains"
+        },
+        {
+          "unlessSystem": "http://unitsofmeasure.org"
         },
         "display"
       ]
