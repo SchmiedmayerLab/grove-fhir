@@ -18,3 +18,4 @@ WARNING: Observation/OuraStepCountExample: Observation.value.ofType(Quantity): U
 WARNING: Observation/OuraCardiovascularAgeExample: Observation: Best Practice Recommendation: In general, all observations should have a performer
 WARNING: Observation/OuraReadinessScoreExample: Observation: Best Practice Recommendation: In general, all observations should have a performer
 WARNING: Observation/OuraStepCountExample: Observation: Best Practice Recommendation: In general, all observations should have a performer
+WARNING: Observation/OuraWorkoutExample: Observation: Best Practice Recommendation: In general, all observations should have a performer
