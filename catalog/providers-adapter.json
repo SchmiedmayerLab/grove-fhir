@@ -2157,7 +2157,7 @@
             {
               "path": "measure.value*10^unit",
               "status": "deferred",
-              "reason": "The Withings API reference names type 229 the Electrochemical Skin Conductance (ESC) and states no unit for it beyond S.I. units in general. Electrodermal activity is a plausible shared mapping, but the unit and the equivalence of the two measurements are not established."
+              "reason": "The Withings API reference names type 229 the Electrochemical Skin Conductance (ESC) and states no unit for it beyond S.I. units in general. It may measure the same as HealthKit's electrodermal activity, but the unit and the equivalence of the two measurements are not established."
             }
           ]
         }

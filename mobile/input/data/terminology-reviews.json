@@ -1533,7 +1533,7 @@
     "electrodermal-activity": {
       "status": "approved",
       "provenance": "reviewed",
-      "digest": "sha256:0d9ad541b3be39cc3f7e9845097b095622711850e993b0053db6f8755247b931",
+      "digest": "sha256:f4ca31b7906bf68ed8632345b40127e98aeaf0feac4d4c9ac2fab612fc4eb5b5",
       "preparedBy": [
         {
           "name": "terminology sweep drafting agent (concepts-quantity)",
@@ -1546,11 +1546,11 @@
           "role": "terminology-verification"
         }
       ],
-      "ratification": "pending-pull-request-review",
+      "ratification": "pending-owner-approval",
       "reviewedOn": "2026-08-21",
       "recordedOn": "2026-08-21",
       "reviewRef": "pending-integration-commit",
-      "notes": "The providers catalog confirms Withings getmeas:196 is unmodeled precisely because 'Electrodermal activity has no shared Mobile scalar profile', which together with HealthKit's HKQuantityTypeIdentifierElectrodermalActivity satisfies the two-source shared bar. No faithful LOINC skin-conductance concept exists (searches return psychophysiology panels, not a scalar conductance), so a Grove code is defined. uS parses under pinned UCUM 2.2 (prefix u on S) with the conductance dimension {g:-1,m:-2,s:1,C:2}; effective dateTime for a point sample, with the differing measurement sites (HealthKit sensor vs Withings feet) carried as a body-site coding."
+      "notes": "Only HealthKit's HKQuantityTypeIdentifierElectrodermalActivity evidences this scalar, so the HealthKit guide owns it. Withings type 196 is a score without a documented scale, and type 229 has no documented unit. No faithful LOINC skin-conductance concept exists (searches return psychophysiology panels, not a scalar conductance), so a Grove code is defined. uS parses under pinned UCUM 2.2 (prefix u on S) with the conductance dimension {g:-1,m:-2,s:1,C:2}; effective dateTime for a point sample."
     },
     "elevation-gained": {
       "status": "approved",

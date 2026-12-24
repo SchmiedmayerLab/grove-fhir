@@ -595,13 +595,6 @@
           "classification": "example"
         },
         {
-          "fshName": "GroveMobileElectrodermalActivityExample",
-          "fshType": "Instance",
-          "resourceType": "Observation",
-          "id": "GroveMobileElectrodermalActivityExample",
-          "classification": "example"
-        },
-        {
           "fshName": "GroveMobileExchangeApplicationExample",
           "fshType": "Instance",
           "resourceType": "Device",
@@ -1355,13 +1348,6 @@
           "fshType": "Profile",
           "resourceType": "StructureDefinition",
           "id": "grove-mobile-distance",
-          "classification": "definition"
-        },
-        {
-          "fshName": "GroveMobileElectrodermalActivity",
-          "fshType": "Profile",
-          "resourceType": "StructureDefinition",
-          "id": "grove-mobile-electrodermal-activity",
           "classification": "definition"
         },
         {
@@ -3255,6 +3241,13 @@
           "classification": "example"
         },
         {
+          "fshName": "HealthkitElectrodermalActivityExample",
+          "fshType": "Instance",
+          "resourceType": "Observation",
+          "id": "HealthkitElectrodermalActivityExample",
+          "classification": "example"
+        },
+        {
           "fshName": "HealthkitEnvironmentalAudioExposureExample",
           "fshType": "Instance",
           "resourceType": "Observation",
@@ -4127,6 +4120,13 @@
           "fshType": "Profile",
           "resourceType": "StructureDefinition",
           "id": "healthkit-date-of-birth",
+          "classification": "definition"
+        },
+        {
+          "fshName": "HealthkitElectrodermalActivity",
+          "fshType": "Profile",
+          "resourceType": "StructureDefinition",
+          "id": "healthkit-electrodermal-activity",
           "classification": "definition"
         },
         {

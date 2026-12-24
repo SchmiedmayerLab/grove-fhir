@@ -112,7 +112,7 @@ class HealthKitCatalogTests(unittest.TestCase):
         self.assertEqual(
             provenance["targetAdapterProfiles"], sorted(active_healthkit_profiles)
         )
-        self.assertEqual(len(active_healthkit_profiles), 123)
+        self.assertEqual(len(active_healthkit_profiles), 124)
 
         single_profiles = {
             profile
@@ -125,7 +125,7 @@ class HealthKitCatalogTests(unittest.TestCase):
         self.assertEqual(single_claim["cardinality"], 1)
         self.assertFalse(single_claim["otherProfilesAllowed"])
         self.assertEqual(single_claim["profiles"], sorted(single_profiles))
-        self.assertEqual(len(single_profiles), 113)
+        self.assertEqual(len(single_profiles), 114)
 
         self.assertEqual(
             self.claims["healthKitRecordingDocumentClaim"]["profiles"],

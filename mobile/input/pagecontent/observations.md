@@ -12,7 +12,8 @@ The generic [Grove Mobile Observation](StructureDefinition-grove-mobile-observat
 
 ### Shared measurement contract
 
-Every profile in this table has at least two independently supported source adapters in the Grove FHIR contracts.
+A shared profile needs at least two independent device sources whose adapters support it; a questionnaire does not count as one.
+A common code, such as a LOINC code, is not enough to share a measurement.
 A meaning implemented by only one source stays in that adapter guide.
 Accordingly, HealthKit BMI claims the authoritative R4 BMI profile directly alongside the HealthKit adapter profile, while specimen-specific glucose profiles are defined in Health Connect, whose source record supplies the required specimen evidence.
 

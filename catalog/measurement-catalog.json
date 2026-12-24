@@ -3757,17 +3757,18 @@
     },
     {
       "id": "electrodermal-activity",
-      "profile": "grove-mobile-electrodermal-activity",
+      "profile": "healthkit-electrodermal-activity",
       "standardProfile": null,
       "title": "Electrodermal Activity",
-      "description": "Skin electrical conductance normalized to UCUM microsiemens. Two sources evidence the raw scalar — HealthKit's electrodermal activity samples and the Withings Body Scan feet measurement (meastype 196) — and the sensor body site is preserved as a body-site coding rather than collapsed.",
+      "description": "Skin electrical conductance of one HealthKit electrodermal activity sample, normalized to UCUM microsiemens. HealthKit is the only source with an established mapping, so the measurement belongs to the HealthKit guide.",
       "code": {
-        "system": "https://grovealliance.org/fhir/mobile/CodeSystem/grove-mobile-measurement",
+        "system": "https://grovealliance.org/fhir/healthkit/CodeSystem/healthkit-measurement",
         "code": "electrodermal-activity",
         "display": "Electrodermal activity",
         "definition": "The electrical conductance of the skin at the Observation effective instant."
       },
       "valueKind": "quantity",
+      "owner": "healthkit",
       "quantity": {
         "system": "http://unitsofmeasure.org",
         "code": "uS",
@@ -3791,7 +3792,7 @@
         "google-health-api": "unmodeled",
         "oura": "unmodeled",
         "withings": "deferred",
-        "questionnaire": "supported"
+        "questionnaire": "platform-exclusive"
       }
     },
     {

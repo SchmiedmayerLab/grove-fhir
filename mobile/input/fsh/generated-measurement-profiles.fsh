@@ -53,7 +53,6 @@ Description: "Measurement concepts defined by the Grove Mobile contract when an 
 * #dietary-vitamin-e "Dietary vitamin E" "Vitamin E consumed during the exact Observation effective Period."
 * #dietary-vitamin-k "Dietary vitamin K" "Vitamin K consumed during the exact Observation effective Period."
 * #dietary-zinc "Dietary zinc" "Zinc consumed during the exact Observation effective Period."
-* #electrodermal-activity "Electrodermal activity" "The electrical conductance of the skin at the Observation effective instant."
 * #heart-rate-variability-rmssd "Heart rate variability RMSSD" "The root mean square of successive differences between adjacent NN intervals at the Observation effective time."
 * #intermenstrual-bleeding "Intermenstrual bleeding" "An observed bleeding event between menstrual periods."
 * #menstruation-flow "Menstruation flow" "The observed menstrual flow classification at the stated instant."
@@ -136,7 +135,6 @@ Description: "Every Observation code fixed by a shared Mobile measurement profil
 * GroveMobileMeasurementCS#dietary-vitamin-k
 * GroveMobileMeasurementCS#dietary-zinc
 * $loinc#103208-5
-* GroveMobileMeasurementCS#electrodermal-activity
 * $loinc#100304-5
 * $loinc#8985-4
 * $loinc#8867-4
@@ -1208,22 +1206,6 @@ Description: "Distance traveled during an exact effective Period, normalized to 
 * valueQuantity.system = $ucum (exactly)
 * valueQuantity.code 1..1 MS
 * valueQuantity.code = #m (exactly)
-
-Profile: GroveMobileElectrodermalActivity
-Parent: GroveMobileObservation
-Id: grove-mobile-electrodermal-activity
-Title: "Electrodermal Activity"
-Description: "Skin electrical conductance normalized to UCUM microsiemens. Two sources evidence the raw scalar — HealthKit's electrodermal activity samples and the Withings Body Scan feet measurement (meastype 196) — and the sensor body site is preserved as a body-site coding rather than collapsed."
-* code = GroveMobileMeasurementCS#electrodermal-activity
-* code from GroveMobileMeasurementVS (required)
-* effective[x] only dateTime
-* value[x] only Quantity
-* valueQuantity.value 1..1 MS
-* valueQuantity.comparator 0..0
-* valueQuantity.system 1..1 MS
-* valueQuantity.system = $ucum (exactly)
-* valueQuantity.code 1..1 MS
-* valueQuantity.code = #uS (exactly)
 
 Invariant: grove-mobile-flights-climbed-value-domain-1
 Description: "A populated Flights Climbed value is >= 0, an integer."
@@ -2575,21 +2557,6 @@ Description: "A conformant Grove Mobile Dietary Zinc instance."
 * effectivePeriod.start = "2026-08-19T00:00:00-07:00"
 * effectivePeriod.end = "2026-08-20T00:00:00-07:00"
 * valueQuantity = 11 'mg'
-
-Instance: GroveMobileElectrodermalActivityExample
-InstanceOf: GroveMobileElectrodermalActivity
-Usage: #example
-Title: "Electrodermal Activity Example"
-Description: "A conformant Electrodermal Activity instance."
-* identifier[sourceRecord].system = "https://study.example.org/fhir/NamingSystem/grove-source-record-v0/test-key/1"
-* identifier[sourceRecord].value = "v0:test-key:1:JDRoHHQbDuAyJjiRl9vU31QPYxxgUAIrp2_5orDMa4g"
-* identifier[sourceOutput].system = "https://study.example.org/fhir/NamingSystem/grove-source-output-v0/test-key/1"
-* identifier[sourceOutput].value = "v0:test-key:1:-yerdMM3VcRTDRtUm0zJ_wa9SgXxjh7vSKrepAJAQow"
-* status = #final
-* code = GroveMobileMeasurementCS#electrodermal-activity
-* subject = Reference(GroveMobilePatientExample)
-* effectiveDateTime = "2026-08-19T10:30:00-07:00"
-* valueQuantity = 0.8 'uS'
 
 Instance: GroveMobileFlightsClimbedExample
 InstanceOf: GroveMobileFlightsClimbed
