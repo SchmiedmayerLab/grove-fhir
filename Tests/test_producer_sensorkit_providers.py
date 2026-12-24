@@ -70,6 +70,8 @@ class ProducerSensorkitProvidersTests(ProducerValidationTestCase):
             "withings-observation"
         )
         observation.pop("issued")
+        # The catalog states no display for the heart rate code.
+        observation["code"]["coding"][0].pop("display")
         observation["extension"].extend([
             {
                 "url": "https://grovealliance.org/fhir/providers/StructureDefinition/provider",
@@ -295,7 +297,11 @@ class ProducerSensorkitProvidersTests(ProducerValidationTestCase):
                         ),
                     ],
                     "status": "final",
-                    "code": {"coding": [{"system": code_system, "code": code}]},
+                    "code": {"coding": [{
+                        "system": code_system,
+                        "code": code,
+                        "display": context.MEASUREMENT_BY_PROFILE[semantic_profile]["code"]["display"],
+                    }]},
                     "extension": [
                         {
                             "url": (
@@ -1054,6 +1060,13 @@ class ProducerSensorkitProvidersTests(ProducerValidationTestCase):
             changed = copy.deepcopy(workout)
             changed["valueCodeableConcept"]["coding"][index]["display"] = "Running"
             with self.assertRaisesRegex(diagnostics.ProducerValidationError, "no display on a result coding"):
+                providers.validate_provider_identity(changed, "Observation")
+        for display in (None, "Workout"):
+            changed = copy.deepcopy(workout)
+            changed["code"]["coding"][0].pop("display")
+            if display:
+                changed["code"]["coding"][0]["display"] = display
+            with self.assertRaisesRegex(diagnostics.ProducerValidationError, "display on its measurement code"):
                 providers.validate_provider_identity(changed, "Observation")
         for display in (None, "ECG algorithm"):
             changed = copy.deepcopy(classification)

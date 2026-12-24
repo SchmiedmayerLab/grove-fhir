@@ -48,7 +48,8 @@
     "coding": [
       {
         "system": "https://grovealliance.org/fhir/mobile/CodeSystem/grove-mobile-measurement",
-        "code": "workout"
+        "code": "workout",
+        "display": "Workout session"
       }
     ]
   },

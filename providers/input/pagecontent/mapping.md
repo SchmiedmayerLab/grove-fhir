@@ -36,6 +36,8 @@ Important fail-closed boundaries include:
 - A Withings measure group or workout with `attrib` `1` has no output, because Withings documents that it may belong to other users as well.
   The producer reports `mobile-input.unsupported-source-value`.
   Every other `attrib` value, and a workout without `attrib`, is converted.
+- A Withings measure group with `category` `2` is a goal the user set and not a measurement, so it has no output, and the producer reports `mobile-input.unsupported-source-value`.
+  Only a measure group with `category` `1` is converted.
 - Withings body-segment fat and muscle masses stay refused: the consumed shape does not recover which segment a value belongs to.
 - Withings systolic and diastolic values become one blood-pressure panel only when both occur in the same provider measure group.
 
@@ -46,6 +48,7 @@ The [Withings walkthrough](walkthrough.html) shows the grouped blood-pressure ma
 ### Coding displays
 
 A display is part of an output's content, so two producers derive the same record version only if both state the same displays.
+The code of a measurement or component carries the `display` that the measurement catalog states for it, or none if the catalog states none.
 The codings of a result, including the provider's exact workout type, carry no `display`.
 A method that the measurement fixes carries the `display` that the measurement catalog states for it.
 A method that the adapter selects from several carries no `display`.

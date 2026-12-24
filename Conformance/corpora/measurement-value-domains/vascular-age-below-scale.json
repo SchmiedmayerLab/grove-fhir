@@ -11,7 +11,8 @@
     "coding": [
       {
         "code": "oura-cardiovascular-age",
-        "system": "https://grovealliance.org/fhir/oura/CodeSystem/oura-measurement"
+        "system": "https://grovealliance.org/fhir/oura/CodeSystem/oura-measurement",
+        "display": "Oura cardiovascular age"
       }
     ]
   },

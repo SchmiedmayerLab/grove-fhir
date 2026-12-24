@@ -77,7 +77,7 @@ Description: "A conformant Oura Cardiovascular Age instance."
 * identifier[sourceOutput].system = "https://study.example.org/fhir/NamingSystem/grove-provider-output-v0/test-key/1"
 * identifier[sourceOutput].value = "v0:test-key:1:fWfV53Bqz3Gw7mN6Mxkwzyv2Kfxvc5BHhAAdtLV8YH0"
 * status = #final
-* code = OuraMeasurementCS#oura-cardiovascular-age
+* code = OuraMeasurementCS#oura-cardiovascular-age "Oura cardiovascular age"
 * extension[+].url = "https://grovealliance.org/fhir/providers/StructureDefinition/provider"
 * extension[=].valueCode = #oura
 * extension[+].url = "https://grovealliance.org/fhir/providers/StructureDefinition/provider-source-type"
@@ -98,7 +98,7 @@ Description: "A conformant Oura Readiness Score instance."
 * identifier[sourceOutput].system = "https://study.example.org/fhir/NamingSystem/grove-provider-output-v0/test-key/1"
 * identifier[sourceOutput].value = "v0:test-key:1:5cNHOnzOZ-VCvKdCI9KjJmvcxgaQBTrRZQQD3620k40"
 * status = #final
-* code = OuraMeasurementCS#oura-readiness-score
+* code = OuraMeasurementCS#oura-readiness-score "Oura readiness score"
 * extension[+].url = "https://grovealliance.org/fhir/providers/StructureDefinition/provider"
 * extension[=].valueCode = #oura
 * extension[+].url = "https://grovealliance.org/fhir/providers/StructureDefinition/provider-source-type"

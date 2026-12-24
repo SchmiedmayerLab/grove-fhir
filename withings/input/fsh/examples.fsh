@@ -37,7 +37,7 @@ Description: "An already-obtained Withings weight measurement conforming to both
 * identifier[sourceOutput].value = "v0:test-key:1:o1JFl3RamhVtTNUEAxW6NaBt6DyJdnqmXWuEuZqgw8g"
 * status = #final
 * category = http://terminology.hl7.org/CodeSystem/observation-category#vital-signs "Vital Signs"
-* code = $loinc#29463-7 "Body weight"
+* code = $loinc#29463-7
 * subject = Reference(WithingsPatientExample)
 * effectiveDateTime = "2026-08-19T10:30:00-07:00"
 * valueQuantity = 72.5 'kg' "kg"
@@ -55,13 +55,13 @@ Description: "One Withings measure group converted to one blood-pressure panel u
 * identifier[sourceOutput].value = "v0:test-key:1:pQmb1oYp20fwShbyX9zldMlTaFAFcbhNbfxCnu_gL6Q"
 * status = #final
 * category = http://terminology.hl7.org/CodeSystem/observation-category#vital-signs "Vital Signs"
-* code = http://loinc.org#85354-9 "Blood pressure panel with all children optional"
+* code = http://loinc.org#85354-9
 * subject = Reference(WithingsPatientExample)
 * effectiveDateTime = "2026-08-20T07:45:00-07:00"
 * effectiveDateTime.extension[timezone].valueCode = #America/Los_Angeles
-* component[0].code = http://loinc.org#8480-6 "Systolic blood pressure"
+* component[0].code = http://loinc.org#8480-6
 * component[0].valueQuantity = 118 'mm[Hg]' "mmHg"
-* component[1].code = http://loinc.org#8462-4 "Diastolic blood pressure"
+* component[1].code = http://loinc.org#8462-4
 * component[1].valueQuantity = 76 'mm[Hg]' "mmHg"
 * extension[providerSourceType].valueCode = #withings/getmeas:9+10
 

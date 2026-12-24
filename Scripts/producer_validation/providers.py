@@ -102,6 +102,17 @@ def validate_displays(resource: dict[str, Any], label: str, measurement: dict[st
     def displays(element: str) -> list[Any]:
         return [coding.get("display") for coding in (resource.get(element) or {}).get("coding", [])]
 
+    stated = {
+        (row["system"], row["code"]): row.get("display")
+        for row in (measurement["code"], *(measurement.get("requiredCodings") or []), *(measurement.get("components") or []))
+    }
+    codes = [resource.get("code"), *(component.get("code") for component in resource.get("component") or [])]
+    for coding in (coding for concept in codes for coding in (concept or {}).get("coding", [])):
+        key = (coding.get("system"), coding.get("code"))
+        if key in stated and coding.get("display") != stated[key]:
+            raise ProducerValidationError(
+                f"{label} {measurement['id']} must state exactly the catalog's display on its measurement code"
+            )
     if any(display is not None for display in displays("valueCodeableConcept")):
         raise ProducerValidationError(f"{label} {measurement['id']} must state no display on a result coding")
     expected = (measurement.get("method") or {}).get("display")

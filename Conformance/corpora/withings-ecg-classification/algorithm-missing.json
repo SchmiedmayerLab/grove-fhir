@@ -48,7 +48,8 @@
     "coding": [
       {
         "system": "https://grovealliance.org/fhir/withings/CodeSystem/withings-measurement",
-        "code": "withings-ecg-classification"
+        "code": "withings-ecg-classification",
+        "display": "Withings ECG classification"
       }
     ]
   },

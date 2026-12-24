@@ -1058,7 +1058,9 @@ def example_code(measurement: dict, owner: dict) -> str:
     if code["system"] == LOINC:
         display = code.get("display")
         return f"$loinc#{code['code']}" + (f' "{display}"' if display else "")
-    return f"{owner['codeSystem']}#{code['code']}"
+    # A provider output states the display the catalog gives its measurement code.
+    shown = f' "{code["display"]}"' if measurement.get("owner") in PROVIDER_OWNERS else ""
+    return f"{owner['codeSystem']}#{code['code']}{shown}"
 
 
 def example_required_coding_lines(measurement: dict) -> list[str]:

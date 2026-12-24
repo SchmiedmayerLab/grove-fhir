@@ -1219,7 +1219,7 @@
       "sourceTypeCount": 43,
       "rowExclusions": [
         {
-          "element": "attrib",
+          "sourceField": "attrib",
           "values": [
             1
           ],
@@ -1229,6 +1229,17 @@
           ],
           "diagnostic": "mobile-input.unsupported-source-value",
           "rule": "Withings documents attrib 1 as captured by a device but possibly belonging to other users as well. The measure group or workout has no output. Every other value, and a workout without attrib, is converted."
+        },
+        {
+          "sourceField": "category",
+          "values": [
+            2
+          ],
+          "services": [
+            "getmeas"
+          ],
+          "diagnostic": "mobile-input.unsupported-source-value",
+          "rule": "Withings documents category 1 for real measures and 2 for user objectives. A measure group with category 2 is a goal and not a measurement, so it has no output. Only category 1 is converted. The category of a workout is its activity and not excluded here."
         }
       ],
       "groupedMappings": [

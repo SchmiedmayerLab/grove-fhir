@@ -60,7 +60,7 @@ Description: "A conformant Resting Heart Rate Daily Average instance."
 * identifier[sourceOutput].system = "https://study.example.org/fhir/NamingSystem/grove-provider-output-v0/test-key/1"
 * identifier[sourceOutput].value = "v0:test-key:1:qNO8qqvIfYQJKubQUImEfhtCCmhck9yd9FKNf7T0RLM"
 * status = #final
-* code = GoogleHealthMeasurementCS#resting-heart-rate-daily-average
+* code = GoogleHealthMeasurementCS#resting-heart-rate-daily-average "Resting heart rate daily average"
 * extension[+].url = "https://grovealliance.org/fhir/providers/StructureDefinition/provider"
 * extension[=].valueCode = #google-health-api
 * extension[+].url = "https://grovealliance.org/fhir/providers/StructureDefinition/provider-source-type"

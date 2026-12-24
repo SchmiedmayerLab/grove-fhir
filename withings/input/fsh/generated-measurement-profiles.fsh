@@ -380,7 +380,7 @@ Description: "A conformant Extracellular Water Mass instance."
 * identifier[sourceOutput].system = "https://study.example.org/fhir/NamingSystem/grove-provider-output-v0/test-key/1"
 * identifier[sourceOutput].value = "v0:test-key:1:w0KTlDF0JiuXoE_2M_5kP6nAIpVfvzxyhXyjvb_lX_M"
 * status = #final
-* code = WithingsMeasurementCS#extracellular-water-mass
+* code = WithingsMeasurementCS#extracellular-water-mass "Extracellular water mass"
 * extension[+].url = "https://grovealliance.org/fhir/providers/StructureDefinition/provider"
 * extension[=].valueCode = #withings
 * extension[+].url = "https://grovealliance.org/fhir/providers/StructureDefinition/provider-source-type"
@@ -400,7 +400,7 @@ Description: "A conformant Intracellular Water Mass instance."
 * identifier[sourceOutput].system = "https://study.example.org/fhir/NamingSystem/grove-provider-output-v0/test-key/1"
 * identifier[sourceOutput].value = "v0:test-key:1:AKI8XqcOMDf0ncUr0bgBCLyt6kEq6ljJKGRrOQpfZNU"
 * status = #final
-* code = WithingsMeasurementCS#intracellular-water-mass
+* code = WithingsMeasurementCS#intracellular-water-mass "Intracellular water mass"
 * extension[+].url = "https://grovealliance.org/fhir/providers/StructureDefinition/provider"
 * extension[=].valueCode = #withings
 * extension[+].url = "https://grovealliance.org/fhir/providers/StructureDefinition/provider-source-type"
@@ -500,7 +500,7 @@ Description: "A conformant Withings ECG Classification instance."
 * identifier[sourceOutput].system = "https://study.example.org/fhir/NamingSystem/grove-provider-output-v0/test-key/1"
 * identifier[sourceOutput].value = "v0:test-key:1:BWJACtqAE8WEPTZlOY3-_Dfu1NFUFMQfbuY7BDki29w"
 * status = #final
-* code = WithingsMeasurementCS#withings-ecg-classification
+* code = WithingsMeasurementCS#withings-ecg-classification "Withings ECG classification"
 * extension[+].url = "https://grovealliance.org/fhir/providers/StructureDefinition/provider"
 * extension[=].valueCode = #withings
 * extension[+].url = "https://grovealliance.org/fhir/providers/StructureDefinition/provider-source-type"
@@ -521,7 +521,7 @@ Description: "A conformant Withings Nerve Health Score instance."
 * identifier[sourceOutput].system = "https://study.example.org/fhir/NamingSystem/grove-provider-output-v0/test-key/1"
 * identifier[sourceOutput].value = "v0:test-key:1:2K_AIRAzgaGivadqS4eIypzpp_UtfxKbvIrJ-DkJSLA"
 * status = #final
-* code = WithingsMeasurementCS#withings-nerve-health-score
+* code = WithingsMeasurementCS#withings-nerve-health-score "Withings nerve health score"
 * extension[+].url = "https://grovealliance.org/fhir/providers/StructureDefinition/provider"
 * extension[=].valueCode = #withings
 * extension[+].url = "https://grovealliance.org/fhir/providers/StructureDefinition/provider-source-type"
@@ -541,7 +541,7 @@ Description: "A conformant Withings Pulse Wave Velocity instance."
 * identifier[sourceOutput].system = "https://study.example.org/fhir/NamingSystem/grove-provider-output-v0/test-key/1"
 * identifier[sourceOutput].value = "v0:test-key:1:V1wm33rLbeJ4OmqplItZNu3lqj5PWY3FfYvjXb3O24U"
 * status = #final
-* code = WithingsMeasurementCS#withings-pulse-wave-velocity
+* code = WithingsMeasurementCS#withings-pulse-wave-velocity "Withings pulse wave velocity"
 * extension[+].url = "https://grovealliance.org/fhir/providers/StructureDefinition/provider"
 * extension[=].valueCode = #withings
 * extension[+].url = "https://grovealliance.org/fhir/providers/StructureDefinition/provider-source-type"
@@ -561,7 +561,7 @@ Description: "A conformant Withings Vascular Age instance."
 * identifier[sourceOutput].system = "https://study.example.org/fhir/NamingSystem/grove-provider-output-v0/test-key/1"
 * identifier[sourceOutput].value = "v0:test-key:1:NS29R6m0YYpIT7dj-dPs1o1VNhGGOhBWaqVrrjXkpjE"
 * status = #final
-* code = WithingsMeasurementCS#withings-vascular-age
+* code = WithingsMeasurementCS#withings-vascular-age "Withings vascular age"
 * extension[+].url = "https://grovealliance.org/fhir/providers/StructureDefinition/provider"
 * extension[=].valueCode = #withings
 * extension[+].url = "https://grovealliance.org/fhir/providers/StructureDefinition/provider-source-type"
@@ -581,7 +581,7 @@ Description: "A conformant Withings Visceral Fat Index instance."
 * identifier[sourceOutput].system = "https://study.example.org/fhir/NamingSystem/grove-provider-output-v0/test-key/1"
 * identifier[sourceOutput].value = "v0:test-key:1:EcP-qvAGOeY0D3w9W2yncTSiGMNZ9MXTM9ixqjEwOaA"
 * status = #final
-* code = WithingsMeasurementCS#withings-visceral-fat-index
+* code = WithingsMeasurementCS#withings-visceral-fat-index "Withings visceral fat index"
 * extension[+].url = "https://grovealliance.org/fhir/providers/StructureDefinition/provider"
 * extension[=].valueCode = #withings
 * extension[+].url = "https://grovealliance.org/fhir/providers/StructureDefinition/provider-source-type"

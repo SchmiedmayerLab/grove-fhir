@@ -409,7 +409,7 @@
       ]
     },
     "groupedMapping": {"type": "object", "additionalProperties": false, "required": ["token", "status", "members", "sourceNativeId", "measurementIds", "outputRole", "outputDiscriminator", "rule"], "properties": {"token": {"$ref": "#/$defs/nonEmptyText"}, "status": {"const": "supported"}, "members": {"$ref": "#/$defs/textArray"}, "sourceNativeId": {"$ref": "#/$defs/nonEmptyText"}, "measurementIds": {"$ref": "#/$defs/textArray"}, "outputRole": {"$ref": "#/$defs/nonEmptyText"}, "outputDiscriminator": {"const": "single"}, "rule": {"$ref": "#/$defs/nonEmptyText"}}},
-    "rowExclusion": {"type": "object", "additionalProperties": false, "required": ["element", "values", "services", "diagnostic", "rule"], "properties": {"element": {"$ref": "#/$defs/nonEmptyText"}, "values": {"type": "array", "minItems": 1, "uniqueItems": true, "items": {"type": "integer"}}, "services": {"$ref": "#/$defs/textArray"}, "diagnostic": {"$ref": "#/$defs/nonEmptyText"}, "rule": {"$ref": "#/$defs/nonEmptyText"}}},
+    "rowExclusion": {"type": "object", "additionalProperties": false, "required": ["sourceField", "values", "services", "diagnostic", "rule"], "properties": {"sourceField": {"$ref": "#/$defs/nonEmptyText"}, "values": {"type": "array", "minItems": 1, "uniqueItems": true, "items": {"type": "integer"}}, "services": {"$ref": "#/$defs/textArray"}, "diagnostic": {"$ref": "#/$defs/nonEmptyText"}, "rule": {"$ref": "#/$defs/nonEmptyText"}}},
     "providerRow": {
       "type": "object", "additionalProperties": false,
       "required": ["id", "title", "measurementOwner", "observationProfile", "identifierScope", "providerScopeMode", "identifierScopeReason", "sourceTypeCount", "sourceTypes"],
