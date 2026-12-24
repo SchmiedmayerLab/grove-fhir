@@ -14,10 +14,10 @@
     "status": "approved",
     "preparedOn": "2026-12-24",
     "scope": "Representational ranges only. A quantity that cannot be negative, a component included, has a minimum of 0. A temperature has a minimum of -273.15 Cel. A score has the bounds of its scale: GAD-7 0 through 21, PHQ-9 0 through 27 and Oura cardiovascular age 18 through 100. Only questionnaire scores are whole numbers. No physiologic plausibility ranges were invented.",
-    "ratification": "The repository owner approved the 130 entries whose approvedOn is this date. The ranges of UCUM percent, 0 through 100, and HealthKit state-of-mind valence, -1 through 1, were prepared on 2026-08-27, did not change, and are not part of this approval.",
+    "ratification": "The repository owner approved the 130 entries whose approvedOn is this date. The ranges of UCUM percent, 0 through 100, and HealthKit state-of-mind valence, -1 through 1, were prepared on 2026-08-27 and did not change. They are not part of this approval and still wait for one.",
     "approvedOn": "2026-12-24"
   },
-  "bootstrap": "Entries with provenance 'bootstrap' cite the initial terminology review during which their codes, units, and effective semantics were approved, proven byte-identical by the generation parity gate; the bootstrap set is closed and every new approved entry carries a named two-role review with a commit-SHA reviewRef.",
+  "bootstrap": "Entries with provenance 'bootstrap' cite the initial terminology review during which their codes, units, and effective semantics were approved, proven byte-identical by the generation parity gate; the bootstrap set is closed and every new approved entry carries a named two-role review with a commit-SHA reviewRef, or the approval of the repository owner.",
   "entries": {
     "active-energy": {
       "status": "approved",

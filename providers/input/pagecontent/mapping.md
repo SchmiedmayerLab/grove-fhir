@@ -83,7 +83,8 @@ Every other value maps to `other`.
 A value that the provider adds later is not in the code system: it carries only the shared code `other`, and its exact text in `valueCodeableConcept.text`.
 A related activity that is not such a kind also maps to `other`: water aerobics is not swimming, and a treadmill session can be running or walking.
 Withings `22` Football maps to `other`, because Withings does not say which kind of football it means.
-Google Health `KYUDO` and `HEMA` map to `other`, as archery and fencing do.
+Google Health `KYUDO` is archery and `HEMA` is mostly fencing with historical weapons.
+The shared vocabulary has neither archery nor fencing, so both map to `other`, as the types `ARCHERY` and `FENCING` do.
 Withings `578` Qigong maps to `other`, because the shared vocabulary has no activity for it.
 
 | Grove workout-activity code | Withings `category` | Google Health `exerciseType` |
