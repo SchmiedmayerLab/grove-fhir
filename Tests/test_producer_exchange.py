@@ -548,6 +548,7 @@ class ProducerExchangeTests(ProducerValidationTestCase):
             (step_count, 1.5, "must be an integer"),
             (state_of_mind, -1.1, "inclusive minimum -1"),
             (state_of_mind, 1.1, "inclusive maximum 1"),
+            (body_fat, "23.5", "must be a number"),
         ):
             with self.subTest(profile=profile, value=value), self.assertRaisesRegex(
                 diagnostics.ProducerValidationError, message
@@ -555,6 +556,29 @@ class ProducerExchangeTests(ProducerValidationTestCase):
                 profile_validation.validate_quantity_value_domain(
                     {"valueQuantity": {"value": value}}, "Observation/test", profile
                 )
+
+    def test_value_domain_cases_agree_with_the_official_validator(self) -> None:
+        """The producer check accepts and refuses the same files as the fixture lane."""
+        root = ROOT / "Conformance/corpora/measurement-value-domains"
+        rejected = {case["path"] for case in json.loads((root / "corpus.json").read_text(encoding="utf-8"))["cases"]}
+        for path in sorted(root.glob("*.json")):
+            if path.name == "corpus.json":
+                continue
+            resource = json.loads(path.read_text(encoding="utf-8"), parse_float=Decimal)
+            with self.subTest(case=path.name):
+                try:
+                    for profile in resource["meta"]["profile"]:
+                        profile_validation.validate_quantity_value_domain(resource, "Observation/test", profile)
+                except diagnostics.ProducerValidationError as error:
+                    self.assertIn(path.name, rejected)
+                    self.assertEqual(error.diagnostic["code"], "mobile-output.quantity-value-domain")
+                    if "component" in resource:
+                        self.assertEqual(
+                            error.diagnostic["location"],
+                            f"Observation.component[{1 if path.name == 'negative-pressure.json' else 0}].valueQuantity.value",
+                        )
+                else:
+                    self.assertNotIn(path.name, rejected)
 
     def test_manifest_cannot_hide_an_extra_direct_grove_profile(self) -> None:
         manifest = json.loads(self.example.read_text(encoding="utf-8"))

@@ -96,9 +96,16 @@ The identifier values below are illustrative placeholders, not conformant HMAC v
 ```
 
 Quantity profiles fix the UCUM system and code and, when source semantics define an unambiguous allowed range or integer constraint, publish that constraint in the measurement catalog.
-All UCUM-percent results admit the inclusive interval 0 through 100; discrete event totals such as steps, wheelchair pushes, flights, puffs, drinks, falls, and swimming strokes are non-negative integers; HealthKit state-of-mind valence admits the inclusive interval -1 through 1.
-Zero is a valid boundary value in each applicable contract.
+A quantity that cannot be negative admits 0 and every larger value; this also applies to components such as systolic pressure and the workout statistics.
+Temperatures admit values from -273.15 Cel, and UCUM-percent results values from 0 through 100.
+Discrete event totals such as steps, wheelchair pushes, flights, puffs, drinks, falls, and swimming strokes are non-negative integers.
+A score admits the values of its scale: GAD-7 whole numbers from 0 through 21, PHQ-9 whole numbers from 0 through 27, workout effort 1 through 10, Oura cardiovascular age 18 through 100, and HealthKit state-of-mind valence -1 through 1.
+Sound levels, sound reduction, heart rate recovery and underwater depth can be negative, and some vendor scores have no documented scale, so they state no range.
 These are source-representation rules, not invented physiologic plausibility ranges.
+
+A producer emits no output for a source value outside the range and reports `mobile-input.value-outside-domain`.
+It never clamps the value, changes its sign or guesses another unit.
+A receiver refuses such a value and does not correct it.
 
 ### Identity and deduplication
 

@@ -39,9 +39,12 @@ ROOT = Path(__file__).resolve().parent.parent
 MANIFEST = ROOT / "Conformance/fixture-validator-manifest.json"
 GROVE_CANONICAL_PREFIX = "https://grovealliance.org/fhir/"
 NEGATIVE_CORPUS_KEYS = {"schemaVersion", "purpose", "profile", "control", "cases"}
-NEGATIVE_CASE_EXPECTATIONS = {"expectedInvariant", "expectedBinding", "expectedRequired", "expectedFixed"}
+NEGATIVE_CASE_EXPECTATIONS = {
+    "expectedInvariant", "expectedBinding", "expectedRequired", "expectedFixed", "expectedMinimum",
+}
 REQUIRED_BINDING_FAILURE = "a coding from this value set is required"
 REQUIRED_ELEMENT_FAILURE = "minimum required = 1, but only found 0"
+MINIMUM_VALUE_FAILURE = "value is less than permitted minimum value of"
 
 
 def load_manifest(path: Path) -> dict[str, Any]:
@@ -188,7 +191,7 @@ def declared_negative_corpora(manifest: dict[str, Any]) -> list[dict[str, Any]]:
             ):
                 raise ProducerValidationError(
                     f"{case_label} must declare path, exactly one of expectedInvariant, "
-                    "expectedBinding, expectedRequired or expectedFixed, and at most alsoRejected"
+                    "expectedBinding, expectedRequired, expectedFixed or expectedMinimum, and at most alsoRejected"
                 )
             also_rejected = case.get("alsoRejected", [])
             expectation = next(iter(set(case) & NEGATIVE_CASE_EXPECTATIONS))
@@ -217,6 +220,8 @@ def expected_rejections(case: dict[str, Any]) -> list[tuple[str, ...]]:
         expected = [(f"{case['expectedRequired']}: {REQUIRED_ELEMENT_FAILURE}",)]
     elif "expectedFixed" in case:
         expected = [(f"but is fixed to '{case['expectedFixed']}' in the profile",)]
+    elif "expectedMinimum" in case:
+        expected = [(f"{MINIMUM_VALUE_FAILURE} DecimalType[{case['expectedMinimum']}]",)]
     else:
         expected = [(case["expectedBinding"], REQUIRED_BINDING_FAILURE)]
     expected.extend((fragment,) for fragment in case.get("alsoRejected", []))

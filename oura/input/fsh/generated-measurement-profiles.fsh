@@ -24,11 +24,17 @@ Description: "Measurement concepts defined by the Oura adapter for its source-sp
 * ^experimental = false
 * include codes from system OuraMeasurementCS
 
+Invariant: oura-cardiovascular-age-value-domain-1
+Description: "A populated Oura Cardiovascular Age value is >= 18, <= 100."
+Expression: "value.empty() or (value.ofType(Quantity).value >= 18 and value.ofType(Quantity).value <= 100)"
+Severity: #error
+
 Profile: OuraCardiovascularAge
 Parent: GroveMobileObservation
 Id: oura-cardiovascular-age
 Title: "Oura Cardiovascular Age"
 Description: "Oura's proprietary cardiovascular-age figure over a civil-day effective Period, reported on an age scale in UCUM years. It is a vendor score expressed in years, not a chronological age and not a vascular assessment. It is deliberately a separate measurement from the Withings vascular age: the two are undisclosed algorithms over different inputs, so a shared code would fabricate a comparability neither vendor defines."
+* obeys oura-cardiovascular-age-value-domain-1
 * code = OuraMeasurementCS#oura-cardiovascular-age
 * code from OuraMeasurementVS (required)
 * effective[x] only Period
@@ -40,6 +46,8 @@ Description: "Oura's proprietary cardiovascular-age figure over a civil-day effe
 * valueQuantity.system = $ucum (exactly)
 * valueQuantity.code 1..1 MS
 * valueQuantity.code = #a (exactly)
+* valueQuantity.value ^minValueDecimal = 18
+* valueQuantity.value ^maxValueDecimal = 100
 
 Profile: OuraReadinessScore
 Parent: GroveMobileObservation

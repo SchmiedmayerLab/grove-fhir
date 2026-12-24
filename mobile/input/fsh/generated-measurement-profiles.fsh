@@ -296,11 +296,17 @@ Description: "Every admitted result code of the Sexual Activity measurement."
 * ^experimental = false
 * include codes from system GroveSexualActivityCS
 
+Invariant: grove-mobile-active-energy-value-domain-1
+Description: "A populated Grove Mobile Active Energy value is >= 0."
+Expression: "value.empty() or (value.ofType(Quantity).value >= 0)"
+Severity: #error
+
 Profile: GroveMobileActiveEnergy
 Parent: GroveMobileObservation
 Id: grove-mobile-active-energy
 Title: "Grove Mobile Active Energy"
 Description: "Activity-related energy expenditure, excluding basal energy, during an exact effective Period and normalized to UCUM kilocalories."
+* obeys grove-mobile-active-energy-value-domain-1
 * code = GroveMobileMeasurementCS#active-energy-burned
 * code from GroveMobileMeasurementVS (required)
 * effective[x] only Period
@@ -312,12 +318,19 @@ Description: "Activity-related energy expenditure, excluding basal energy, durin
 * valueQuantity.system = $ucum (exactly)
 * valueQuantity.code 1..1 MS
 * valueQuantity.code = #kcal (exactly)
+* valueQuantity.value ^minValueDecimal = 0
+
+Invariant: grove-mobile-basal-body-temperature-value-domain-1
+Description: "A populated Grove Mobile Basal Body Temperature value is >= -273.15."
+Expression: "value.empty() or (value.ofType(Quantity).value >= (-273.15))"
+Severity: #error
 
 Profile: GroveMobileBasalBodyTemperature
 Parent: GroveMobileObservation
 Id: grove-mobile-basal-body-temperature
 Title: "Grove Mobile Basal Body Temperature"
 Description: "A source-neutral basal body temperature recorded at physiologic rest and normalized to UCUM degrees Celsius. It is not the general body-temperature vital sign."
+* obeys grove-mobile-basal-body-temperature-value-domain-1
 * code = GroveMobileMeasurementCS#basal-body-temperature
 * code from GroveMobileMeasurementVS (required)
 * effective[x] only dateTime
@@ -328,12 +341,19 @@ Description: "A source-neutral basal body temperature recorded at physiologic re
 * valueQuantity.system = $ucum (exactly)
 * valueQuantity.code 1..1 MS
 * valueQuantity.code = #Cel (exactly)
+* valueQuantity.value ^minValueDecimal = -273.15
+
+Invariant: grove-mobile-basal-energy-value-domain-1
+Description: "A populated Basal Energy Burned value is >= 0."
+Expression: "value.empty() or (value.ofType(Quantity).value >= 0)"
+Severity: #error
 
 Profile: GroveMobileBasalEnergy
 Parent: GroveMobileObservation
 Id: grove-mobile-basal-energy
 Title: "Basal Energy Burned"
 Description: "Resting (basal) energy expenditure accrued during an exact effective Period, normalized to UCUM kilocalories. It is disjoint from active-energy and may be combined with it only through an explicit derived-total calculation."
+* obeys grove-mobile-basal-energy-value-domain-1
 * code = GroveMobileMeasurementCS#basal-energy-burned
 * code from GroveMobileMeasurementVS (required)
 * effective[x] only Period
@@ -345,12 +365,19 @@ Description: "Resting (basal) energy expenditure accrued during an exact effecti
 * valueQuantity.system = $ucum (exactly)
 * valueQuantity.code 1..1 MS
 * valueQuantity.code = #kcal (exactly)
+* valueQuantity.value ^minValueDecimal = 0
+
+Invariant: grove-mobile-blood-glucose-unspecified-specimen-value-domain-1
+Description: "A populated Blood Glucose (Unspecified Specimen) value is >= 0."
+Expression: "value.empty() or (value.ofType(Quantity).value >= 0)"
+Severity: #error
 
 Profile: GroveMobileBloodGlucoseUnspecifiedSpecimen
 Parent: GroveMobileObservation
 Id: grove-mobile-blood-glucose-unspecified-specimen
 Title: "Blood Glucose (Unspecified Specimen)"
 Description: "A glucose mass concentration whose source supplies no specimen evidence, normalized to UCUM mg/dL. The profile REQUIRES the Observation specimen coding to be ABSENT, keeping it disjoint from the four specimen-specific Health Connect glucose profiles that require an exact SNOMED specimen coding."
+* obeys grove-mobile-blood-glucose-unspecified-specimen-value-domain-1
 * code = $loinc#2339-0
 * effective[x] only dateTime
 * value[x] only Quantity
@@ -360,6 +387,7 @@ Description: "A glucose mass concentration whose source supplies no specimen evi
 * valueQuantity.system = $ucum (exactly)
 * valueQuantity.code 1..1 MS
 * valueQuantity.code = #mg/dL (exactly)
+* valueQuantity.value ^minValueDecimal = 0
 * specimen 0..0
 
 Profile: GroveMobileBloodPressure
@@ -382,11 +410,13 @@ Description: "A source-neutral mobile blood-pressure panel that is required to c
 * component[systolic].valueQuantity.value 1..1 MS
 * component[systolic].valueQuantity.system = $ucum (exactly)
 * component[systolic].valueQuantity.code = #mm[Hg] (exactly)
+* component[systolic].valueQuantity.value ^minValueDecimal = 0
 * component[diastolic].code = $loinc#8462-4
 * component[diastolic].value[x] only Quantity
 * component[diastolic].valueQuantity.value 1..1 MS
 * component[diastolic].valueQuantity.system = $ucum (exactly)
 * component[diastolic].valueQuantity.code = #mm[Hg] (exactly)
+* component[diastolic].valueQuantity.value ^minValueDecimal = 0
 
 Invariant: grove-mobile-body-fat-percentage-value-domain-1
 Description: "A populated Body Fat Percentage value is >= 0, <= 100."
@@ -411,11 +441,17 @@ Description: "A source-neutral body fat measurement expressed as a percentage of
 * valueQuantity.value ^minValueDecimal = 0
 * valueQuantity.value ^maxValueDecimal = 100
 
+Invariant: grove-mobile-body-height-value-domain-1
+Description: "A populated Grove Mobile Body Height value is >= 0."
+Expression: "value.empty() or (value.ofType(Quantity).value >= 0)"
+Severity: #error
+
 Profile: GroveMobileBodyHeight
 Parent: GroveMobileObservation
 Id: grove-mobile-body-height
 Title: "Grove Mobile Body Height"
 Description: "A source-neutral mobile body height that is required to conform to the authoritative FHIR R4 Body Height profile. Values are normalized to UCUM centimetres."
+* obeys grove-mobile-body-height-value-domain-1
 * ^extension[+].url = $imposeProfile
 * ^extension[=].valueCanonical = $bodyHeight
 * code = $loinc#8302-2
@@ -428,12 +464,19 @@ Description: "A source-neutral mobile body height that is required to conform to
 * valueQuantity.system = $ucum (exactly)
 * valueQuantity.code 1..1 MS
 * valueQuantity.code = #cm (exactly)
+* valueQuantity.value ^minValueDecimal = 0
+
+Invariant: grove-mobile-body-temperature-value-domain-1
+Description: "A populated Grove Mobile Body Temperature value is >= -273.15."
+Expression: "value.empty() or (value.ofType(Quantity).value >= (-273.15))"
+Severity: #error
 
 Profile: GroveMobileBodyTemperature
 Parent: GroveMobileObservation
 Id: grove-mobile-body-temperature
 Title: "Grove Mobile Body Temperature"
 Description: "A source-neutral mobile body temperature that is required to conform to the authoritative FHIR R4 Body Temperature profile. Values are normalized to UCUM degrees Celsius."
+* obeys grove-mobile-body-temperature-value-domain-1
 * ^extension[+].url = $imposeProfile
 * ^extension[=].valueCanonical = $bodyTemperature
 * code = $loinc#8310-5
@@ -446,12 +489,19 @@ Description: "A source-neutral mobile body temperature that is required to confo
 * valueQuantity.system = $ucum (exactly)
 * valueQuantity.code 1..1 MS
 * valueQuantity.code = #Cel (exactly)
+* valueQuantity.value ^minValueDecimal = -273.15
+
+Invariant: grove-mobile-body-water-mass-value-domain-1
+Description: "A populated Body Water Mass value is >= 0."
+Expression: "value.empty() or (value.ofType(Quantity).value >= 0)"
+Severity: #error
 
 Profile: GroveMobileBodyWaterMass
 Parent: GroveMobileObservation
 Id: grove-mobile-body-water-mass
 Title: "Body Water Mass"
 Description: "A source-neutral total body water mass from body-composition analysis, normalized to UCUM kilograms. Despite Withings labeling its measure 'hydration', this is a body-composition mass and is deliberately distinct from dietary water intake."
+* obeys grove-mobile-body-water-mass-value-domain-1
 * code = $loinc#101683-1
 * effective[x] only dateTime
 * value[x] only Quantity
@@ -461,12 +511,19 @@ Description: "A source-neutral total body water mass from body-composition analy
 * valueQuantity.system = $ucum (exactly)
 * valueQuantity.code 1..1 MS
 * valueQuantity.code = #kg (exactly)
+* valueQuantity.value ^minValueDecimal = 0
+
+Invariant: grove-mobile-body-weight-value-domain-1
+Description: "A populated Grove Mobile Body Weight value is >= 0."
+Expression: "value.empty() or (value.ofType(Quantity).value >= 0)"
+Severity: #error
 
 Profile: GroveMobileBodyWeight
 Parent: GroveMobileObservation
 Id: grove-mobile-body-weight
 Title: "Grove Mobile Body Weight"
 Description: "A source-neutral mobile body weight that is required to conform to the authoritative FHIR R4 Body Weight profile. Values are normalized to UCUM kilograms."
+* obeys grove-mobile-body-weight-value-domain-1
 * ^extension[+].url = $imposeProfile
 * ^extension[=].valueCanonical = $bodyWeight
 * code = $loinc#29463-7
@@ -479,12 +536,19 @@ Description: "A source-neutral mobile body weight that is required to conform to
 * valueQuantity.system = $ucum (exactly)
 * valueQuantity.code 1..1 MS
 * valueQuantity.code = #kg (exactly)
+* valueQuantity.value ^minValueDecimal = 0
+
+Invariant: grove-mobile-bone-mass-value-domain-1
+Description: "A populated Bone Mass value is >= 0."
+Expression: "value.empty() or (value.ofType(Quantity).value >= 0)"
+Severity: #error
 
 Profile: GroveMobileBoneMass
 Parent: GroveMobileObservation
 Id: grove-mobile-bone-mass
 Title: "Bone Mass"
 Description: "A source-neutral total bone mass from body-composition analysis, normalized to UCUM kilograms. It is an impedance-estimated mass and is deliberately distinct from DXA bone mineral density, which it never claims."
+* obeys grove-mobile-bone-mass-value-domain-1
 * code = $loinc#101685-6
 * effective[x] only dateTime
 * value[x] only Quantity
@@ -494,6 +558,7 @@ Description: "A source-neutral total bone mass from body-composition analysis, n
 * valueQuantity.system = $ucum (exactly)
 * valueQuantity.code 1..1 MS
 * valueQuantity.code = #kg (exactly)
+* valueQuantity.value ^minValueDecimal = 0
 
 Profile: GroveMobileCervicalMucusQuality
 Parent: GroveMobileObservation
@@ -515,11 +580,17 @@ Description: "The observed cervical mucus quality for fertility awareness, with 
 * component[sensation].valueCodeableConcept MS
 * component[sensation].valueCodeableConcept from GroveCervicalMucusSensationVS (required)
 
+Invariant: grove-mobile-cycling-cadence-value-domain-1
+Description: "A populated Cycling Cadence value is >= 0."
+Expression: "value.empty() or (value.ofType(Quantity).value >= 0)"
+Severity: #error
+
 Profile: GroveMobileCyclingCadence
 Parent: GroveMobileObservation
 Id: grove-mobile-cycling-cadence
 Title: "Cycling Cadence"
 Description: "A source-neutral instantaneous cycling pedaling cadence sample, normalized to UCUM per minute and displayed as crank revolutions per minute. It is distinct from step cadence, whose counted event is a step rather than a crank revolution."
+* obeys grove-mobile-cycling-cadence-value-domain-1
 * code = GroveMobileMeasurementCS#cycling-cadence
 * code from GroveMobileMeasurementVS (required)
 * effective[x] only dateTime
@@ -530,12 +601,19 @@ Description: "A source-neutral instantaneous cycling pedaling cadence sample, no
 * valueQuantity.system = $ucum (exactly)
 * valueQuantity.code 1..1 MS
 * valueQuantity.code = #/min (exactly)
+* valueQuantity.value ^minValueDecimal = 0
+
+Invariant: grove-mobile-deep-sleep-duration-value-domain-1
+Description: "A populated Deep Sleep Duration value is >= 0."
+Expression: "value.empty() or (value.ofType(Quantity).value >= 0)"
+Severity: #error
 
 Profile: GroveMobileDeepSleepDuration
 Parent: GroveMobileObservation
 Id: grove-mobile-deep-sleep-duration
 Title: "Deep Sleep Duration"
 Description: "Total time classified as deep sleep within one sleep session or civil-day summary, normalized to UCUM minutes over the exact session Period. It is a stage-total aggregate without per-stage intervals and is distinct from the interval sleep-stage Observation."
+* obeys grove-mobile-deep-sleep-duration-value-domain-1
 * code = $loinc#93831-6
 * effective[x] only Period
 * effectivePeriod.end 1..1 MS
@@ -548,12 +626,19 @@ Description: "Total time classified as deep sleep within one sleep session or ci
 * valueQuantity.system = $ucum (exactly)
 * valueQuantity.code 1..1 MS
 * valueQuantity.code = #min (exactly)
+* valueQuantity.value ^minValueDecimal = 0
+
+Invariant: grove-mobile-dietary-biotin-value-domain-1
+Description: "A populated Grove Mobile Dietary Biotin value is >= 0."
+Expression: "value.empty() or (value.ofType(Quantity).value >= 0)"
+Severity: #error
 
 Profile: GroveMobileDietaryBiotin
 Parent: GroveMobileObservation
 Id: grove-mobile-dietary-biotin
 Title: "Grove Mobile Dietary Biotin"
 Description: "Biotin (vitamin B7) consumed during an exact effective Period, normalized to UCUM micrograms. Grove-coded; the LOINC B7 intake concepts are 24-hour mass-rates."
+* obeys grove-mobile-dietary-biotin-value-domain-1
 * code = GroveMobileMeasurementCS#dietary-biotin
 * code from GroveMobileMeasurementVS (required)
 * effective[x] only Period
@@ -565,12 +650,19 @@ Description: "Biotin (vitamin B7) consumed during an exact effective Period, nor
 * valueQuantity.system = $ucum (exactly)
 * valueQuantity.code 1..1 MS
 * valueQuantity.code = #ug (exactly)
+* valueQuantity.value ^minValueDecimal = 0
+
+Invariant: grove-mobile-dietary-caffeine-value-domain-1
+Description: "A populated Grove Mobile Dietary Caffeine value is >= 0."
+Expression: "value.empty() or (value.ofType(Quantity).value >= 0)"
+Severity: #error
 
 Profile: GroveMobileDietaryCaffeine
 Parent: GroveMobileObservation
 Id: grove-mobile-dietary-caffeine
 Title: "Grove Mobile Dietary Caffeine"
 Description: "Caffeine consumed during an exact effective Period, normalized to UCUM milligrams. Grove-coded; the LOINC caffeine-intake concepts are 24-hour mass-rates."
+* obeys grove-mobile-dietary-caffeine-value-domain-1
 * code = GroveMobileMeasurementCS#dietary-caffeine
 * code from GroveMobileMeasurementVS (required)
 * effective[x] only Period
@@ -582,12 +674,19 @@ Description: "Caffeine consumed during an exact effective Period, normalized to 
 * valueQuantity.system = $ucum (exactly)
 * valueQuantity.code 1..1 MS
 * valueQuantity.code = #mg (exactly)
+* valueQuantity.value ^minValueDecimal = 0
+
+Invariant: grove-mobile-dietary-calcium-value-domain-1
+Description: "A populated Grove Mobile Dietary Calcium value is >= 0."
+Expression: "value.empty() or (value.ofType(Quantity).value >= 0)"
+Severity: #error
 
 Profile: GroveMobileDietaryCalcium
 Parent: GroveMobileObservation
 Id: grove-mobile-dietary-calcium
 Title: "Grove Mobile Dietary Calcium"
 Description: "Calcium consumed during an exact effective Period, normalized to UCUM milligrams. Grove-coded; the Pt-timed LOINC calcium intake concepts are substance-amount and the mass concepts are 24-hour rates."
+* obeys grove-mobile-dietary-calcium-value-domain-1
 * code = GroveMobileMeasurementCS#dietary-calcium
 * code from GroveMobileMeasurementVS (required)
 * effective[x] only Period
@@ -599,12 +698,19 @@ Description: "Calcium consumed during an exact effective Period, normalized to U
 * valueQuantity.system = $ucum (exactly)
 * valueQuantity.code 1..1 MS
 * valueQuantity.code = #mg (exactly)
+* valueQuantity.value ^minValueDecimal = 0
+
+Invariant: grove-mobile-dietary-carbohydrates-value-domain-1
+Description: "A populated Grove Mobile Dietary Carbohydrates value is >= 0."
+Expression: "value.empty() or (value.ofType(Quantity).value >= 0)"
+Severity: #error
 
 Profile: GroveMobileDietaryCarbohydrates
 Parent: GroveMobileObservation
 Id: grove-mobile-dietary-carbohydrates
 Title: "Grove Mobile Dietary Carbohydrates"
 Description: "Total carbohydrate consumed during an exact effective Period, normalized to UCUM grams."
+* obeys grove-mobile-dietary-carbohydrates-value-domain-1
 * code = $loinc#9060-5
 * effective[x] only Period
 * effectivePeriod.end 1..1 MS
@@ -615,12 +721,19 @@ Description: "Total carbohydrate consumed during an exact effective Period, norm
 * valueQuantity.system = $ucum (exactly)
 * valueQuantity.code 1..1 MS
 * valueQuantity.code = #g (exactly)
+* valueQuantity.value ^minValueDecimal = 0
+
+Invariant: grove-mobile-dietary-chloride-value-domain-1
+Description: "A populated Grove Mobile Dietary Chloride value is >= 0."
+Expression: "value.empty() or (value.ofType(Quantity).value >= 0)"
+Severity: #error
 
 Profile: GroveMobileDietaryChloride
 Parent: GroveMobileObservation
 Id: grove-mobile-dietary-chloride
 Title: "Grove Mobile Dietary Chloride"
 Description: "Chloride consumed during an exact effective Period, normalized to UCUM milligrams. Grove-coded; the LOINC chloride intake concepts are 24-hour mass-rates."
+* obeys grove-mobile-dietary-chloride-value-domain-1
 * code = GroveMobileMeasurementCS#dietary-chloride
 * code from GroveMobileMeasurementVS (required)
 * effective[x] only Period
@@ -632,12 +745,19 @@ Description: "Chloride consumed during an exact effective Period, normalized to 
 * valueQuantity.system = $ucum (exactly)
 * valueQuantity.code 1..1 MS
 * valueQuantity.code = #mg (exactly)
+* valueQuantity.value ^minValueDecimal = 0
+
+Invariant: grove-mobile-dietary-cholesterol-value-domain-1
+Description: "A populated Grove Mobile Dietary Cholesterol value is >= 0."
+Expression: "value.empty() or (value.ofType(Quantity).value >= 0)"
+Severity: #error
 
 Profile: GroveMobileDietaryCholesterol
 Parent: GroveMobileObservation
 Id: grove-mobile-dietary-cholesterol
 Title: "Grove Mobile Dietary Cholesterol"
 Description: "Cholesterol consumed during an exact effective Period, normalized to UCUM milligrams. Grove-coded; the LOINC cholesterol-intake concepts are 24-hour mass-rates."
+* obeys grove-mobile-dietary-cholesterol-value-domain-1
 * code = GroveMobileMeasurementCS#dietary-cholesterol
 * code from GroveMobileMeasurementVS (required)
 * effective[x] only Period
@@ -649,12 +769,19 @@ Description: "Cholesterol consumed during an exact effective Period, normalized 
 * valueQuantity.system = $ucum (exactly)
 * valueQuantity.code 1..1 MS
 * valueQuantity.code = #mg (exactly)
+* valueQuantity.value ^minValueDecimal = 0
+
+Invariant: grove-mobile-dietary-chromium-value-domain-1
+Description: "A populated Grove Mobile Dietary Chromium value is >= 0."
+Expression: "value.empty() or (value.ofType(Quantity).value >= 0)"
+Severity: #error
 
 Profile: GroveMobileDietaryChromium
 Parent: GroveMobileObservation
 Id: grove-mobile-dietary-chromium
 Title: "Grove Mobile Dietary Chromium"
 Description: "Chromium consumed during an exact effective Period, normalized to UCUM micrograms. Grove-coded; the LOINC chromium intake concepts are 24-hour mass-rates."
+* obeys grove-mobile-dietary-chromium-value-domain-1
 * code = GroveMobileMeasurementCS#dietary-chromium
 * code from GroveMobileMeasurementVS (required)
 * effective[x] only Period
@@ -666,12 +793,19 @@ Description: "Chromium consumed during an exact effective Period, normalized to 
 * valueQuantity.system = $ucum (exactly)
 * valueQuantity.code 1..1 MS
 * valueQuantity.code = #ug (exactly)
+* valueQuantity.value ^minValueDecimal = 0
+
+Invariant: grove-mobile-dietary-copper-value-domain-1
+Description: "A populated Grove Mobile Dietary Copper value is >= 0."
+Expression: "value.empty() or (value.ofType(Quantity).value >= 0)"
+Severity: #error
 
 Profile: GroveMobileDietaryCopper
 Parent: GroveMobileObservation
 Id: grove-mobile-dietary-copper
 Title: "Grove Mobile Dietary Copper"
 Description: "Copper consumed during an exact effective Period, normalized to UCUM micrograms. Grove-coded; the LOINC copper intake concepts are 24-hour mass-rates."
+* obeys grove-mobile-dietary-copper-value-domain-1
 * code = GroveMobileMeasurementCS#dietary-copper
 * code from GroveMobileMeasurementVS (required)
 * effective[x] only Period
@@ -683,12 +817,19 @@ Description: "Copper consumed during an exact effective Period, normalized to UC
 * valueQuantity.system = $ucum (exactly)
 * valueQuantity.code 1..1 MS
 * valueQuantity.code = #ug (exactly)
+* valueQuantity.value ^minValueDecimal = 0
+
+Invariant: grove-mobile-dietary-energy-value-domain-1
+Description: "A populated Grove Mobile Dietary Energy value is >= 0."
+Expression: "value.empty() or (value.ofType(Quantity).value >= 0)"
+Severity: #error
 
 Profile: GroveMobileDietaryEnergy
 Parent: GroveMobileObservation
 Id: grove-mobile-dietary-energy
 Title: "Grove Mobile Dietary Energy"
 Description: "Energy consumed from food and drink during an exact effective Period, normalized to UCUM kilocalories. Distinct from the active/basal energy-expenditure family; intake and expenditure never share a code."
+* obeys grove-mobile-dietary-energy-value-domain-1
 * code = $loinc#9052-2
 * effective[x] only Period
 * effectivePeriod.end 1..1 MS
@@ -699,12 +840,19 @@ Description: "Energy consumed from food and drink during an exact effective Peri
 * valueQuantity.system = $ucum (exactly)
 * valueQuantity.code 1..1 MS
 * valueQuantity.code = #kcal (exactly)
+* valueQuantity.value ^minValueDecimal = 0
+
+Invariant: grove-mobile-dietary-fat-monounsaturated-value-domain-1
+Description: "A populated Grove Mobile Dietary Monounsaturated Fat value is >= 0."
+Expression: "value.empty() or (value.ofType(Quantity).value >= 0)"
+Severity: #error
 
 Profile: GroveMobileDietaryFatMonounsaturated
 Parent: GroveMobileObservation
 Id: grove-mobile-dietary-fat-monounsaturated
 Title: "Grove Mobile Dietary Monounsaturated Fat"
 Description: "Monounsaturated fat consumed during an exact effective Period, normalized to UCUM grams. Grove-coded; only 24-hour LOINC concepts exist."
+* obeys grove-mobile-dietary-fat-monounsaturated-value-domain-1
 * code = GroveMobileMeasurementCS#dietary-fat-monounsaturated
 * code from GroveMobileMeasurementVS (required)
 * effective[x] only Period
@@ -716,12 +864,19 @@ Description: "Monounsaturated fat consumed during an exact effective Period, nor
 * valueQuantity.system = $ucum (exactly)
 * valueQuantity.code 1..1 MS
 * valueQuantity.code = #g (exactly)
+* valueQuantity.value ^minValueDecimal = 0
+
+Invariant: grove-mobile-dietary-fat-polyunsaturated-value-domain-1
+Description: "A populated Grove Mobile Dietary Polyunsaturated Fat value is >= 0."
+Expression: "value.empty() or (value.ofType(Quantity).value >= 0)"
+Severity: #error
 
 Profile: GroveMobileDietaryFatPolyunsaturated
 Parent: GroveMobileObservation
 Id: grove-mobile-dietary-fat-polyunsaturated
 Title: "Grove Mobile Dietary Polyunsaturated Fat"
 Description: "Polyunsaturated fat consumed during an exact effective Period, normalized to UCUM grams. Grove-coded; only 24-hour LOINC concepts exist."
+* obeys grove-mobile-dietary-fat-polyunsaturated-value-domain-1
 * code = GroveMobileMeasurementCS#dietary-fat-polyunsaturated
 * code from GroveMobileMeasurementVS (required)
 * effective[x] only Period
@@ -733,12 +888,19 @@ Description: "Polyunsaturated fat consumed during an exact effective Period, nor
 * valueQuantity.system = $ucum (exactly)
 * valueQuantity.code 1..1 MS
 * valueQuantity.code = #g (exactly)
+* valueQuantity.value ^minValueDecimal = 0
+
+Invariant: grove-mobile-dietary-fat-saturated-value-domain-1
+Description: "A populated Grove Mobile Dietary Saturated Fat value is >= 0."
+Expression: "value.empty() or (value.ofType(Quantity).value >= 0)"
+Severity: #error
 
 Profile: GroveMobileDietaryFatSaturated
 Parent: GroveMobileObservation
 Id: grove-mobile-dietary-fat-saturated
 Title: "Grove Mobile Dietary Saturated Fat"
 Description: "Saturated fat consumed during an exact effective Period, normalized to UCUM grams. Grove-coded; both LOINC saturated-fat intake concepts are 24-hour mass-rates."
+* obeys grove-mobile-dietary-fat-saturated-value-domain-1
 * code = GroveMobileMeasurementCS#dietary-fat-saturated
 * code from GroveMobileMeasurementVS (required)
 * effective[x] only Period
@@ -750,12 +912,19 @@ Description: "Saturated fat consumed during an exact effective Period, normalize
 * valueQuantity.system = $ucum (exactly)
 * valueQuantity.code 1..1 MS
 * valueQuantity.code = #g (exactly)
+* valueQuantity.value ^minValueDecimal = 0
+
+Invariant: grove-mobile-dietary-fat-total-value-domain-1
+Description: "A populated Grove Mobile Dietary Fat value is >= 0."
+Expression: "value.empty() or (value.ofType(Quantity).value >= 0)"
+Severity: #error
 
 Profile: GroveMobileDietaryFatTotal
 Parent: GroveMobileObservation
 Id: grove-mobile-dietary-fat-total
 Title: "Grove Mobile Dietary Fat"
 Description: "Total fat consumed during an exact effective Period, normalized to UCUM grams."
+* obeys grove-mobile-dietary-fat-total-value-domain-1
 * code = $loinc#9067-0
 * effective[x] only Period
 * effectivePeriod.end 1..1 MS
@@ -766,12 +935,19 @@ Description: "Total fat consumed during an exact effective Period, normalized to
 * valueQuantity.system = $ucum (exactly)
 * valueQuantity.code 1..1 MS
 * valueQuantity.code = #g (exactly)
+* valueQuantity.value ^minValueDecimal = 0
+
+Invariant: grove-mobile-dietary-fiber-value-domain-1
+Description: "A populated Grove Mobile Dietary Fiber value is >= 0."
+Expression: "value.empty() or (value.ofType(Quantity).value >= 0)"
+Severity: #error
 
 Profile: GroveMobileDietaryFiber
 Parent: GroveMobileObservation
 Id: grove-mobile-dietary-fiber
 Title: "Grove Mobile Dietary Fiber"
 Description: "Dietary fiber consumed during an exact effective Period, normalized to UCUM grams. Grove-coded because the only measured LOINC fiber concept is a 24-hour mass-rate, not a per-event mass."
+* obeys grove-mobile-dietary-fiber-value-domain-1
 * code = GroveMobileMeasurementCS#dietary-fiber
 * code from GroveMobileMeasurementVS (required)
 * effective[x] only Period
@@ -783,12 +959,19 @@ Description: "Dietary fiber consumed during an exact effective Period, normalize
 * valueQuantity.system = $ucum (exactly)
 * valueQuantity.code 1..1 MS
 * valueQuantity.code = #g (exactly)
+* valueQuantity.value ^minValueDecimal = 0
+
+Invariant: grove-mobile-dietary-folate-value-domain-1
+Description: "A populated Grove Mobile Dietary Folate value is >= 0."
+Expression: "value.empty() or (value.ofType(Quantity).value >= 0)"
+Severity: #error
 
 Profile: GroveMobileDietaryFolate
 Parent: GroveMobileObservation
 Id: grove-mobile-dietary-folate
 Title: "Grove Mobile Dietary Folate"
 Description: "Total folate (vitamin B9) consumed during an exact effective Period, normalized to UCUM micrograms. Grove-coded; the LOINC B9 intake concepts are 24-hour mass-rates."
+* obeys grove-mobile-dietary-folate-value-domain-1
 * code = GroveMobileMeasurementCS#dietary-folate
 * code from GroveMobileMeasurementVS (required)
 * effective[x] only Period
@@ -800,12 +983,19 @@ Description: "Total folate (vitamin B9) consumed during an exact effective Perio
 * valueQuantity.system = $ucum (exactly)
 * valueQuantity.code 1..1 MS
 * valueQuantity.code = #ug (exactly)
+* valueQuantity.value ^minValueDecimal = 0
+
+Invariant: grove-mobile-dietary-iodine-value-domain-1
+Description: "A populated Grove Mobile Dietary Iodine value is >= 0."
+Expression: "value.empty() or (value.ofType(Quantity).value >= 0)"
+Severity: #error
 
 Profile: GroveMobileDietaryIodine
 Parent: GroveMobileObservation
 Id: grove-mobile-dietary-iodine
 Title: "Grove Mobile Dietary Iodine"
 Description: "Iodine consumed during an exact effective Period, normalized to UCUM micrograms. Grove-coded; the LOINC iodine intake concepts are 24-hour mass-rates."
+* obeys grove-mobile-dietary-iodine-value-domain-1
 * code = GroveMobileMeasurementCS#dietary-iodine
 * code from GroveMobileMeasurementVS (required)
 * effective[x] only Period
@@ -817,12 +1007,19 @@ Description: "Iodine consumed during an exact effective Period, normalized to UC
 * valueQuantity.system = $ucum (exactly)
 * valueQuantity.code 1..1 MS
 * valueQuantity.code = #ug (exactly)
+* valueQuantity.value ^minValueDecimal = 0
+
+Invariant: grove-mobile-dietary-iron-value-domain-1
+Description: "A populated Grove Mobile Dietary Iron value is >= 0."
+Expression: "value.empty() or (value.ofType(Quantity).value >= 0)"
+Severity: #error
 
 Profile: GroveMobileDietaryIron
 Parent: GroveMobileObservation
 Id: grove-mobile-dietary-iron
 Title: "Grove Mobile Dietary Iron"
 Description: "Iron consumed during an exact effective Period, normalized to UCUM milligrams. Grove-coded; the LOINC iron intake concepts are 24-hour mass-rates."
+* obeys grove-mobile-dietary-iron-value-domain-1
 * code = GroveMobileMeasurementCS#dietary-iron
 * code from GroveMobileMeasurementVS (required)
 * effective[x] only Period
@@ -834,12 +1031,19 @@ Description: "Iron consumed during an exact effective Period, normalized to UCUM
 * valueQuantity.system = $ucum (exactly)
 * valueQuantity.code 1..1 MS
 * valueQuantity.code = #mg (exactly)
+* valueQuantity.value ^minValueDecimal = 0
+
+Invariant: grove-mobile-dietary-magnesium-value-domain-1
+Description: "A populated Grove Mobile Dietary Magnesium value is >= 0."
+Expression: "value.empty() or (value.ofType(Quantity).value >= 0)"
+Severity: #error
 
 Profile: GroveMobileDietaryMagnesium
 Parent: GroveMobileObservation
 Id: grove-mobile-dietary-magnesium
 Title: "Grove Mobile Dietary Magnesium"
 Description: "Magnesium consumed during an exact effective Period, normalized to UCUM milligrams. Grove-coded; the LOINC magnesium intake concepts are 24-hour mass-rates."
+* obeys grove-mobile-dietary-magnesium-value-domain-1
 * code = GroveMobileMeasurementCS#dietary-magnesium
 * code from GroveMobileMeasurementVS (required)
 * effective[x] only Period
@@ -851,12 +1055,19 @@ Description: "Magnesium consumed during an exact effective Period, normalized to
 * valueQuantity.system = $ucum (exactly)
 * valueQuantity.code 1..1 MS
 * valueQuantity.code = #mg (exactly)
+* valueQuantity.value ^minValueDecimal = 0
+
+Invariant: grove-mobile-dietary-manganese-value-domain-1
+Description: "A populated Grove Mobile Dietary Manganese value is >= 0."
+Expression: "value.empty() or (value.ofType(Quantity).value >= 0)"
+Severity: #error
 
 Profile: GroveMobileDietaryManganese
 Parent: GroveMobileObservation
 Id: grove-mobile-dietary-manganese
 Title: "Grove Mobile Dietary Manganese"
 Description: "Manganese consumed during an exact effective Period, normalized to UCUM milligrams. Grove-coded; the LOINC manganese intake concepts are 24-hour mass-rates."
+* obeys grove-mobile-dietary-manganese-value-domain-1
 * code = GroveMobileMeasurementCS#dietary-manganese
 * code from GroveMobileMeasurementVS (required)
 * effective[x] only Period
@@ -868,12 +1079,19 @@ Description: "Manganese consumed during an exact effective Period, normalized to
 * valueQuantity.system = $ucum (exactly)
 * valueQuantity.code 1..1 MS
 * valueQuantity.code = #mg (exactly)
+* valueQuantity.value ^minValueDecimal = 0
+
+Invariant: grove-mobile-dietary-molybdenum-value-domain-1
+Description: "A populated Grove Mobile Dietary Molybdenum value is >= 0."
+Expression: "value.empty() or (value.ofType(Quantity).value >= 0)"
+Severity: #error
 
 Profile: GroveMobileDietaryMolybdenum
 Parent: GroveMobileObservation
 Id: grove-mobile-dietary-molybdenum
 Title: "Grove Mobile Dietary Molybdenum"
 Description: "Molybdenum consumed during an exact effective Period, normalized to UCUM micrograms. Grove-coded; the LOINC molybdenum intake concepts are 24-hour mass-rates."
+* obeys grove-mobile-dietary-molybdenum-value-domain-1
 * code = GroveMobileMeasurementCS#dietary-molybdenum
 * code from GroveMobileMeasurementVS (required)
 * effective[x] only Period
@@ -885,12 +1103,19 @@ Description: "Molybdenum consumed during an exact effective Period, normalized t
 * valueQuantity.system = $ucum (exactly)
 * valueQuantity.code 1..1 MS
 * valueQuantity.code = #ug (exactly)
+* valueQuantity.value ^minValueDecimal = 0
+
+Invariant: grove-mobile-dietary-niacin-value-domain-1
+Description: "A populated Grove Mobile Dietary Niacin value is >= 0."
+Expression: "value.empty() or (value.ofType(Quantity).value >= 0)"
+Severity: #error
 
 Profile: GroveMobileDietaryNiacin
 Parent: GroveMobileObservation
 Id: grove-mobile-dietary-niacin
 Title: "Grove Mobile Dietary Niacin"
 Description: "Niacin (vitamin B3) consumed during an exact effective Period, normalized to UCUM milligrams. Grove-coded; the LOINC B3 intake concepts are 24-hour mass-rates."
+* obeys grove-mobile-dietary-niacin-value-domain-1
 * code = GroveMobileMeasurementCS#dietary-niacin
 * code from GroveMobileMeasurementVS (required)
 * effective[x] only Period
@@ -902,12 +1127,19 @@ Description: "Niacin (vitamin B3) consumed during an exact effective Period, nor
 * valueQuantity.system = $ucum (exactly)
 * valueQuantity.code 1..1 MS
 * valueQuantity.code = #mg (exactly)
+* valueQuantity.value ^minValueDecimal = 0
+
+Invariant: grove-mobile-dietary-pantothenic-acid-value-domain-1
+Description: "A populated Grove Mobile Dietary Pantothenic Acid value is >= 0."
+Expression: "value.empty() or (value.ofType(Quantity).value >= 0)"
+Severity: #error
 
 Profile: GroveMobileDietaryPantothenicAcid
 Parent: GroveMobileObservation
 Id: grove-mobile-dietary-pantothenic-acid
 Title: "Grove Mobile Dietary Pantothenic Acid"
 Description: "Pantothenic acid (vitamin B5) consumed during an exact effective Period, normalized to UCUM milligrams. Grove-coded; the LOINC B5 intake concepts are 24-hour mass-rates."
+* obeys grove-mobile-dietary-pantothenic-acid-value-domain-1
 * code = GroveMobileMeasurementCS#dietary-pantothenic-acid
 * code from GroveMobileMeasurementVS (required)
 * effective[x] only Period
@@ -919,12 +1151,19 @@ Description: "Pantothenic acid (vitamin B5) consumed during an exact effective P
 * valueQuantity.system = $ucum (exactly)
 * valueQuantity.code 1..1 MS
 * valueQuantity.code = #mg (exactly)
+* valueQuantity.value ^minValueDecimal = 0
+
+Invariant: grove-mobile-dietary-phosphorus-value-domain-1
+Description: "A populated Grove Mobile Dietary Phosphorus value is >= 0."
+Expression: "value.empty() or (value.ofType(Quantity).value >= 0)"
+Severity: #error
 
 Profile: GroveMobileDietaryPhosphorus
 Parent: GroveMobileObservation
 Id: grove-mobile-dietary-phosphorus
 Title: "Grove Mobile Dietary Phosphorus"
 Description: "Phosphorus consumed during an exact effective Period, normalized to UCUM milligrams. Grove-coded; the LOINC phosphorus intake concepts are 24-hour mass-rates."
+* obeys grove-mobile-dietary-phosphorus-value-domain-1
 * code = GroveMobileMeasurementCS#dietary-phosphorus
 * code from GroveMobileMeasurementVS (required)
 * effective[x] only Period
@@ -936,12 +1175,19 @@ Description: "Phosphorus consumed during an exact effective Period, normalized t
 * valueQuantity.system = $ucum (exactly)
 * valueQuantity.code 1..1 MS
 * valueQuantity.code = #mg (exactly)
+* valueQuantity.value ^minValueDecimal = 0
+
+Invariant: grove-mobile-dietary-potassium-value-domain-1
+Description: "A populated Grove Mobile Dietary Potassium value is >= 0."
+Expression: "value.empty() or (value.ofType(Quantity).value >= 0)"
+Severity: #error
 
 Profile: GroveMobileDietaryPotassium
 Parent: GroveMobileObservation
 Id: grove-mobile-dietary-potassium
 Title: "Grove Mobile Dietary Potassium"
 Description: "Potassium consumed during an exact effective Period, normalized to UCUM milligrams. Grove-coded for the same substance-versus-mass property mismatch as sodium."
+* obeys grove-mobile-dietary-potassium-value-domain-1
 * code = GroveMobileMeasurementCS#dietary-potassium
 * code from GroveMobileMeasurementVS (required)
 * effective[x] only Period
@@ -953,12 +1199,19 @@ Description: "Potassium consumed during an exact effective Period, normalized to
 * valueQuantity.system = $ucum (exactly)
 * valueQuantity.code 1..1 MS
 * valueQuantity.code = #mg (exactly)
+* valueQuantity.value ^minValueDecimal = 0
+
+Invariant: grove-mobile-dietary-protein-value-domain-1
+Description: "A populated Grove Mobile Dietary Protein value is >= 0."
+Expression: "value.empty() or (value.ofType(Quantity).value >= 0)"
+Severity: #error
 
 Profile: GroveMobileDietaryProtein
 Parent: GroveMobileObservation
 Id: grove-mobile-dietary-protein
 Title: "Grove Mobile Dietary Protein"
 Description: "Protein consumed during an exact effective Period, normalized to UCUM grams."
+* obeys grove-mobile-dietary-protein-value-domain-1
 * code = $loinc#9080-3
 * effective[x] only Period
 * effectivePeriod.end 1..1 MS
@@ -969,12 +1222,19 @@ Description: "Protein consumed during an exact effective Period, normalized to U
 * valueQuantity.system = $ucum (exactly)
 * valueQuantity.code 1..1 MS
 * valueQuantity.code = #g (exactly)
+* valueQuantity.value ^minValueDecimal = 0
+
+Invariant: grove-mobile-dietary-riboflavin-value-domain-1
+Description: "A populated Grove Mobile Dietary Riboflavin value is >= 0."
+Expression: "value.empty() or (value.ofType(Quantity).value >= 0)"
+Severity: #error
 
 Profile: GroveMobileDietaryRiboflavin
 Parent: GroveMobileObservation
 Id: grove-mobile-dietary-riboflavin
 Title: "Grove Mobile Dietary Riboflavin"
 Description: "Riboflavin (vitamin B2) consumed during an exact effective Period, normalized to UCUM milligrams. Grove-coded; the LOINC B2 intake concepts are 24-hour mass-rates."
+* obeys grove-mobile-dietary-riboflavin-value-domain-1
 * code = GroveMobileMeasurementCS#dietary-riboflavin
 * code from GroveMobileMeasurementVS (required)
 * effective[x] only Period
@@ -986,12 +1246,19 @@ Description: "Riboflavin (vitamin B2) consumed during an exact effective Period,
 * valueQuantity.system = $ucum (exactly)
 * valueQuantity.code 1..1 MS
 * valueQuantity.code = #mg (exactly)
+* valueQuantity.value ^minValueDecimal = 0
+
+Invariant: grove-mobile-dietary-selenium-value-domain-1
+Description: "A populated Grove Mobile Dietary Selenium value is >= 0."
+Expression: "value.empty() or (value.ofType(Quantity).value >= 0)"
+Severity: #error
 
 Profile: GroveMobileDietarySelenium
 Parent: GroveMobileObservation
 Id: grove-mobile-dietary-selenium
 Title: "Grove Mobile Dietary Selenium"
 Description: "Selenium consumed during an exact effective Period, normalized to UCUM micrograms. Grove-coded; the LOINC selenium intake concepts are 24-hour mass-rates."
+* obeys grove-mobile-dietary-selenium-value-domain-1
 * code = GroveMobileMeasurementCS#dietary-selenium
 * code from GroveMobileMeasurementVS (required)
 * effective[x] only Period
@@ -1003,12 +1270,19 @@ Description: "Selenium consumed during an exact effective Period, normalized to 
 * valueQuantity.system = $ucum (exactly)
 * valueQuantity.code 1..1 MS
 * valueQuantity.code = #ug (exactly)
+* valueQuantity.value ^minValueDecimal = 0
+
+Invariant: grove-mobile-dietary-sodium-value-domain-1
+Description: "A populated Grove Mobile Dietary Sodium value is >= 0."
+Expression: "value.empty() or (value.ofType(Quantity).value >= 0)"
+Severity: #error
 
 Profile: GroveMobileDietarySodium
 Parent: GroveMobileObservation
 Id: grove-mobile-dietary-sodium
 Title: "Grove Mobile Dietary Sodium"
 Description: "Sodium consumed during an exact effective Period, normalized to UCUM milligrams. Grove-coded because the point-timed LOINC sodium-intake concept is substance-amount, not mass."
+* obeys grove-mobile-dietary-sodium-value-domain-1
 * code = GroveMobileMeasurementCS#dietary-sodium
 * code from GroveMobileMeasurementVS (required)
 * effective[x] only Period
@@ -1020,12 +1294,19 @@ Description: "Sodium consumed during an exact effective Period, normalized to UC
 * valueQuantity.system = $ucum (exactly)
 * valueQuantity.code 1..1 MS
 * valueQuantity.code = #mg (exactly)
+* valueQuantity.value ^minValueDecimal = 0
+
+Invariant: grove-mobile-dietary-sugar-value-domain-1
+Description: "A populated Grove Mobile Dietary Sugar value is >= 0."
+Expression: "value.empty() or (value.ofType(Quantity).value >= 0)"
+Severity: #error
 
 Profile: GroveMobileDietarySugar
 Parent: GroveMobileObservation
 Id: grove-mobile-dietary-sugar
 Title: "Grove Mobile Dietary Sugar"
 Description: "Total sugars consumed during an exact effective Period, normalized to UCUM grams. Grove-coded because LOINC has no active point-timed sugar-intake mass concept."
+* obeys grove-mobile-dietary-sugar-value-domain-1
 * code = GroveMobileMeasurementCS#dietary-sugar
 * code from GroveMobileMeasurementVS (required)
 * effective[x] only Period
@@ -1037,12 +1318,19 @@ Description: "Total sugars consumed during an exact effective Period, normalized
 * valueQuantity.system = $ucum (exactly)
 * valueQuantity.code 1..1 MS
 * valueQuantity.code = #g (exactly)
+* valueQuantity.value ^minValueDecimal = 0
+
+Invariant: grove-mobile-dietary-thiamin-value-domain-1
+Description: "A populated Grove Mobile Dietary Thiamin value is >= 0."
+Expression: "value.empty() or (value.ofType(Quantity).value >= 0)"
+Severity: #error
 
 Profile: GroveMobileDietaryThiamin
 Parent: GroveMobileObservation
 Id: grove-mobile-dietary-thiamin
 Title: "Grove Mobile Dietary Thiamin"
 Description: "Thiamin (vitamin B1) consumed during an exact effective Period, normalized to UCUM milligrams. Grove-coded; the LOINC B1 intake concepts are 24-hour mass-rates."
+* obeys grove-mobile-dietary-thiamin-value-domain-1
 * code = GroveMobileMeasurementCS#dietary-thiamin
 * code from GroveMobileMeasurementVS (required)
 * effective[x] only Period
@@ -1054,12 +1342,19 @@ Description: "Thiamin (vitamin B1) consumed during an exact effective Period, no
 * valueQuantity.system = $ucum (exactly)
 * valueQuantity.code 1..1 MS
 * valueQuantity.code = #mg (exactly)
+* valueQuantity.value ^minValueDecimal = 0
+
+Invariant: grove-mobile-dietary-vitamin-a-value-domain-1
+Description: "A populated Grove Mobile Dietary Vitamin A value is >= 0."
+Expression: "value.empty() or (value.ofType(Quantity).value >= 0)"
+Severity: #error
 
 Profile: GroveMobileDietaryVitaminA
 Parent: GroveMobileObservation
 Id: grove-mobile-dietary-vitamin-a
 Title: "Grove Mobile Dietary Vitamin A"
 Description: "Vitamin A consumed during an exact effective Period, normalized to UCUM micrograms. Grove-coded; the only LOINC vitamin A intake concepts are 24-hour mass-rates."
+* obeys grove-mobile-dietary-vitamin-a-value-domain-1
 * code = GroveMobileMeasurementCS#dietary-vitamin-a
 * code from GroveMobileMeasurementVS (required)
 * effective[x] only Period
@@ -1071,12 +1366,19 @@ Description: "Vitamin A consumed during an exact effective Period, normalized to
 * valueQuantity.system = $ucum (exactly)
 * valueQuantity.code 1..1 MS
 * valueQuantity.code = #ug (exactly)
+* valueQuantity.value ^minValueDecimal = 0
+
+Invariant: grove-mobile-dietary-vitamin-b12-value-domain-1
+Description: "A populated Grove Mobile Dietary Vitamin B12 value is >= 0."
+Expression: "value.empty() or (value.ofType(Quantity).value >= 0)"
+Severity: #error
 
 Profile: GroveMobileDietaryVitaminB12
 Parent: GroveMobileObservation
 Id: grove-mobile-dietary-vitamin-b12
 Title: "Grove Mobile Dietary Vitamin B12"
 Description: "Vitamin B12 consumed during an exact effective Period, normalized to UCUM micrograms. Grove-coded; the LOINC B12 intake concepts are 24-hour mass-rates."
+* obeys grove-mobile-dietary-vitamin-b12-value-domain-1
 * code = GroveMobileMeasurementCS#dietary-vitamin-b12
 * code from GroveMobileMeasurementVS (required)
 * effective[x] only Period
@@ -1088,12 +1390,19 @@ Description: "Vitamin B12 consumed during an exact effective Period, normalized 
 * valueQuantity.system = $ucum (exactly)
 * valueQuantity.code 1..1 MS
 * valueQuantity.code = #ug (exactly)
+* valueQuantity.value ^minValueDecimal = 0
+
+Invariant: grove-mobile-dietary-vitamin-b6-value-domain-1
+Description: "A populated Grove Mobile Dietary Vitamin B6 value is >= 0."
+Expression: "value.empty() or (value.ofType(Quantity).value >= 0)"
+Severity: #error
 
 Profile: GroveMobileDietaryVitaminB6
 Parent: GroveMobileObservation
 Id: grove-mobile-dietary-vitamin-b6
 Title: "Grove Mobile Dietary Vitamin B6"
 Description: "Vitamin B6 consumed during an exact effective Period, normalized to UCUM milligrams. Grove-coded; the LOINC B6 intake concepts are 24-hour mass-rates."
+* obeys grove-mobile-dietary-vitamin-b6-value-domain-1
 * code = GroveMobileMeasurementCS#dietary-vitamin-b6
 * code from GroveMobileMeasurementVS (required)
 * effective[x] only Period
@@ -1105,12 +1414,19 @@ Description: "Vitamin B6 consumed during an exact effective Period, normalized t
 * valueQuantity.system = $ucum (exactly)
 * valueQuantity.code 1..1 MS
 * valueQuantity.code = #mg (exactly)
+* valueQuantity.value ^minValueDecimal = 0
+
+Invariant: grove-mobile-dietary-vitamin-c-value-domain-1
+Description: "A populated Grove Mobile Dietary Vitamin C value is >= 0."
+Expression: "value.empty() or (value.ofType(Quantity).value >= 0)"
+Severity: #error
 
 Profile: GroveMobileDietaryVitaminC
 Parent: GroveMobileObservation
 Id: grove-mobile-dietary-vitamin-c
 Title: "Grove Mobile Dietary Vitamin C"
 Description: "Vitamin C consumed during an exact effective Period, normalized to UCUM milligrams. Grove-coded; the LOINC vitamin C intake concepts are 24-hour mass-rates."
+* obeys grove-mobile-dietary-vitamin-c-value-domain-1
 * code = GroveMobileMeasurementCS#dietary-vitamin-c
 * code from GroveMobileMeasurementVS (required)
 * effective[x] only Period
@@ -1122,12 +1438,19 @@ Description: "Vitamin C consumed during an exact effective Period, normalized to
 * valueQuantity.system = $ucum (exactly)
 * valueQuantity.code 1..1 MS
 * valueQuantity.code = #mg (exactly)
+* valueQuantity.value ^minValueDecimal = 0
+
+Invariant: grove-mobile-dietary-vitamin-d-value-domain-1
+Description: "A populated Grove Mobile Dietary Vitamin D value is >= 0."
+Expression: "value.empty() or (value.ofType(Quantity).value >= 0)"
+Severity: #error
 
 Profile: GroveMobileDietaryVitaminD
 Parent: GroveMobileObservation
 Id: grove-mobile-dietary-vitamin-d
 Title: "Grove Mobile Dietary Vitamin D"
 Description: "Vitamin D consumed during an exact effective Period, normalized to UCUM micrograms. Grove-coded; the LOINC vitamin D intake concepts are 24-hour mass-rates."
+* obeys grove-mobile-dietary-vitamin-d-value-domain-1
 * code = GroveMobileMeasurementCS#dietary-vitamin-d
 * code from GroveMobileMeasurementVS (required)
 * effective[x] only Period
@@ -1139,12 +1462,19 @@ Description: "Vitamin D consumed during an exact effective Period, normalized to
 * valueQuantity.system = $ucum (exactly)
 * valueQuantity.code 1..1 MS
 * valueQuantity.code = #ug (exactly)
+* valueQuantity.value ^minValueDecimal = 0
+
+Invariant: grove-mobile-dietary-vitamin-e-value-domain-1
+Description: "A populated Grove Mobile Dietary Vitamin E value is >= 0."
+Expression: "value.empty() or (value.ofType(Quantity).value >= 0)"
+Severity: #error
 
 Profile: GroveMobileDietaryVitaminE
 Parent: GroveMobileObservation
 Id: grove-mobile-dietary-vitamin-e
 Title: "Grove Mobile Dietary Vitamin E"
 Description: "Vitamin E consumed during an exact effective Period, normalized to UCUM milligrams. Grove-coded; the LOINC vitamin E intake concepts are 24-hour mass-rates."
+* obeys grove-mobile-dietary-vitamin-e-value-domain-1
 * code = GroveMobileMeasurementCS#dietary-vitamin-e
 * code from GroveMobileMeasurementVS (required)
 * effective[x] only Period
@@ -1156,12 +1486,19 @@ Description: "Vitamin E consumed during an exact effective Period, normalized to
 * valueQuantity.system = $ucum (exactly)
 * valueQuantity.code 1..1 MS
 * valueQuantity.code = #mg (exactly)
+* valueQuantity.value ^minValueDecimal = 0
+
+Invariant: grove-mobile-dietary-vitamin-k-value-domain-1
+Description: "A populated Grove Mobile Dietary Vitamin K value is >= 0."
+Expression: "value.empty() or (value.ofType(Quantity).value >= 0)"
+Severity: #error
 
 Profile: GroveMobileDietaryVitaminK
 Parent: GroveMobileObservation
 Id: grove-mobile-dietary-vitamin-k
 Title: "Grove Mobile Dietary Vitamin K"
 Description: "Vitamin K consumed during an exact effective Period, normalized to UCUM micrograms. Grove-coded; the LOINC vitamin K intake concepts are 24-hour mass-rates."
+* obeys grove-mobile-dietary-vitamin-k-value-domain-1
 * code = GroveMobileMeasurementCS#dietary-vitamin-k
 * code from GroveMobileMeasurementVS (required)
 * effective[x] only Period
@@ -1173,12 +1510,19 @@ Description: "Vitamin K consumed during an exact effective Period, normalized to
 * valueQuantity.system = $ucum (exactly)
 * valueQuantity.code 1..1 MS
 * valueQuantity.code = #ug (exactly)
+* valueQuantity.value ^minValueDecimal = 0
+
+Invariant: grove-mobile-dietary-zinc-value-domain-1
+Description: "A populated Grove Mobile Dietary Zinc value is >= 0."
+Expression: "value.empty() or (value.ofType(Quantity).value >= 0)"
+Severity: #error
 
 Profile: GroveMobileDietaryZinc
 Parent: GroveMobileObservation
 Id: grove-mobile-dietary-zinc
 Title: "Grove Mobile Dietary Zinc"
 Description: "Zinc consumed during an exact effective Period, normalized to UCUM milligrams. Grove-coded; the LOINC zinc intake concepts are 24-hour mass-rates."
+* obeys grove-mobile-dietary-zinc-value-domain-1
 * code = GroveMobileMeasurementCS#dietary-zinc
 * code from GroveMobileMeasurementVS (required)
 * effective[x] only Period
@@ -1190,12 +1534,19 @@ Description: "Zinc consumed during an exact effective Period, normalized to UCUM
 * valueQuantity.system = $ucum (exactly)
 * valueQuantity.code 1..1 MS
 * valueQuantity.code = #mg (exactly)
+* valueQuantity.value ^minValueDecimal = 0
+
+Invariant: grove-mobile-distance-value-domain-1
+Description: "A populated Grove Mobile Distance value is >= 0."
+Expression: "value.empty() or (value.ofType(Quantity).value >= 0)"
+Severity: #error
 
 Profile: GroveMobileDistance
 Parent: GroveMobileObservation
 Id: grove-mobile-distance
 Title: "Grove Mobile Distance"
 Description: "Distance traveled during an exact effective Period, normalized to UCUM metres."
+* obeys grove-mobile-distance-value-domain-1
 * code = $loinc#103208-5
 * effective[x] only Period
 * effectivePeriod.end 1..1 MS
@@ -1206,6 +1557,7 @@ Description: "Distance traveled during an exact effective Period, normalized to 
 * valueQuantity.system = $ucum (exactly)
 * valueQuantity.code 1..1 MS
 * valueQuantity.code = #m (exactly)
+* valueQuantity.value ^minValueDecimal = 0
 
 Invariant: grove-mobile-flights-climbed-value-domain-1
 Description: "A populated Flights Climbed value is >= 0, an integer."
@@ -1230,11 +1582,17 @@ Description: "The number of flights of stairs (floors) ascended during an exact 
 * valueQuantity.code = #{flights} (exactly)
 * valueQuantity.value ^minValueDecimal = 0
 
+Invariant: grove-mobile-fluid-intake-value-domain-1
+Description: "A populated Grove Mobile Fluid Intake value is >= 0."
+Expression: "value.empty() or (value.ofType(Quantity).value >= 0)"
+Severity: #error
+
 Profile: GroveMobileFluidIntake
 Parent: GroveMobileObservation
 Id: grove-mobile-fluid-intake
 Title: "Grove Mobile Fluid Intake"
 Description: "Water or fluid consumed during an exact effective Period, normalized to UCUM millilitres. Carries HealthKit dietary water and Health Connect hydration under one shared concept; it belongs to the hydration family, not the dietary-nutrient family, hence the id outside the dietary- prefix."
+* obeys grove-mobile-fluid-intake-value-domain-1
 * code = $loinc#8985-4
 * effective[x] only Period
 * effectivePeriod.end 1..1 MS
@@ -1245,12 +1603,19 @@ Description: "Water or fluid consumed during an exact effective Period, normaliz
 * valueQuantity.system = $ucum (exactly)
 * valueQuantity.code 1..1 MS
 * valueQuantity.code = #mL (exactly)
+* valueQuantity.value ^minValueDecimal = 0
+
+Invariant: grove-mobile-heart-rate-value-domain-1
+Description: "A populated Grove Mobile Heart Rate value is >= 0."
+Expression: "value.empty() or (value.ofType(Quantity).value >= 0)"
+Severity: #error
 
 Profile: GroveMobileHeartRate
 Parent: GroveMobileObservation
 Id: grove-mobile-heart-rate
 Title: "Grove Mobile Heart Rate"
 Description: "A source-neutral mobile heart rate that is required to conform to the authoritative FHIR R4 Heart Rate profile and adds Grove exchange identity and provenance context. Values are normalized to UCUM beats per minute."
+* obeys grove-mobile-heart-rate-value-domain-1
 * ^extension[+].url = $imposeProfile
 * ^extension[=].valueCanonical = $heartRate
 * code = $loinc#8867-4
@@ -1263,12 +1628,19 @@ Description: "A source-neutral mobile heart rate that is required to conform to 
 * valueQuantity.system = $ucum (exactly)
 * valueQuantity.code 1..1 MS
 * valueQuantity.code = #/min (exactly)
+* valueQuantity.value ^minValueDecimal = 0
+
+Invariant: grove-mobile-heart-rate-variability-rmssd-value-domain-1
+Description: "A populated Heart Rate Variability RMSSD value is >= 0."
+Expression: "value.empty() or (value.ofType(Quantity).value >= 0)"
+Severity: #error
 
 Profile: GroveMobileHeartRateVariabilityRmssd
 Parent: GroveMobileObservation
 Id: grove-mobile-heart-rate-variability-rmssd
 Title: "Heart Rate Variability RMSSD"
 Description: "The root mean square of successive differences between NN (R-R) intervals, normalized to UCUM milliseconds. RMSSD is never relabeled as SDNN; the two HRV statistics remain separate measurements."
+* obeys grove-mobile-heart-rate-variability-rmssd-value-domain-1
 * code = GroveMobileMeasurementCS#heart-rate-variability-rmssd
 * code from GroveMobileMeasurementVS (required)
 * effective[x] only dateTime or Period
@@ -1279,12 +1651,19 @@ Description: "The root mean square of successive differences between NN (R-R) in
 * valueQuantity.system = $ucum (exactly)
 * valueQuantity.code 1..1 MS
 * valueQuantity.code = #ms (exactly)
+* valueQuantity.value ^minValueDecimal = 0
+
+Invariant: grove-mobile-heart-rate-variability-sdnn-value-domain-1
+Description: "A populated Heart Rate Variability SDNN value is >= 0."
+Expression: "value.empty() or (value.ofType(Quantity).value >= 0)"
+Severity: #error
 
 Profile: GroveMobileHeartRateVariabilitySdnn
 Parent: GroveMobileObservation
 Id: grove-mobile-heart-rate-variability-sdnn
 Title: "Heart Rate Variability SDNN"
 Description: "Standard deviation of NN (normal-to-normal R-R) intervals over the source measurement window, normalized to UCUM milliseconds. SDNN is not interchangeable with RMSSD; the two statistics are distinct measurements and never merge."
+* obeys grove-mobile-heart-rate-variability-sdnn-value-domain-1
 * code = $loinc#112429-6
 * effective[x] only dateTime
 * value[x] only Quantity
@@ -1294,6 +1673,7 @@ Description: "Standard deviation of NN (normal-to-normal R-R) intervals over the
 * valueQuantity.system = $ucum (exactly)
 * valueQuantity.code 1..1 MS
 * valueQuantity.code = #ms (exactly)
+* valueQuantity.value ^minValueDecimal = 0
 
 Profile: GroveMobileIntermenstrualBleeding
 Parent: GroveMobileObservation
@@ -1307,11 +1687,17 @@ Description: "A logged intermenstrual (spotting) bleeding event; the fixed resul
 * valueCodeableConcept 1..1 MS
 * valueCodeableConcept from GroveIntermenstrualBleedingVS (required)
 
+Invariant: grove-mobile-lean-body-mass-value-domain-1
+Description: "A populated Lean Body Mass value is >= 0."
+Expression: "value.empty() or (value.ofType(Quantity).value >= 0)"
+Severity: #error
+
 Profile: GroveMobileLeanBodyMass
 Parent: GroveMobileObservation
 Id: grove-mobile-lean-body-mass
 Title: "Lean Body Mass"
 Description: "A source-neutral lean body mass normalized to UCUM kilograms. Consumer bioimpedance devices report fat-free mass under this label; the lean-body-mass versus fat-free-mass distinction (essential fat) is not recoverable from any source, so Withings fat-free mass joins this measurement with that caveat rather than forming a separate concept."
+* obeys grove-mobile-lean-body-mass-value-domain-1
 * code = $loinc#91557-9
 * effective[x] only dateTime
 * value[x] only Quantity
@@ -1321,12 +1707,19 @@ Description: "A source-neutral lean body mass normalized to UCUM kilograms. Cons
 * valueQuantity.system = $ucum (exactly)
 * valueQuantity.code 1..1 MS
 * valueQuantity.code = #kg (exactly)
+* valueQuantity.value ^minValueDecimal = 0
+
+Invariant: grove-mobile-light-sleep-duration-value-domain-1
+Description: "A populated Light Sleep Duration value is >= 0."
+Expression: "value.empty() or (value.ofType(Quantity).value >= 0)"
+Severity: #error
 
 Profile: GroveMobileLightSleepDuration
 Parent: GroveMobileObservation
 Id: grove-mobile-light-sleep-duration
 Title: "Light Sleep Duration"
 Description: "Total time classified as light sleep within one sleep session or civil-day summary, normalized to UCUM minutes over the exact session Period. It is a stage-total aggregate without per-stage intervals and is distinct from the interval sleep-stage Observation."
+* obeys grove-mobile-light-sleep-duration-value-domain-1
 * code = $loinc#93830-8
 * effective[x] only Period
 * effectivePeriod.end 1..1 MS
@@ -1339,6 +1732,7 @@ Description: "Total time classified as light sleep within one sleep session or c
 * valueQuantity.system = $ucum (exactly)
 * valueQuantity.code 1..1 MS
 * valueQuantity.code = #min (exactly)
+* valueQuantity.value ^minValueDecimal = 0
 
 Profile: GroveMobileMenstruationFlow
 Parent: GroveMobileObservation
@@ -1360,11 +1754,17 @@ Description: "The observed menstrual flow classification, with the exact platfor
 * component[cycleStart].valueCodeableConcept MS
 * component[cycleStart].valueCodeableConcept from GroveMenstrualCycleStartVS (required)
 
+Invariant: grove-mobile-mindfulness-session-value-domain-1
+Description: "A populated Mindfulness Session value is >= 0."
+Expression: "value.empty() or (value.ofType(Quantity).value >= 0)"
+Severity: #error
+
 Profile: GroveMobileMindfulnessSession
 Parent: GroveMobileObservation
 Id: grove-mobile-mindfulness-session
 Title: "Mindfulness Session"
 Description: "The duration of one mindfulness session over its exact effective Period, normalized to UCUM minutes. Source session subtype (meditation, breathing, etc.) is adapter context and does not alter the normalized duration."
+* obeys grove-mobile-mindfulness-session-value-domain-1
 * code = GroveMobileMeasurementCS#mindfulness-session-duration
 * code from GroveMobileMeasurementVS (required)
 * effective[x] only Period
@@ -1376,6 +1776,7 @@ Description: "The duration of one mindfulness session over its exact effective P
 * valueQuantity.system = $ucum (exactly)
 * valueQuantity.code 1..1 MS
 * valueQuantity.code = #min (exactly)
+* valueQuantity.value ^minValueDecimal = 0
 
 Profile: GroveMobileOvulationTestResult
 Parent: GroveMobileObservation
@@ -1441,11 +1842,17 @@ Description: "The mean oxygen saturation over a civil-date effective Period, nor
 * valueQuantity.value ^minValueDecimal = 0
 * valueQuantity.value ^maxValueDecimal = 100
 
+Invariant: grove-mobile-power-value-domain-1
+Description: "A populated Power value is >= 0."
+Expression: "value.empty() or (value.ofType(Quantity).value >= 0)"
+Severity: #error
+
 Profile: GroveMobilePower
 Parent: GroveMobileObservation
 Id: grove-mobile-power
 Title: "Power"
 Description: "A source-neutral instantaneous mechanical power output sample recorded during activity, normalized to UCUM watts. The activity binding (running, cycling) is carried by source context and workout session linkage, not by the code. It is distinct from the cycling functional threshold power estimate, which is a derived capacity value rather than an instantaneous sample."
+* obeys grove-mobile-power-value-domain-1
 * code = GroveMobileMeasurementCS#power
 * code from GroveMobileMeasurementVS (required)
 * effective[x] only dateTime
@@ -1456,12 +1863,19 @@ Description: "A source-neutral instantaneous mechanical power output sample reco
 * valueQuantity.system = $ucum (exactly)
 * valueQuantity.code 1..1 MS
 * valueQuantity.code = #W (exactly)
+* valueQuantity.value ^minValueDecimal = 0
+
+Invariant: grove-mobile-rem-sleep-duration-value-domain-1
+Description: "A populated REM Sleep Duration value is >= 0."
+Expression: "value.empty() or (value.ofType(Quantity).value >= 0)"
+Severity: #error
 
 Profile: GroveMobileRemSleepDuration
 Parent: GroveMobileObservation
 Id: grove-mobile-rem-sleep-duration
 Title: "REM Sleep Duration"
 Description: "Total time classified as REM sleep within one sleep session or civil-day summary, normalized to UCUM minutes over the exact session Period. It is a stage-total aggregate without per-stage intervals and is distinct from the interval sleep-stage Observation."
+* obeys grove-mobile-rem-sleep-duration-value-domain-1
 * code = $loinc#93829-0
 * effective[x] only Period
 * effectivePeriod.end 1..1 MS
@@ -1474,12 +1888,19 @@ Description: "Total time classified as REM sleep within one sleep session or civ
 * valueQuantity.system = $ucum (exactly)
 * valueQuantity.code 1..1 MS
 * valueQuantity.code = #min (exactly)
+* valueQuantity.value ^minValueDecimal = 0
+
+Invariant: grove-mobile-respiratory-rate-value-domain-1
+Description: "A populated Grove Mobile Respiratory Rate value is >= 0."
+Expression: "value.empty() or (value.ofType(Quantity).value >= 0)"
+Severity: #error
 
 Profile: GroveMobileRespiratoryRate
 Parent: GroveMobileObservation
 Id: grove-mobile-respiratory-rate
 Title: "Grove Mobile Respiratory Rate"
 Description: "A source-neutral mobile respiratory rate that is required to conform to the authoritative FHIR R4 Respiratory Rate profile. Values are normalized to breaths per minute."
+* obeys grove-mobile-respiratory-rate-value-domain-1
 * ^extension[+].url = $imposeProfile
 * ^extension[=].valueCanonical = $respiratoryRate
 * code = $loinc#9279-1
@@ -1492,12 +1913,19 @@ Description: "A source-neutral mobile respiratory rate that is required to confo
 * valueQuantity.system = $ucum (exactly)
 * valueQuantity.code 1..1 MS
 * valueQuantity.code = #/min (exactly)
+* valueQuantity.value ^minValueDecimal = 0
+
+Invariant: grove-mobile-respiratory-rate-average-value-domain-1
+Description: "A populated Respiratory Rate Average value is >= 0."
+Expression: "value.empty() or (value.ofType(Quantity).value >= 0)"
+Severity: #error
 
 Profile: GroveMobileRespiratoryRateAverage
 Parent: GroveMobileObservation
 Id: grove-mobile-respiratory-rate-average
 Title: "Respiratory Rate Average"
 Description: "The mean respiratory rate over a windowed effective Period, normalized to UCUM breaths per minute. Admitted source windows are a civil date (Google Health API) and a sleep session (Oura and Withings), and the exact window is carried by effectivePeriod. The result is distinct from the point-in-time shared respiratory-rate measurement."
+* obeys grove-mobile-respiratory-rate-average-value-domain-1
 * code = $loinc#103217-6
 * effective[x] only Period
 * effectivePeriod.end 1..1 MS
@@ -1510,12 +1938,19 @@ Description: "The mean respiratory rate over a windowed effective Period, normal
 * valueQuantity.system = $ucum (exactly)
 * valueQuantity.code 1..1 MS
 * valueQuantity.code = #/min (exactly)
+* valueQuantity.value ^minValueDecimal = 0
+
+Invariant: grove-mobile-resting-heart-rate-value-domain-1
+Description: "A populated Resting Heart Rate value is >= 0."
+Expression: "value.empty() or (value.ofType(Quantity).value >= 0)"
+Severity: #error
 
 Profile: GroveMobileRestingHeartRate
 Parent: GroveMobileObservation
 Id: grove-mobile-resting-heart-rate
 Title: "Resting Heart Rate"
 Description: "One instantaneous heart-rate measurement explicitly classified by its source as taken at rest, normalized to UCUM beats per minute. This is not an aggregate result: any daily or windowed estimate uses the separate resting-heart-rate-daily-average profile."
+* obeys grove-mobile-resting-heart-rate-value-domain-1
 * ^extension[+].url = $imposeProfile
 * ^extension[=].valueCanonical = $heartRate
 * code = $loinc#40443-4
@@ -1533,6 +1968,7 @@ Description: "One instantaneous heart-rate measurement explicitly classified by 
 * valueQuantity.system = $ucum (exactly)
 * valueQuantity.code 1..1 MS
 * valueQuantity.code = #/min (exactly)
+* valueQuantity.value ^minValueDecimal = 0
 
 Profile: GroveMobileSexualActivity
 Parent: GroveMobileObservation
@@ -1546,11 +1982,17 @@ Description: "A logged sexual-activity event whose result states whether protect
 * valueCodeableConcept 1..1 MS
 * valueCodeableConcept from GroveSexualActivityVS (required)
 
+Invariant: grove-mobile-skin-temperature-value-domain-1
+Description: "A populated Skin Temperature value is >= -273.15."
+Expression: "value.empty() or (value.ofType(Quantity).value >= (-273.15))"
+Severity: #error
+
 Profile: GroveMobileSkinTemperature
 Parent: GroveMobileObservation
 Id: grove-mobile-skin-temperature
 Title: "Skin Temperature"
 Description: "A source-neutral skin (body surface) temperature normalized to UCUM degrees Celsius and carrying a body-site coding (wrist for Apple sleeping wrist temperature; the Health Connect measurement location when present). It is deliberately distinct from the core body-temperature vital sign and is never relabeled as it."
+* obeys grove-mobile-skin-temperature-value-domain-1
 * code = $loinc#61008-9
 * effective[x] only dateTime
 * value[x] only Quantity
@@ -1560,12 +2002,19 @@ Description: "A source-neutral skin (body surface) temperature normalized to UCU
 * valueQuantity.system = $ucum (exactly)
 * valueQuantity.code 1..1 MS
 * valueQuantity.code = #Cel (exactly)
+* valueQuantity.value ^minValueDecimal = -273.15
+
+Invariant: grove-mobile-sleep-awake-duration-value-domain-1
+Description: "A populated Awake Duration During Sleep value is >= 0."
+Expression: "value.empty() or (value.ofType(Quantity).value >= 0)"
+Severity: #error
 
 Profile: GroveMobileSleepAwakeDuration
 Parent: GroveMobileObservation
 Id: grove-mobile-sleep-awake-duration
 Title: "Awake Duration During Sleep"
 Description: "Total time awake within one sleep session or civil-day sleep summary, normalized to UCUM minutes over the exact session Period. It is a stage-total aggregate without per-stage intervals and is distinct from the interval sleep-stage Observation."
+* obeys grove-mobile-sleep-awake-duration-value-domain-1
 * code = $loinc#93828-2
 * effective[x] only Period
 * effectivePeriod.end 1..1 MS
@@ -1578,12 +2027,19 @@ Description: "Total time awake within one sleep session or civil-day sleep summa
 * valueQuantity.system = $ucum (exactly)
 * valueQuantity.code 1..1 MS
 * valueQuantity.code = #min (exactly)
+* valueQuantity.value ^minValueDecimal = 0
+
+Invariant: grove-mobile-sleep-duration-value-domain-1
+Description: "A populated Grove Mobile Sleep Duration value is >= 0."
+Expression: "value.empty() or (value.ofType(Quantity).value >= 0)"
+Severity: #error
 
 Profile: GroveMobileSleepDuration
 Parent: GroveMobileObservation
 Id: grove-mobile-sleep-duration
 Title: "Grove Mobile Sleep Duration"
 Description: "Total duration classified as sleep during an exact effective Period, using LOINC Sleep duration and normalized to UCUM hours. This summary does not encode sleep stages."
+* obeys grove-mobile-sleep-duration-value-domain-1
 * code = $loinc#93832-4
 * effective[x] only Period
 * effectivePeriod.end 1..1 MS
@@ -1594,13 +2050,20 @@ Description: "Total duration classified as sleep during an exact effective Perio
 * valueQuantity.system = $ucum (exactly)
 * valueQuantity.code 1..1 MS
 * valueQuantity.code = #h (exactly)
+* valueQuantity.value ^minValueDecimal = 0
 * hasMember only Reference(GroveMobileSleepStage)
+
+Invariant: grove-mobile-sleep-heart-rate-value-domain-1
+Description: "A populated Sleep Heart Rate value is >= 0."
+Expression: "value.empty() or (value.ofType(Quantity).value >= 0)"
+Severity: #error
 
 Profile: GroveMobileSleepHeartRate
 Parent: GroveMobileObservation
 Id: grove-mobile-sleep-heart-rate
 Title: "Sleep Heart Rate"
 Description: "A heart-rate statistic computed over one sleep session (Oura reports the session minimum, Withings the session mean), normalized to UCUM beats per minute over the exact session Period. A required method coding distinguishes the statistic, which is never collapsed into the shared point heart-rate measurement."
+* obeys grove-mobile-sleep-heart-rate-value-domain-1
 * code = GroveMobileMeasurementCS#sleep-heart-rate
 * code from GroveMobileMeasurementVS (required)
 * effective[x] only Period
@@ -1614,6 +2077,7 @@ Description: "A heart-rate statistic computed over one sleep session (Oura repor
 * valueQuantity.system = $ucum (exactly)
 * valueQuantity.code 1..1 MS
 * valueQuantity.code = #/min (exactly)
+* valueQuantity.value ^minValueDecimal = 0
 
 Profile: GroveMobileSleepStage
 Parent: GroveMobileObservation
@@ -1628,11 +2092,17 @@ Description: "A source-neutral sleep-stage classification for one exact interval
 * valueCodeableConcept 1..1 MS
 * valueCodeableConcept from GroveSleepStageVS (required)
 
+Invariant: grove-mobile-speed-value-domain-1
+Description: "A populated Speed value is >= 0."
+Expression: "value.empty() or (value.ofType(Quantity).value >= 0)"
+Severity: #error
+
 Profile: GroveMobileSpeed
 Parent: GroveMobileObservation
 Id: grove-mobile-speed
 Title: "Speed"
 Description: "A source-neutral instantaneous speed sample recorded during activity, normalized to UCUM metres per second. The activity binding (running, cycling, skiing, paddling, rowing) is carried by source context and workout session linkage, not by the code, mirroring the shipped generic distance measurement. It is distinct from walking speed and the stair speeds, whose gait-health bindings are part of those concepts."
+* obeys grove-mobile-speed-value-domain-1
 * code = GroveMobileMeasurementCS#speed
 * code from GroveMobileMeasurementVS (required)
 * effective[x] only dateTime
@@ -1643,6 +2113,7 @@ Description: "A source-neutral instantaneous speed sample recorded during activi
 * valueQuantity.system = $ucum (exactly)
 * valueQuantity.code 1..1 MS
 * valueQuantity.code = #m/s (exactly)
+* valueQuantity.value ^minValueDecimal = 0
 
 Invariant: grove-mobile-step-count-value-domain-1
 Description: "A populated Grove Mobile Step Count value is >= 0, an integer."
@@ -1669,11 +2140,17 @@ Description: "The number of steps recorded during an exact effective Period."
 * valueQuantity.code = #{steps} (exactly)
 * valueQuantity.value ^minValueDecimal = 0
 
+Invariant: grove-mobile-vo2-max-value-domain-1
+Description: "A populated VO2 Max value is >= 0."
+Expression: "value.empty() or (value.ofType(Quantity).value >= 0)"
+Severity: #error
+
 Profile: GroveMobileVo2Max
 Parent: GroveMobileObservation
 Id: grove-mobile-vo2-max
 Title: "VO2 Max"
 Description: "The maximal oxygen consumption per body mass, normalized to UCUM millilitres per kilogram per minute. Sources deliver estimated or test-derived maxima; the estimation method is adapter context and does not alter the normalized value."
+* obeys grove-mobile-vo2-max-value-domain-1
 * code = GroveMobileMeasurementCS#vo2-max
 * code from GroveMobileMeasurementVS (required)
 * effective[x] only dateTime
@@ -1684,6 +2161,7 @@ Description: "The maximal oxygen consumption per body mass, normalized to UCUM m
 * valueQuantity.system = $ucum (exactly)
 * valueQuantity.code 1..1 MS
 * valueQuantity.code = #mL/kg/min (exactly)
+* valueQuantity.value ^minValueDecimal = 0
 
 Invariant: grove-mobile-wheelchair-push-count-value-domain-1
 Description: "A populated Wheelchair Push Count value is >= 0, an integer."
@@ -1729,61 +2207,73 @@ Description: "One recorded workout session: the shared activity classification a
 * component[active-duration].valueQuantity.value 1..1 MS
 * component[active-duration].valueQuantity.system = $ucum (exactly)
 * component[active-duration].valueQuantity.code = #s (exactly)
+* component[active-duration].valueQuantity.value ^minValueDecimal = 0
 * component[distance-sum].code = https://grovealliance.org/fhir/mobile/CodeSystem/grove-workout-statistic#distance-sum
 * component[distance-sum].value[x] only Quantity
 * component[distance-sum].valueQuantity.value 1..1 MS
 * component[distance-sum].valueQuantity.system = $ucum (exactly)
 * component[distance-sum].valueQuantity.code = #m (exactly)
+* component[distance-sum].valueQuantity.value ^minValueDecimal = 0
 * component[active-energy-sum].code = https://grovealliance.org/fhir/mobile/CodeSystem/grove-workout-statistic#active-energy-sum
 * component[active-energy-sum].value[x] only Quantity
 * component[active-energy-sum].valueQuantity.value 1..1 MS
 * component[active-energy-sum].valueQuantity.system = $ucum (exactly)
 * component[active-energy-sum].valueQuantity.code = #kcal (exactly)
+* component[active-energy-sum].valueQuantity.value ^minValueDecimal = 0
 * component[heart-rate-avg].code = https://grovealliance.org/fhir/mobile/CodeSystem/grove-workout-statistic#heart-rate-avg
 * component[heart-rate-avg].value[x] only Quantity
 * component[heart-rate-avg].valueQuantity.value 1..1 MS
 * component[heart-rate-avg].valueQuantity.system = $ucum (exactly)
 * component[heart-rate-avg].valueQuantity.code = #/min (exactly)
+* component[heart-rate-avg].valueQuantity.value ^minValueDecimal = 0
 * component[heart-rate-max].code = https://grovealliance.org/fhir/mobile/CodeSystem/grove-workout-statistic#heart-rate-max
 * component[heart-rate-max].value[x] only Quantity
 * component[heart-rate-max].valueQuantity.value 1..1 MS
 * component[heart-rate-max].valueQuantity.system = $ucum (exactly)
 * component[heart-rate-max].valueQuantity.code = #/min (exactly)
+* component[heart-rate-max].valueQuantity.value ^minValueDecimal = 0
 * component[heart-rate-min].code = https://grovealliance.org/fhir/mobile/CodeSystem/grove-workout-statistic#heart-rate-min
 * component[heart-rate-min].value[x] only Quantity
 * component[heart-rate-min].valueQuantity.value 1..1 MS
 * component[heart-rate-min].valueQuantity.system = $ucum (exactly)
 * component[heart-rate-min].valueQuantity.code = #/min (exactly)
+* component[heart-rate-min].valueQuantity.value ^minValueDecimal = 0
 * component[step-count-sum].code = https://grovealliance.org/fhir/mobile/CodeSystem/grove-workout-statistic#step-count-sum
 * component[step-count-sum].value[x] only Quantity
 * component[step-count-sum].valueQuantity.value 1..1 MS
 * component[step-count-sum].valueQuantity.system = $ucum (exactly)
 * component[step-count-sum].valueQuantity.code = #{steps} (exactly)
+* component[step-count-sum].valueQuantity.value ^minValueDecimal = 0
 * component[elevation-gain].code = https://grovealliance.org/fhir/mobile/CodeSystem/grove-workout-statistic#elevation-gain
 * component[elevation-gain].value[x] only Quantity
 * component[elevation-gain].valueQuantity.value 1..1 MS
 * component[elevation-gain].valueQuantity.system = $ucum (exactly)
 * component[elevation-gain].valueQuantity.code = #m (exactly)
+* component[elevation-gain].valueQuantity.value ^minValueDecimal = 0
 * component[flights-climbed-sum].code = https://grovealliance.org/fhir/mobile/CodeSystem/grove-workout-statistic#flights-climbed-sum
 * component[flights-climbed-sum].value[x] only Quantity
 * component[flights-climbed-sum].valueQuantity.value 1..1 MS
 * component[flights-climbed-sum].valueQuantity.system = $ucum (exactly)
 * component[flights-climbed-sum].valueQuantity.code = #{flights} (exactly)
+* component[flights-climbed-sum].valueQuantity.value ^minValueDecimal = 0
 * component[speed-avg].code = https://grovealliance.org/fhir/mobile/CodeSystem/grove-workout-statistic#speed-avg
 * component[speed-avg].value[x] only Quantity
 * component[speed-avg].valueQuantity.value 1..1 MS
 * component[speed-avg].valueQuantity.system = $ucum (exactly)
 * component[speed-avg].valueQuantity.code = #m/s (exactly)
+* component[speed-avg].valueQuantity.value ^minValueDecimal = 0
 * component[swimming-stroke-count-sum].code = https://grovealliance.org/fhir/mobile/CodeSystem/grove-workout-statistic#swimming-stroke-count-sum
 * component[swimming-stroke-count-sum].value[x] only Quantity
 * component[swimming-stroke-count-sum].valueQuantity.value 1..1 MS
 * component[swimming-stroke-count-sum].valueQuantity.system = $ucum (exactly)
 * component[swimming-stroke-count-sum].valueQuantity.code = #{strokes} (exactly)
+* component[swimming-stroke-count-sum].valueQuantity.value ^minValueDecimal = 0
 * component[pool-lap-count].code = https://grovealliance.org/fhir/mobile/CodeSystem/grove-workout-statistic#pool-lap-count
 * component[pool-lap-count].value[x] only Quantity
 * component[pool-lap-count].valueQuantity.value 1..1 MS
 * component[pool-lap-count].valueQuantity.system = $ucum (exactly)
 * component[pool-lap-count].valueQuantity.code = #{laps} (exactly)
+* component[pool-lap-count].valueQuantity.value ^minValueDecimal = 0
 * hasMember only Reference(GroveMobileWorkoutSegment)
 
 Profile: GroveMobileWorkoutSegment
@@ -1807,26 +2297,31 @@ Description: "One segment, lap, pause, marker, or event within a workout session
 * component[repetitions].valueQuantity.value 1..1 MS
 * component[repetitions].valueQuantity.system = $ucum (exactly)
 * component[repetitions].valueQuantity.code = #{count} (exactly)
+* component[repetitions].valueQuantity.value ^minValueDecimal = 0
 * component[set-weight].code = https://grovealliance.org/fhir/mobile/CodeSystem/grove-workout-statistic#set-weight
 * component[set-weight].value[x] only Quantity
 * component[set-weight].valueQuantity.value 1..1 MS
 * component[set-weight].valueQuantity.system = $ucum (exactly)
 * component[set-weight].valueQuantity.code = #kg (exactly)
+* component[set-weight].valueQuantity.value ^minValueDecimal = 0
 * component[set-index].code = https://grovealliance.org/fhir/mobile/CodeSystem/grove-workout-statistic#set-index
 * component[set-index].value[x] only Quantity
 * component[set-index].valueQuantity.value 1..1 MS
 * component[set-index].valueQuantity.system = $ucum (exactly)
 * component[set-index].valueQuantity.code = #{count} (exactly)
+* component[set-index].valueQuantity.value ^minValueDecimal = 0
 * component[rating-of-perceived-exertion].code = https://grovealliance.org/fhir/mobile/CodeSystem/grove-workout-statistic#rating-of-perceived-exertion
 * component[rating-of-perceived-exertion].value[x] only Quantity
 * component[rating-of-perceived-exertion].valueQuantity.value 1..1 MS
 * component[rating-of-perceived-exertion].valueQuantity.system = $ucum (exactly)
 * component[rating-of-perceived-exertion].valueQuantity.code = #{score} (exactly)
+* component[rating-of-perceived-exertion].valueQuantity.value ^minValueDecimal = 0
 * component[lap-length].code = https://grovealliance.org/fhir/mobile/CodeSystem/grove-workout-statistic#lap-length
 * component[lap-length].value[x] only Quantity
 * component[lap-length].valueQuantity.value 1..1 MS
 * component[lap-length].valueQuantity.system = $ucum (exactly)
 * component[lap-length].valueQuantity.code = #m (exactly)
+* component[lap-length].valueQuantity.value ^minValueDecimal = 0
 
 Instance: GroveMobileBasalEnergyExample
 InstanceOf: GroveMobileBasalEnergy

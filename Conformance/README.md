@@ -90,6 +90,7 @@ The lane requires the control to pass and each case to fail for exactly the inva
 `Conformance/corpora/mobile-retraction-graph` is its twelfth: one retraction whose cases name the host as assembler, name an assembler the Bundle does not carry, and carry a Device nothing references.
 `Conformance/corpora/provider-workout-activity` is its thirteenth: a Withings workout with the shared activity and the exact category. Its cases omit the provider type, repeat it, take it from another provider, or state the category for no activity. The lane also requires the Validator to accept a Google Health workout, an activity that maps to `other`, and a type outside the published list, kept as text.
 `Conformance/corpora/withings-ecg-classification` is its fourteenth: a Withings ECG Classification whose cases state an undocumented result or omit the algorithm. The lane also requires the Validator to accept the last documented result, 13.
+`Conformance/corpora/measurement-value-domains` is its fifteenth: measurements whose value, or the value of a component, is outside the range the measurement catalog states. The lane also requires the Validator to accept values on a boundary, such as 0 and -273.15 Cel.
 
 ## Positive and negative corpus
 

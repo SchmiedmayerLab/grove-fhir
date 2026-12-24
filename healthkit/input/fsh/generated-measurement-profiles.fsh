@@ -760,12 +760,18 @@ Description: "Every admitted result code of the Grove HealthKit Wheelchair Use m
 * ^experimental = false
 * include codes from system HealthkitWheelchairUseCS
 
+Invariant: healthkit-apple-exercise-time-value-domain-1
+Description: "A populated Apple Exercise Time value is >= 0."
+Expression: "value.empty() or (value.ofType(Quantity).value >= 0)"
+Severity: #error
+
 Profile: HealthkitAppleExerciseTime
 Parent: HealthKitObservation
 Id: healthkit-apple-exercise-time
 Title: "Apple Exercise Time"
 Description: "Minutes credited to the Apple Watch Exercise ring during an exact effective Period, normalized to UCUM minutes. The crediting threshold is an Apple-proprietary brisk-activity heuristic, so this is not generic exercise duration and is never mapped to LOINC 55411-3."
 * extension[healthKitSourceType].valueCode = #HKQuantityTypeIdentifierAppleExerciseTime (exactly)
+* obeys healthkit-apple-exercise-time-value-domain-1
 * code = HealthKitMeasurementCS#apple-exercise-time
 * code from HealthKitMeasurementVS (required)
 * effective[x] only Period
@@ -777,6 +783,12 @@ Description: "Minutes credited to the Apple Watch Exercise ring during an exact 
 * valueQuantity.system = $ucum (exactly)
 * valueQuantity.code 1..1 MS
 * valueQuantity.code = #min (exactly)
+* valueQuantity.value ^minValueDecimal = 0
+
+Invariant: healthkit-apple-move-time-value-domain-1
+Description: "A populated Apple Move Time value is >= 0."
+Expression: "value.empty() or (value.ofType(Quantity).value >= 0)"
+Severity: #error
 
 Profile: HealthkitAppleMoveTime
 Parent: HealthKitObservation
@@ -784,6 +796,7 @@ Id: healthkit-apple-move-time
 Title: "Apple Move Time"
 Description: "Minutes credited to the Apple Watch Move ring in its time-based mode during an exact effective Period, normalized to UCUM minutes. It is Apple-proprietary ring credit, distinct from both apple-exercise-time and any energy measurement."
 * extension[healthKitSourceType].valueCode = #HKQuantityTypeIdentifierAppleMoveTime (exactly)
+* obeys healthkit-apple-move-time-value-domain-1
 * code = HealthKitMeasurementCS#apple-move-time
 * code from HealthKitMeasurementVS (required)
 * effective[x] only Period
@@ -795,6 +808,7 @@ Description: "Minutes credited to the Apple Watch Move ring in its time-based mo
 * valueQuantity.system = $ucum (exactly)
 * valueQuantity.code 1..1 MS
 * valueQuantity.code = #min (exactly)
+* valueQuantity.value ^minValueDecimal = 0
 
 Profile: HealthkitAppleStandHour
 Parent: HealthKitObservation
@@ -810,12 +824,18 @@ Description: "HKCategoryTypeIdentifierAppleStandHour: per-hour classification of
 * valueCodeableConcept 1..1 MS
 * valueCodeableConcept from HealthkitAppleStandHourVS (required)
 
+Invariant: healthkit-apple-stand-time-value-domain-1
+Description: "A populated Apple Stand Time value is >= 0."
+Expression: "value.empty() or (value.ofType(Quantity).value >= 0)"
+Severity: #error
+
 Profile: HealthkitAppleStandTime
 Parent: HealthKitObservation
 Id: healthkit-apple-stand-time
 Title: "Apple Stand Time"
 Description: "Minutes the user was standing and moving, as credited by the Apple Watch Stand algorithm, during an exact effective Period and normalized to UCUM minutes."
 * extension[healthKitSourceType].valueCode = #HKQuantityTypeIdentifierAppleStandTime (exactly)
+* obeys healthkit-apple-stand-time-value-domain-1
 * code = HealthKitMeasurementCS#apple-stand-time
 * code from HealthKitMeasurementVS (required)
 * effective[x] only Period
@@ -827,6 +847,7 @@ Description: "Minutes the user was standing and moving, as credited by the Apple
 * valueQuantity.system = $ucum (exactly)
 * valueQuantity.code 1..1 MS
 * valueQuantity.code = #min (exactly)
+* valueQuantity.value ^minValueDecimal = 0
 
 Invariant: healthkit-atrial-fibrillation-burden-value-domain-1
 Description: "A populated Atrial Fibrillation Burden value is >= 0, <= 100."
@@ -1140,12 +1161,18 @@ Description: "HKCategoryTypeIdentifierContraceptive: records use of a contracept
 * valueCodeableConcept 1..1 MS
 * valueCodeableConcept from HealthkitContraceptiveUseVS (required)
 
+Invariant: healthkit-cycling-functional-threshold-power-value-domain-1
+Description: "A populated Cycling Functional Threshold Power value is >= 0."
+Expression: "value.empty() or (value.ofType(Quantity).value >= 0)"
+Severity: #error
+
 Profile: HealthkitCyclingFunctionalThresholdPower
 Parent: HealthKitObservation
 Id: healthkit-cycling-functional-threshold-power
 Title: "Cycling Functional Threshold Power"
 Description: "The estimated maximum cycling power output the subject can sustain for about an hour, as derived by the source, normalized to UCUM watts. It is a derived capacity estimate, distinct from the shared instantaneous power measurement."
 * extension[healthKitSourceType].valueCode = #HKQuantityTypeIdentifierCyclingFunctionalThresholdPower (exactly)
+* obeys healthkit-cycling-functional-threshold-power-value-domain-1
 * code = HealthKitMeasurementCS#cycling-functional-threshold-power
 * code from HealthKitMeasurementVS (required)
 * effective[x] only dateTime
@@ -1156,6 +1183,7 @@ Description: "The estimated maximum cycling power output the subject can sustain
 * valueQuantity.system = $ucum (exactly)
 * valueQuantity.code 1..1 MS
 * valueQuantity.code = #W (exactly)
+* valueQuantity.value ^minValueDecimal = 0
 
 Profile: HealthkitDateOfBirth
 Parent: HealthKitObservation
@@ -1168,12 +1196,18 @@ Description: "Date of birth as an Observation using LOINC 21112-8 'Birth date'. 
 * value[x] only dateTime
 * valueDateTime 1..1 MS
 
+Invariant: healthkit-electrodermal-activity-value-domain-1
+Description: "A populated Electrodermal Activity value is >= 0."
+Expression: "value.empty() or (value.ofType(Quantity).value >= 0)"
+Severity: #error
+
 Profile: HealthkitElectrodermalActivity
 Parent: HealthKitObservation
 Id: healthkit-electrodermal-activity
 Title: "Electrodermal Activity"
 Description: "Skin electrical conductance of one HealthKit electrodermal activity sample, normalized to UCUM microsiemens. HealthKit is the only source with an established mapping, so the measurement belongs to the HealthKit guide."
 * extension[healthKitSourceType].valueCode = #HKQuantityTypeIdentifierElectrodermalActivity (exactly)
+* obeys healthkit-electrodermal-activity-value-domain-1
 * code = HealthKitMeasurementCS#electrodermal-activity
 * code from HealthKitMeasurementVS (required)
 * effective[x] only dateTime
@@ -1184,6 +1218,7 @@ Description: "Skin electrical conductance of one HealthKit electrodermal activit
 * valueQuantity.system = $ucum (exactly)
 * valueQuantity.code 1..1 MS
 * valueQuantity.code = #uS (exactly)
+* valueQuantity.value ^minValueDecimal = 0
 
 Profile: HealthkitEnvironmentalAudioExposure
 Parent: HealthKitObservation
@@ -1261,12 +1296,18 @@ Description: "One eating occasion, whose members are the nutrient Observations r
 * hasMember 1..* MS
 * hasMember only Reference(Observation)
 
+Invariant: healthkit-forced-expiratory-volume-1-value-domain-1
+Description: "A populated Forced Expiratory Volume in 1 Second value is >= 0."
+Expression: "value.empty() or (value.ofType(Quantity).value >= 0)"
+Severity: #error
+
 Profile: HealthkitForcedExpiratoryVolume1
 Parent: HealthKitObservation
 Id: healthkit-forced-expiratory-volume-1
 Title: "Forced Expiratory Volume in 1 Second"
 Description: "The volume of air forcibly exhaled during the first second of a forced exhalation, captured as a point spirometry result and normalized to UCUM litres. Only HealthKit evidences this concept, so it lands in the HealthKit adapter guide."
 * extension[healthKitSourceType].valueCode = #HKQuantityTypeIdentifierForcedExpiratoryVolume1 (exactly)
+* obeys healthkit-forced-expiratory-volume-1-value-domain-1
 * code = $loinc#20150-9
 * effective[x] only dateTime
 * value[x] only Quantity
@@ -1276,6 +1317,12 @@ Description: "The volume of air forcibly exhaled during the first second of a fo
 * valueQuantity.system = $ucum (exactly)
 * valueQuantity.code 1..1 MS
 * valueQuantity.code = #L (exactly)
+* valueQuantity.value ^minValueDecimal = 0
+
+Invariant: healthkit-forced-vital-capacity-value-domain-1
+Description: "A populated Forced Vital Capacity value is >= 0."
+Expression: "value.empty() or (value.ofType(Quantity).value >= 0)"
+Severity: #error
 
 Profile: HealthkitForcedVitalCapacity
 Parent: HealthKitObservation
@@ -1283,6 +1330,7 @@ Id: healthkit-forced-vital-capacity
 Title: "Forced Vital Capacity"
 Description: "The volume of air forcibly exhaled after the deepest possible breath, captured as a point spirometry result and normalized to UCUM litres. Only HealthKit evidences this concept, so it lands in the HealthKit adapter guide."
 * extension[healthKitSourceType].valueCode = #HKQuantityTypeIdentifierForcedVitalCapacity (exactly)
+* obeys healthkit-forced-vital-capacity-value-domain-1
 * code = $loinc#19868-9
 * effective[x] only dateTime
 * value[x] only Quantity
@@ -1292,6 +1340,12 @@ Description: "The volume of air forcibly exhaled after the deepest possible brea
 * valueQuantity.system = $ucum (exactly)
 * valueQuantity.code 1..1 MS
 * valueQuantity.code = #L (exactly)
+* valueQuantity.value ^minValueDecimal = 0
+
+Invariant: healthkit-gad7-assessment-value-domain-1
+Description: "A populated Grove HealthKit GAD-7 Score value is >= 0, <= 21, an integer."
+Expression: "value.empty() or (value.ofType(Quantity).value >= 0 and value.ofType(Quantity).value <= 21 and (value.ofType(Quantity).value mod 1) = 0)"
+Severity: #error
 
 Profile: HealthkitGad7Assessment
 Parent: HealthKitObservation
@@ -1299,6 +1353,7 @@ Id: healthkit-gad7-assessment
 Title: "Grove HealthKit GAD-7 Score"
 Description: "A HealthKit GAD-7 assessment represented by its 0-21 total score using LOINC 70274-6 'Generalized anxiety disorder 7 item (GAD-7) total score [Reported.PHQ]'. The seven item answers are retained as components using the standard LOINC GAD-7 item and answer codes under panel 69737-5. HealthKit's risk classification is redundant with the score bands and is retained as a Grove interpretation coding rather than a second result value."
 * extension[healthKitSourceType].valueCode = #HKScoredAssessmentTypeIdentifierGAD7 (exactly)
+* obeys healthkit-gad7-assessment-value-domain-1
 * code = $loinc#70274-6
 * effective[x] only dateTime
 * value[x] only Quantity
@@ -1308,6 +1363,13 @@ Description: "A HealthKit GAD-7 assessment represented by its 0-21 total score u
 * valueQuantity.system = $ucum (exactly)
 * valueQuantity.code 1..1 MS
 * valueQuantity.code = #{score} (exactly)
+* valueQuantity.value ^minValueDecimal = 0
+* valueQuantity.value ^maxValueDecimal = 21
+
+Invariant: healthkit-handwashing-session-value-domain-1
+Description: "A populated Handwashing Session value is >= 0."
+Expression: "value.empty() or (value.ofType(Quantity).value >= 0)"
+Severity: #error
 
 Profile: HealthkitHandwashingSession
 Parent: HealthKitObservation
@@ -1315,6 +1377,7 @@ Id: healthkit-handwashing-session
 Title: "Handwashing Session"
 Description: "HKCategoryTypeIdentifierHandwashingEvent: an interval sample (notApplicable value) recorded automatically by Apple Watch Series 4+ or written by apps; the sample duration is the handwashing duration. Emitted as a duration quantity over the exact Period."
 * extension[healthKitSourceType].valueCode = #HKCategoryTypeIdentifierHandwashingEvent (exactly)
+* obeys healthkit-handwashing-session-value-domain-1
 * code = HealthKitMeasurementCS#handwashing-session
 * code from HealthKitMeasurementVS (required)
 * effective[x] only Period
@@ -1326,6 +1389,7 @@ Description: "HKCategoryTypeIdentifierHandwashingEvent: an interval sample (notA
 * valueQuantity.system = $ucum (exactly)
 * valueQuantity.code 1..1 MS
 * valueQuantity.code = #s (exactly)
+* valueQuantity.value ^minValueDecimal = 0
 
 Profile: HealthkitHeadphoneAudioExposure
 Parent: HealthKitObservation
@@ -1398,6 +1462,7 @@ Description: "HKCategoryTypeIdentifierHighHeartRateEvent: an Apple Watch notific
 * component[threshold].valueQuantity.value 1..1 MS
 * component[threshold].valueQuantity.system = $ucum (exactly)
 * component[threshold].valueQuantity.code = #/min (exactly)
+* component[threshold].valueQuantity.value ^minValueDecimal = 0
 
 Profile: HealthkitHypertensionNotification
 Parent: HealthKitObservation
@@ -1452,12 +1517,18 @@ Description: "The number of inhaler puffs taken during an exact effective Period
 * valueQuantity.code = #{puff} (exactly)
 * valueQuantity.value ^minValueDecimal = 0
 
+Invariant: healthkit-insulin-delivery-value-domain-1
+Description: "A populated Insulin Delivery value is >= 0."
+Expression: "value.empty() or (value.ofType(Quantity).value >= 0)"
+Severity: #error
+
 Profile: HealthkitInsulinDelivery
 Parent: HealthKitObservation
 Id: healthkit-insulin-delivery
 Title: "Insulin Delivery"
 Description: "The quantity of insulin delivered during the exact effective Period, normalized to UCUM international units. A required delivery-reason component distinguishes basal from bolus delivery; a sample without HKMetadataKeyInsulinDeliveryReason fails closed."
 * extension[healthKitSourceType].valueCode = #HKQuantityTypeIdentifierInsulinDelivery (exactly)
+* obeys healthkit-insulin-delivery-value-domain-1
 * code = HealthKitMeasurementCS#insulin-delivery
 * code from HealthKitMeasurementVS (required)
 * effective[x] only Period
@@ -1469,6 +1540,7 @@ Description: "The quantity of insulin delivered during the exact effective Perio
 * valueQuantity.system = $ucum (exactly)
 * valueQuantity.code 1..1 MS
 * valueQuantity.code = #[iU] (exactly)
+* valueQuantity.value ^minValueDecimal = 0
 * valueQuantity 1..1 MS
 * component ^slicing.discriminator.type = #pattern
 * component ^slicing.discriminator.path = "code"
@@ -1542,6 +1614,7 @@ Description: "HKCategoryTypeIdentifierLowCardioFitnessEvent: raised when the VO2
 * component[threshold].valueQuantity.value 1..1 MS
 * component[threshold].valueQuantity.system = $ucum (exactly)
 * component[threshold].valueQuantity.code = #mL/kg/min (exactly)
+* component[threshold].valueQuantity.value ^minValueDecimal = 0
 
 Profile: HealthkitLowHeartRateNotification
 Parent: HealthKitObservation
@@ -1565,6 +1638,7 @@ Description: "HKCategoryTypeIdentifierLowHeartRateEvent: an Apple Watch notifica
 * component[threshold].valueQuantity.value 1..1 MS
 * component[threshold].valueQuantity.system = $ucum (exactly)
 * component[threshold].valueQuantity.code = #/min (exactly)
+* component[threshold].valueQuantity.value ^minValueDecimal = 0
 
 Profile: HealthkitMenopausalState
 Parent: HealthKitObservation
@@ -1629,12 +1703,18 @@ Description: "The number of falls recorded during an exact effective Period, nor
 * valueQuantity.code = #{falls} (exactly)
 * valueQuantity.value ^minValueDecimal = 0
 
+Invariant: healthkit-peak-expiratory-flow-rate-value-domain-1
+Description: "A populated Peak Expiratory Flow Rate value is >= 0."
+Expression: "value.empty() or (value.ofType(Quantity).value >= 0)"
+Severity: #error
+
 Profile: HealthkitPeakExpiratoryFlowRate
 Parent: HealthKitObservation
 Id: healthkit-peak-expiratory-flow-rate
 Title: "Peak Expiratory Flow Rate"
 Description: "The maximum expiratory gas flow generated during a forceful exhalation, captured as a point result and normalized to UCUM litres per minute. The method-agnostic LOINC concept is chosen because HealthKit does not constrain the measuring device."
 * extension[healthKitSourceType].valueCode = #HKQuantityTypeIdentifierPeakExpiratoryFlowRate (exactly)
+* obeys healthkit-peak-expiratory-flow-rate-value-domain-1
 * code = $loinc#33452-4
 * effective[x] only dateTime
 * value[x] only Quantity
@@ -1644,6 +1724,7 @@ Description: "The maximum expiratory gas flow generated during a forceful exhala
 * valueQuantity.system = $ucum (exactly)
 * valueQuantity.code 1..1 MS
 * valueQuantity.code = #L/min (exactly)
+* valueQuantity.value ^minValueDecimal = 0
 
 Invariant: healthkit-peripheral-perfusion-index-value-domain-1
 Description: "A populated Peripheral Perfusion Index value is >= 0, <= 100."
@@ -1683,12 +1764,18 @@ Description: "HKCategoryTypeIdentifierPersistentIntermenstrualBleeding: a deviat
 * valueCodeableConcept 1..1 MS
 * valueCodeableConcept from HealthkitPersistentIntermenstrualBleedingVS (required)
 
+Invariant: healthkit-phq9-assessment-value-domain-1
+Description: "A populated Grove HealthKit PHQ-9 Score value is >= 0, <= 27, an integer."
+Expression: "value.empty() or (value.ofType(Quantity).value >= 0 and value.ofType(Quantity).value <= 27 and (value.ofType(Quantity).value mod 1) = 0)"
+Severity: #error
+
 Profile: HealthkitPhq9Assessment
 Parent: HealthKitObservation
 Id: healthkit-phq9-assessment
 Title: "Grove HealthKit PHQ-9 Score"
 Description: "A HealthKit PHQ-9 assessment represented by its 0-27 total score using LOINC 44261-6 'Patient Health Questionnaire 9 item (PHQ-9) total score [Reported]'. Item answers are retained as components under LOINC panel 44249-1 with the standard answer codes; preferNotToAnswer maps to dataAbsentReason asked-declined. HealthKit's risk classification is retained as a Grove interpretation coding rather than a second result value."
 * extension[healthKitSourceType].valueCode = #HKScoredAssessmentTypeIdentifierPHQ9 (exactly)
+* obeys healthkit-phq9-assessment-value-domain-1
 * code = $loinc#44261-6
 * effective[x] only dateTime
 * value[x] only Quantity
@@ -1698,6 +1785,13 @@ Description: "A HealthKit PHQ-9 assessment represented by its 0-27 total score u
 * valueQuantity.system = $ucum (exactly)
 * valueQuantity.code 1..1 MS
 * valueQuantity.code = #{score} (exactly)
+* valueQuantity.value ^minValueDecimal = 0
+* valueQuantity.value ^maxValueDecimal = 27
+
+Invariant: healthkit-physical-effort-value-domain-1
+Description: "A populated Physical Effort value is >= 0."
+Expression: "value.empty() or (value.ofType(Quantity).value >= 0)"
+Severity: #error
 
 Profile: HealthkitPhysicalEffort
 Parent: HealthKitObservation
@@ -1705,6 +1799,7 @@ Id: healthkit-physical-effort
 Title: "Physical Effort"
 Description: "The estimated intensity of physical exertion over an exact effective Period, normalized to UCUM kilocalories per kilogram per hour as sourced from Apple's physicalEffort samples. It is an energy-normalized intensity rate, deliberately not converted to the oxygen-based UCUM [MET]."
 * extension[healthKitSourceType].valueCode = #HKQuantityTypeIdentifierPhysicalEffort (exactly)
+* obeys healthkit-physical-effort-value-domain-1
 * code = HealthKitMeasurementCS#physical-effort
 * code from HealthKitMeasurementVS (required)
 * effective[x] only Period
@@ -1716,6 +1811,7 @@ Description: "The estimated intensity of physical exertion over an exact effecti
 * valueQuantity.system = $ucum (exactly)
 * valueQuantity.code 1..1 MS
 * valueQuantity.code = #kcal/kg/h (exactly)
+* valueQuantity.value ^minValueDecimal = 0
 
 Profile: HealthkitPregnancyStatus
 Parent: HealthKitObservation
@@ -1769,12 +1865,18 @@ Description: "HKCategoryTypeIdentifierProlongedMenstrualPeriods: a deviation der
 * valueCodeableConcept 1..1 MS
 * valueCodeableConcept from HealthkitProlongedMenstrualPeriodsVS (required)
 
+Invariant: healthkit-running-ground-contact-time-value-domain-1
+Description: "A populated Running Ground Contact Time value is >= 0."
+Expression: "value.empty() or (value.ofType(Quantity).value >= 0)"
+Severity: #error
+
 Profile: HealthkitRunningGroundContactTime
 Parent: HealthKitObservation
 Id: healthkit-running-ground-contact-time
 Title: "Running Ground Contact Time"
 Description: "The time the foot is in contact with the ground per running stride, normalized to UCUM milliseconds. A per-sample running dynamics metric recorded during workouts."
 * extension[healthKitSourceType].valueCode = #HKQuantityTypeIdentifierRunningGroundContactTime (exactly)
+* obeys healthkit-running-ground-contact-time-value-domain-1
 * code = HealthKitMeasurementCS#running-ground-contact-time
 * code from HealthKitMeasurementVS (required)
 * effective[x] only dateTime
@@ -1785,6 +1887,12 @@ Description: "The time the foot is in contact with the ground per running stride
 * valueQuantity.system = $ucum (exactly)
 * valueQuantity.code 1..1 MS
 * valueQuantity.code = #ms (exactly)
+* valueQuantity.value ^minValueDecimal = 0
+
+Invariant: healthkit-running-stride-length-value-domain-1
+Description: "A populated Running Stride Length value is >= 0."
+Expression: "value.empty() or (value.ofType(Quantity).value >= 0)"
+Severity: #error
 
 Profile: HealthkitRunningStrideLength
 Parent: HealthKitObservation
@@ -1792,6 +1900,7 @@ Id: healthkit-running-stride-length
 Title: "Running Stride Length"
 Description: "The distance covered by one running stride, normalized to UCUM metres. A per-sample running dynamics metric recorded during workouts."
 * extension[healthKitSourceType].valueCode = #HKQuantityTypeIdentifierRunningStrideLength (exactly)
+* obeys healthkit-running-stride-length-value-domain-1
 * code = HealthKitMeasurementCS#running-stride-length
 * code from HealthKitMeasurementVS (required)
 * effective[x] only dateTime
@@ -1802,6 +1911,12 @@ Description: "The distance covered by one running stride, normalized to UCUM met
 * valueQuantity.system = $ucum (exactly)
 * valueQuantity.code 1..1 MS
 * valueQuantity.code = #m (exactly)
+* valueQuantity.value ^minValueDecimal = 0
+
+Invariant: healthkit-running-vertical-oscillation-value-domain-1
+Description: "A populated Running Vertical Oscillation value is >= 0."
+Expression: "value.empty() or (value.ofType(Quantity).value >= 0)"
+Severity: #error
 
 Profile: HealthkitRunningVerticalOscillation
 Parent: HealthKitObservation
@@ -1809,6 +1924,7 @@ Id: healthkit-running-vertical-oscillation
 Title: "Running Vertical Oscillation"
 Description: "The vertical bounce of the torso per running stride, normalized to UCUM centimetres. A per-sample running dynamics metric recorded during workouts."
 * extension[healthKitSourceType].valueCode = #HKQuantityTypeIdentifierRunningVerticalOscillation (exactly)
+* obeys healthkit-running-vertical-oscillation-value-domain-1
 * code = HealthKitMeasurementCS#running-vertical-oscillation
 * code from HealthKitMeasurementVS (required)
 * effective[x] only dateTime
@@ -1819,6 +1935,12 @@ Description: "The vertical bounce of the torso per running stride, normalized to
 * valueQuantity.system = $ucum (exactly)
 * valueQuantity.code 1..1 MS
 * valueQuantity.code = #cm (exactly)
+* valueQuantity.value ^minValueDecimal = 0
+
+Invariant: healthkit-six-minute-walk-test-distance-value-domain-1
+Description: "A populated Six-Minute Walk Test Distance value is >= 0."
+Expression: "value.empty() or (value.ofType(Quantity).value >= 0)"
+Severity: #error
 
 Profile: HealthkitSixMinuteWalkTestDistance
 Parent: HealthKitObservation
@@ -1826,6 +1948,7 @@ Id: healthkit-six-minute-walk-test-distance
 Title: "Six-Minute Walk Test Distance"
 Description: "The distance walked (or estimated walkable) in six minutes, using LOINC Six minute walk test and normalized to UCUM metres. Apple's samples are predominantly rolling-window mobility estimates rather than administered tests, so effectivePeriod carries the exact measurement window."
 * extension[healthKitSourceType].valueCode = #HKQuantityTypeIdentifierSixMinuteWalkTestDistance (exactly)
+* obeys healthkit-six-minute-walk-test-distance-value-domain-1
 * code = $loinc#64098-7
 * effective[x] only Period
 * effectivePeriod.end 1..1 MS
@@ -1838,6 +1961,7 @@ Description: "The distance walked (or estimated walkable) in six minutes, using 
 * valueQuantity.system = $ucum (exactly)
 * valueQuantity.code 1..1 MS
 * valueQuantity.code = #m (exactly)
+* valueQuantity.value ^minValueDecimal = 0
 
 Profile: HealthkitSleepApneaNotification
 Parent: HealthKitObservation
@@ -1853,12 +1977,18 @@ Description: "HKCategoryTypeIdentifierSleepApneaEvent: a proprietary screening n
 * valueCodeableConcept 1..1 MS
 * valueCodeableConcept from HealthkitSleepApneaNotificationVS (required)
 
+Invariant: healthkit-sleeping-breathing-disturbances-value-domain-1
+Description: "A populated Sleeping Breathing Disturbances value is >= 0."
+Expression: "value.empty() or (value.ofType(Quantity).value >= 0)"
+Severity: #error
+
 Profile: HealthkitSleepingBreathingDisturbances
 Parent: HealthKitObservation
 Id: healthkit-sleeping-breathing-disturbances
 Title: "Sleeping Breathing Disturbances"
 Description: "A nightly windowed aggregate of accelerometry-detected breathing disturbances during sleep, expressed as disturbance events per hour of sleep over the night's effective Period. It is a proprietary screening metric and is deliberately not coded as a clinical respiratory disturbance or apnea-hypopnea index."
 * extension[healthKitSourceType].valueCode = #HKQuantityTypeIdentifierAppleSleepingBreathingDisturbances (exactly)
+* obeys healthkit-sleeping-breathing-disturbances-value-domain-1
 * code = HealthKitMeasurementCS#sleeping-breathing-disturbances
 * code from HealthKitMeasurementVS (required)
 * effective[x] only Period
@@ -1872,6 +2002,12 @@ Description: "A nightly windowed aggregate of accelerometry-detected breathing d
 * valueQuantity.system = $ucum (exactly)
 * valueQuantity.code 1..1 MS
 * valueQuantity.code = #/h (exactly)
+* valueQuantity.value ^minValueDecimal = 0
+
+Invariant: healthkit-stair-ascent-speed-value-domain-1
+Description: "A populated Stair Ascent Speed value is >= 0."
+Expression: "value.empty() or (value.ofType(Quantity).value >= 0)"
+Severity: #error
 
 Profile: HealthkitStairAscentSpeed
 Parent: HealthKitObservation
@@ -1879,6 +2015,7 @@ Id: healthkit-stair-ascent-speed
 Title: "Stair Ascent Speed"
 Description: "The vertical speed at which the subject climbs stairs, recorded passively by HealthKit and normalized to UCUM metres per second. It is distinct from the shared exercise speed measurement because the stair-climbing binding is part of the concept."
 * extension[healthKitSourceType].valueCode = #HKQuantityTypeIdentifierStairAscentSpeed (exactly)
+* obeys healthkit-stair-ascent-speed-value-domain-1
 * code = $loinc#112431-2
 * effective[x] only dateTime
 * value[x] only Quantity
@@ -1888,6 +2025,12 @@ Description: "The vertical speed at which the subject climbs stairs, recorded pa
 * valueQuantity.system = $ucum (exactly)
 * valueQuantity.code 1..1 MS
 * valueQuantity.code = #m/s (exactly)
+* valueQuantity.value ^minValueDecimal = 0
+
+Invariant: healthkit-stair-descent-speed-value-domain-1
+Description: "A populated Stair Descent Speed value is >= 0."
+Expression: "value.empty() or (value.ofType(Quantity).value >= 0)"
+Severity: #error
 
 Profile: HealthkitStairDescentSpeed
 Parent: HealthKitObservation
@@ -1895,6 +2038,7 @@ Id: healthkit-stair-descent-speed
 Title: "Stair Descent Speed"
 Description: "The vertical speed at which the subject descends stairs, recorded passively by HealthKit and normalized to UCUM metres per second. It is distinct from the shared exercise speed measurement because the stair-descent binding is part of the concept."
 * extension[healthKitSourceType].valueCode = #HKQuantityTypeIdentifierStairDescentSpeed (exactly)
+* obeys healthkit-stair-descent-speed-value-domain-1
 * code = $loinc#112430-4
 * effective[x] only dateTime
 * value[x] only Quantity
@@ -1904,6 +2048,7 @@ Description: "The vertical speed at which the subject descends stairs, recorded 
 * valueQuantity.system = $ucum (exactly)
 * valueQuantity.code 1..1 MS
 * valueQuantity.code = #m/s (exactly)
+* valueQuantity.value ^minValueDecimal = 0
 
 Invariant: healthkit-state-of-mind-value-domain-1
 Description: "A populated State of Mind value is >= -1, <= 1."
@@ -2494,12 +2639,18 @@ Description: "User-logged wheezing with an ordinal severity grade from the share
 * valueCodeableConcept 1..1 MS
 * valueCodeableConcept from GroveSymptomSeverityVS (required)
 
+Invariant: healthkit-time-in-daylight-value-domain-1
+Description: "A populated Time in Daylight value is >= 0."
+Expression: "value.empty() or (value.ofType(Quantity).value >= 0)"
+Severity: #error
+
 Profile: HealthkitTimeInDaylight
 Parent: HealthKitObservation
 Id: healthkit-time-in-daylight
 Title: "Time in Daylight"
 Description: "The total time the user spent in daylight during an exact effective Period, normalized to UCUM minutes. Only HealthKit evidences this concept."
 * extension[healthKitSourceType].valueCode = #HKQuantityTypeIdentifierTimeInDaylight (exactly)
+* obeys healthkit-time-in-daylight-value-domain-1
 * code = HealthKitMeasurementCS#time-in-daylight
 * code from HealthKitMeasurementVS (required)
 * effective[x] only Period
@@ -2511,6 +2662,12 @@ Description: "The total time the user spent in daylight during an exact effectiv
 * valueQuantity.system = $ucum (exactly)
 * valueQuantity.code 1..1 MS
 * valueQuantity.code = #min (exactly)
+* valueQuantity.value ^minValueDecimal = 0
+
+Invariant: healthkit-toothbrushing-session-value-domain-1
+Description: "A populated Toothbrushing Session value is >= 0."
+Expression: "value.empty() or (value.ofType(Quantity).value >= 0)"
+Severity: #error
 
 Profile: HealthkitToothbrushingSession
 Parent: HealthKitObservation
@@ -2518,6 +2675,7 @@ Id: healthkit-toothbrushing-session
 Title: "Toothbrushing Session"
 Description: "HKCategoryTypeIdentifierToothbrushingEvent: an interval sample (notApplicable value) whose start/end dates carry the toothbrushing duration. Emitted as a duration quantity over the exact Period."
 * extension[healthKitSourceType].valueCode = #HKCategoryTypeIdentifierToothbrushingEvent (exactly)
+* obeys healthkit-toothbrushing-session-value-domain-1
 * code = HealthKitMeasurementCS#toothbrushing-session
 * code from HealthKitMeasurementVS (required)
 * effective[x] only Period
@@ -2529,6 +2687,7 @@ Description: "HKCategoryTypeIdentifierToothbrushingEvent: an interval sample (no
 * valueQuantity.system = $ucum (exactly)
 * valueQuantity.code 1..1 MS
 * valueQuantity.code = #s (exactly)
+* valueQuantity.value ^minValueDecimal = 0
 
 Profile: HealthkitUnderwaterDepth
 Parent: HealthKitObservation
@@ -2547,12 +2706,18 @@ Description: "A HealthKit-exclusive measurement of the wearer's depth below the 
 * valueQuantity.code 1..1 MS
 * valueQuantity.code = #m (exactly)
 
+Invariant: healthkit-uv-exposure-value-domain-1
+Description: "A populated UV Exposure value is >= 0."
+Expression: "value.empty() or (value.ofType(Quantity).value >= 0)"
+Severity: #error
+
 Profile: HealthkitUvExposure
 Parent: HealthKitObservation
 Id: healthkit-uv-exposure
 Title: "UV Exposure"
 Description: "The dimensionless Global Solar UV Index the user was exposed to during an exact effective Period. Only HealthKit evidences this concept, and values are typically app-contributed rather than sensor-derived."
 * extension[healthKitSourceType].valueCode = #HKQuantityTypeIdentifierUVExposure (exactly)
+* obeys healthkit-uv-exposure-value-domain-1
 * code = HealthKitMeasurementCS#uv-exposure
 * code from HealthKitMeasurementVS (required)
 * effective[x] only Period
@@ -2564,6 +2729,7 @@ Description: "The dimensionless Global Solar UV Index the user was exposed to du
 * valueQuantity.system = $ucum (exactly)
 * valueQuantity.code 1..1 MS
 * valueQuantity.code = #{uvindex} (exactly)
+* valueQuantity.value ^minValueDecimal = 0
 
 Profile: HealthkitVaginalDryness
 Parent: HealthKitObservation
@@ -2578,12 +2744,18 @@ Description: "HKCategoryTypeIdentifierVaginalDryness: records vaginal dryness as
 * valueCodeableConcept 1..1 MS
 * valueCodeableConcept from GroveSymptomSeverityVS (required)
 
+Invariant: healthkit-waist-circumference-value-domain-1
+Description: "A populated Waist Circumference value is >= 0."
+Expression: "value.empty() or (value.ofType(Quantity).value >= 0)"
+Severity: #error
+
 Profile: HealthkitWaistCircumference
 Parent: HealthKitObservation
 Id: healthkit-waist-circumference
 Title: "Waist Circumference"
 Description: "A HealthKit-exclusive waist circumference normalized to UCUM centimetres. The selected LOINC code asserts the umbilicus site and tape-measure method that HealthKit does not itself state; the profile documents that caveat rather than inventing a Grove code."
 * extension[healthKitSourceType].valueCode = #HKQuantityTypeIdentifierWaistCircumference (exactly)
+* obeys healthkit-waist-circumference-value-domain-1
 * code = $loinc#8280-0
 * effective[x] only dateTime
 * value[x] only Quantity
@@ -2593,6 +2765,7 @@ Description: "A HealthKit-exclusive waist circumference normalized to UCUM centi
 * valueQuantity.system = $ucum (exactly)
 * valueQuantity.code 1..1 MS
 * valueQuantity.code = #cm (exactly)
+* valueQuantity.value ^minValueDecimal = 0
 
 Invariant: healthkit-walking-asymmetry-value-domain-1
 Description: "A populated Walking Asymmetry value is >= 0, <= 100."
@@ -2642,12 +2815,18 @@ Description: "The percentage of walking time in which both feet are in contact w
 * valueQuantity.value ^minValueDecimal = 0
 * valueQuantity.value ^maxValueDecimal = 100
 
+Invariant: healthkit-walking-heart-rate-average-value-domain-1
+Description: "A populated Walking Heart Rate Average value is >= 0."
+Expression: "value.empty() or (value.ofType(Quantity).value >= 0)"
+Severity: #error
+
 Profile: HealthkitWalkingHeartRateAverage
 Parent: HealthKitObservation
 Id: healthkit-walking-heart-rate-average
 Title: "Walking Heart Rate Average"
 Description: "The average heart rate during walking activity over a daily window, normalized to UCUM beats per minute. This is a HealthKit-specific source-supplied aggregate whose exact daily window is carried by effectivePeriod."
 * extension[healthKitSourceType].valueCode = #HKQuantityTypeIdentifierWalkingHeartRateAverage (exactly)
+* obeys healthkit-walking-heart-rate-average-value-domain-1
 * code = HealthKitMeasurementCS#walking-heart-rate-average
 * code from HealthKitMeasurementVS (required)
 * effective[x] only Period
@@ -2661,6 +2840,12 @@ Description: "The average heart rate during walking activity over a daily window
 * valueQuantity.system = $ucum (exactly)
 * valueQuantity.code 1..1 MS
 * valueQuantity.code = #/min (exactly)
+* valueQuantity.value ^minValueDecimal = 0
+
+Invariant: healthkit-walking-speed-value-domain-1
+Description: "A populated Walking Speed value is >= 0."
+Expression: "value.empty() or (value.ofType(Quantity).value >= 0)"
+Severity: #error
 
 Profile: HealthkitWalkingSpeed
 Parent: HealthKitObservation
@@ -2668,6 +2853,7 @@ Id: healthkit-walking-speed
 Title: "Walking Speed"
 Description: "The instantaneous-to-short-bout walking speed HealthKit records passively as a mobility metric, normalized to UCUM metres per second. It is distinct from the shared exercise speed measurement: the walking binding is part of the concept, and it is a gait-health signal rather than a workout series."
 * extension[healthKitSourceType].valueCode = #HKQuantityTypeIdentifierWalkingSpeed (exactly)
+* obeys healthkit-walking-speed-value-domain-1
 * code = HealthKitMeasurementCS#walking-speed
 * code from HealthKitMeasurementVS (required)
 * effective[x] only dateTime
@@ -2678,6 +2864,7 @@ Description: "The instantaneous-to-short-bout walking speed HealthKit records pa
 * valueQuantity.system = $ucum (exactly)
 * valueQuantity.code 1..1 MS
 * valueQuantity.code = #m/s (exactly)
+* valueQuantity.value ^minValueDecimal = 0
 
 Invariant: healthkit-walking-steadiness-value-domain-1
 Description: "A populated Walking Steadiness value is >= 0, <= 100."
@@ -2729,12 +2916,18 @@ Description: "HKCategoryTypeIdentifierAppleWalkingSteadinessEvent: raised when t
 * component[notification-occurrence].valueCodeableConcept 1..1 MS
 * component[notification-occurrence].valueCodeableConcept from HealthkitNotificationOccurrenceVS (required)
 
+Invariant: healthkit-walking-step-length-value-domain-1
+Description: "A populated Walking Step Length value is >= 0."
+Expression: "value.empty() or (value.ofType(Quantity).value >= 0)"
+Severity: #error
+
 Profile: HealthkitWalkingStepLength
 Parent: HealthKitObservation
 Id: healthkit-walking-step-length
 Title: "Walking Step Length"
 Description: "The average length of a single step during ordinary walking, recorded passively by HealthKit and normalized to UCUM centimetres."
 * extension[healthKitSourceType].valueCode = #HKQuantityTypeIdentifierWalkingStepLength (exactly)
+* obeys healthkit-walking-step-length-value-domain-1
 * code = HealthKitMeasurementCS#walking-step-length
 * code from HealthKitMeasurementVS (required)
 * effective[x] only dateTime
@@ -2745,6 +2938,12 @@ Description: "The average length of a single step during ordinary walking, recor
 * valueQuantity.system = $ucum (exactly)
 * valueQuantity.code 1..1 MS
 * valueQuantity.code = #cm (exactly)
+* valueQuantity.value ^minValueDecimal = 0
+
+Invariant: healthkit-water-temperature-value-domain-1
+Description: "A populated Water Temperature value is >= -273.15."
+Expression: "value.empty() or (value.ofType(Quantity).value >= (-273.15))"
+Severity: #error
 
 Profile: HealthkitWaterTemperature
 Parent: HealthKitObservation
@@ -2752,6 +2951,7 @@ Id: healthkit-water-temperature
 Title: "Water Temperature"
 Description: "A HealthKit-exclusive environmental measurement of the water temperature surrounding the wearer during a water activity, normalized to UCUM degrees Celsius. It is an environmental context reading, not a body measurement, and is never mapped to any body-temperature concept."
 * extension[healthKitSourceType].valueCode = #HKQuantityTypeIdentifierWaterTemperature (exactly)
+* obeys healthkit-water-temperature-value-domain-1
 * code = HealthKitMeasurementCS#water-temperature
 * code from HealthKitMeasurementVS (required)
 * effective[x] only dateTime
@@ -2762,6 +2962,7 @@ Description: "A HealthKit-exclusive environmental measurement of the water tempe
 * valueQuantity.system = $ucum (exactly)
 * valueQuantity.code 1..1 MS
 * valueQuantity.code = #Cel (exactly)
+* valueQuantity.value ^minValueDecimal = -273.15
 
 Profile: HealthkitWheelchairUse
 Parent: HealthKitObservation
@@ -2781,12 +2982,18 @@ Description: "The source type is one the adapter catalog admits for Workout Effo
 Severity: #error
 Expression: "$this = 'HKQuantityTypeIdentifierEstimatedWorkoutEffortScore' or $this = 'HKQuantityTypeIdentifierWorkoutEffortScore'"
 
+Invariant: healthkit-workout-effort-score-value-domain-1
+Description: "A populated Workout Effort Score value is >= 1, <= 10."
+Expression: "value.empty() or (value.ofType(Quantity).value >= 1 and value.ofType(Quantity).value <= 10)"
+Severity: #error
+
 Profile: HealthkitWorkoutEffortScore
 Parent: HealthKitObservation
 Id: healthkit-workout-effort-score
 Title: "Workout Effort Score"
 Description: "Apple's 1-10 workout effort rating over the associated workout's exact effective Period, covering both the user-entered WorkoutEffortScore and the system-computed EstimatedWorkoutEffortScore; the rating method (user-entered versus estimated) is a required adapter distinction. The value is normalized to the UCUM annotation {score}."
 * extension[healthKitSourceType].value[x] obeys healthkit-workout-effort-score-source-type-1
+* obeys healthkit-workout-effort-score-value-domain-1
 * code = HealthKitMeasurementCS#workout-effort-score
 * code from HealthKitMeasurementVS (required)
 * effective[x] only Period
@@ -2798,6 +3005,8 @@ Description: "Apple's 1-10 workout effort rating over the associated workout's e
 * valueQuantity.system = $ucum (exactly)
 * valueQuantity.code 1..1 MS
 * valueQuantity.code = #{score} (exactly)
+* valueQuantity.value ^minValueDecimal = 1
+* valueQuantity.value ^maxValueDecimal = 10
 
 Invariant: healthkit-audiogram-panel-1
 Description: "A component without a catalog coding does not carry the frequency and ear of a catalog component, and states its result in dB; no two components carry the same frequency and ear. Quantities compare by their exact value."

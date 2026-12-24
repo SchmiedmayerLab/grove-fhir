@@ -597,7 +597,10 @@ def render_profile(
             if component.get("quantity"):
                 lines.extend(
                     quantity_rules(
-                        f"component[{slice_name}].", component["quantity"], False
+                        f"component[{slice_name}].",
+                        component["quantity"],
+                        False,
+                        component["quantity"].get("valueDomain"),
                     )
                 )
             elif component.get("valueSet"):

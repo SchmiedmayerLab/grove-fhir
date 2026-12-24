@@ -391,6 +391,46 @@ class MeasurementCatalogTests(unittest.TestCase):
             if domain["integerOnly"]:
                 self.assertEqual(value, int(value), measurement["id"])
         self.assertEqual(actual_integer_totals, integer_totals)
+        measurements = {row["id"]: row for row in catalog["measurements"]}
+        quantities = {
+            row["id"]: row["quantity"] for row in measurements.values() if row.get("quantity")
+        } | {
+            f"{row['id']}/{component['id']}": component["quantity"]
+            for row in measurements.values()
+            for component in row.get("components") or []
+            if component.get("quantity")
+        }
+        # These can be negative, or the vendor documents no scale for them.
+        self.assertEqual(
+            {
+                name.split("/")[0]
+                for name, quantity in quantities.items() if "valueDomain" not in quantity
+            },
+            {
+                "audiogram-panel", "environmental-audio-exposure", "environmental-sound-reduction",
+                "headphone-audio-exposure", "heart-rate-recovery-one-minute", "underwater-depth",
+                "oura-readiness-score", "withings-nerve-health-score", "withings-visceral-fat-index",
+            },
+        )
+        temperatures = {name for name, quantity in quantities.items() if quantity["code"] == "Cel"}
+        for name in sorted(temperatures):
+            bound = quantities[name].get("valueDomain", {}).get("minimum", {}).get("value")
+            self.assertEqual(bound, -273.15, name)
+        for name, low, high, whole in (
+            ("gad7-assessment", 0, 21, True),
+            ("phq9-assessment", 0, 27, True),
+            ("workout-effort-score", 1, 10, False),
+            ("oura-cardiovascular-age", 18, 100, False),
+        ):
+            self.assertEqual(
+                quantities[name]["valueDomain"],
+                {
+                    "minimum": {"value": low, "inclusive": True},
+                    "maximum": {"value": high, "inclusive": True},
+                    "integerOnly": whole,
+                },
+                name,
+            )
         state_of_mind = next(
             item for item in catalog["measurements"] if item["id"] == "state-of-mind"
         )

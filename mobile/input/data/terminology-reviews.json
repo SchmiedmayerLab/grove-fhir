@@ -11,10 +11,10 @@
   ],
   "groundTruthDigest": "sha256:7f93018c4bbc59505e4ae1654a7c000a984d5bb52cfb682c8b48d3b5803c0cd0",
   "valueDomainReview": {
-    "status": "prepared-pending-release-ratification",
-    "preparedOn": "2026-08-27",
-    "scope": "Representational domains only: UCUM percent is inclusive 0 through 100; discrete event totals are non-negative integers; HealthKit state-of-mind valence is inclusive -1 through 1. No physiologic plausibility ranges were invented.",
-    "ratification": "The release pull request must ratify these re-minted per-measurement digests before publication."
+    "status": "prepared-pending-owner-approval",
+    "preparedOn": "2026-12-23",
+    "scope": "Representational domains only. A quantity that cannot be negative, a component included, has a minimum of 0. A temperature has a minimum of -273.15 Cel. A score has the bounds of its scale: GAD-7 0 through 21, PHQ-9 0 through 27, workout effort 1 through 10, Oura cardiovascular age 18 through 100, UCUM percent 0 through 100, and HealthKit state-of-mind valence -1 through 1. Discrete event totals and questionnaire scores are integers. No physiologic plausibility ranges were invented.",
+    "ratification": "The repository owner approves the re-minted per-measurement digests before the change is merged; those entries state the ratification pending-owner-approval."
   },
   "bootstrap": "Entries with provenance 'bootstrap' cite the initial terminology review during which their codes, units, and effective semantics were approved, proven byte-identical by the generation parity gate; the bootstrap set is closed and every new entry carries a named two-role review with a commit-SHA reviewRef.",
   "entries": {
@@ -23,15 +23,15 @@
       "approvedBy": [
         "initial terminology review"
       ],
-      "approvedOn": "2026-08-21",
-      "digest": "sha256:42427c89d275cdcf36a5b266f10648c11ae2ecc29586c9f3581e3878ad6cc27b",
+      "digest": "sha256:ecdc73d94fd5df5c17a1666c2a43077a0721e716cd6d9d2a0dfd1787649d24b2",
       "provenance": "bootstrap",
-      "reviewedOn": "2026-08-21"
+      "reviewedOn": "2026-08-21",
+      "ratification": "pending-owner-approval"
     },
     "apple-exercise-time": {
       "status": "approved",
       "provenance": "reviewed",
-      "digest": "sha256:523dede899664815126b3c9fcc8f5af87caf52a12d29fbd0bbebe03ab7207361",
+      "digest": "sha256:5344efd9652c9b5a74a56b552b9e981a4bde210a12432c5f50d3dbe7d0246dca",
       "preparedBy": [
         {
           "name": "terminology sweep drafting agent (concepts-quantity)",
@@ -44,7 +44,7 @@
           "role": "terminology-verification"
         }
       ],
-      "ratification": "pending-pull-request-review",
+      "ratification": "pending-owner-approval",
       "reviewedOn": "2026-08-21",
       "recordedOn": "2026-08-21",
       "reviewRef": "pending-integration-commit",
@@ -53,7 +53,7 @@
     "apple-move-time": {
       "status": "approved",
       "provenance": "reviewed",
-      "digest": "sha256:dff282112f7954574b0339d6f104c4491f061fd7963a1bf7a092b386f8d199b0",
+      "digest": "sha256:8b9c6f62812b96e95d74d0328de9fa7a3268b62bc835674049c653adecc46214",
       "preparedBy": [
         {
           "name": "terminology sweep drafting agent (concepts-quantity)",
@@ -66,7 +66,7 @@
           "role": "terminology-verification"
         }
       ],
-      "ratification": "pending-pull-request-review",
+      "ratification": "pending-owner-approval",
       "reviewedOn": "2026-08-21",
       "recordedOn": "2026-08-21",
       "reviewRef": "pending-integration-commit",
@@ -97,7 +97,7 @@
     "apple-stand-time": {
       "status": "approved",
       "provenance": "reviewed",
-      "digest": "sha256:2eadee0450a304d88d3f5e03c9c72c3230fe9594d0142d30bc493ef80e768961",
+      "digest": "sha256:5827dae7998499e143ff2d8f24723f1e6307c93fa3cd0ecc8caeeb5b63eb8c51",
       "preparedBy": [
         {
           "name": "terminology sweep drafting agent (concepts-quantity)",
@@ -110,7 +110,7 @@
           "role": "terminology-verification"
         }
       ],
-      "ratification": "pending-pull-request-review",
+      "ratification": "pending-owner-approval",
       "reviewedOn": "2026-08-21",
       "recordedOn": "2026-08-21",
       "reviewRef": "pending-integration-commit",
@@ -168,15 +168,15 @@
       "approvedBy": [
         "initial terminology review"
       ],
-      "approvedOn": "2026-08-21",
-      "digest": "sha256:fe28a111daedd120132ce72f8b074dc5a207437ba69ac7f915aafdffd1b50090",
+      "digest": "sha256:b9feec9852d1647beed15535df6465d3e807bbeab642803facc72c4a56401b9a",
       "provenance": "bootstrap",
-      "reviewedOn": "2026-08-21"
+      "reviewedOn": "2026-08-21",
+      "ratification": "pending-owner-approval"
     },
     "basal-energy": {
       "status": "approved",
       "provenance": "reviewed",
-      "digest": "sha256:e1793be1a8b9ec62c6e83e462a0bad0847f8dfbea5075ff66ee1566e7659ebb7",
+      "digest": "sha256:ff3c21fd3a2067b41091aa6b2f9e8a58452d48ae244b63d5c04b4ca89d5bd3b6",
       "preparedBy": [
         {
           "name": "terminology sweep drafting agent (concepts-quantity)",
@@ -189,7 +189,7 @@
           "role": "terminology-verification"
         }
       ],
-      "ratification": "pending-pull-request-review",
+      "ratification": "pending-owner-approval",
       "reviewedOn": "2026-08-21",
       "recordedOn": "2026-08-21",
       "reviewRef": "pending-integration-commit",
@@ -198,7 +198,7 @@
     "basal-metabolic-rate": {
       "status": "approved",
       "provenance": "reviewed",
-      "digest": "sha256:92c80c16ffdcc38dfea7e166e660c70bb8aa5518eb396246f3ebb1e753c1d6e7",
+      "digest": "sha256:daafd71e24fa015077defdf854e21303954f1fb4a4e14a2dfb9707bf6eed0f07",
       "preparedBy": [
         {
           "name": "terminology sweep drafting agent (concepts-quantity)",
@@ -211,7 +211,7 @@
           "role": "terminology-verification"
         }
       ],
-      "ratification": "pending-pull-request-review",
+      "ratification": "pending-owner-approval",
       "reviewedOn": "2026-08-21",
       "recordedOn": "2026-08-21",
       "reviewRef": "pending-integration-commit",
@@ -308,7 +308,7 @@
     "blood-glucose-unspecified-specimen": {
       "status": "approved",
       "provenance": "reviewed",
-      "digest": "sha256:5240f8145ba0d9cf6e8813ed8c30093ee8598f1c7f45a11d2b312f49b21a3093",
+      "digest": "sha256:0ee5a89f866c955a62be8265eb554eb340b3a19b8f4acd515379588fd38cc443",
       "preparedBy": [
         {
           "name": "terminology sweep drafting agent (concepts-quantity)",
@@ -321,7 +321,7 @@
           "role": "terminology-verification"
         }
       ],
-      "ratification": "pending-pull-request-review",
+      "ratification": "pending-owner-approval",
       "reviewedOn": "2026-08-21",
       "recordedOn": "2026-08-21",
       "reviewRef": "pending-integration-commit",
@@ -332,10 +332,10 @@
       "approvedBy": [
         "initial terminology review"
       ],
-      "approvedOn": "2026-08-21",
-      "digest": "sha256:ce8119ec086c1702f7851421d75a8cd4e776a59234ff16e5077919970b2fd8a0",
+      "digest": "sha256:e1a16892b91f8ea66d9d889a9cd5230c3695f95da09c2bb5595d3018e213a6b6",
       "provenance": "bootstrap",
-      "reviewedOn": "2026-08-21"
+      "reviewedOn": "2026-08-21",
+      "ratification": "pending-owner-approval"
     },
     "blood-type": {
       "status": "approved",
@@ -362,7 +362,7 @@
     "body-fat-mass": {
       "status": "approved",
       "provenance": "reviewed",
-      "digest": "sha256:58d6e1911f7a5aca998c3235e81bdb77b8f0784aefaf8569559f560342df8afb",
+      "digest": "sha256:049a6381c7f9d31cf92b4711e4d2eb5587258e98e4a87e4b1f0ef08bba792e97",
       "preparedBy": [
         {
           "name": "terminology sweep drafting agent (concepts-quantity)",
@@ -375,7 +375,7 @@
           "role": "terminology-verification"
         }
       ],
-      "ratification": "pending-pull-request-review",
+      "ratification": "pending-owner-approval",
       "reviewedOn": "2026-08-21",
       "recordedOn": "2026-08-21",
       "reviewRef": "pending-integration-commit",
@@ -408,25 +408,25 @@
       "approvedBy": [
         "initial terminology review"
       ],
-      "approvedOn": "2026-08-21",
-      "digest": "sha256:8affc0996bafe7ebd767aa828306f60f4af27cf66859258bd29a3a4ed1d82c9b",
+      "digest": "sha256:7d16178a70b7837acc4b9732910f98426165ea8ab38e738e90ce304c0eb3f3e0",
       "provenance": "bootstrap",
-      "reviewedOn": "2026-08-21"
+      "reviewedOn": "2026-08-21",
+      "ratification": "pending-owner-approval"
     },
     "body-temperature": {
       "status": "approved",
       "approvedBy": [
         "initial terminology review"
       ],
-      "approvedOn": "2026-08-21",
-      "digest": "sha256:4e4e42fd49eb52fef2c9154322a6887826bc9fe624f7c4e6e5c429993ca0fcbd",
+      "digest": "sha256:d796949e6a97effa70eebcbeb1af7baa532a0986ed18db20fd83fad44c2243b3",
       "provenance": "bootstrap",
-      "reviewedOn": "2026-08-21"
+      "reviewedOn": "2026-08-21",
+      "ratification": "pending-owner-approval"
     },
     "body-water-mass": {
       "status": "approved",
       "provenance": "reviewed",
-      "digest": "sha256:ed85bf9307e961dd468433f09c3a8b7ee180e64d485156ba28de1007ed9105d5",
+      "digest": "sha256:f63ba2618ca8facfddea9bd6674c1d241ba5548a3974840db0ea49cc4cb4465c",
       "preparedBy": [
         {
           "name": "terminology sweep drafting agent (concepts-quantity)",
@@ -439,7 +439,7 @@
           "role": "terminology-verification"
         }
       ],
-      "ratification": "pending-pull-request-review",
+      "ratification": "pending-owner-approval",
       "reviewedOn": "2026-08-21",
       "recordedOn": "2026-08-21",
       "reviewRef": "pending-integration-commit",
@@ -450,15 +450,15 @@
       "approvedBy": [
         "initial terminology review"
       ],
-      "approvedOn": "2026-08-21",
-      "digest": "sha256:392c955f3d7d17a669a2ec0dab5c773e2c9fa32b535c402c9f8fc163c8ee63b2",
+      "digest": "sha256:bd46b8c8dac261b5a829e681e3e394ed041029cb102dd52d7b162b5a7e0aef2e",
       "provenance": "bootstrap",
-      "reviewedOn": "2026-08-21"
+      "reviewedOn": "2026-08-21",
+      "ratification": "pending-owner-approval"
     },
     "bone-mass": {
       "status": "approved",
       "provenance": "reviewed",
-      "digest": "sha256:8de6fe1da30decc1d74036c85ebeb20cc8cdea501d56f6d8a30e4fd2a66cc510",
+      "digest": "sha256:c39c8aaa1046343315d7f341ede8a8552f073c6604307e0cde49d5110fa7bf29",
       "preparedBy": [
         {
           "name": "terminology sweep drafting agent (concepts-quantity)",
@@ -471,7 +471,7 @@
           "role": "terminology-verification"
         }
       ],
-      "ratification": "pending-pull-request-review",
+      "ratification": "pending-owner-approval",
       "reviewedOn": "2026-08-21",
       "recordedOn": "2026-08-21",
       "reviewRef": "pending-integration-commit",
@@ -523,17 +523,14 @@
     },
     "corrected-qt-interval": {
       "status": "approved",
-      "approvedBy": [
-        "P. Schmiedmayer (repository owner)"
-      ],
-      "approvedOn": "2026-08-26",
-      "digest": "sha256:6f8baf0aae31a4321933130f7022a312dd91b9e078070ce5cec08b3bd6d3c14e",
-      "provenance": "LOINC 8636-3 'Q-T interval corrected' verified 2026-08-26 on both required terminology servers: tx.fhir.org/r4 CodeSystem/$lookup returned STATUS ACTIVE, PROPERTY LP6879-3 (Time), SCALE_TYP LP7753-9 (Qn), display 'Q-T interval corrected', LOINC version 2.82; r4.ontoserver.csiro.au/fhir CodeSystem/$lookup returned the same display with inactive=false, LOINC version 2.82. Withings meastype 138 is the only inventoried source that reports the correction as a discrete measure and does not publish which correction formula it applied, which the profile description states rather than hides. The provider value is milliseconds, and UCUM ms carries dimension {s:1}, which matches the pinned PROPERTY Time."
+      "digest": "sha256:c951033bd0b5bf93647c2f872ef3e53ce1aca2a9c145bebc32286dd878875367",
+      "provenance": "LOINC 8636-3 'Q-T interval corrected' verified 2026-08-26 on both required terminology servers: tx.fhir.org/r4 CodeSystem/$lookup returned STATUS ACTIVE, PROPERTY LP6879-3 (Time), SCALE_TYP LP7753-9 (Qn), display 'Q-T interval corrected', LOINC version 2.82; r4.ontoserver.csiro.au/fhir CodeSystem/$lookup returned the same display with inactive=false, LOINC version 2.82. Withings meastype 138 is the only inventoried source that reports the correction as a discrete measure and does not publish which correction formula it applied, which the profile description states rather than hides. The provider value is milliseconds, and UCUM ms carries dimension {s:1}, which matches the pinned PROPERTY Time.",
+      "ratification": "pending-owner-approval"
     },
     "cycling-cadence": {
       "status": "approved",
       "provenance": "reviewed",
-      "digest": "sha256:81ae3ba3f287121b3dacae9168f795ed05e9cfe2eff79fce3f382cb0f7a4c2bf",
+      "digest": "sha256:553b98f8049fb0b742c2c9c39ed26e21d89784987843fe57fd0745b693c73daa",
       "preparedBy": [
         {
           "name": "terminology sweep drafting agent (concepts-quantity)",
@@ -546,7 +543,7 @@
           "role": "terminology-verification"
         }
       ],
-      "ratification": "pending-pull-request-review",
+      "ratification": "pending-owner-approval",
       "reviewedOn": "2026-08-21",
       "recordedOn": "2026-08-21",
       "reviewRef": "pending-integration-commit",
@@ -555,7 +552,7 @@
     "cycling-functional-threshold-power": {
       "status": "approved",
       "provenance": "reviewed",
-      "digest": "sha256:9ec42cbda2060fd593cd33938c352ac825dc95061f4cab18c7eaa45dc68e5bf0",
+      "digest": "sha256:a69fbb908cc63c8c94330e0cbb1c862355ed20d0c2d96b50dea1d58e73f3ffd7",
       "preparedBy": [
         {
           "name": "terminology sweep drafting agent (concepts-quantity)",
@@ -568,7 +565,7 @@
           "role": "terminology-verification"
         }
       ],
-      "ratification": "pending-pull-request-review",
+      "ratification": "pending-owner-approval",
       "reviewedOn": "2026-08-21",
       "recordedOn": "2026-08-21",
       "reviewRef": "pending-integration-commit",
@@ -577,7 +574,7 @@
     "deep-sleep-duration": {
       "status": "approved",
       "provenance": "reviewed",
-      "digest": "sha256:221cc74fa11a9cd66e1d1afa04eb37123f412b245eb81e77d6c155a3bd875b23",
+      "digest": "sha256:1452cfafc80bb1ce62ea1bb724e5665cda5777348542cd44a2a43fe69f652def",
       "preparedBy": [
         {
           "name": "terminology sweep drafting agent (concepts-quantity)",
@@ -590,7 +587,7 @@
           "role": "terminology-verification"
         }
       ],
-      "ratification": "pending-pull-request-review",
+      "ratification": "pending-owner-approval",
       "reviewedOn": "2026-08-21",
       "recordedOn": "2026-08-21",
       "reviewRef": "pending-integration-commit",
@@ -599,7 +596,7 @@
     "dietary-biotin": {
       "status": "approved",
       "provenance": "reviewed",
-      "digest": "sha256:04886508e78308d6c214c9d0df15d386f8e62ca49087ee410201338c952e5d57",
+      "digest": "sha256:9a30dab5869e8cb39be1ff3c24341e3a9c651a2252dcd31ec6df1e04ec79fe82",
       "preparedBy": [
         {
           "name": "terminology sweep drafting agent (concepts-nutrition)",
@@ -612,7 +609,7 @@
           "role": "terminology-verification"
         }
       ],
-      "ratification": "pending-pull-request-review",
+      "ratification": "pending-owner-approval",
       "reviewedOn": "2026-08-21",
       "recordedOn": "2026-08-21",
       "reviewRef": "pending-integration-commit",
@@ -621,7 +618,7 @@
     "dietary-caffeine": {
       "status": "approved",
       "provenance": "reviewed",
-      "digest": "sha256:25498e4a18dc9e69e3e2748905e0b85cf5c20a95d3da5174e6a89a072ed88404",
+      "digest": "sha256:6b89208a5ef62c2ed39dd2de81d6eb8b02afd9609e9ca3d635cb9433378c9662",
       "preparedBy": [
         {
           "name": "terminology sweep drafting agent (concepts-nutrition)",
@@ -634,7 +631,7 @@
           "role": "terminology-verification"
         }
       ],
-      "ratification": "pending-pull-request-review",
+      "ratification": "pending-owner-approval",
       "reviewedOn": "2026-08-21",
       "recordedOn": "2026-08-21",
       "reviewRef": "pending-integration-commit",
@@ -643,7 +640,7 @@
     "dietary-calcium": {
       "status": "approved",
       "provenance": "reviewed",
-      "digest": "sha256:26ab703b310fc4bf927cd55237aa1d1d39e04efab5a7d9b0c3a39da048a33ee8",
+      "digest": "sha256:58b2cb1d4cb89f37000014284134d616a4c5144f12bb6da89aa612c01078f7a0",
       "preparedBy": [
         {
           "name": "terminology sweep drafting agent (concepts-nutrition)",
@@ -656,7 +653,7 @@
           "role": "terminology-verification"
         }
       ],
-      "ratification": "pending-pull-request-review",
+      "ratification": "pending-owner-approval",
       "reviewedOn": "2026-08-21",
       "recordedOn": "2026-08-21",
       "reviewRef": "pending-integration-commit",
@@ -665,7 +662,7 @@
     "dietary-carbohydrates": {
       "status": "approved",
       "provenance": "reviewed",
-      "digest": "sha256:54288c311320013c8a75ea921034729222c131b98b019baa131c55a047136f8f",
+      "digest": "sha256:cbb12190160102266def1e9c445d1e73fa233fe0d32df3fd367eb99e0f54e00d",
       "preparedBy": [
         {
           "name": "terminology sweep drafting agent (concepts-nutrition)",
@@ -678,7 +675,7 @@
           "role": "terminology-verification"
         }
       ],
-      "ratification": "pending-pull-request-review",
+      "ratification": "pending-owner-approval",
       "reviewedOn": "2026-08-21",
       "recordedOn": "2026-08-21",
       "reviewRef": "pending-integration-commit",
@@ -687,7 +684,7 @@
     "dietary-chloride": {
       "status": "approved",
       "provenance": "reviewed",
-      "digest": "sha256:9ffb732d6c3fdf1731514a2d8c06c0f35b893c9c6c9a3ab222623d442c8efe88",
+      "digest": "sha256:94e10a20c70db77c24aa15be9b67521f041e1111285f7840baa5ba8fa437ac2f",
       "preparedBy": [
         {
           "name": "terminology sweep drafting agent (concepts-nutrition)",
@@ -700,7 +697,7 @@
           "role": "terminology-verification"
         }
       ],
-      "ratification": "pending-pull-request-review",
+      "ratification": "pending-owner-approval",
       "reviewedOn": "2026-08-21",
       "recordedOn": "2026-08-21",
       "reviewRef": "pending-integration-commit",
@@ -709,7 +706,7 @@
     "dietary-cholesterol": {
       "status": "approved",
       "provenance": "reviewed",
-      "digest": "sha256:9ff3598f8e0eb8dfd82786b63a0df44199aa288f34effe9f0cdba64fa34b6a26",
+      "digest": "sha256:ff49fe8326ca7e2a13dd6d6fb88a1453486fb612866b0dcbd3e600aeba4e2dfb",
       "preparedBy": [
         {
           "name": "terminology sweep drafting agent (concepts-nutrition)",
@@ -722,7 +719,7 @@
           "role": "terminology-verification"
         }
       ],
-      "ratification": "pending-pull-request-review",
+      "ratification": "pending-owner-approval",
       "reviewedOn": "2026-08-21",
       "recordedOn": "2026-08-21",
       "reviewRef": "pending-integration-commit",
@@ -731,7 +728,7 @@
     "dietary-chromium": {
       "status": "approved",
       "provenance": "reviewed",
-      "digest": "sha256:cd3fe18894c7e165f620b5adf15fbbb557dd3e0da8267048438d8cd4c457c162",
+      "digest": "sha256:d3d8069d78b56d8974012ea8c7fd2d8fb725b853bf6f64f7e6e1d1c49fcc3c53",
       "preparedBy": [
         {
           "name": "terminology sweep drafting agent (concepts-nutrition)",
@@ -744,7 +741,7 @@
           "role": "terminology-verification"
         }
       ],
-      "ratification": "pending-pull-request-review",
+      "ratification": "pending-owner-approval",
       "reviewedOn": "2026-08-21",
       "recordedOn": "2026-08-21",
       "reviewRef": "pending-integration-commit",
@@ -753,7 +750,7 @@
     "dietary-copper": {
       "status": "approved",
       "provenance": "reviewed",
-      "digest": "sha256:a1a66978014707ea5ac9edbccf6f100af3efe50a6eb9c0f2c76fcdce7bdf63de",
+      "digest": "sha256:49eaf64fe0f84ca1ff09a3b209041e52e8d401493157c491a93f4485353e00b0",
       "preparedBy": [
         {
           "name": "terminology sweep drafting agent (concepts-nutrition)",
@@ -766,7 +763,7 @@
           "role": "terminology-verification"
         }
       ],
-      "ratification": "pending-pull-request-review",
+      "ratification": "pending-owner-approval",
       "reviewedOn": "2026-08-21",
       "recordedOn": "2026-08-21",
       "reviewRef": "pending-integration-commit",
@@ -775,7 +772,7 @@
     "dietary-energy": {
       "status": "approved",
       "provenance": "reviewed",
-      "digest": "sha256:0ee9a162a4660d9f1619a76763088cc6cac7a18b899b7c8c94fb82842b7801bc",
+      "digest": "sha256:deb2de7d6ad5bf9af919ac10ef6b686d0c5cf7f7071cd6437508cc5707cdd551",
       "preparedBy": [
         {
           "name": "terminology sweep drafting agent (concepts-nutrition)",
@@ -788,7 +785,7 @@
           "role": "terminology-verification"
         }
       ],
-      "ratification": "pending-pull-request-review",
+      "ratification": "pending-owner-approval",
       "reviewedOn": "2026-08-21",
       "recordedOn": "2026-08-21",
       "reviewRef": "pending-integration-commit",
@@ -797,7 +794,7 @@
     "dietary-energy-from-fat": {
       "status": "approved",
       "provenance": "reviewed",
-      "digest": "sha256:a13979e32212b66c45aa8b0596a45b5c329c458b6146ccd1e0fbc37b534dcf00",
+      "digest": "sha256:8320b93f73a7ea66737e15cf6405321f382b3d793fbf4c0b583edbb6a6775283",
       "preparedBy": [
         {
           "name": "terminology sweep drafting agent (concepts-nutrition)",
@@ -810,7 +807,7 @@
           "role": "terminology-verification"
         }
       ],
-      "ratification": "pending-pull-request-review",
+      "ratification": "pending-owner-approval",
       "reviewedOn": "2026-08-21",
       "recordedOn": "2026-08-21",
       "reviewRef": "pending-integration-commit",
@@ -819,7 +816,7 @@
     "dietary-fat-monounsaturated": {
       "status": "approved",
       "provenance": "reviewed",
-      "digest": "sha256:2ab7b29ccc56a61ed791cad4347195f099877765af01d82a37c34e1cbb6caa0a",
+      "digest": "sha256:e08f8453ec62c80d7fbf27f091fff313f4ba395d75d7ffdd6249cc3c874692a0",
       "preparedBy": [
         {
           "name": "terminology sweep drafting agent (concepts-nutrition)",
@@ -832,7 +829,7 @@
           "role": "terminology-verification"
         }
       ],
-      "ratification": "pending-pull-request-review",
+      "ratification": "pending-owner-approval",
       "reviewedOn": "2026-08-21",
       "recordedOn": "2026-08-21",
       "reviewRef": "pending-integration-commit",
@@ -841,7 +838,7 @@
     "dietary-fat-polyunsaturated": {
       "status": "approved",
       "provenance": "reviewed",
-      "digest": "sha256:b73727f4e79818ec3ebc3ccca3b2b05821a465a5882c7983821edc58e833b917",
+      "digest": "sha256:1020135753b2942db841515d63d1e8ea50611a03a2815d6874acfa211f3ce55d",
       "preparedBy": [
         {
           "name": "terminology sweep drafting agent (concepts-nutrition)",
@@ -854,7 +851,7 @@
           "role": "terminology-verification"
         }
       ],
-      "ratification": "pending-pull-request-review",
+      "ratification": "pending-owner-approval",
       "reviewedOn": "2026-08-21",
       "recordedOn": "2026-08-21",
       "reviewRef": "pending-integration-commit",
@@ -863,7 +860,7 @@
     "dietary-fat-saturated": {
       "status": "approved",
       "provenance": "reviewed",
-      "digest": "sha256:bc41471fc16ace9caf7951d5fc9c67d8ae23af8e6b351421dc45acfb7e208547",
+      "digest": "sha256:d1ba7eaf2fe04da768f5734203f646dbb5aa4079579c26bf85af7fd9f117e7c1",
       "preparedBy": [
         {
           "name": "terminology sweep drafting agent (concepts-nutrition)",
@@ -876,7 +873,7 @@
           "role": "terminology-verification"
         }
       ],
-      "ratification": "pending-pull-request-review",
+      "ratification": "pending-owner-approval",
       "reviewedOn": "2026-08-21",
       "recordedOn": "2026-08-21",
       "reviewRef": "pending-integration-commit",
@@ -885,7 +882,7 @@
     "dietary-fat-total": {
       "status": "approved",
       "provenance": "reviewed",
-      "digest": "sha256:e86f5ceb9d5477a1bfb7b215e7506db00fabba5aaa8d0d3ff16c83768272d6d5",
+      "digest": "sha256:af4c7b679f1de35256549674824ad4d57ac5f387d6b693cdcf68d111af69e0c3",
       "preparedBy": [
         {
           "name": "terminology sweep drafting agent (concepts-nutrition)",
@@ -898,7 +895,7 @@
           "role": "terminology-verification"
         }
       ],
-      "ratification": "pending-pull-request-review",
+      "ratification": "pending-owner-approval",
       "reviewedOn": "2026-08-21",
       "recordedOn": "2026-08-21",
       "reviewRef": "pending-integration-commit",
@@ -907,7 +904,7 @@
     "dietary-fat-trans": {
       "status": "approved",
       "provenance": "reviewed",
-      "digest": "sha256:b8dc6aadb7913b507cdbacebdd53c1c149fe9765b94ff0feb637b825248c8de6",
+      "digest": "sha256:2ac582444c021f30a9ddb37399e35b7d9800320fd4a4b329d691767d4af2221d",
       "preparedBy": [
         {
           "name": "terminology sweep drafting agent (concepts-nutrition)",
@@ -920,7 +917,7 @@
           "role": "terminology-verification"
         }
       ],
-      "ratification": "pending-pull-request-review",
+      "ratification": "pending-owner-approval",
       "reviewedOn": "2026-08-21",
       "recordedOn": "2026-08-21",
       "reviewRef": "pending-integration-commit",
@@ -929,7 +926,7 @@
     "dietary-fat-unsaturated": {
       "status": "approved",
       "provenance": "reviewed",
-      "digest": "sha256:c0b094a79770d6163ebcaff3e686cde04f6d3df14ef86ef5255ee347c4164d90",
+      "digest": "sha256:43c91ad796c9a8d64bd4c2f73c773879a2d3742af838cdcdff60f46d2cc909f2",
       "preparedBy": [
         {
           "name": "terminology sweep drafting agent (concepts-nutrition)",
@@ -942,7 +939,7 @@
           "role": "terminology-verification"
         }
       ],
-      "ratification": "pending-pull-request-review",
+      "ratification": "pending-owner-approval",
       "reviewedOn": "2026-08-21",
       "recordedOn": "2026-08-21",
       "reviewRef": "pending-integration-commit",
@@ -951,7 +948,7 @@
     "dietary-fiber": {
       "status": "approved",
       "provenance": "reviewed",
-      "digest": "sha256:d1a32a8f9c70b7fb391ecc6cf9905fe1540d1822ad4a5e96043517a36d913e59",
+      "digest": "sha256:9ac23827ecd1abbee37fd999d2468056aea5118e5b72ac0417b940f143214d26",
       "preparedBy": [
         {
           "name": "terminology sweep drafting agent (concepts-nutrition)",
@@ -964,7 +961,7 @@
           "role": "terminology-verification"
         }
       ],
-      "ratification": "pending-pull-request-review",
+      "ratification": "pending-owner-approval",
       "reviewedOn": "2026-08-21",
       "recordedOn": "2026-08-21",
       "reviewRef": "pending-integration-commit",
@@ -973,7 +970,7 @@
     "dietary-folate": {
       "status": "approved",
       "provenance": "reviewed",
-      "digest": "sha256:7aad3bac840f0b0177cdaf6d9d60ad128075e425a7220d1e3bb85ff0bd199bb9",
+      "digest": "sha256:71e81e0b6d774b072b39ebe5a68020fb855f1462c4fb80430e978f3a0c48c4e0",
       "preparedBy": [
         {
           "name": "terminology sweep drafting agent (concepts-nutrition)",
@@ -986,7 +983,7 @@
           "role": "terminology-verification"
         }
       ],
-      "ratification": "pending-pull-request-review",
+      "ratification": "pending-owner-approval",
       "reviewedOn": "2026-08-21",
       "recordedOn": "2026-08-21",
       "reviewRef": "pending-integration-commit",
@@ -995,7 +992,7 @@
     "dietary-folic-acid": {
       "status": "approved",
       "provenance": "reviewed",
-      "digest": "sha256:92394b9dba68cf1dbbbfbc9c8f167636d3ba775a498809e531e5fbadb46b0614",
+      "digest": "sha256:67a81cb56b7677c98fe35048d6430401738066e8ae1d5acd850912c3972641ad",
       "preparedBy": [
         {
           "name": "terminology sweep drafting agent (concepts-nutrition)",
@@ -1008,7 +1005,7 @@
           "role": "terminology-verification"
         }
       ],
-      "ratification": "pending-pull-request-review",
+      "ratification": "pending-owner-approval",
       "reviewedOn": "2026-08-21",
       "recordedOn": "2026-08-21",
       "reviewRef": "pending-integration-commit",
@@ -1017,7 +1014,7 @@
     "dietary-iodine": {
       "status": "approved",
       "provenance": "reviewed",
-      "digest": "sha256:9031f6d3951712c536d93747b4662bb8bb99efbb1047394bfc4a30c1bf15ce10",
+      "digest": "sha256:fa6d9bf35bb8f2bdef0ee96a25b691d42572700d9820206614d93aa1b413fb71",
       "preparedBy": [
         {
           "name": "terminology sweep drafting agent (concepts-nutrition)",
@@ -1030,7 +1027,7 @@
           "role": "terminology-verification"
         }
       ],
-      "ratification": "pending-pull-request-review",
+      "ratification": "pending-owner-approval",
       "reviewedOn": "2026-08-21",
       "recordedOn": "2026-08-21",
       "reviewRef": "pending-integration-commit",
@@ -1039,7 +1036,7 @@
     "dietary-iron": {
       "status": "approved",
       "provenance": "reviewed",
-      "digest": "sha256:1de9a44d641ae783ebaea5cfe85dddf8bdc6824b5d308cc273fe2659f4d6e8c1",
+      "digest": "sha256:d008d179ff3f25917513222318eea2d2c090e0ef5b2d1cf164e19447908d750f",
       "preparedBy": [
         {
           "name": "terminology sweep drafting agent (concepts-nutrition)",
@@ -1052,7 +1049,7 @@
           "role": "terminology-verification"
         }
       ],
-      "ratification": "pending-pull-request-review",
+      "ratification": "pending-owner-approval",
       "reviewedOn": "2026-08-21",
       "recordedOn": "2026-08-21",
       "reviewRef": "pending-integration-commit",
@@ -1061,7 +1058,7 @@
     "dietary-magnesium": {
       "status": "approved",
       "provenance": "reviewed",
-      "digest": "sha256:d8f7c6dddebd1c044ac6d642e3c874a15ad000e67c2cf2e1b535d007b1e9675c",
+      "digest": "sha256:dcc8a437be0ce4e54679ae787701cd15bb0816fe371fef416788755e7535f1a1",
       "preparedBy": [
         {
           "name": "terminology sweep drafting agent (concepts-nutrition)",
@@ -1074,7 +1071,7 @@
           "role": "terminology-verification"
         }
       ],
-      "ratification": "pending-pull-request-review",
+      "ratification": "pending-owner-approval",
       "reviewedOn": "2026-08-21",
       "recordedOn": "2026-08-21",
       "reviewRef": "pending-integration-commit",
@@ -1083,7 +1080,7 @@
     "dietary-manganese": {
       "status": "approved",
       "provenance": "reviewed",
-      "digest": "sha256:44d68bc69efb8d6597d680d691aceea4d7636c8a2d216074d39d0e74b727a6d8",
+      "digest": "sha256:16733e49be4ee944046c6eb18ef1ce82c260df3c90d090b68299f78c254c2b2f",
       "preparedBy": [
         {
           "name": "terminology sweep drafting agent (concepts-nutrition)",
@@ -1096,7 +1093,7 @@
           "role": "terminology-verification"
         }
       ],
-      "ratification": "pending-pull-request-review",
+      "ratification": "pending-owner-approval",
       "reviewedOn": "2026-08-21",
       "recordedOn": "2026-08-21",
       "reviewRef": "pending-integration-commit",
@@ -1105,7 +1102,7 @@
     "dietary-molybdenum": {
       "status": "approved",
       "provenance": "reviewed",
-      "digest": "sha256:7ab191cfab75400ae5a234ce5ac4e20df0c24cbe5402f7a00a414fce89ce1b97",
+      "digest": "sha256:2339463801921aca5c4a5365ce0f27d089f8b3733fdeb39597c5a192a25e20b0",
       "preparedBy": [
         {
           "name": "terminology sweep drafting agent (concepts-nutrition)",
@@ -1118,7 +1115,7 @@
           "role": "terminology-verification"
         }
       ],
-      "ratification": "pending-pull-request-review",
+      "ratification": "pending-owner-approval",
       "reviewedOn": "2026-08-21",
       "recordedOn": "2026-08-21",
       "reviewRef": "pending-integration-commit",
@@ -1127,7 +1124,7 @@
     "dietary-niacin": {
       "status": "approved",
       "provenance": "reviewed",
-      "digest": "sha256:de7ab256f4bb956909c811ecb0e896de0f8ff1cc0991d0ee99c9e364670b733f",
+      "digest": "sha256:f927d99c961105ae1a75029ad8fc82843c1bcb671320da354aa9fb82eb4d07ef",
       "preparedBy": [
         {
           "name": "terminology sweep drafting agent (concepts-nutrition)",
@@ -1140,7 +1137,7 @@
           "role": "terminology-verification"
         }
       ],
-      "ratification": "pending-pull-request-review",
+      "ratification": "pending-owner-approval",
       "reviewedOn": "2026-08-21",
       "recordedOn": "2026-08-21",
       "reviewRef": "pending-integration-commit",
@@ -1149,7 +1146,7 @@
     "dietary-pantothenic-acid": {
       "status": "approved",
       "provenance": "reviewed",
-      "digest": "sha256:35a729d51ba87974796424d998da650067389e84045d1780ee7ccb7105980e64",
+      "digest": "sha256:3818049d3dbe0249f0bd0f5e6a3779cd9b4e563ddc704816917e7de59f891ce5",
       "preparedBy": [
         {
           "name": "terminology sweep drafting agent (concepts-nutrition)",
@@ -1162,7 +1159,7 @@
           "role": "terminology-verification"
         }
       ],
-      "ratification": "pending-pull-request-review",
+      "ratification": "pending-owner-approval",
       "reviewedOn": "2026-08-21",
       "recordedOn": "2026-08-21",
       "reviewRef": "pending-integration-commit",
@@ -1171,7 +1168,7 @@
     "dietary-phosphorus": {
       "status": "approved",
       "provenance": "reviewed",
-      "digest": "sha256:806b0fd6fc83f3f1b8cc42c31db9fb6bbae30061bbf7f65297263c3c935b56ef",
+      "digest": "sha256:7aadd841af0e007b6c72ecc2e1e568bf5e8fc48609428ea84be28cfb0d70e7b6",
       "preparedBy": [
         {
           "name": "terminology sweep drafting agent (concepts-nutrition)",
@@ -1184,7 +1181,7 @@
           "role": "terminology-verification"
         }
       ],
-      "ratification": "pending-pull-request-review",
+      "ratification": "pending-owner-approval",
       "reviewedOn": "2026-08-21",
       "recordedOn": "2026-08-21",
       "reviewRef": "pending-integration-commit",
@@ -1193,7 +1190,7 @@
     "dietary-potassium": {
       "status": "approved",
       "provenance": "reviewed",
-      "digest": "sha256:57772010df8be6396887dca196dafd8179b25c172481811babf8e4e85b6515fb",
+      "digest": "sha256:d9e3c75a231ae51573d81c884092b410156bb8f6d5008071b46ee860307bc335",
       "preparedBy": [
         {
           "name": "terminology sweep drafting agent (concepts-nutrition)",
@@ -1206,7 +1203,7 @@
           "role": "terminology-verification"
         }
       ],
-      "ratification": "pending-pull-request-review",
+      "ratification": "pending-owner-approval",
       "reviewedOn": "2026-08-21",
       "recordedOn": "2026-08-21",
       "reviewRef": "pending-integration-commit",
@@ -1215,7 +1212,7 @@
     "dietary-protein": {
       "status": "approved",
       "provenance": "reviewed",
-      "digest": "sha256:b0fea6292e71a6066344c811c0262c9f41bc9013d79dd231ef148188327289ae",
+      "digest": "sha256:84a4bfa83d7c69d5a32000cfdab2801af977eb2178eb9080afde20d78b879e72",
       "preparedBy": [
         {
           "name": "terminology sweep drafting agent (concepts-nutrition)",
@@ -1228,7 +1225,7 @@
           "role": "terminology-verification"
         }
       ],
-      "ratification": "pending-pull-request-review",
+      "ratification": "pending-owner-approval",
       "reviewedOn": "2026-08-21",
       "recordedOn": "2026-08-21",
       "reviewRef": "pending-integration-commit",
@@ -1237,7 +1234,7 @@
     "dietary-riboflavin": {
       "status": "approved",
       "provenance": "reviewed",
-      "digest": "sha256:263c28eed55f5f05f501812a322323d5ffb3d58eee1771f93eaec2c9a8ed0337",
+      "digest": "sha256:e45a105628a30a0f4570519feddf59c5f58ea503bf784773c86000cbc0509355",
       "preparedBy": [
         {
           "name": "terminology sweep drafting agent (concepts-nutrition)",
@@ -1250,7 +1247,7 @@
           "role": "terminology-verification"
         }
       ],
-      "ratification": "pending-pull-request-review",
+      "ratification": "pending-owner-approval",
       "reviewedOn": "2026-08-21",
       "recordedOn": "2026-08-21",
       "reviewRef": "pending-integration-commit",
@@ -1259,7 +1256,7 @@
     "dietary-selenium": {
       "status": "approved",
       "provenance": "reviewed",
-      "digest": "sha256:16a6423462235ba29ed029dbb82d59a963fc47b2537e2da24b021b06426d6a40",
+      "digest": "sha256:84a0bfdbf232e787f593f6c278ee1103fddc0c63f5ed706b600eed8905f646d2",
       "preparedBy": [
         {
           "name": "terminology sweep drafting agent (concepts-nutrition)",
@@ -1272,7 +1269,7 @@
           "role": "terminology-verification"
         }
       ],
-      "ratification": "pending-pull-request-review",
+      "ratification": "pending-owner-approval",
       "reviewedOn": "2026-08-21",
       "recordedOn": "2026-08-21",
       "reviewRef": "pending-integration-commit",
@@ -1281,7 +1278,7 @@
     "dietary-sodium": {
       "status": "approved",
       "provenance": "reviewed",
-      "digest": "sha256:0ce84501fbdfde32e8a4e50c6491da37deceb7bec43467006571d319679a1401",
+      "digest": "sha256:94d2557a152c773b6cea1c887e001cafe3c6ad201b80a94f2ee335d20e62004e",
       "preparedBy": [
         {
           "name": "terminology sweep drafting agent (concepts-nutrition)",
@@ -1294,7 +1291,7 @@
           "role": "terminology-verification"
         }
       ],
-      "ratification": "pending-pull-request-review",
+      "ratification": "pending-owner-approval",
       "reviewedOn": "2026-08-21",
       "recordedOn": "2026-08-21",
       "reviewRef": "pending-integration-commit",
@@ -1303,7 +1300,7 @@
     "dietary-sugar": {
       "status": "approved",
       "provenance": "reviewed",
-      "digest": "sha256:3f88b4e431e02cb0b18ab7671d2a27cd3b0933c5f9549f856b9768a9bc156a15",
+      "digest": "sha256:5c942bc7ebe35639be52c585acbec04c04a61d92b66b35cd74664e97dbbec708",
       "preparedBy": [
         {
           "name": "terminology sweep drafting agent (concepts-nutrition)",
@@ -1316,7 +1313,7 @@
           "role": "terminology-verification"
         }
       ],
-      "ratification": "pending-pull-request-review",
+      "ratification": "pending-owner-approval",
       "reviewedOn": "2026-08-21",
       "recordedOn": "2026-08-21",
       "reviewRef": "pending-integration-commit",
@@ -1325,7 +1322,7 @@
     "dietary-thiamin": {
       "status": "approved",
       "provenance": "reviewed",
-      "digest": "sha256:1f083cfa79c2fefd1c4a23811afd8d98f1d2fd500c3d97ceb351b402178fc7e6",
+      "digest": "sha256:b7b6480463fb41360e285f539863445910bee4e106d23e09b564ae769cc92bae",
       "preparedBy": [
         {
           "name": "terminology sweep drafting agent (concepts-nutrition)",
@@ -1338,7 +1335,7 @@
           "role": "terminology-verification"
         }
       ],
-      "ratification": "pending-pull-request-review",
+      "ratification": "pending-owner-approval",
       "reviewedOn": "2026-08-21",
       "recordedOn": "2026-08-21",
       "reviewRef": "pending-integration-commit",
@@ -1347,7 +1344,7 @@
     "dietary-vitamin-a": {
       "status": "approved",
       "provenance": "reviewed",
-      "digest": "sha256:456e19652124631c6ac4ac9d4d8be1811434cb4174a4b48d6f85705152b7f4e2",
+      "digest": "sha256:347f504f63e7ab7e689709c10c6d63e6192712bd82561cdde4a1cab02848a54e",
       "preparedBy": [
         {
           "name": "terminology sweep drafting agent (concepts-nutrition)",
@@ -1360,7 +1357,7 @@
           "role": "terminology-verification"
         }
       ],
-      "ratification": "pending-pull-request-review",
+      "ratification": "pending-owner-approval",
       "reviewedOn": "2026-08-21",
       "recordedOn": "2026-08-21",
       "reviewRef": "pending-integration-commit",
@@ -1369,7 +1366,7 @@
     "dietary-vitamin-b12": {
       "status": "approved",
       "provenance": "reviewed",
-      "digest": "sha256:e594211c06696d21aace8656cca40bed540e65572a954d1fc8c2bddf36ac6399",
+      "digest": "sha256:514fff8e6fe039cb090da7b82d48cfb48c651a1544b430db516ca50920ed7bcc",
       "preparedBy": [
         {
           "name": "terminology sweep drafting agent (concepts-nutrition)",
@@ -1382,7 +1379,7 @@
           "role": "terminology-verification"
         }
       ],
-      "ratification": "pending-pull-request-review",
+      "ratification": "pending-owner-approval",
       "reviewedOn": "2026-08-21",
       "recordedOn": "2026-08-21",
       "reviewRef": "pending-integration-commit",
@@ -1391,7 +1388,7 @@
     "dietary-vitamin-b6": {
       "status": "approved",
       "provenance": "reviewed",
-      "digest": "sha256:b10d1ed4ab27ab704b867e7ac79a1930e393dc5b4d7e4ca539be85d151f93bfd",
+      "digest": "sha256:2482b49d681feda683254b927865a6c5993dfc3c44344b716f113b4851293b3c",
       "preparedBy": [
         {
           "name": "terminology sweep drafting agent (concepts-nutrition)",
@@ -1404,7 +1401,7 @@
           "role": "terminology-verification"
         }
       ],
-      "ratification": "pending-pull-request-review",
+      "ratification": "pending-owner-approval",
       "reviewedOn": "2026-08-21",
       "recordedOn": "2026-08-21",
       "reviewRef": "pending-integration-commit",
@@ -1413,7 +1410,7 @@
     "dietary-vitamin-c": {
       "status": "approved",
       "provenance": "reviewed",
-      "digest": "sha256:8e9699d7d000511304b556b62708b3c807572f888bb4f30c9868d0dc8c954296",
+      "digest": "sha256:5a1e2b2807928f241342c28b385d92bdb848cfffc14cb3c64f5f284d2c2db83d",
       "preparedBy": [
         {
           "name": "terminology sweep drafting agent (concepts-nutrition)",
@@ -1426,7 +1423,7 @@
           "role": "terminology-verification"
         }
       ],
-      "ratification": "pending-pull-request-review",
+      "ratification": "pending-owner-approval",
       "reviewedOn": "2026-08-21",
       "recordedOn": "2026-08-21",
       "reviewRef": "pending-integration-commit",
@@ -1435,7 +1432,7 @@
     "dietary-vitamin-d": {
       "status": "approved",
       "provenance": "reviewed",
-      "digest": "sha256:f5d0b7a0dc030f0064605a86f80c008e36fb0b46006d7463bee86d63c5ce0334",
+      "digest": "sha256:72dbb36cf008da8855aabe842d98df39bb5ccdf332cf406654c45027779a0435",
       "preparedBy": [
         {
           "name": "terminology sweep drafting agent (concepts-nutrition)",
@@ -1448,7 +1445,7 @@
           "role": "terminology-verification"
         }
       ],
-      "ratification": "pending-pull-request-review",
+      "ratification": "pending-owner-approval",
       "reviewedOn": "2026-08-21",
       "recordedOn": "2026-08-21",
       "reviewRef": "pending-integration-commit",
@@ -1457,7 +1454,7 @@
     "dietary-vitamin-e": {
       "status": "approved",
       "provenance": "reviewed",
-      "digest": "sha256:ee10fd861defdce9cdb3e807af3ed72986cd729eefe4de1856f7bd2f8093f247",
+      "digest": "sha256:c9adfd4353b8b7b11c4bae436b8dbd585fb637443c4ab6ffb527cfc13fc3ebb1",
       "preparedBy": [
         {
           "name": "terminology sweep drafting agent (concepts-nutrition)",
@@ -1470,7 +1467,7 @@
           "role": "terminology-verification"
         }
       ],
-      "ratification": "pending-pull-request-review",
+      "ratification": "pending-owner-approval",
       "reviewedOn": "2026-08-21",
       "recordedOn": "2026-08-21",
       "reviewRef": "pending-integration-commit",
@@ -1479,7 +1476,7 @@
     "dietary-vitamin-k": {
       "status": "approved",
       "provenance": "reviewed",
-      "digest": "sha256:3f3eec12b3c34ff592cde9d37e390d6281360aaca299dd09413447b20b486a30",
+      "digest": "sha256:4bec268b102141399649c64e36b302f8664232b18e0f2000f6a6ecff68bebecd",
       "preparedBy": [
         {
           "name": "terminology sweep drafting agent (concepts-nutrition)",
@@ -1492,7 +1489,7 @@
           "role": "terminology-verification"
         }
       ],
-      "ratification": "pending-pull-request-review",
+      "ratification": "pending-owner-approval",
       "reviewedOn": "2026-08-21",
       "recordedOn": "2026-08-21",
       "reviewRef": "pending-integration-commit",
@@ -1501,7 +1498,7 @@
     "dietary-zinc": {
       "status": "approved",
       "provenance": "reviewed",
-      "digest": "sha256:00d8fad532ed9421e054097db67ea571856464b6f97852639164ead015736d33",
+      "digest": "sha256:8142d9d12ca5f1ceecb7f5d742a5f7b804ec7d1117fc67989d4aa987596504c7",
       "preparedBy": [
         {
           "name": "terminology sweep drafting agent (concepts-nutrition)",
@@ -1514,7 +1511,7 @@
           "role": "terminology-verification"
         }
       ],
-      "ratification": "pending-pull-request-review",
+      "ratification": "pending-owner-approval",
       "reviewedOn": "2026-08-21",
       "recordedOn": "2026-08-21",
       "reviewRef": "pending-integration-commit",
@@ -1525,15 +1522,15 @@
       "approvedBy": [
         "initial terminology review"
       ],
-      "approvedOn": "2026-08-21",
-      "digest": "sha256:210a962467fd87e690b273433b5de09dac03229b8eaf27206a3b73013f631484",
+      "digest": "sha256:bebfc7dfbff69ce13973662593ea90ae1531195b210cff0dbbbb675ac6bcece8",
       "provenance": "bootstrap",
-      "reviewedOn": "2026-08-21"
+      "reviewedOn": "2026-08-21",
+      "ratification": "pending-owner-approval"
     },
     "electrodermal-activity": {
       "status": "approved",
       "provenance": "reviewed",
-      "digest": "sha256:f4ca31b7906bf68ed8632345b40127e98aeaf0feac4d4c9ac2fab612fc4eb5b5",
+      "digest": "sha256:44a9b24ffba6bf4578c0edaa5ddaf39e98a526206aa8bf6d204782089c2e3240",
       "preparedBy": [
         {
           "name": "terminology sweep drafting agent (concepts-quantity)",
@@ -1555,7 +1552,7 @@
     "elevation-gained": {
       "status": "approved",
       "provenance": "reviewed",
-      "digest": "sha256:42975bb93f832f92f159c38ba53a81e97175168e49c409f408c7b3a8f47ed9f2",
+      "digest": "sha256:e0a5fdebb707744789023d3fc378ee96434a615797e52da4ff44d85db04faf9e",
       "preparedBy": [
         {
           "name": "terminology sweep drafting agent (concepts-quantity)",
@@ -1568,7 +1565,7 @@
           "role": "terminology-verification"
         }
       ],
-      "ratification": "pending-pull-request-review",
+      "ratification": "pending-owner-approval",
       "reviewedOn": "2026-08-21",
       "recordedOn": "2026-08-21",
       "reviewRef": "pending-integration-commit",
@@ -1642,7 +1639,7 @@
     "extracellular-water-mass": {
       "status": "approved",
       "provenance": "reviewed",
-      "digest": "sha256:6a33629f7a5a60ae0db3a8e6b5d22e132a0c64886c298e11b6535a74c04877ba",
+      "digest": "sha256:eb1efd944052154871c818ade8430e3c92564fc919ffe797bf83cb4fcc9c3c37",
       "preparedBy": [
         {
           "name": "terminology sweep drafting agent (concepts-quantity)",
@@ -1655,7 +1652,7 @@
           "role": "terminology-verification"
         }
       ],
-      "ratification": "pending-pull-request-review",
+      "ratification": "pending-owner-approval",
       "reviewedOn": "2026-08-21",
       "recordedOn": "2026-08-21",
       "reviewRef": "pending-integration-commit",
@@ -1686,7 +1683,7 @@
     "fluid-intake": {
       "status": "approved",
       "provenance": "reviewed",
-      "digest": "sha256:42affdb99042dabd4a4e37d7efa155f98f47b6f7a8d524c2912f7240bd4fb143",
+      "digest": "sha256:8dd5d38757f83d51281417ab1e6cf6c93037a10c340723e62fae721811bc15e7",
       "preparedBy": [
         {
           "name": "terminology sweep drafting agent (concepts-nutrition)",
@@ -1699,7 +1696,7 @@
           "role": "terminology-verification"
         }
       ],
-      "ratification": "pending-pull-request-review",
+      "ratification": "pending-owner-approval",
       "reviewedOn": "2026-08-21",
       "recordedOn": "2026-08-21",
       "reviewRef": "pending-integration-commit",
@@ -1717,7 +1714,7 @@
     "forced-expiratory-volume-1": {
       "status": "approved",
       "provenance": "reviewed",
-      "digest": "sha256:b60b3a92821d44008dbeb6814a4628e545d171f0009aaa2c6e1adb5d97ed490d",
+      "digest": "sha256:3d78557ac23afa83dbadc4a975acfaec86d6d68ca2bfc28f521b754218db3cf1",
       "preparedBy": [
         {
           "name": "terminology sweep drafting agent (concepts-quantity)",
@@ -1730,7 +1727,7 @@
           "role": "terminology-verification"
         }
       ],
-      "ratification": "pending-pull-request-review",
+      "ratification": "pending-owner-approval",
       "reviewedOn": "2026-08-21",
       "recordedOn": "2026-08-21",
       "reviewRef": "pending-integration-commit",
@@ -1739,7 +1736,7 @@
     "forced-vital-capacity": {
       "status": "approved",
       "provenance": "reviewed",
-      "digest": "sha256:48c17c495a12ecb7406b4011ac0a57d83354e4c78b61009b659208c127c24741",
+      "digest": "sha256:cb74424cddb073983c47993d1a4fd2bbf739e73f9813eb1b4d73d1e689cdc759",
       "preparedBy": [
         {
           "name": "terminology sweep drafting agent (concepts-quantity)",
@@ -1752,7 +1749,7 @@
           "role": "terminology-verification"
         }
       ],
-      "ratification": "pending-pull-request-review",
+      "ratification": "pending-owner-approval",
       "reviewedOn": "2026-08-21",
       "recordedOn": "2026-08-21",
       "reviewRef": "pending-integration-commit",
@@ -1761,7 +1758,7 @@
     "gad7-assessment": {
       "status": "approved",
       "provenance": "reviewed",
-      "digest": "sha256:0284581506a93ee32268bd34871219b5e71b90b68ddba26ec5c68dde4b48b2ec",
+      "digest": "sha256:a0d54df6db9e51f867d106209b9d588775b111f88f1db61105e15e73d2eb4178",
       "preparedBy": [
         {
           "name": "terminology sweep drafting agent (concepts-category)",
@@ -1774,7 +1771,7 @@
           "role": "terminology-verification"
         }
       ],
-      "ratification": "pending-pull-request-review",
+      "ratification": "pending-owner-approval",
       "reviewedOn": "2026-08-21",
       "recordedOn": "2026-08-21",
       "reviewRef": "pending-integration-commit",
@@ -1783,7 +1780,7 @@
     "handwashing-session": {
       "status": "approved",
       "provenance": "reviewed",
-      "digest": "sha256:b3e678033538f626fa170471dd955e3036b7c69ae92833fd61035fbdc1dd95c4",
+      "digest": "sha256:722a5ef8509e0a264e396bd2f15f72acc9416c592aa6c7cacc313d7592d517d4",
       "preparedBy": [
         {
           "name": "terminology sweep drafting agent (concepts-category)",
@@ -1796,7 +1793,7 @@
           "role": "terminology-verification"
         }
       ],
-      "ratification": "pending-pull-request-review",
+      "ratification": "pending-owner-approval",
       "reviewedOn": "2026-08-21",
       "recordedOn": "2026-08-21",
       "reviewRef": "pending-integration-commit",
@@ -1853,8 +1850,7 @@
           "role": "FHIR-profile-verification"
         }
       ],
-      "approvedOn": "2026-08-27",
-      "digest": "sha256:103add77a6e20645344bcba4784cb8af92a8f20fd358dc26d6d407432323d159",
+      "digest": "sha256:b8412398056e118f7a44b8e72fd4f8ed18a9edb73686fe6a6c8324e5ed9ae90d",
       "provenance": "reviewed",
       "reviewedOn": "2026-08-27",
       "preparedBy": [
@@ -1863,7 +1859,7 @@
           "role": "engineering"
         }
       ],
-      "ratification": "pending-pull-request-review",
+      "ratification": "pending-owner-approval",
       "reviewRef": "pending-integration-commit",
       "notes": "LOINC 8867-4 and UCUM /min are unchanged. The effective choice now follows the official R4 Heart Rate/Vital Signs allowance of dateTime or Period so an average over an ECG interval can claim the shared heart-rate profile without losing the interval. Ordinary point samples continue to emit effectiveDateTime."
     },
@@ -1891,12 +1887,8 @@
     },
     "heart-rate-variability-rmssd": {
       "status": "approved",
-      "approvedBy": [
-        "P. Schmiedmayer (repository owner)"
-      ],
-      "approvedOn": "2026-11-15",
       "provenance": "reviewed",
-      "digest": "sha256:b36ea76e96b9559fbbfa653b789f7512c338f03f6de1744cfecb4ce6d6dcfdc1",
+      "digest": "sha256:8d96fde4b56d546ea61119486c3269ab7a084b63083bea74e0b64e581af2c9e4",
       "preparedBy": [
         {
           "name": "terminology sweep drafting agent (concepts-quantity)",
@@ -1916,12 +1908,13 @@
       "reviewedOn": "2026-11-14",
       "recordedOn": "2026-11-14",
       "reviewRef": "pending-integration-commit",
-      "notes": "NLM Clinical Tables returns zero LOINC concepts for RMSSD (only the SDNN codes 80404-7/76643-6 exist), so a Grove code is required to avoid mislabeling RMSSD as SDNN — the exact confusion the providers catalog flags ('RMSSD is distinct from SDNN'). Two sources evidence it: Health Connect HeartRateVariabilityRmssdRecord (an InstantaneousRecord) and the Google Health API rootMeanSquareOfSuccessiveDifferencesMilliseconds element. ms parses under pinned UCUM 2.2 with dimension {s:1}; effective dateTime matches both sources' instantaneous shape. HealthKit joins as a third source: HKQuantityTypeIdentifierHeartRateVariabilityRMSSD is declared in the iPhoneOS 27.2 SDK in ms as a discrete arithmetic quantity. A HealthKit sample states a start and an end, so the effective time admits a Period beside the instant; the code, unit, and dimension are unchanged. The previous digest was recorded as verified by the terminology sweep adversarial verifier; that verification does not cover this digest. Ratified by the repository owner on 2026-11-15."
+      "notes": "NLM Clinical Tables returns zero LOINC concepts for RMSSD (only the SDNN codes 80404-7/76643-6 exist), so a Grove code is required to avoid mislabeling RMSSD as SDNN — the exact confusion the providers catalog flags ('RMSSD is distinct from SDNN'). Two sources evidence it: Health Connect HeartRateVariabilityRmssdRecord (an InstantaneousRecord) and the Google Health API rootMeanSquareOfSuccessiveDifferencesMilliseconds element. ms parses under pinned UCUM 2.2 with dimension {s:1}; effective dateTime matches both sources' instantaneous shape. HealthKit joins as a third source: HKQuantityTypeIdentifierHeartRateVariabilityRMSSD is declared in the iPhoneOS 27.2 SDK in ms as a discrete arithmetic quantity. A HealthKit sample states a start and an end, so the effective time admits a Period beside the instant; the code, unit, and dimension are unchanged. The previous digest was recorded as verified by the terminology sweep adversarial verifier; that verification does not cover this digest. The digest before the value range was ratified by the repository owner on 2026-11-15; that ratification does not cover this digest.",
+      "ratification": "pending-owner-approval"
     },
     "heart-rate-variability-sdnn": {
       "status": "approved",
       "provenance": "reviewed",
-      "digest": "sha256:f46319b6dd91ac01db9a712495ea939a50c842f105977ab114cd20cde8e230f4",
+      "digest": "sha256:cda63cf2fa37a52d63a25348c537642544f06ea7c9f15e668f62e77c0025ac71",
       "preparedBy": [
         {
           "name": "terminology sweep drafting agent (concepts-quantity)",
@@ -1934,7 +1927,7 @@
           "role": "terminology-verification"
         }
       ],
-      "ratification": "pending-pull-request-review",
+      "ratification": "pending-owner-approval",
       "reviewedOn": "2026-08-21",
       "recordedOn": "2026-08-21",
       "reviewRef": "pending-integration-commit",
@@ -1948,8 +1941,7 @@
           "role": "terminology-verification"
         }
       ],
-      "approvedOn": "2026-08-24",
-      "digest": "sha256:5cf2862c1a557be0bfdb2d1e1d7efc8c89034f41680465b289245410b9d64cdf",
+      "digest": "sha256:42ad885bcf592b30a7a2421d9ca407282c3f1afdfb4d4656d07687252045bf58",
       "provenance": "adoption-gap closure",
       "reviewedOn": "2026-08-24",
       "notes": "Apple raises this against a wearer-configured threshold while apparently inactive; it is a device notification, not a rhythm measurement, so it takes an adapter code rather than a LOINC concept. The threshold component carries HKMetadataKeyHeartRateEventThreshold in /min, dimension {s:-1}, matching the heart-rate entries. Notification instants take effective Period.",
@@ -1959,7 +1951,7 @@
           "role": "engineering"
         }
       ],
-      "ratification": "pending-pull-request-review"
+      "ratification": "pending-owner-approval"
     },
     "hypertension-notification": {
       "status": "approved",
@@ -2016,7 +2008,7 @@
     "insulin-delivery": {
       "status": "approved",
       "provenance": "reviewed",
-      "digest": "sha256:b46588d135f5cb3e1e3f292b1731a4383415f57901de08931dc62f3d2af87e42",
+      "digest": "sha256:5fe637172c16cee9dbe36f0faec53c30734f9e939e859c9720cb6eaf41024c08",
       "preparedBy": [
         {
           "name": "terminology sweep drafting agent (concepts-quantity)",
@@ -2029,7 +2021,7 @@
           "role": "terminology-verification"
         }
       ],
-      "ratification": "pending-pull-request-review",
+      "ratification": "pending-owner-approval",
       "reviewedOn": "2026-08-21",
       "recordedOn": "2026-10-04",
       "reviewRef": "pending-integration-commit",
@@ -2060,7 +2052,7 @@
     "intracellular-water-mass": {
       "status": "approved",
       "provenance": "reviewed",
-      "digest": "sha256:275ef1dd3e6c360c41a78be476fb651699547db7f94356eeddf149320f63e03b",
+      "digest": "sha256:8523dae79cea275b8e55233aa32dd29c094b92df0e87df0e9080ba527517e6e1",
       "preparedBy": [
         {
           "name": "terminology sweep drafting agent (concepts-quantity)",
@@ -2073,7 +2065,7 @@
           "role": "terminology-verification"
         }
       ],
-      "ratification": "pending-pull-request-review",
+      "ratification": "pending-owner-approval",
       "reviewedOn": "2026-08-21",
       "recordedOn": "2026-08-21",
       "reviewRef": "pending-integration-commit",
@@ -2146,7 +2138,7 @@
     "lean-body-mass": {
       "status": "approved",
       "provenance": "reviewed",
-      "digest": "sha256:3eb1ba2126281721a04bfb3401f7c695df4c287803e5cacea5c2cd42625112ac",
+      "digest": "sha256:f0f77cd47bde131eace430eb728f8d6933752859e9f8f35aaeb8325c1635b915",
       "preparedBy": [
         {
           "name": "terminology sweep drafting agent (concepts-quantity)",
@@ -2159,7 +2151,7 @@
           "role": "terminology-verification"
         }
       ],
-      "ratification": "pending-pull-request-review",
+      "ratification": "pending-owner-approval",
       "reviewedOn": "2026-08-21",
       "recordedOn": "2026-08-21",
       "reviewRef": "pending-integration-commit",
@@ -2168,7 +2160,7 @@
     "light-sleep-duration": {
       "status": "approved",
       "provenance": "reviewed",
-      "digest": "sha256:2501adfff8abbea01afe03add8a3e0367052c4f9a21203e147dee31a0a1fe426",
+      "digest": "sha256:6bf6c2e761323454f576963d8948b0553c00b20dec817bd3a8c7f205ede330c4",
       "preparedBy": [
         {
           "name": "terminology sweep drafting agent (concepts-quantity)",
@@ -2181,7 +2173,7 @@
           "role": "terminology-verification"
         }
       ],
-      "ratification": "pending-pull-request-review",
+      "ratification": "pending-owner-approval",
       "reviewedOn": "2026-08-21",
       "recordedOn": "2026-08-21",
       "reviewRef": "pending-integration-commit",
@@ -2195,8 +2187,7 @@
           "role": "terminology-verification"
         }
       ],
-      "approvedOn": "2026-08-24",
-      "digest": "sha256:5a87f70b6b93d0c10fad450e5cc76d61e0977fad6e10a87b9bffb76fce9b2283",
+      "digest": "sha256:04659e3b4280cecd2eed6a11429c93e360e747870cc030845e5c50736883bc1a",
       "provenance": "adoption-gap closure",
       "reviewedOn": "2026-08-24",
       "notes": "Raised when the VO2max estimate falls below a threshold. The threshold shares vo2-max's UCUM code mL/kg/min, so it carries the identical dimension {g:-1, m:3, s:-1}; the example is 30, inside Apple's low-fitness band, not a value no human has recorded. Value code from HKCategoryValueLowCardioFitnessEvent.lowFitness.",
@@ -2206,7 +2197,7 @@
           "role": "engineering"
         }
       ],
-      "ratification": "pending-pull-request-review"
+      "ratification": "pending-owner-approval"
     },
     "low-heart-rate-notification": {
       "status": "approved",
@@ -2216,8 +2207,7 @@
           "role": "terminology-verification"
         }
       ],
-      "approvedOn": "2026-08-24",
-      "digest": "sha256:8d0f679652ae373661debee9ab095ea74c850e8640f8d519fbad15c023873711",
+      "digest": "sha256:a7772be1952ff4db8a894c58a66f0d4d6062b7f4e10932fcbbd79e87cf67377e",
       "provenance": "adoption-gap closure",
       "reviewedOn": "2026-08-24",
       "notes": "As the high-rate notification, against the wearer's low threshold. Apple's configurable low range is 40-50 bpm, so the example is 40. Unit /min, dimension {s:-1}.",
@@ -2227,7 +2217,7 @@
           "role": "engineering"
         }
       ],
-      "ratification": "pending-pull-request-review"
+      "ratification": "pending-owner-approval"
     },
     "menstruation-flow": {
       "status": "approved",
@@ -2276,7 +2266,7 @@
     "mindfulness-session": {
       "status": "approved",
       "provenance": "reviewed",
-      "digest": "sha256:d1e41654099add9388593f050bff44747d65a575442142ca8b62a8fd955c6d0b",
+      "digest": "sha256:0a5a2a3db28dbbb33bd8068e203fd854cb8fab237c99838b0478fb91cf4ab025",
       "preparedBy": [
         {
           "name": "terminology sweep drafting agent (concepts-quantity)",
@@ -2289,7 +2279,7 @@
           "role": "terminology-verification"
         }
       ],
-      "ratification": "pending-pull-request-review",
+      "ratification": "pending-owner-approval",
       "reviewedOn": "2026-08-21",
       "recordedOn": "2026-08-21",
       "reviewRef": "pending-integration-commit",
@@ -2298,7 +2288,7 @@
     "muscle-mass": {
       "status": "approved",
       "provenance": "reviewed",
-      "digest": "sha256:c8481c484e40f65fa13f0954c5adb11a36f4c710f7de8b7df46f52b3b450219a",
+      "digest": "sha256:063b1c88ec8c9114e1b6db8041219af2125a59b4ac82f0c75161ad6a35107b2f",
       "preparedBy": [
         {
           "name": "terminology sweep drafting agent (concepts-quantity)",
@@ -2311,7 +2301,7 @@
           "role": "terminology-verification"
         }
       ],
-      "ratification": "pending-pull-request-review",
+      "ratification": "pending-owner-approval",
       "reviewedOn": "2026-08-21",
       "recordedOn": "2026-08-21",
       "reviewRef": "pending-integration-commit",
@@ -2363,12 +2353,9 @@
     },
     "oura-cardiovascular-age": {
       "status": "approved",
-      "approvedBy": [
-        "P. Schmiedmayer (repository owner)"
-      ],
-      "approvedOn": "2026-08-26",
-      "digest": "sha256:09c8ff6fd0960a2fb6b74c4ce2abfd1a36a74ccedb5ccfdccac09a1eaf8a6472",
-      "provenance": "Oura daily_cardiovascular_age.vascular_age. No LOINC code is used, for the same reason as the Withings vascular age, and the two are deliberately separate measurements with vendor-named codes so no receiver can treat them as comparable. The vendor reports the figure on an age scale in years, so UCUM a is the honest unit; a parses to dimension {s:1}, which the declared dimension matches. The source is a civil-day summary, so effective is a complete day Period. No LOINC verification applies because no LOINC code is bound."
+      "digest": "sha256:1666cbb4ad598a2b56c13ec66d4ca11d2dc80240cb78df68f62b27e3fddc3137",
+      "provenance": "Oura daily_cardiovascular_age.vascular_age. No LOINC code is used, for the same reason as the Withings vascular age, and the two are deliberately separate measurements with vendor-named codes so no receiver can treat them as comparable. The vendor reports the figure on an age scale in years, so UCUM a is the honest unit; a parses to dimension {s:1}, which the declared dimension matches. The source is a civil-day summary, so effective is a complete day Period. No LOINC verification applies because no LOINC code is bound.",
+      "ratification": "pending-owner-approval"
     },
     "oura-readiness-score": {
       "status": "approved",
@@ -2436,7 +2423,7 @@
     "peak-expiratory-flow-rate": {
       "status": "approved",
       "provenance": "reviewed",
-      "digest": "sha256:aa50d4c9e7a9a55a99f6217a4bc35510cc3afd9bddd3e8ce3e6750fa6a48d534",
+      "digest": "sha256:4b8c985756454c8e1766dc68bda0aa23228354d7fca7b177f154fd10ac20a3de",
       "preparedBy": [
         {
           "name": "terminology sweep drafting agent (concepts-quantity)",
@@ -2449,7 +2436,7 @@
           "role": "terminology-verification"
         }
       ],
-      "ratification": "pending-pull-request-review",
+      "ratification": "pending-owner-approval",
       "reviewedOn": "2026-08-21",
       "recordedOn": "2026-08-21",
       "reviewRef": "pending-integration-commit",
@@ -2501,7 +2488,7 @@
     "phq9-assessment": {
       "status": "approved",
       "provenance": "reviewed",
-      "digest": "sha256:b0cb887cfb69647be8e842f2ab0e029a50b1f33709513fad9dc42606ffc1debe",
+      "digest": "sha256:27c41f37b6e82a5b1f51338e7b731b65ae27eff31df222a33c07f738e841b0b7",
       "preparedBy": [
         {
           "name": "terminology sweep drafting agent (concepts-category)",
@@ -2514,7 +2501,7 @@
           "role": "terminology-verification"
         }
       ],
-      "ratification": "pending-pull-request-review",
+      "ratification": "pending-owner-approval",
       "reviewedOn": "2026-08-21",
       "recordedOn": "2026-08-21",
       "reviewRef": "pending-integration-commit",
@@ -2523,7 +2510,7 @@
     "physical-effort": {
       "status": "approved",
       "provenance": "reviewed",
-      "digest": "sha256:5c93d03188b8f6a7312b78c692dc0195d41234672f7e616a310159830347e7e9",
+      "digest": "sha256:a01f0087e5265c8cf36171b8ed4ed209068c86e633ec87fbffa48d00df5d5f81",
       "preparedBy": [
         {
           "name": "terminology sweep drafting agent (concepts-quantity)",
@@ -2536,7 +2523,7 @@
           "role": "terminology-verification"
         }
       ],
-      "ratification": "pending-pull-request-review",
+      "ratification": "pending-owner-approval",
       "reviewedOn": "2026-08-21",
       "recordedOn": "2026-08-21",
       "reviewRef": "pending-integration-commit",
@@ -2545,7 +2532,7 @@
     "power": {
       "status": "approved",
       "provenance": "reviewed",
-      "digest": "sha256:7a8b97a651d8b8fd8c17c9e53250c4696d7dc16b0537e5972dcaac4b53b86d6f",
+      "digest": "sha256:a08382596dd3bb83aa577c71fae7aeb7faeeb0f43bdea27a27ee39055f2a2798",
       "preparedBy": [
         {
           "name": "terminology sweep drafting agent (concepts-quantity)",
@@ -2558,7 +2545,7 @@
           "role": "terminology-verification"
         }
       ],
-      "ratification": "pending-pull-request-review",
+      "ratification": "pending-owner-approval",
       "reviewedOn": "2026-08-21",
       "recordedOn": "2026-08-21",
       "reviewRef": "pending-integration-commit",
@@ -2566,12 +2553,9 @@
     },
     "pr-interval": {
       "status": "approved",
-      "approvedBy": [
-        "P. Schmiedmayer (repository owner)"
-      ],
-      "approvedOn": "2026-08-26",
-      "digest": "sha256:c8982beec3ecf650d46a69256da427734ffd4ccc3e6398d8453afa819caeb084",
-      "provenance": "LOINC 8625-6 'P-R Interval' verified 2026-08-26 on both required terminology servers: tx.fhir.org/r4 CodeSystem/$lookup returned STATUS ACTIVE, PROPERTY LP6879-3 (Time), SCALE_TYP LP7753-9 (Qn), display 'P-R Interval', LOINC version 2.82; r4.ontoserver.csiro.au/fhir CodeSystem/$lookup returned the same display with inactive=false, LOINC version 2.82. Withings meastype 136 is the only inventoried source that reports the interval as a discrete measure. The provider value is milliseconds, and UCUM ms carries dimension {s:1}, which matches the pinned PROPERTY Time."
+      "digest": "sha256:0b7eded6168c97899088b50d8af58847592e75ef3fe2083a79479fb3a3463bbf",
+      "provenance": "LOINC 8625-6 'P-R Interval' verified 2026-08-26 on both required terminology servers: tx.fhir.org/r4 CodeSystem/$lookup returned STATUS ACTIVE, PROPERTY LP6879-3 (Time), SCALE_TYP LP7753-9 (Qn), display 'P-R Interval', LOINC version 2.82; r4.ontoserver.csiro.au/fhir CodeSystem/$lookup returned the same display with inactive=false, LOINC version 2.82. Withings meastype 136 is the only inventoried source that reports the interval as a discrete measure. The provider value is milliseconds, and UCUM ms carries dimension {s:1}, which matches the pinned PROPERTY Time.",
+      "ratification": "pending-owner-approval"
     },
     "pregnancy-status": {
       "status": "approved",
@@ -2662,26 +2646,20 @@
     },
     "qrs-duration": {
       "status": "approved",
-      "approvedBy": [
-        "P. Schmiedmayer (repository owner)"
-      ],
-      "approvedOn": "2026-08-26",
-      "digest": "sha256:d3d0336a8d285159ca36189d9d32601b4f32d3972d2edb763b1c5b07dc75e162",
-      "provenance": "LOINC 8633-0 'QRS duration' verified 2026-08-26 on both required terminology servers: tx.fhir.org/r4 CodeSystem/$lookup returned STATUS ACTIVE, PROPERTY LP6879-3 (Time), SCALE_TYP LP7753-9 (Qn), display 'QRS duration', LOINC version 2.82; r4.ontoserver.csiro.au/fhir CodeSystem/$lookup returned the same display with inactive=false, LOINC version 2.82. Withings meastype 135 is the only inventoried source that reports the interval as a discrete measure, so the profile is provider-scoped. The provider value is milliseconds, and UCUM ms carries dimension {s:1}, which matches the pinned PROPERTY Time."
+      "digest": "sha256:aea63f29abab853f3b1da275801e219de796bf52cbf436eb408496cfb6d84625",
+      "provenance": "LOINC 8633-0 'QRS duration' verified 2026-08-26 on both required terminology servers: tx.fhir.org/r4 CodeSystem/$lookup returned STATUS ACTIVE, PROPERTY LP6879-3 (Time), SCALE_TYP LP7753-9 (Qn), display 'QRS duration', LOINC version 2.82; r4.ontoserver.csiro.au/fhir CodeSystem/$lookup returned the same display with inactive=false, LOINC version 2.82. Withings meastype 135 is the only inventoried source that reports the interval as a discrete measure, so the profile is provider-scoped. The provider value is milliseconds, and UCUM ms carries dimension {s:1}, which matches the pinned PROPERTY Time.",
+      "ratification": "pending-owner-approval"
     },
     "qt-interval": {
       "status": "approved",
-      "approvedBy": [
-        "P. Schmiedmayer (repository owner)"
-      ],
-      "approvedOn": "2026-08-26",
-      "digest": "sha256:b52371292eacb6aed678d8a363ea91b2d12327e5d9695233d8c0c4f8b85e1f7f",
-      "provenance": "LOINC 8634-8 'Q-T interval' verified 2026-08-26 on both required terminology servers: tx.fhir.org/r4 CodeSystem/$lookup returned STATUS ACTIVE, PROPERTY LP6879-3 (Time), SCALE_TYP LP7753-9 (Qn), display 'Q-T interval', LOINC version 2.82; r4.ontoserver.csiro.au/fhir CodeSystem/$lookup returned the same display with inactive=false, LOINC version 2.82. Withings meastype 137 is the only inventoried source that reports the uncorrected interval as a discrete measure. The rate-corrected interval is a separate LOINC concept and a separate measurement. The provider value is milliseconds, and UCUM ms carries dimension {s:1}, which matches the pinned PROPERTY Time."
+      "digest": "sha256:10ae3b4164f53f8ebea950189a23ee8a1aae6f5085746c1e4401a2d09d3a1073",
+      "provenance": "LOINC 8634-8 'Q-T interval' verified 2026-08-26 on both required terminology servers: tx.fhir.org/r4 CodeSystem/$lookup returned STATUS ACTIVE, PROPERTY LP6879-3 (Time), SCALE_TYP LP7753-9 (Qn), display 'Q-T interval', LOINC version 2.82; r4.ontoserver.csiro.au/fhir CodeSystem/$lookup returned the same display with inactive=false, LOINC version 2.82. Withings meastype 137 is the only inventoried source that reports the uncorrected interval as a discrete measure. The rate-corrected interval is a separate LOINC concept and a separate measurement. The provider value is milliseconds, and UCUM ms carries dimension {s:1}, which matches the pinned PROPERTY Time.",
+      "ratification": "pending-owner-approval"
     },
     "rem-sleep-duration": {
       "status": "approved",
       "provenance": "reviewed",
-      "digest": "sha256:d0675a3b85f55d7573dc67d4f0d94fa9056d6a1a1ab4c475a61f43db1042fbc8",
+      "digest": "sha256:2a9bcc0f7894100e253667f5aaf466c46cefc3d7ff4e782ef75e0469c347eaa1",
       "preparedBy": [
         {
           "name": "terminology sweep drafting agent (concepts-quantity)",
@@ -2694,7 +2672,7 @@
           "role": "terminology-verification"
         }
       ],
-      "ratification": "pending-pull-request-review",
+      "ratification": "pending-owner-approval",
       "reviewedOn": "2026-08-21",
       "recordedOn": "2026-08-21",
       "reviewRef": "pending-integration-commit",
@@ -2705,15 +2683,15 @@
       "approvedBy": [
         "initial terminology review"
       ],
-      "approvedOn": "2026-08-21",
-      "digest": "sha256:107d7f39eea9ab83ab59f30f87fab5dfa8159ec9cd15b11bbfb96f2fe53a019a",
+      "digest": "sha256:7fcc29aff6090d5ab1459e997a57224d35929854f4893cc86a4ddf1f5ed8471a",
       "provenance": "bootstrap",
-      "reviewedOn": "2026-08-21"
+      "reviewedOn": "2026-08-21",
+      "ratification": "pending-owner-approval"
     },
     "respiratory-rate-average": {
       "status": "approved",
       "provenance": "reviewed",
-      "digest": "sha256:be818ee5b3b8572bc285ea89240ff523e7f156e770ad31778c931fb0cd59cfbc",
+      "digest": "sha256:2dbca37270a15c356824f340d1ef989701e0ef23409fcc72a5b9fb3597252cfa",
       "preparedBy": [
         {
           "name": "terminology sweep drafting agent (concepts-quantity)",
@@ -2726,7 +2704,7 @@
           "role": "terminology-verification"
         }
       ],
-      "ratification": "pending-pull-request-review",
+      "ratification": "pending-owner-approval",
       "reviewedOn": "2026-08-21",
       "recordedOn": "2026-08-21",
       "reviewRef": "pending-integration-commit",
@@ -2735,7 +2713,7 @@
     "resting-heart-rate": {
       "status": "approved",
       "provenance": "reviewed",
-      "digest": "sha256:1470817fca4f645a65e9ee208762efbd9b9e96cec6dc0845fc09204b6cc50099",
+      "digest": "sha256:59e5d1ae90408cfdfdca6e7ab883b3fd78a992390b12d294a734d45a6766aff1",
       "preparedBy": [
         {
           "name": "clinical semantics audit",
@@ -2748,7 +2726,7 @@
           "role": "terminology-verification"
         }
       ],
-      "ratification": "pending-pull-request-review",
+      "ratification": "pending-owner-approval",
       "reviewedOn": "2026-08-27",
       "recordedOn": "2026-08-27",
       "reviewRef": "pending-integration-commit",
@@ -2757,7 +2735,7 @@
     "resting-heart-rate-daily-average": {
       "status": "approved",
       "provenance": "reviewed",
-      "digest": "sha256:c6700a2cbfc934ecb7b717afdf346e64eee08e5b42fd6ce20f1859e14fb6bd56",
+      "digest": "sha256:88029dd1d9c956e1c46238bff37fdab4e2e9e42969587c80ec4564007a884849",
       "preparedBy": [
         {
           "name": "clinical semantics audit",
@@ -2770,7 +2748,7 @@
           "role": "terminology-verification"
         }
       ],
-      "ratification": "pending-pull-request-review",
+      "ratification": "pending-owner-approval",
       "reviewedOn": "2026-08-27",
       "recordedOn": "2026-08-27",
       "reviewRef": "pending-integration-commit",
@@ -2779,7 +2757,7 @@
     "running-ground-contact-time": {
       "status": "approved",
       "provenance": "reviewed",
-      "digest": "sha256:f00addf48e32cbcedac20279544957dbded81c41078270727cf09cabd713eaf0",
+      "digest": "sha256:a9baa5460354ebd2510150e964b2922aac3b301f05bcfb3bed0a4e990fffe96e",
       "preparedBy": [
         {
           "name": "terminology sweep drafting agent (concepts-category)",
@@ -2792,7 +2770,7 @@
           "role": "terminology-verification"
         }
       ],
-      "ratification": "pending-pull-request-review",
+      "ratification": "pending-owner-approval",
       "reviewedOn": "2026-08-21",
       "recordedOn": "2026-08-21",
       "reviewRef": "pending-integration-commit",
@@ -2801,7 +2779,7 @@
     "running-stride-length": {
       "status": "approved",
       "provenance": "reviewed",
-      "digest": "sha256:6ed8a34f67a94bfc94ea5db2996b4a0467552290c135ab4f3a4c098a49f906b9",
+      "digest": "sha256:5bf3d8690c759b46656de839e22c69107ea4e741bf187fcf960e4ee23e6a56dc",
       "preparedBy": [
         {
           "name": "terminology sweep drafting agent (concepts-category)",
@@ -2814,7 +2792,7 @@
           "role": "terminology-verification"
         }
       ],
-      "ratification": "pending-pull-request-review",
+      "ratification": "pending-owner-approval",
       "reviewedOn": "2026-08-21",
       "recordedOn": "2026-08-21",
       "reviewRef": "pending-integration-commit",
@@ -2823,7 +2801,7 @@
     "running-vertical-oscillation": {
       "status": "approved",
       "provenance": "reviewed",
-      "digest": "sha256:11f5b6775594488bbeea0d3dae6f58e7d05a277f18afd0db76c5c9d8f4901a02",
+      "digest": "sha256:f8aaeeaa933bf0544adb5567ab97dbf1981bcd21c5ffab166d3d69fba1af04b9",
       "preparedBy": [
         {
           "name": "terminology sweep drafting agent (concepts-category)",
@@ -2836,7 +2814,7 @@
           "role": "terminology-verification"
         }
       ],
-      "ratification": "pending-pull-request-review",
+      "ratification": "pending-owner-approval",
       "reviewedOn": "2026-08-21",
       "recordedOn": "2026-08-21",
       "reviewRef": "pending-integration-commit",
@@ -2867,7 +2845,7 @@
     "six-minute-walk-test-distance": {
       "status": "approved",
       "provenance": "reviewed",
-      "digest": "sha256:44688949869552815e09593443cc654bc6a821f4878ede49e75659f0a61d4343",
+      "digest": "sha256:c3dae442b13ddb07aa6a8ee477e204a94db6e64cefec23561ecd67752dd3ce6e",
       "preparedBy": [
         {
           "name": "terminology sweep drafting agent (concepts-quantity)",
@@ -2880,7 +2858,7 @@
           "role": "terminology-verification"
         }
       ],
-      "ratification": "pending-pull-request-review",
+      "ratification": "pending-owner-approval",
       "reviewedOn": "2026-08-21",
       "recordedOn": "2026-08-21",
       "reviewRef": "pending-integration-commit",
@@ -2889,7 +2867,7 @@
     "skin-temperature": {
       "status": "approved",
       "provenance": "reviewed",
-      "digest": "sha256:d0151caaee490c44a598b491eb67eda7152261d22c2a30a3348e93e41dc6ca41",
+      "digest": "sha256:e72c16ebaea37d74364abfd20e2ab26ef56208a987bea44314ee22c483c21ba5",
       "preparedBy": [
         {
           "name": "terminology sweep drafting agent (concepts-quantity)",
@@ -2902,7 +2880,7 @@
           "role": "terminology-verification"
         }
       ],
-      "ratification": "pending-pull-request-review",
+      "ratification": "pending-owner-approval",
       "reviewedOn": "2026-08-21",
       "recordedOn": "2026-08-21",
       "reviewRef": "pending-integration-commit",
@@ -2932,7 +2910,7 @@
     "sleep-awake-duration": {
       "status": "approved",
       "provenance": "reviewed",
-      "digest": "sha256:c3540b1215a8a99ac8238b606126b3f5f411496298ad544a4bb1e68ccb8faa7a",
+      "digest": "sha256:f4c9059acbcb90b9d8c1b984b036b1a547485bfc231f331b69dba4ed97efb7ab",
       "preparedBy": [
         {
           "name": "terminology sweep drafting agent (concepts-quantity)",
@@ -2945,7 +2923,7 @@
           "role": "terminology-verification"
         }
       ],
-      "ratification": "pending-pull-request-review",
+      "ratification": "pending-owner-approval",
       "reviewedOn": "2026-08-21",
       "recordedOn": "2026-08-21",
       "reviewRef": "pending-integration-commit",
@@ -2956,15 +2934,15 @@
       "approvedBy": [
         "initial terminology review"
       ],
-      "approvedOn": "2026-08-21",
-      "digest": "sha256:0e05377ada45a5814b0d835f3ea230dbc020bab4025bb5cf180e4907afe2c831",
+      "digest": "sha256:df080ba1c7bb42624c677e7636e28219afd83300637f9abec44b45f01735185a",
       "provenance": "bootstrap",
-      "reviewedOn": "2026-08-21"
+      "reviewedOn": "2026-08-21",
+      "ratification": "pending-owner-approval"
     },
     "sleep-heart-rate": {
       "status": "approved",
       "provenance": "reviewed",
-      "digest": "sha256:a38c120666636d4b8d4f82860620edfdb99ee094dbae06dc5aca4de69bb28c52",
+      "digest": "sha256:c18f9ba21cc15aeecca3337476712830ca46c0a2b047c7e20ad0f1f683d969bb",
       "preparedBy": [
         {
           "name": "terminology sweep drafting agent (concepts-quantity)",
@@ -2977,7 +2955,7 @@
           "role": "terminology-verification"
         }
       ],
-      "ratification": "pending-pull-request-review",
+      "ratification": "pending-owner-approval",
       "reviewedOn": "2026-08-21",
       "recordedOn": "2026-08-21",
       "reviewRef": "pending-integration-commit",
@@ -2996,7 +2974,7 @@
     "sleeping-breathing-disturbances": {
       "status": "approved",
       "provenance": "reviewed",
-      "digest": "sha256:57575df93794f1f164513291d3c90728e5962b523fe1d23b559c82d37283160c",
+      "digest": "sha256:0ecea8231e9282371e4103251dc40f7543cc3f451a11eaade8e69d5d16c9c5ec",
       "preparedBy": [
         {
           "name": "terminology sweep drafting agent (concepts-quantity)",
@@ -3009,7 +2987,7 @@
           "role": "terminology-verification"
         }
       ],
-      "ratification": "pending-pull-request-review",
+      "ratification": "pending-owner-approval",
       "reviewedOn": "2026-08-21",
       "recordedOn": "2026-08-21",
       "reviewRef": "pending-integration-commit",
@@ -3018,7 +2996,7 @@
     "speed": {
       "status": "approved",
       "provenance": "reviewed",
-      "digest": "sha256:c029446af511b95e0494efac0bf91e14758d2a6bfd5163df034997401d934e47",
+      "digest": "sha256:fe7e8311f2d42425bb1e339e55a5660dcbb2c626e4dd21ade5c1a12878e2ba48",
       "preparedBy": [
         {
           "name": "terminology sweep drafting agent (concepts-quantity)",
@@ -3031,7 +3009,7 @@
           "role": "terminology-verification"
         }
       ],
-      "ratification": "pending-pull-request-review",
+      "ratification": "pending-owner-approval",
       "reviewedOn": "2026-08-21",
       "recordedOn": "2026-08-21",
       "reviewRef": "pending-integration-commit",
@@ -3040,7 +3018,7 @@
     "stair-ascent-speed": {
       "status": "approved",
       "provenance": "reviewed",
-      "digest": "sha256:674d1776129168fd50e73a47930b8bd12157d0c0663185fffbb7d3c139b76108",
+      "digest": "sha256:81499e4ba9d64f02003d52506620d1aea9d32fac269e74d0d155c72d84112466",
       "preparedBy": [
         {
           "name": "terminology sweep drafting agent (concepts-quantity)",
@@ -3053,7 +3031,7 @@
           "role": "terminology-verification"
         }
       ],
-      "ratification": "pending-pull-request-review",
+      "ratification": "pending-owner-approval",
       "reviewedOn": "2026-08-21",
       "recordedOn": "2026-08-21",
       "reviewRef": "pending-integration-commit",
@@ -3062,7 +3040,7 @@
     "stair-descent-speed": {
       "status": "approved",
       "provenance": "reviewed",
-      "digest": "sha256:4a10c9744e1c9c2ea4718577b9c2c5c24d9619d78ca0f6e9b636978ab6eeb1c5",
+      "digest": "sha256:7331183378ccf78571f84734e589825dc4e61641f2b949178f22282bcf9f64b8",
       "preparedBy": [
         {
           "name": "terminology sweep drafting agent (concepts-quantity)",
@@ -3075,7 +3053,7 @@
           "role": "terminology-verification"
         }
       ],
-      "ratification": "pending-pull-request-review",
+      "ratification": "pending-owner-approval",
       "reviewedOn": "2026-08-21",
       "recordedOn": "2026-08-21",
       "reviewRef": "pending-integration-commit",
@@ -3105,7 +3083,7 @@
     "step-cadence": {
       "status": "approved",
       "provenance": "reviewed",
-      "digest": "sha256:18039ac812b9c1241058a730a899848a372e8909eabd109b59214ac40aa21b3f",
+      "digest": "sha256:c90df3ff5540b22304d552ec2e12d649cb925b3ce474990ba38d1a0c9edbd053",
       "preparedBy": [
         {
           "name": "terminology sweep drafting agent (concepts-quantity)",
@@ -3118,7 +3096,7 @@
           "role": "terminology-verification"
         }
       ],
-      "ratification": "pending-pull-request-review",
+      "ratification": "pending-owner-approval",
       "reviewedOn": "2026-08-21",
       "recordedOn": "2026-08-21",
       "reviewRef": "pending-integration-commit",
@@ -3973,7 +3951,7 @@
     "time-in-daylight": {
       "status": "approved",
       "provenance": "reviewed",
-      "digest": "sha256:c35410c358c76871bac7efcffb8176412c282973b8f875d0cf870e921d0dc29c",
+      "digest": "sha256:6d53a11dd1a8616215b8a0aef8e1fd4f429c02e3ac48e6e2f6354b9475a3ac20",
       "preparedBy": [
         {
           "name": "terminology sweep drafting agent (concepts-quantity)",
@@ -3986,7 +3964,7 @@
           "role": "terminology-verification"
         }
       ],
-      "ratification": "pending-pull-request-review",
+      "ratification": "pending-owner-approval",
       "reviewedOn": "2026-08-21",
       "recordedOn": "2026-08-21",
       "reviewRef": "pending-integration-commit",
@@ -3995,7 +3973,7 @@
     "toothbrushing-session": {
       "status": "approved",
       "provenance": "reviewed",
-      "digest": "sha256:ec8cf6e6bea8ff4c3d1d6c3e40bbddae49e2b49a825963f385ff72837887547a",
+      "digest": "sha256:ca462cd6eb1502f2965eb76616f57c8097845d3760ff85afa4cdb248c0c412b9",
       "preparedBy": [
         {
           "name": "terminology sweep drafting agent (concepts-category)",
@@ -4008,7 +3986,7 @@
           "role": "terminology-verification"
         }
       ],
-      "ratification": "pending-pull-request-review",
+      "ratification": "pending-owner-approval",
       "reviewedOn": "2026-08-21",
       "recordedOn": "2026-08-21",
       "reviewRef": "pending-integration-commit",
@@ -4017,7 +3995,7 @@
     "total-energy": {
       "status": "approved",
       "provenance": "reviewed",
-      "digest": "sha256:d0fa78b3eb5db82e421748b8438660fe209083ae2f0f04f4b94df306a94f8a25",
+      "digest": "sha256:5afc90ea5b1609f36bd0366a38118034c856c673fd549247f0f57ecba9c8453b",
       "preparedBy": [
         {
           "name": "terminology sweep drafting agent (concepts-quantity)",
@@ -4030,7 +4008,7 @@
           "role": "terminology-verification"
         }
       ],
-      "ratification": "pending-pull-request-review",
+      "ratification": "pending-owner-approval",
       "reviewedOn": "2026-08-21",
       "recordedOn": "2026-08-21",
       "reviewRef": "pending-integration-commit",
@@ -4061,7 +4039,7 @@
     "uv-exposure": {
       "status": "approved",
       "provenance": "reviewed",
-      "digest": "sha256:ca7430133fabde2e49c7e7beff73717db67437b7f0132e6311a9a9908d23db5a",
+      "digest": "sha256:f6a73f4ab9407eb44d9db56b60ac19f6fd95c1a7f783188b038caebdd338f198",
       "preparedBy": [
         {
           "name": "terminology sweep drafting agent (concepts-quantity)",
@@ -4074,7 +4052,7 @@
           "role": "terminology-verification"
         }
       ],
-      "ratification": "pending-pull-request-review",
+      "ratification": "pending-owner-approval",
       "reviewedOn": "2026-08-21",
       "recordedOn": "2026-08-21",
       "reviewRef": "pending-integration-commit",
@@ -4105,7 +4083,7 @@
     "vo2-max": {
       "status": "approved",
       "provenance": "reviewed",
-      "digest": "sha256:2a0db33998073b1b541a0513b7ed39f1c1ef0c16373a4bbe92a8893461874129",
+      "digest": "sha256:7686f2faa68ce3a26dc90dd16f9136dab87cdae720fa53a609d5bad426de4906",
       "preparedBy": [
         {
           "name": "terminology sweep drafting agent (concepts-quantity)",
@@ -4118,7 +4096,7 @@
           "role": "terminology-verification"
         }
       ],
-      "ratification": "pending-pull-request-review",
+      "ratification": "pending-owner-approval",
       "reviewedOn": "2026-08-21",
       "recordedOn": "2026-08-21",
       "reviewRef": "pending-integration-commit",
@@ -4127,7 +4105,7 @@
     "waist-circumference": {
       "status": "approved",
       "provenance": "reviewed",
-      "digest": "sha256:752693a40911fbc91f0dd9e6f76124b5362116fee588c2a1988f1914741391d5",
+      "digest": "sha256:0669d6e65d0a9307ae4e799f770089fa2e27d4d54479d727a3c0f23154e82380",
       "preparedBy": [
         {
           "name": "terminology sweep drafting agent (concepts-quantity)",
@@ -4140,7 +4118,7 @@
           "role": "terminology-verification"
         }
       ],
-      "ratification": "pending-pull-request-review",
+      "ratification": "pending-owner-approval",
       "reviewedOn": "2026-08-21",
       "recordedOn": "2026-08-21",
       "reviewRef": "pending-integration-commit",
@@ -4193,7 +4171,7 @@
     "walking-heart-rate-average": {
       "status": "approved",
       "provenance": "reviewed",
-      "digest": "sha256:5cd1dda27f066a5aed5b00703a901b399099d3d7919a5a59666fed6bbe56ba34",
+      "digest": "sha256:880dd0fda09962ad28a88f305463daee950a1e63622a4a275b34732cd3076f5a",
       "preparedBy": [
         {
           "name": "terminology sweep drafting agent (concepts-quantity)",
@@ -4206,7 +4184,7 @@
           "role": "terminology-verification"
         }
       ],
-      "ratification": "pending-pull-request-review",
+      "ratification": "pending-owner-approval",
       "reviewedOn": "2026-08-21",
       "recordedOn": "2026-08-22",
       "reviewRef": "pending-integration-commit",
@@ -4215,7 +4193,7 @@
     "walking-speed": {
       "status": "approved",
       "provenance": "reviewed",
-      "digest": "sha256:6a6a84233320a455fadd36caee1181f88f9927fef87e0d55d7dbf11a8d7fdad7",
+      "digest": "sha256:8e58601ddcfa51551725dbd4aa28d11224bfe41794c4c0fddb0dbe4621697c03",
       "preparedBy": [
         {
           "name": "terminology sweep drafting agent (concepts-quantity)",
@@ -4228,7 +4206,7 @@
           "role": "terminology-verification"
         }
       ],
-      "ratification": "pending-pull-request-review",
+      "ratification": "pending-owner-approval",
       "reviewedOn": "2026-08-21",
       "recordedOn": "2026-08-21",
       "reviewRef": "pending-integration-commit",
@@ -4280,7 +4258,7 @@
     "walking-step-length": {
       "status": "approved",
       "provenance": "reviewed",
-      "digest": "sha256:9e96823f697c0028f24e11a9161b5bd4b95b25528d2fa7e98faf73c633c6f617",
+      "digest": "sha256:7d27a8929ba5807d9ce3503bd0f3f79ac5eaa9e011259b37c8a28e470061462a",
       "preparedBy": [
         {
           "name": "terminology sweep drafting agent (concepts-quantity)",
@@ -4293,7 +4271,7 @@
           "role": "terminology-verification"
         }
       ],
-      "ratification": "pending-pull-request-review",
+      "ratification": "pending-owner-approval",
       "reviewedOn": "2026-08-21",
       "recordedOn": "2026-08-21",
       "reviewRef": "pending-integration-commit",
@@ -4302,7 +4280,7 @@
     "water-temperature": {
       "status": "approved",
       "provenance": "reviewed",
-      "digest": "sha256:5d6009b3484621b61cc0c52d3143d844df2830bde575f03acc9f051ad8c208d3",
+      "digest": "sha256:f43280c58029546fbba8743bcc118687c8faea30cf504e306337e6ee8b876073",
       "preparedBy": [
         {
           "name": "terminology sweep drafting agent (concepts-quantity)",
@@ -4315,7 +4293,7 @@
           "role": "terminology-verification"
         }
       ],
-      "ratification": "pending-pull-request-review",
+      "ratification": "pending-owner-approval",
       "reviewedOn": "2026-08-21",
       "recordedOn": "2026-08-21",
       "reviewRef": "pending-integration-commit",
@@ -4382,21 +4360,15 @@
     },
     "withings-pulse-wave-velocity": {
       "status": "approved",
-      "approvedBy": [
-        "P. Schmiedmayer (repository owner)"
-      ],
-      "approvedOn": "2026-08-26",
-      "digest": "sha256:c9311e6565cd24ae0a5d5103b7ce00372dd2a632cd142db223cd99edeaf453bc",
-      "provenance": "Withings meastype 91. The vendor documents the value in metres per second, so UCUM m/s is the source unit, parsing to dimension {m:1,s:-1}, which the declared dimension matches. The code is minted in the providers code system rather than taken from LOINC: a scale-derived single-vendor estimate is not interchangeable with a tonometric pulse-wave velocity, and a LOINC binding would assert that interchangeability. No LOINC verification applies because no LOINC code is bound."
+      "digest": "sha256:d483172d3ae70d7f9a9a1a9fdbdd41d9036a0a75090bcb9c591fe32d426c65ed",
+      "provenance": "Withings meastype 91. The vendor documents the value in metres per second, so UCUM m/s is the source unit, parsing to dimension {m:1,s:-1}, which the declared dimension matches. The code is minted in the providers code system rather than taken from LOINC: a scale-derived single-vendor estimate is not interchangeable with a tonometric pulse-wave velocity, and a LOINC binding would assert that interchangeability. No LOINC verification applies because no LOINC code is bound.",
+      "ratification": "pending-owner-approval"
     },
     "withings-vascular-age": {
       "status": "approved",
-      "approvedBy": [
-        "P. Schmiedmayer (repository owner)"
-      ],
-      "approvedOn": "2026-08-26",
-      "digest": "sha256:35f55f1a4676f94fa6ba3c6c7b846a957cee27371747ab7d91655d14a0f6a475",
-      "provenance": "Withings meastype 155. No LOINC code is used: the figure is the output of an undisclosed vendor algorithm over the vendor's own pulse-wave-velocity estimate, so the code is minted in the providers code system and names the vendor, which keeps it apart from the Oura cardiovascular age. The vendor reports the figure on an age scale in years, so UCUM a is the honest unit rather than an invented one; a parses to dimension {s:1}, which the declared dimension matches. No LOINC verification applies because no LOINC code is bound."
+      "digest": "sha256:1c89fed925647a2a32acbb4decdbef8c0c05185aebd916347fb573fdfcb378b8",
+      "provenance": "Withings meastype 155. No LOINC code is used: the figure is the output of an undisclosed vendor algorithm over the vendor's own pulse-wave-velocity estimate, so the code is minted in the providers code system and names the vendor, which keeps it apart from the Oura cardiovascular age. The vendor reports the figure on an age scale in years, so UCUM a is the honest unit rather than an invented one; a parses to dimension {s:1}, which the declared dimension matches. No LOINC verification applies because no LOINC code is bound.",
+      "ratification": "pending-owner-approval"
     },
     "withings-visceral-fat-index": {
       "status": "approved",
@@ -4410,7 +4382,7 @@
     "workout": {
       "status": "approved",
       "provenance": "reviewed",
-      "digest": "sha256:7a395348c183baa813e4f14403f4b34a0ae39477542fb143146730c07c3c0d38",
+      "digest": "sha256:3aa6e7f194970c8dbbbd26e5c041c063d1b5562ea7353c49c241ffc339c4ab58",
       "preparedBy": [
         {
           "name": "terminology sweep drafting agent (concepts-workout-enums)",
@@ -4423,7 +4395,7 @@
           "role": "terminology-verification"
         }
       ],
-      "ratification": "pending-pull-request-review",
+      "ratification": "pending-owner-approval",
       "reviewedOn": "2026-08-21",
       "recordedOn": "2026-08-21",
       "reviewRef": "pending-integration-commit",
@@ -4432,7 +4404,7 @@
     "workout-effort-score": {
       "status": "approved",
       "provenance": "reviewed",
-      "digest": "sha256:14484b2d238f3c63070bf7f6d6cb17ed5cfae64a83101d1c050faeec81442b90",
+      "digest": "sha256:9bca463860a2896bb68916601565430ee847ba2fcd17a0b90df7f2d5b73d4e54",
       "preparedBy": [
         {
           "name": "terminology sweep drafting agent (concepts-quantity)",
@@ -4445,7 +4417,7 @@
           "role": "terminology-verification"
         }
       ],
-      "ratification": "pending-pull-request-review",
+      "ratification": "pending-owner-approval",
       "reviewedOn": "2026-08-21",
       "recordedOn": "2026-08-21",
       "reviewRef": "pending-integration-commit",
@@ -4454,7 +4426,7 @@
     "workout-segment": {
       "status": "approved",
       "provenance": "reviewed",
-      "digest": "sha256:62b42eb0e85b7a2103331b0b91011d042f7882550ce302f9cc9ccdc2f34c7da1",
+      "digest": "sha256:ac46782199acfee37efdab68c272e0365c2587b04328d9c5308b1d3ac7feee09",
       "preparedBy": [
         {
           "name": "terminology sweep drafting agent (concepts-workout-enums)",
@@ -4467,7 +4439,7 @@
           "role": "terminology-verification"
         }
       ],
-      "ratification": "pending-pull-request-review",
+      "ratification": "pending-owner-approval",
       "reviewedOn": "2026-08-21",
       "recordedOn": "2026-08-21",
       "reviewRef": "pending-integration-commit",

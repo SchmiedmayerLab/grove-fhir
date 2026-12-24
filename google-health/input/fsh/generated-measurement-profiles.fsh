@@ -23,11 +23,17 @@ Description: "Measurement concepts defined by the Google Health adapter for its 
 * ^experimental = false
 * include codes from system GoogleHealthMeasurementCS
 
+Invariant: google-health-daily-resting-heart-rate-value-domain-1
+Description: "A populated Resting Heart Rate Daily Average value is >= 0."
+Expression: "value.empty() or (value.ofType(Quantity).value >= 0)"
+Severity: #error
+
 Profile: GoogleHealthDailyRestingHeartRate
 Parent: GroveMobileObservation
 Id: google-health-daily-resting-heart-rate
 Title: "Resting Heart Rate Daily Average"
 Description: "A source-supplied mean resting heart rate over an exact civil-day Period, normalized to UCUM beats per minute. It is an aggregate estimate and is never substituted for a point RestingHeartRateRecord or HealthKit resting-heart-rate sample."
+* obeys google-health-daily-resting-heart-rate-value-domain-1
 * code = GoogleHealthMeasurementCS#resting-heart-rate-daily-average
 * code from GoogleHealthMeasurementVS (required)
 * effective[x] only Period
@@ -41,6 +47,7 @@ Description: "A source-supplied mean resting heart rate over an exact civil-day 
 * valueQuantity.system = $ucum (exactly)
 * valueQuantity.code 1..1 MS
 * valueQuantity.code = #/min (exactly)
+* valueQuantity.value ^minValueDecimal = 0
 
 Instance: GoogleHealthDailyRestingHeartRateExample
 InstanceOf: GoogleHealthDailyRestingHeartRate
