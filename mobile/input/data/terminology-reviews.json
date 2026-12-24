@@ -1,6 +1,6 @@
 {
   "schemaVersion": 0,
-  "description": "The per-measurement terminology review record. Profile generation refuses a measurement without an entry that is approved or pending-owner-approval and whose digest matches the measurement's current terminology projection. A pending entry has no approval of its digest: previousReview states the review of an earlier digest, and a release build refuses the entry.",
+  "description": "The per-measurement terminology review record. Profile generation refuses a measurement without an entry that is approved or pending-owner-approval and whose digest matches the measurement's current terminology projection. A pending entry has no approval of its digest, and a release build refuses it. previousReview states the review of an earlier digest and not of the current one.",
   "digestScope": "grove-terminology-projection-3",
   "digestAlgorithm": "sha256 over the UTF-8 canonical JSON (sorted keys, separators ',' ':') of the terminology projection: the measurement's code, components, description, effective, hasMember, obeys, quantity, standardProfile, valueKind, valueSet, resultCodes, resultCodeSystem, allowedValues, and additionalResultBindings fields, omitting null or absent fields.",
   "groundTruthFiles": [
@@ -11,15 +11,20 @@
   ],
   "groundTruthDigest": "sha256:7f93018c4bbc59505e4ae1654a7c000a984d5bb52cfb682c8b48d3b5803c0cd0",
   "valueDomainReview": {
-    "status": "pending-owner-approval",
+    "status": "approved",
     "preparedOn": "2026-12-24",
-    "scope": "Representational ranges only. A quantity that cannot be negative, a component included, has a minimum of 0. A temperature has a minimum of -273.15 Cel. A score has the bounds of its scale: GAD-7 0 through 21, PHQ-9 0 through 27, Oura cardiovascular age 18 through 100, UCUM percent 0 through 100, and HealthKit state-of-mind valence -1 through 1. Only questionnaire scores are whole numbers. No physiologic plausibility ranges were invented.",
-    "ratification": "The repository owner approves the pending entries before a release."
+    "scope": "Representational ranges only. A quantity that cannot be negative, a component included, has a minimum of 0. A temperature has a minimum of -273.15 Cel. A score has the bounds of its scale: GAD-7 0 through 21, PHQ-9 0 through 27 and Oura cardiovascular age 18 through 100. Only questionnaire scores are whole numbers. No physiologic plausibility ranges were invented.",
+    "ratification": "The repository owner approved the 130 entries whose approvedOn is this date. The ranges of UCUM percent, 0 through 100, and HealthKit state-of-mind valence, -1 through 1, were prepared on 2026-08-27, did not change, and are not part of this approval.",
+    "approvedOn": "2026-12-24"
   },
   "bootstrap": "Entries with provenance 'bootstrap' cite the initial terminology review during which their codes, units, and effective semantics were approved, proven byte-identical by the generation parity gate; the bootstrap set is closed and every new approved entry carries a named two-role review with a commit-SHA reviewRef.",
   "entries": {
     "active-energy": {
-      "status": "pending-owner-approval",
+      "status": "approved",
+      "approvedBy": [
+        "P. Schmiedmayer (repository owner)"
+      ],
+      "approvedOn": "2026-12-24",
       "digest": "sha256:ecdc73d94fd5df5c17a1666c2a43077a0721e716cd6d9d2a0dfd1787649d24b2",
       "provenance": "bootstrap",
       "previousReview": {
@@ -32,7 +37,11 @@
       }
     },
     "apple-exercise-time": {
-      "status": "pending-owner-approval",
+      "status": "approved",
+      "approvedBy": [
+        "P. Schmiedmayer (repository owner)"
+      ],
+      "approvedOn": "2026-12-24",
       "digest": "sha256:5344efd9652c9b5a74a56b552b9e981a4bde210a12432c5f50d3dbe7d0246dca",
       "provenance": "reviewed",
       "previousReview": {
@@ -57,7 +66,11 @@
       "notes": "Only HealthKit evidences Apple's ring-credited exercise minutes, so it is platform-exclusive. Apple documents the metric as algorithmically thresholded activity credit, which is not the LOINC 55411-3 Exercise duration concept (a session duration), so a Grove code preserves the distinction verified against the Apple developer documentation and LOINC search results. Cumulative interval samples take effective Period; min carries dimension {s:1}."
     },
     "apple-move-time": {
-      "status": "pending-owner-approval",
+      "status": "approved",
+      "approvedBy": [
+        "P. Schmiedmayer (repository owner)"
+      ],
+      "approvedOn": "2026-12-24",
       "digest": "sha256:8b9c6f62812b96e95d74d0328de9fa7a3268b62bc835674049c653adecc46214",
       "provenance": "reviewed",
       "previousReview": {
@@ -104,7 +117,11 @@
       "notes": "Platform-exclusive coded Observation with a two-code Grove value set and full HK enum absorption; the HK source token is retained per the adapter's sourceTypeCoding rule. Verifier: enum cases stood/idle re-verified; confirmed no Health Connect stand-hour record in the 41-record catalog; no id collision."
     },
     "apple-stand-time": {
-      "status": "pending-owner-approval",
+      "status": "approved",
+      "approvedBy": [
+        "P. Schmiedmayer (repository owner)"
+      ],
+      "approvedOn": "2026-12-24",
       "digest": "sha256:5827dae7998499e143ff2d8f24723f1e6307c93fa3cd0ecc8caeeb5b63eb8c51",
       "provenance": "reviewed",
       "previousReview": {
@@ -176,7 +193,11 @@
       "notes": "The code, the 22 component codes, and the dB unit are unchanged from the projection the repository owner approved on 2026-08-26 (digest sha256:45eb47dac73f4e4d480ef9a6e4c025adad3c9897260424f829370abcc770595c): LOINC 89015-2 for the test and the 22 per-ear, per-frequency air conduction threshold codes for its components, all verified 2026-08-26 on tx.fhir.org r4 and r4.ontoserver.csiro.au (LOINC 2.82). The panel 100653-5 that a secondary source named as current is deprecated and was rejected. Thresholds are components rather than member Observations because they are parts of one test: a single-frequency threshold is not recorded on its own. The unit is dB, which is what LOINC states for these codes; UCUM 2.2 defines no hearing-level bel, and the hearing-level reference is carried by the concept. Compared with that projection, this digest differs in the description, in the effective time, which admits a Period because an HKAudiogramSample states a start and an end, and in obeying healthkit-audiogram-panel-1. Each component carries the HealthKit Audiogram Sensitivity Test extension (healthkit-audiogram-sensitivity-test), whose ear, frequency, air conduction, masking state and clamping bounds match HKAudiogramSensitivityTest and its clamping range in the iPhoneOS 27.2 SDK. Ratified by the repository owner on 2026-11-18."
     },
     "basal-body-temperature": {
-      "status": "pending-owner-approval",
+      "status": "approved",
+      "approvedBy": [
+        "P. Schmiedmayer (repository owner)"
+      ],
+      "approvedOn": "2026-12-24",
       "digest": "sha256:b9feec9852d1647beed15535df6465d3e807bbeab642803facc72c4a56401b9a",
       "provenance": "bootstrap",
       "previousReview": {
@@ -189,7 +210,11 @@
       }
     },
     "basal-energy": {
-      "status": "pending-owner-approval",
+      "status": "approved",
+      "approvedBy": [
+        "P. Schmiedmayer (repository owner)"
+      ],
+      "approvedOn": "2026-12-24",
       "digest": "sha256:ff3c21fd3a2067b41091aa6b2f9e8a58452d48ae244b63d5c04b4ca89d5bd3b6",
       "provenance": "reviewed",
       "previousReview": {
@@ -214,7 +239,11 @@
       "notes": "Two sources (HealthKit BasalEnergyBurned, Google Health API basalEnergyBurned.kcal) evidence the interval basal-energy total, so it is shared. LOINC search (NLM Clinical Tables, tx.fhir.org LOINC 2.82) found only rate or index concepts - 69429-9 Metabolic rate --resting, 82278-3 Measured RMR, 50042-1 Basal metabolic rate index - none of which is an interval energy total, so a Grove code mirrors the existing active-energy-burned pattern. kcal matches the shipped active-energy unit and the energy dimension {g:1,m:2,s:-2} from the pinned UCUM table; interval totals take effective Period."
     },
     "basal-metabolic-rate": {
-      "status": "pending-owner-approval",
+      "status": "approved",
+      "approvedBy": [
+        "P. Schmiedmayer (repository owner)"
+      ],
+      "approvedOn": "2026-12-24",
       "digest": "sha256:daafd71e24fa015077defdf854e21303954f1fb4a4e14a2dfb9707bf6eed0f07",
       "provenance": "reviewed",
       "previousReview": {
@@ -327,7 +356,11 @@
       "notes": "Decided as a plain scalar. LOINC ethanol concepts were reviewed (5639-0 is Presence/PrThr; the quantitative blood-ethanol codes are MCnc lab measurements in mg/dL) and rejected: HealthKit stores a consumer percent figure whose laboratory reinterpretation would assert an MCnc dimension {g:1,m:-3} the dimensionless % cannot carry. % parses under pinned UCUM 2.2 as dimensionless; effective dateTime for a point entry."
     },
     "blood-glucose-unspecified-specimen": {
-      "status": "pending-owner-approval",
+      "status": "approved",
+      "approvedBy": [
+        "P. Schmiedmayer (repository owner)"
+      ],
+      "approvedOn": "2026-12-24",
       "digest": "sha256:0ee5a89f866c955a62be8265eb554eb340b3a19b8f4acd515379588fd38cc443",
       "provenance": "reviewed",
       "previousReview": {
@@ -352,7 +385,11 @@
       "notes": "2339-0 is already pinned and ratified (LOINC 2.82, ACTIVE, MCnc, Qn); its system Bld does not assert a sub-specimen, so the unspecified-specimen reading is faithful, and disjointness from the Health Connect whole-blood profile (same code plus REQUIRED SNOMED 258580003 specimen) is enforced by the required-ABSENT specimen rule. Verified in catalog/providers-adapter.json that google-health-api blood-glucose is deferred precisely because 'the consumed source shape has no specimen evidence', so HealthKit and Google Health API both evidence the specimen-less form (two sources). mg/dL parses under pinned UCUM 2.2 with dimension {g:1,m:-3}, matching MCnc; effective dateTime for a point result."
     },
     "blood-pressure": {
-      "status": "pending-owner-approval",
+      "status": "approved",
+      "approvedBy": [
+        "P. Schmiedmayer (repository owner)"
+      ],
+      "approvedOn": "2026-12-24",
       "digest": "sha256:e1a16892b91f8ea66d9d889a9cd5230c3695f95da09c2bb5595d3018e213a6b6",
       "provenance": "bootstrap",
       "previousReview": {
@@ -387,7 +424,11 @@
       "notes": "Exact LOINC exists and is active; Grove value set of eight ABO/Rh codes with full HKBloodType absorption and the HK token retained as secondary coding. Nothing contentious."
     },
     "body-fat-mass": {
-      "status": "pending-owner-approval",
+      "status": "approved",
+      "approvedBy": [
+        "P. Schmiedmayer (repository owner)"
+      ],
+      "approvedOn": "2026-12-24",
       "digest": "sha256:049a6381c7f9d31cf92b4711e4d2eb5587258e98e4a87e4b1f0ef08bba792e97",
       "provenance": "reviewed",
       "previousReview": {
@@ -434,7 +475,11 @@
       "notes": "Four distinct sources evidence the concept (HealthKit, Health Connect, google-health-api, withings), well past the two-source bar. LOINC 41982-0 'Percentage of body fat Measured' was chosen over the BIA-specific 77233-5 because the sources include manual entry and devices of unspecified method; verified on tx.fhir.org (LOINC 2.82): display exact, PROPERTY MFr (LP6831-4), SCALE Qn, status ACTIVE, matching the pinned MFr dimensionless propertyDimension. UCUM % is in the pinned unit set with empty dimension vector, and a point body-composition reading takes effectiveDateTime."
     },
     "body-height": {
-      "status": "pending-owner-approval",
+      "status": "approved",
+      "approvedBy": [
+        "P. Schmiedmayer (repository owner)"
+      ],
+      "approvedOn": "2026-12-24",
       "digest": "sha256:7d16178a70b7837acc4b9732910f98426165ea8ab38e738e90ce304c0eb3f3e0",
       "provenance": "bootstrap",
       "previousReview": {
@@ -447,7 +492,11 @@
       }
     },
     "body-temperature": {
-      "status": "pending-owner-approval",
+      "status": "approved",
+      "approvedBy": [
+        "P. Schmiedmayer (repository owner)"
+      ],
+      "approvedOn": "2026-12-24",
       "digest": "sha256:d796949e6a97effa70eebcbeb1af7baa532a0986ed18db20fd83fad44c2243b3",
       "provenance": "bootstrap",
       "previousReview": {
@@ -460,7 +509,11 @@
       }
     },
     "body-water-mass": {
-      "status": "pending-owner-approval",
+      "status": "approved",
+      "approvedBy": [
+        "P. Schmiedmayer (repository owner)"
+      ],
+      "approvedOn": "2026-12-24",
       "digest": "sha256:f63ba2618ca8facfddea9bd6674c1d241ba5548a3974840db0ea49cc4cb4465c",
       "provenance": "reviewed",
       "previousReview": {
@@ -485,7 +538,11 @@
       "notes": "Two distinct sources (Health Connect BodyWaterMassRecord and Withings measure type 77, both kilogram body-composition outputs) satisfy the shared bar. LOINC 101683-1 'Body water mass' verified on tx.fhir.org (LOINC 2.82): PROPERTY Mass (LP6826-4), SCALE Qn, ACTIVE — an exact modern LOINC for smart-scale body composition. UCUM kg dimension {g:1} matches the pinned Mass propertyDimension; a point reading takes effectiveDateTime. Withings extracellular/intracellular water (types 168/169) remain distinct unmodeled refinements and are not folded in."
     },
     "body-weight": {
-      "status": "pending-owner-approval",
+      "status": "approved",
+      "approvedBy": [
+        "P. Schmiedmayer (repository owner)"
+      ],
+      "approvedOn": "2026-12-24",
       "digest": "sha256:bd46b8c8dac261b5a829e681e3e394ed041029cb102dd52d7b162b5a7e0aef2e",
       "provenance": "bootstrap",
       "previousReview": {
@@ -498,7 +555,11 @@
       }
     },
     "bone-mass": {
-      "status": "pending-owner-approval",
+      "status": "approved",
+      "approvedBy": [
+        "P. Schmiedmayer (repository owner)"
+      ],
+      "approvedOn": "2026-12-24",
       "digest": "sha256:c39c8aaa1046343315d7f341ede8a8552f073c6604307e0cde49d5110fa7bf29",
       "provenance": "reviewed",
       "previousReview": {
@@ -567,7 +628,11 @@
       "notes": "Sleep-stage-pattern absorption: Grove codes normative, HK enum token retained as secondary coding. Verifier: 8659-5 re-verified (ACTIVE, Nom); all seven enum cases re-extracted verbatim from Apple docs; no Health Connect contraceptive record confirmed."
     },
     "corrected-qt-interval": {
-      "status": "pending-owner-approval",
+      "status": "approved",
+      "approvedBy": [
+        "P. Schmiedmayer (repository owner)"
+      ],
+      "approvedOn": "2026-12-24",
       "digest": "sha256:c951033bd0b5bf93647c2f872ef3e53ce1aca2a9c145bebc32286dd878875367",
       "provenance": "LOINC 8636-3 'Q-T interval corrected' verified 2026-08-26 on both required terminology servers: tx.fhir.org/r4 CodeSystem/$lookup returned STATUS ACTIVE, PROPERTY LP6879-3 (Time), SCALE_TYP LP7753-9 (Qn), display 'Q-T interval corrected', LOINC version 2.82; r4.ontoserver.csiro.au/fhir CodeSystem/$lookup returned the same display with inactive=false, LOINC version 2.82. Withings meastype 138 is the only inventoried source that reports the correction as a discrete measure and does not publish which correction formula it applied, which the profile description states rather than hides. The provider value is milliseconds, and UCUM ms carries dimension {s:1}, which matches the pinned PROPERTY Time.",
       "previousReview": {
@@ -579,7 +644,11 @@
       }
     },
     "cycling-cadence": {
-      "status": "pending-owner-approval",
+      "status": "approved",
+      "approvedBy": [
+        "P. Schmiedmayer (repository owner)"
+      ],
+      "approvedOn": "2026-12-24",
       "digest": "sha256:553b98f8049fb0b742c2c9c39ed26e21d89784987843fe57fd0745b693c73daa",
       "provenance": "reviewed",
       "previousReview": {
@@ -604,7 +673,11 @@
       "notes": "HealthKit CyclingCadence and Health Connect CyclingPedalingCadenceRecord both evidence the same crank-revolution-rate concept, satisfying the two-source rule. LOINC 2.82 has no cadence or pedaling concept (NLM Clinical Tables and tx.fhir.org expansions for 'cadence' and 'pedaling' are empty), so a Grove code is defined. The unit follows the shipped heart-rate precedent: UCUM code /min (dimension {s:-1}) with a human unit naming the counted event, avoiding any new annotation token; Health Connect cadence samples normalize to point effectiveDateTime observations."
     },
     "cycling-functional-threshold-power": {
-      "status": "pending-owner-approval",
+      "status": "approved",
+      "approvedBy": [
+        "P. Schmiedmayer (repository owner)"
+      ],
+      "approvedOn": "2026-12-24",
       "digest": "sha256:a69fbb908cc63c8c94330e0cbb1c862355ed20d0c2d96b50dea1d58e73f3ffd7",
       "provenance": "reviewed",
       "previousReview": {
@@ -629,7 +702,11 @@
       "notes": "Only HealthKit evidences an FTP estimate, so it stays platform-exclusive; it is not in the policy's windowed daily/rolling aggregate family, and each estimate is published as a point value, so effectiveDateTime applies. LOINC 2.82 has no functional-threshold-power concept (NLM Clinical Tables and tx.fhir.org expansions for 'functional threshold' are empty), so a Grove code is defined. UCUM W parses with dimension {g:1,m:2,s:-3}, and the description pins the distinctness from the shared instantaneous power concept."
     },
     "deep-sleep-duration": {
-      "status": "pending-owner-approval",
+      "status": "approved",
+      "approvedBy": [
+        "P. Schmiedmayer (repository owner)"
+      ],
+      "approvedOn": "2026-12-24",
       "digest": "sha256:1452cfafc80bb1ce62ea1bb724e5665cda5777348542cd44a2a43fe69f652def",
       "provenance": "reviewed",
       "previousReview": {
@@ -654,7 +731,11 @@
       "notes": "Three provider sources emit deep-sleep totals without stage intervals, so the concept is a session aggregate for the phase-2 design rather than a point or interval-stage measurement. Verified 93831-6 'Deep sleep duration' ACTIVE, PROPERTY Time, SCALE Qn on NLM Clinical Tables. min has dimension {s:1}; the sleep session (or source civil day as a complete Period) is the effective Period."
     },
     "dietary-biotin": {
-      "status": "pending-owner-approval",
+      "status": "approved",
+      "approvedBy": [
+        "P. Schmiedmayer (repository owner)"
+      ],
+      "approvedOn": "2026-12-24",
       "digest": "sha256:9a30dab5869e8cb39be1ff3c24341e3a9c651a2252dcd31ec6df1e04ec79fe82",
       "provenance": "reviewed",
       "previousReview": {
@@ -679,7 +760,11 @@
       "notes": "Rejected candidate 81017-6 verified ACTIVE but MRat/24H, example ug/(24.h)."
     },
     "dietary-caffeine": {
-      "status": "pending-owner-approval",
+      "status": "approved",
+      "approvedBy": [
+        "P. Schmiedmayer (repository owner)"
+      ],
+      "approvedOn": "2026-12-24",
       "digest": "sha256:6b89208a5ef62c2ed39dd2de81d6eb8b02afd9609e9ca3d635cb9433378c9662",
       "provenance": "reviewed",
       "previousReview": {
@@ -704,7 +789,11 @@
       "notes": "Re-verified: 80490-6 is MRat, 24H, example mg/(24.h) — rejection confirmed."
     },
     "dietary-calcium": {
-      "status": "pending-owner-approval",
+      "status": "approved",
+      "approvedBy": [
+        "P. Schmiedmayer (repository owner)"
+      ],
+      "approvedOn": "2026-12-24",
       "digest": "sha256:58b2cb1d4cb89f37000014284134d616a4c5144f12bb6da89aa612c01078f7a0",
       "provenance": "reviewed",
       "previousReview": {
@@ -729,7 +818,11 @@
       "notes": "Re-verified all three candidates: 81137-2 and 35264-1 are MRat/24H; 9045-6 Calcium intake Estimated is Pt but Property Sub with example unit mol — every candidate fails one axis, so the row is Grove-coded like sodium and potassium."
     },
     "dietary-carbohydrates": {
-      "status": "pending-owner-approval",
+      "status": "approved",
+      "approvedBy": [
+        "P. Schmiedmayer (repository owner)"
+      ],
+      "approvedOn": "2026-12-24",
       "digest": "sha256:cbb12190160102266def1e9c445d1e73fa233fe0d32df3fd367eb99e0f54e00d",
       "provenance": "reviewed",
       "previousReview": {
@@ -754,7 +847,11 @@
       "notes": "Re-verified: ACTIVE, Pt, Mass, Measured, example unit g. HC totalCarbohydrate: Mass confirmed in androidx source."
     },
     "dietary-chloride": {
-      "status": "pending-owner-approval",
+      "status": "approved",
+      "approvedBy": [
+        "P. Schmiedmayer (repository owner)"
+      ],
+      "approvedOn": "2026-12-24",
       "digest": "sha256:94e10a20c70db77c24aa15be9b67521f041e1111285f7840baa5ba8fa437ac2f",
       "provenance": "reviewed",
       "previousReview": {
@@ -779,7 +876,11 @@
       "notes": "Rejected candidate 81080-4 verified ACTIVE but MRat/24H, example mg/(24.h); no Pt-timed chloride intake code exists."
     },
     "dietary-cholesterol": {
-      "status": "pending-owner-approval",
+      "status": "approved",
+      "approvedBy": [
+        "P. Schmiedmayer (repository owner)"
+      ],
+      "approvedOn": "2026-12-24",
       "digest": "sha256:ff49fe8326ca7e2a13dd6d6fb88a1453486fb612866b0dcbd3e600aeba4e2dfb",
       "provenance": "reviewed",
       "previousReview": {
@@ -804,7 +905,11 @@
       "notes": "Re-verified: 81022-6 is MRat, 24H, example mg/(24.h) — rejection confirmed. mg composes from pinned prefix m and base unit g."
     },
     "dietary-chromium": {
-      "status": "pending-owner-approval",
+      "status": "approved",
+      "approvedBy": [
+        "P. Schmiedmayer (repository owner)"
+      ],
+      "approvedOn": "2026-12-24",
       "digest": "sha256:d3d8069d78b56d8974012ea8c7fd2d8fb725b853bf6f64f7e6e1d1c49fcc3c53",
       "provenance": "reviewed",
       "previousReview": {
@@ -829,7 +934,11 @@
       "notes": "Rejected candidate 81023-4 verified ACTIVE but MRat/24H, example ug/(24.h)."
     },
     "dietary-copper": {
-      "status": "pending-owner-approval",
+      "status": "approved",
+      "approvedBy": [
+        "P. Schmiedmayer (repository owner)"
+      ],
+      "approvedOn": "2026-12-24",
       "digest": "sha256:49eaf64fe0f84ca1ff09a3b209041e52e8d401493157c491a93f4485353e00b0",
       "provenance": "reviewed",
       "previousReview": {
@@ -854,7 +963,11 @@
       "notes": "Rejected candidate 81027-5 verified ACTIVE but MRat/24H, example ug/(24.h); ug canonical matches the adult RDA scale."
     },
     "dietary-energy": {
-      "status": "pending-owner-approval",
+      "status": "approved",
+      "approvedBy": [
+        "P. Schmiedmayer (repository owner)"
+      ],
+      "approvedOn": "2026-12-24",
       "digest": "sha256:deb2de7d6ad5bf9af919ac10ef6b686d0c5cf7f7071cd6437508cc5707cdd551",
       "provenance": "reviewed",
       "previousReview": {
@@ -879,7 +992,11 @@
       "notes": "Re-verified 2026-08-21 (tx.fhir.org r4): ACTIVE, Time Pt (LP6960-1), Property EngRat (LP6804-1), example UCUM unit kcal — the example unit carries no time denominator, so a per-event kcal value matches LOINC's own content despite the nominal rate property; recorded as a content quirk. Pinning requires adding EngRat -> {g:1,m:2,s:-2} to propertyDimensions. HK energy-unit cumulative; HC Energy field (androidx source verified)."
     },
     "dietary-energy-from-fat": {
-      "status": "pending-owner-approval",
+      "status": "approved",
+      "approvedBy": [
+        "P. Schmiedmayer (repository owner)"
+      ],
+      "approvedOn": "2026-12-24",
       "digest": "sha256:8320b93f73a7ea66737e15cf6405321f382b3d793fbf4c0b583edbb6a6775283",
       "provenance": "reviewed",
       "previousReview": {
@@ -904,7 +1021,11 @@
       "notes": "Added by adversarial review: androidx source confirms energyFromFat: Energy; both designers flagged it but neither emitted a row, which would have silently dropped a populated HC field."
     },
     "dietary-fat-monounsaturated": {
-      "status": "pending-owner-approval",
+      "status": "approved",
+      "approvedBy": [
+        "P. Schmiedmayer (repository owner)"
+      ],
+      "approvedOn": "2026-12-24",
       "digest": "sha256:e08f8453ec62c80d7fbf27f091fff313f4ba395d75d7ffdd6249cc3c874692a0",
       "provenance": "reviewed",
       "previousReview": {
@@ -929,7 +1050,11 @@
       "notes": "Re-verified via NLM search: only 81897-1 Estimated and 81899-7 Measured exist, both 24-hour — rejection confirmed."
     },
     "dietary-fat-polyunsaturated": {
-      "status": "pending-owner-approval",
+      "status": "approved",
+      "approvedBy": [
+        "P. Schmiedmayer (repository owner)"
+      ],
+      "approvedOn": "2026-12-24",
       "digest": "sha256:1020135753b2942db841515d63d1e8ea50611a03a2815d6874acfa211f3ce55d",
       "provenance": "reviewed",
       "previousReview": {
@@ -954,7 +1079,11 @@
       "notes": "Re-verified via NLM search: only 81131-5 Estimated and 81036-6 Measured exist, both 24-hour — rejection confirmed."
     },
     "dietary-fat-saturated": {
-      "status": "pending-owner-approval",
+      "status": "approved",
+      "approvedBy": [
+        "P. Schmiedmayer (repository owner)"
+      ],
+      "approvedOn": "2026-12-24",
       "digest": "sha256:d1ba7eaf2fe04da768f5734203f646dbb5aa4079579c26bf85af7fd9f117e7c1",
       "provenance": "reviewed",
       "previousReview": {
@@ -979,7 +1108,11 @@
       "notes": "Re-verified via NLM search: only 81033-3 Estimated and 81136-4 Measured exist, both 24-hour — rejection confirmed. Both platform sources are mass."
     },
     "dietary-fat-total": {
-      "status": "pending-owner-approval",
+      "status": "approved",
+      "approvedBy": [
+        "P. Schmiedmayer (repository owner)"
+      ],
+      "approvedOn": "2026-12-24",
       "digest": "sha256:af4c7b679f1de35256549674824ad4d57ac5f387d6b693cdcf68d111af69e0c3",
       "provenance": "reviewed",
       "previousReview": {
@@ -1004,7 +1137,11 @@
       "notes": "Re-verified: ACTIVE, Pt, Mass, Measured, example unit g. HC totalFat: Mass confirmed in androidx source."
     },
     "dietary-fat-trans": {
-      "status": "pending-owner-approval",
+      "status": "approved",
+      "approvedBy": [
+        "P. Schmiedmayer (repository owner)"
+      ],
+      "approvedOn": "2026-12-24",
       "digest": "sha256:2ac582444c021f30a9ddb37399e35b7d9800320fd4a4b329d691767d4af2221d",
       "provenance": "reviewed",
       "previousReview": {
@@ -1029,7 +1166,11 @@
       "notes": "Added by adversarial review: designer 1 flagged transFat but neither result emitted a row, leaving an HC field with no route and breaking losslessness; androidx source confirms transFat: Mass, and the NLM search confirms only 24-hour LOINC codes exist."
     },
     "dietary-fat-unsaturated": {
-      "status": "pending-owner-approval",
+      "status": "approved",
+      "approvedBy": [
+        "P. Schmiedmayer (repository owner)"
+      ],
+      "approvedOn": "2026-12-24",
       "digest": "sha256:43c91ad796c9a8d64bd4c2f73c773879a2d3742af838cdcdff60f46d2cc909f2",
       "provenance": "reviewed",
       "previousReview": {
@@ -1054,7 +1195,11 @@
       "notes": "Added by adversarial review for losslessness: androidx source confirms unsaturatedFat: Mass as an independent optional field, so dropping it or recomputing it from mono plus poly would lose or fabricate source data."
     },
     "dietary-fiber": {
-      "status": "pending-owner-approval",
+      "status": "approved",
+      "approvedBy": [
+        "P. Schmiedmayer (repository owner)"
+      ],
+      "approvedOn": "2026-12-24",
       "digest": "sha256:9ac23827ecd1abbee37fd999d2468056aea5118e5b72ac0417b940f143214d26",
       "provenance": "reviewed",
       "previousReview": {
@@ -1079,7 +1224,11 @@
       "notes": "Re-verified: 81057-2 Fiber intake 24 hour Measured is MRat (LP6833-0), 24H (LP6924-7), example g/(24.h) — wrong axis for meal-level Periods, rejection confirmed."
     },
     "dietary-folate": {
-      "status": "pending-owner-approval",
+      "status": "approved",
+      "approvedBy": [
+        "P. Schmiedmayer (repository owner)"
+      ],
+      "approvedOn": "2026-12-24",
       "digest": "sha256:71e81e0b6d774b072b39ebe5a68020fb855f1462c4fb80430e978f3a0c48c4e0",
       "provenance": "reviewed",
       "previousReview": {
@@ -1104,7 +1253,11 @@
       "notes": "Rejected candidate 81066-3 verified ACTIVE but MRat/24H, example ug/(24.h). HC additionally carries a separate folicAcid field, split into a platform-exclusive row to avoid double counting; DFE weighting is a documentation caveat only."
     },
     "dietary-folic-acid": {
-      "status": "pending-owner-approval",
+      "status": "approved",
+      "approvedBy": [
+        "P. Schmiedmayer (repository owner)"
+      ],
+      "approvedOn": "2026-12-24",
       "digest": "sha256:67a81cb56b7677c98fe35048d6430401738066e8ae1d5acd850912c3972641ad",
       "provenance": "reviewed",
       "previousReview": {
@@ -1129,7 +1282,11 @@
       "notes": "androidx source confirms folicAcid: Mass exists alongside folate; HK has no counterpart, so the row correctly stays platform-exclusive; folding into dietary-folate would double-count and was rejected."
     },
     "dietary-iodine": {
-      "status": "pending-owner-approval",
+      "status": "approved",
+      "approvedBy": [
+        "P. Schmiedmayer (repository owner)"
+      ],
+      "approvedOn": "2026-12-24",
       "digest": "sha256:fa6d9bf35bb8f2bdef0ee96a25b691d42572700d9820206614d93aa1b413fb71",
       "provenance": "reviewed",
       "previousReview": {
@@ -1154,7 +1311,11 @@
       "notes": "Rejected candidate 81003-6 verified ACTIVE but MRat/24H, example ug/(24.h)."
     },
     "dietary-iron": {
-      "status": "pending-owner-approval",
+      "status": "approved",
+      "approvedBy": [
+        "P. Schmiedmayer (repository owner)"
+      ],
+      "approvedOn": "2026-12-24",
       "digest": "sha256:d008d179ff3f25917513222318eea2d2c090e0ef5b2d1cf164e19447908d750f",
       "provenance": "reviewed",
       "previousReview": {
@@ -1179,7 +1340,11 @@
       "notes": "Rejected candidate 81082-0 verified ACTIVE but MRat/24H, example mg/(24.h); dietary intake stays distinct from serum iron lab concepts."
     },
     "dietary-magnesium": {
-      "status": "pending-owner-approval",
+      "status": "approved",
+      "approvedBy": [
+        "P. Schmiedmayer (repository owner)"
+      ],
+      "approvedOn": "2026-12-24",
       "digest": "sha256:dcc8a437be0ce4e54679ae787701cd15bb0816fe371fef416788755e7535f1a1",
       "provenance": "reviewed",
       "previousReview": {
@@ -1204,7 +1369,11 @@
       "notes": "Rejected candidate 81005-1 verified ACTIVE but MRat/24H, example mg/(24.h)."
     },
     "dietary-manganese": {
-      "status": "pending-owner-approval",
+      "status": "approved",
+      "approvedBy": [
+        "P. Schmiedmayer (repository owner)"
+      ],
+      "approvedOn": "2026-12-24",
       "digest": "sha256:16733e49be4ee944046c6eb18ef1ce82c260df3c90d090b68299f78c254c2b2f",
       "provenance": "reviewed",
       "previousReview": {
@@ -1229,7 +1398,11 @@
       "notes": "Rejected candidate 81007-7 verified ACTIVE but MRat/24H, example mg/(24.h)."
     },
     "dietary-molybdenum": {
-      "status": "pending-owner-approval",
+      "status": "approved",
+      "approvedBy": [
+        "P. Schmiedmayer (repository owner)"
+      ],
+      "approvedOn": "2026-12-24",
       "digest": "sha256:2339463801921aca5c4a5365ce0f27d089f8b3733fdeb39597c5a192a25e20b0",
       "provenance": "reviewed",
       "previousReview": {
@@ -1254,7 +1427,11 @@
       "notes": "Rejected candidate 81084-6 verified ACTIVE but MRat/24H with the anomalous example unit ug/(72.h) — the quirk designer 2 reported is real and further disqualifies the code."
     },
     "dietary-niacin": {
-      "status": "pending-owner-approval",
+      "status": "approved",
+      "approvedBy": [
+        "P. Schmiedmayer (repository owner)"
+      ],
+      "approvedOn": "2026-12-24",
       "digest": "sha256:f927d99c961105ae1a75029ad8fc82843c1bcb671320da354aa9fb82eb4d07ef",
       "provenance": "reviewed",
       "previousReview": {
@@ -1279,7 +1456,11 @@
       "notes": "Rejected candidate 81135-6 verified ACTIVE but MRat/24H, example mg/(24.h). Niacin-equivalent weighting is not representable on either platform; documentation caveat only."
     },
     "dietary-pantothenic-acid": {
-      "status": "pending-owner-approval",
+      "status": "approved",
+      "approvedBy": [
+        "P. Schmiedmayer (repository owner)"
+      ],
+      "approvedOn": "2026-12-24",
       "digest": "sha256:3818049d3dbe0249f0bd0f5e6a3779cd9b4e563ddc704816917e7de59f891ce5",
       "provenance": "reviewed",
       "previousReview": {
@@ -1304,7 +1485,11 @@
       "notes": "Rejected candidate 81068-9 verified ACTIVE but MRat/24H, example mg/(24.h)."
     },
     "dietary-phosphorus": {
-      "status": "pending-owner-approval",
+      "status": "approved",
+      "approvedBy": [
+        "P. Schmiedmayer (repository owner)"
+      ],
+      "approvedOn": "2026-12-24",
       "digest": "sha256:7aadd841af0e007b6c72ecc2e1e568bf5e8fc48609428ea84be28cfb0d70e7b6",
       "provenance": "reviewed",
       "previousReview": {
@@ -1329,7 +1514,11 @@
       "notes": "Rejected candidate 81132-3 verified ACTIVE but MRat/24H, example mg/(24.h)."
     },
     "dietary-potassium": {
-      "status": "pending-owner-approval",
+      "status": "approved",
+      "approvedBy": [
+        "P. Schmiedmayer (repository owner)"
+      ],
+      "approvedOn": "2026-12-24",
       "digest": "sha256:d9e3c75a231ae51573d81c884092b410156bb8f6d5008071b46ee860307bc335",
       "provenance": "reviewed",
       "previousReview": {
@@ -1354,7 +1543,11 @@
       "notes": "Re-verified: 9074-6 Potassium intake Measured is Pt, Property Sub, example unit mol — rejection confirmed."
     },
     "dietary-protein": {
-      "status": "pending-owner-approval",
+      "status": "approved",
+      "approvedBy": [
+        "P. Schmiedmayer (repository owner)"
+      ],
+      "approvedOn": "2026-12-24",
       "digest": "sha256:84a4bfa83d7c69d5a32000cfdab2801af977eb2178eb9080afde20d78b879e72",
       "provenance": "reviewed",
       "previousReview": {
@@ -1379,7 +1572,11 @@
       "notes": "Re-verified: ACTIVE, Pt (LP6960-1), Mass (LP6826-4), Method Measured (LP6378-6), example unit g. HK mass-unit cumulative; HC protein: Mass (androidx source)."
     },
     "dietary-riboflavin": {
-      "status": "pending-owner-approval",
+      "status": "approved",
+      "approvedBy": [
+        "P. Schmiedmayer (repository owner)"
+      ],
+      "approvedOn": "2026-12-24",
       "digest": "sha256:e45a105628a30a0f4570519feddf59c5f58ea503bf784773c86000cbc0509355",
       "provenance": "reviewed",
       "previousReview": {
@@ -1404,7 +1601,11 @@
       "notes": "Rejected candidate 81070-5 verified ACTIVE but MRat/24H, example mg/(24.h)."
     },
     "dietary-selenium": {
-      "status": "pending-owner-approval",
+      "status": "approved",
+      "approvedBy": [
+        "P. Schmiedmayer (repository owner)"
+      ],
+      "approvedOn": "2026-12-24",
       "digest": "sha256:84a0bfdbf232e787f593f6c278ee1103fddc0c63f5ed706b600eed8905f646d2",
       "provenance": "reviewed",
       "previousReview": {
@@ -1429,7 +1630,11 @@
       "notes": "Rejected candidate 81087-9 verified ACTIVE but MRat/24H, example ug/(24.h)."
     },
     "dietary-sodium": {
-      "status": "pending-owner-approval",
+      "status": "approved",
+      "approvedBy": [
+        "P. Schmiedmayer (repository owner)"
+      ],
+      "approvedOn": "2026-12-24",
       "digest": "sha256:94d2557a152c773b6cea1c887e001cafe3c6ad201b80a94f2ee335d20e62004e",
       "provenance": "reviewed",
       "previousReview": {
@@ -1454,7 +1659,11 @@
       "notes": "Re-verified: 9087-8 Sodium intake Measured is Pt but Property Sub (LP6869-4) with example unit mol — mass under a molar code violates the property, rejection confirmed."
     },
     "dietary-sugar": {
-      "status": "pending-owner-approval",
+      "status": "approved",
+      "approvedBy": [
+        "P. Schmiedmayer (repository owner)"
+      ],
+      "approvedOn": "2026-12-24",
       "digest": "sha256:5c942bc7ebe35639be52c585acbec04c04a61d92b66b35cd74664e97dbbec708",
       "provenance": "reviewed",
       "previousReview": {
@@ -1479,7 +1688,11 @@
       "notes": "Re-verified: 62262-1 is DEPRECATED (tx.fhir.org STATUS) and an NLM Clinical Tables search for sugars intake returns no other candidate; Grove code stands. Both platform sources confirmed as mass."
     },
     "dietary-thiamin": {
-      "status": "pending-owner-approval",
+      "status": "approved",
+      "approvedBy": [
+        "P. Schmiedmayer (repository owner)"
+      ],
+      "approvedOn": "2026-12-24",
       "digest": "sha256:b7b6480463fb41360e285f539863445910bee4e106d23e09b564ae769cc92bae",
       "provenance": "reviewed",
       "previousReview": {
@@ -1504,7 +1717,11 @@
       "notes": "Rejected candidate 81927-6 verified ACTIVE but MRat/24H, example mg/(24.h). HK spells the identifier DietaryThiamin; HC thiamin: Mass (androidx source)."
     },
     "dietary-vitamin-a": {
-      "status": "pending-owner-approval",
+      "status": "approved",
+      "approvedBy": [
+        "P. Schmiedmayer (repository owner)"
+      ],
+      "approvedOn": "2026-12-24",
       "digest": "sha256:347f504f63e7ab7e689709c10c6d63e6192712bd82561cdde4a1cab02848a54e",
       "provenance": "reviewed",
       "previousReview": {
@@ -1529,7 +1746,11 @@
       "notes": "Adversarial re-verification 2026-08-21: candidate 81072-1 is ACTIVE but Property MRat (LP6833-0), Time 24H (LP6924-7), example ug/(24.h) — wrong axis for a per-event mass over an arbitrary Period, so it is demoted to rejected candidate and the row is Grove-coded, consistent with the macro-fat rejections. Both platforms store plain mass; RAE weighting is a documentation caveat only."
     },
     "dietary-vitamin-b12": {
-      "status": "pending-owner-approval",
+      "status": "approved",
+      "approvedBy": [
+        "P. Schmiedmayer (repository owner)"
+      ],
+      "approvedOn": "2026-12-24",
       "digest": "sha256:514fff8e6fe039cb090da7b82d48cfb48c651a1544b430db516ca50920ed7bcc",
       "provenance": "reviewed",
       "previousReview": {
@@ -1554,7 +1775,11 @@
       "notes": "Rejected candidate 81062-2 verified ACTIVE but MRat/24H, example ug/(24.h). HC vitaminB12: Mass confirmed directly in androidx source (line 109)."
     },
     "dietary-vitamin-b6": {
-      "status": "pending-owner-approval",
+      "status": "approved",
+      "approvedBy": [
+        "P. Schmiedmayer (repository owner)"
+      ],
+      "approvedOn": "2026-12-24",
       "digest": "sha256:2482b49d681feda683254b927865a6c5993dfc3c44344b716f113b4851293b3c",
       "provenance": "reviewed",
       "previousReview": {
@@ -1579,7 +1804,11 @@
       "notes": "Rejected candidate 81064-8 verified ACTIVE but MRat/24H, example mg/(24.h). HC vitaminB6: Mass confirmed directly in androidx source (line 111)."
     },
     "dietary-vitamin-c": {
-      "status": "pending-owner-approval",
+      "status": "approved",
+      "approvedBy": [
+        "P. Schmiedmayer (repository owner)"
+      ],
+      "approvedOn": "2026-12-24",
       "digest": "sha256:5a1e2b2807928f241342c28b385d92bdb848cfffc14cb3c64f5f284d2c2db83d",
       "provenance": "reviewed",
       "previousReview": {
@@ -1604,7 +1833,11 @@
       "notes": "Rejected candidate 81074-7 verified ACTIVE but MRat/24H, example mg/(24.h)."
     },
     "dietary-vitamin-d": {
-      "status": "pending-owner-approval",
+      "status": "approved",
+      "approvedBy": [
+        "P. Schmiedmayer (repository owner)"
+      ],
+      "approvedOn": "2026-12-24",
       "digest": "sha256:72dbb36cf008da8855aabe842d98df39bb5ccdf332cf406654c45027779a0435",
       "provenance": "reviewed",
       "previousReview": {
@@ -1629,7 +1862,11 @@
       "notes": "Rejected candidate 81929-2 verified ACTIVE but MRat/24H, example ug/(24.h). Apple doc JSON confirms DietaryVitaminD uses mass units, cumulative, so no IU pitfall inside the model; producers converting IU-labeled food data apply 40 IU = 1 ug before emission (adapter normalization rule)."
     },
     "dietary-vitamin-e": {
-      "status": "pending-owner-approval",
+      "status": "approved",
+      "approvedBy": [
+        "P. Schmiedmayer (repository owner)"
+      ],
+      "approvedOn": "2026-12-24",
       "digest": "sha256:c9adfd4353b8b7b11c4bae436b8dbd585fb637443c4ab6ffb527cfc13fc3ebb1",
       "provenance": "reviewed",
       "previousReview": {
@@ -1654,7 +1891,11 @@
       "notes": "Rejected candidate 81076-2 verified ACTIVE but MRat/24H, example mg/(24.h). Alpha-tocopherol labeling convention is a documentation caveat only."
     },
     "dietary-vitamin-k": {
-      "status": "pending-owner-approval",
+      "status": "approved",
+      "approvedBy": [
+        "P. Schmiedmayer (repository owner)"
+      ],
+      "approvedOn": "2026-12-24",
       "digest": "sha256:4bec268b102141399649c64e36b302f8664232b18e0f2000f6a6ecff68bebecd",
       "provenance": "reviewed",
       "previousReview": {
@@ -1679,7 +1920,11 @@
       "notes": "Rejected candidate 81078-8 verified ACTIVE but MRat/24H, example ug/(24.h)."
     },
     "dietary-zinc": {
-      "status": "pending-owner-approval",
+      "status": "approved",
+      "approvedBy": [
+        "P. Schmiedmayer (repository owner)"
+      ],
+      "approvedOn": "2026-12-24",
       "digest": "sha256:8142d9d12ca5f1ceecb7f5d742a5f7b804ec7d1117fc67989d4aa987596504c7",
       "provenance": "reviewed",
       "previousReview": {
@@ -1704,7 +1949,11 @@
       "notes": "Rejected candidate 81089-5 verified ACTIVE but MRat/24H, example mg/(24.h)."
     },
     "distance": {
-      "status": "pending-owner-approval",
+      "status": "approved",
+      "approvedBy": [
+        "P. Schmiedmayer (repository owner)"
+      ],
+      "approvedOn": "2026-12-24",
       "digest": "sha256:bebfc7dfbff69ce13973662593ea90ae1531195b210cff0dbbbb675ac6bcece8",
       "provenance": "bootstrap",
       "previousReview": {
@@ -1717,7 +1966,11 @@
       }
     },
     "electrodermal-activity": {
-      "status": "pending-owner-approval",
+      "status": "approved",
+      "approvedBy": [
+        "P. Schmiedmayer (repository owner)"
+      ],
+      "approvedOn": "2026-12-24",
       "digest": "sha256:44a9b24ffba6bf4578c0edaa5ddaf39e98a526206aa8bf6d204782089c2e3240",
       "provenance": "reviewed",
       "previousReview": {
@@ -1830,7 +2083,11 @@
       "notes": "Apple docs verified: 'measures the difference in sound intensity when wearing headphones that lower environmental sound levels', in sound pressure units as equivalent continuous sound pressure level values, collected automatically with supported headphones. The pinned Grove convention keeps dB[SPL] (dimension {g:1,m:-1,s:-2}) even for this level difference; the profile description must state it is a reduction so consumers do not read it as exposure. No LOINC concept models hearing-protection attenuation as a measured observation, so a Grove code is defined; interval semantics give effectivePeriod."
     },
     "extracellular-water-mass": {
-      "status": "pending-owner-approval",
+      "status": "approved",
+      "approvedBy": [
+        "P. Schmiedmayer (repository owner)"
+      ],
+      "approvedOn": "2026-12-24",
       "digest": "sha256:eb1efd944052154871c818ade8430e3c92564fc919ffe797bf83cb4fcc9c3c37",
       "provenance": "reviewed",
       "previousReview": {
@@ -1855,7 +2112,11 @@
       "notes": "Single-source (Withings getmeas:168), so platform-exclusive. Searched NLM Clinical Tables for 'extracellular water' and found no mass-quantity LOINC (101683-1 covers only total body water), so a Grove code is defined. kg, dimension {g:1}; point BIA reading, effectiveDateTime."
     },
     "flights-climbed": {
-      "status": "pending-owner-approval",
+      "status": "approved",
+      "approvedBy": [
+        "P. Schmiedmayer (repository owner)"
+      ],
+      "approvedOn": "2026-12-24",
       "digest": "sha256:d00bd69b1b368b0c1305fb05a0ad17114a116219c33817068b0b27941c929b29",
       "provenance": "reviewed",
       "previousReview": {
@@ -1880,7 +2141,11 @@
       "notes": "Three sources (HealthKit, Health Connect, Google Health API) evidence flights/floors climbed, so it is shared. Verified 100304-5 'Flights climbed [#] Reporting Period' ACTIVE, PROPERTY Num, SCALE Qn on tx.fhir.org (LOINC 2.82); it was chosen over 93833-2 (fixed 24-hour timing) because the sources report arbitrary intervals matching an effective Period. New UCUM annotation {flights} is proposed to extend the closed allowlist: like {steps}, it names one reviewed dimensionless counting semantics (flight-of-stairs ascent events as counted by the source), keeping the count distinguishable from bare '1'."
     },
     "fluid-intake": {
-      "status": "pending-owner-approval",
+      "status": "approved",
+      "approvedBy": [
+        "P. Schmiedmayer (repository owner)"
+      ],
+      "approvedOn": "2026-12-24",
       "digest": "sha256:8dd5d38757f83d51281417ab1e6cf6c93037a10c340723e62fae721811bc15e7",
       "provenance": "reviewed",
       "previousReview": {
@@ -1914,7 +2179,11 @@
       "provenance": "Grove-owned code; the occasion groups nutrient measurements whose own terminology is already approved, and introduces no external concept."
     },
     "forced-expiratory-volume-1": {
-      "status": "pending-owner-approval",
+      "status": "approved",
+      "approvedBy": [
+        "P. Schmiedmayer (repository owner)"
+      ],
+      "approvedOn": "2026-12-24",
       "digest": "sha256:3d78557ac23afa83dbadc4a975acfaec86d6d68ca2bfc28f521b754218db3cf1",
       "provenance": "reviewed",
       "previousReview": {
@@ -1939,7 +2208,11 @@
       "notes": "Verified 20150-9 on tx.fhir.org (display 'FEV1', STATUS ACTIVE, PROPERTY LP6893-4=Vol, SCALE LP7753-9=Qn) and NLM Clinical Tables (component 'Volume expired during 1.0 s of forced expiration'), matching Apple's definition of HKQuantityTypeIdentifierForcedExpiratoryVolume1 exactly. Apple docs confirm volume units and discrete values, so effectiveDateTime and UCUM L (dimension {m:3}) are exact. No second source exists across Health Connect, SensorKit, or the providers catalog."
     },
     "forced-vital-capacity": {
-      "status": "pending-owner-approval",
+      "status": "approved",
+      "approvedBy": [
+        "P. Schmiedmayer (repository owner)"
+      ],
+      "approvedOn": "2026-12-24",
       "digest": "sha256:cb74424cddb073983c47993d1a4fd2bbf739e73f9813eb1b4d73d1e689cdc759",
       "provenance": "reviewed",
       "previousReview": {
@@ -1964,7 +2237,11 @@
       "notes": "Verified 19868-9 on tx.fhir.org (STATUS ACTIVE, PROPERTY LP6893-4=Vol, SCALE LP7753-9=Qn) and NLM Clinical Tables (long common name 'Forced vital capacity [Volume] Respiratory system by Spirometry'); the 'by Spirometry' method is faithful because an FVC value is by definition a spirometry maneuver. Apple docs confirm HKQuantityTypeIdentifierForcedVitalCapacity uses volume units with discrete values, so a point effectiveDateTime and UCUM L (pinned table dimension {m:3}) are exact. Health Connect, SensorKit, and the three providers carry no spirometry element, so the two-source bar for a shared measurement is not met."
     },
     "gad7-assessment": {
-      "status": "pending-owner-approval",
+      "status": "approved",
+      "approvedBy": [
+        "P. Schmiedmayer (repository owner)"
+      ],
+      "approvedOn": "2026-12-24",
       "digest": "sha256:a0d54df6db9e51f867d106209b9d588775b111f88f1db61105e15e73d2eb4178",
       "provenance": "reviewed",
       "previousReview": {
@@ -1989,7 +2266,11 @@
       "notes": "Exact LOINC total-score code, panel, and all four LA answer displays independently re-verified. {score} annotation token must be added to the UCUM annotation allowlist (currently contains only 'steps')."
     },
     "handwashing-session": {
-      "status": "pending-owner-approval",
+      "status": "approved",
+      "approvedBy": [
+        "P. Schmiedmayer (repository owner)"
+      ],
+      "approvedOn": "2026-12-24",
       "digest": "sha256:722a5ef8509e0a264e396bd2f15f72acc9416c592aa6c7cacc313d7592d517d4",
       "provenance": "reviewed",
       "previousReview": {
@@ -2057,7 +2338,11 @@
       "ratification": "pending-pull-request-review"
     },
     "heart-rate": {
-      "status": "pending-owner-approval",
+      "status": "approved",
+      "approvedBy": [
+        "P. Schmiedmayer (repository owner)"
+      ],
+      "approvedOn": "2026-12-24",
       "digest": "sha256:b8412398056e118f7a44b8e72fd4f8ed18a9edb73686fe6a6c8324e5ed9ae90d",
       "provenance": "reviewed",
       "previousReview": {
@@ -2104,7 +2389,11 @@
       "notes": "NLM Clinical Tables returns zero LOINC results for 'heart rate recovery', so no faithful LOINC concept exists for this protocolized delta and a Grove code is defined. Only HealthKit evidences it, making it platform-exclusive. /min parses under pinned UCUM 2.2 with dimension {s:-1}; effective dateTime is the one-minute-post-exercise instant the sample is anchored to."
     },
     "heart-rate-variability-rmssd": {
-      "status": "pending-owner-approval",
+      "status": "approved",
+      "approvedBy": [
+        "P. Schmiedmayer (repository owner)"
+      ],
+      "approvedOn": "2026-12-24",
       "digest": "sha256:8d96fde4b56d546ea61119486c3269ab7a084b63083bea74e0b64e581af2c9e4",
       "provenance": "reviewed",
       "previousReview": {
@@ -2136,7 +2425,11 @@
       "notes": "NLM Clinical Tables returns zero LOINC concepts for RMSSD (only the SDNN codes 80404-7/76643-6 exist), so a Grove code is required to avoid mislabeling RMSSD as SDNN — the exact confusion the providers catalog flags ('RMSSD is distinct from SDNN'). Two sources evidence it: Health Connect HeartRateVariabilityRmssdRecord (an InstantaneousRecord) and the Google Health API rootMeanSquareOfSuccessiveDifferencesMilliseconds element. ms parses under pinned UCUM 2.2 with dimension {s:1}; effective dateTime matches both sources' instantaneous shape. HealthKit joins as a third source: HKQuantityTypeIdentifierHeartRateVariabilityRMSSD is declared in the iPhoneOS 27.2 SDK in ms as a discrete arithmetic quantity. A HealthKit sample states a start and an end, so the effective time admits a Period beside the instant; the code, unit, and dimension are unchanged. The previous digest was recorded as verified by the terminology sweep adversarial verifier; that verification does not cover this digest. The digest before the value range was ratified by the repository owner on 2026-11-15; that ratification does not cover this digest."
     },
     "heart-rate-variability-sdnn": {
-      "status": "pending-owner-approval",
+      "status": "approved",
+      "approvedBy": [
+        "P. Schmiedmayer (repository owner)"
+      ],
+      "approvedOn": "2026-12-24",
       "digest": "sha256:cda63cf2fa37a52d63a25348c537642544f06ea7c9f15e668f62e77c0025ac71",
       "provenance": "reviewed",
       "previousReview": {
@@ -2161,7 +2454,11 @@
       "notes": "HealthKit and Google Health API both carry SDNN, meeting the two-source bar. Verified 112429-6 'Heart rate variability SDNN [Time]' ACTIVE, PROPERTY Time, SCALE Qn on tx.fhir.org (LOINC 2.82); chosen over 80404-7 (R-R interval.standard deviation) because it names the SDNN statistic exactly and method-neutrally. ms is a prefixed UCUM second with dimension {s:1}; sources timestamp each SDNN result, hence effectiveDateTime, with the measurement window as source context. Adjudicated across batch conflict per policy (LOINC exactness / fail-closed); see integration commit."
     },
     "high-heart-rate-notification": {
-      "status": "pending-owner-approval",
+      "status": "approved",
+      "approvedBy": [
+        "P. Schmiedmayer (repository owner)"
+      ],
+      "approvedOn": "2026-12-24",
       "digest": "sha256:42ad885bcf592b30a7a2421d9ca407282c3f1afdfb4d4656d07687252045bf58",
       "provenance": "adoption-gap closure",
       "previousReview": {
@@ -2215,7 +2512,11 @@
       "ratification": "pending-pull-request-review"
     },
     "inhaler-usage": {
-      "status": "pending-owner-approval",
+      "status": "approved",
+      "approvedBy": [
+        "P. Schmiedmayer (repository owner)"
+      ],
+      "approvedOn": "2026-12-24",
       "digest": "sha256:1bb45c5d772791f82adcc5d847ed44b1dfa6d04cef18d052f4024a9758f04bdf",
       "provenance": "reviewed",
       "previousReview": {
@@ -2240,7 +2541,11 @@
       "notes": "NLM Clinical Tables returns no LOINC observation for a count of inhaler actuations (only the ACT questionnaire item 82672-7, which is an ordinal survey answer, not a device count), so a Grove code is defined. Apple docs confirm HKQuantityTypeIdentifierInhalerUsage uses count units with cumulative values, hence an interval total with effectivePeriod. The unit extends the closed annotation allowlist with {puff}: dimensionless, one reviewed counting semantics ('inhaler actuation events as counted by the source device or user entry'), mirroring the admitted {steps} precedent."
     },
     "insulin-delivery": {
-      "status": "pending-owner-approval",
+      "status": "approved",
+      "approvedBy": [
+        "P. Schmiedmayer (repository owner)"
+      ],
+      "approvedOn": "2026-12-24",
       "digest": "sha256:5fe637172c16cee9dbe36f0faec53c30734f9e939e859c9720cb6eaf41024c08",
       "provenance": "reviewed",
       "previousReview": {
@@ -2287,7 +2592,11 @@
       "notes": "Panel-verified: both platforms record a bare event; the fixed #present code needs no absorption map; no exact LOINC (86648-3 rejected)."
     },
     "intracellular-water-mass": {
-      "status": "pending-owner-approval",
+      "status": "approved",
+      "approvedBy": [
+        "P. Schmiedmayer (repository owner)"
+      ],
+      "approvedOn": "2026-12-24",
       "digest": "sha256:8523dae79cea275b8e55233aa32dd29c094b92df0e87df0e9080ba527517e6e1",
       "provenance": "reviewed",
       "previousReview": {
@@ -2376,7 +2685,11 @@
       "notes": "Parallel to pregnancy-status; same presence-only interval semantics. Verifier: 63895-7 re-verified (ACTIVE, Find/Nom); same optional answer-list secondary-coding note as pregnancy-status."
     },
     "lean-body-mass": {
-      "status": "pending-owner-approval",
+      "status": "approved",
+      "approvedBy": [
+        "P. Schmiedmayer (repository owner)"
+      ],
+      "approvedOn": "2026-12-24",
       "digest": "sha256:f0f77cd47bde131eace430eb728f8d6933752859e9f8f35aaeb8325c1635b915",
       "provenance": "reviewed",
       "previousReview": {
@@ -2401,7 +2714,11 @@
       "notes": "HealthKit and Health Connect alone satisfy the two-source rule; Withings measure type 5 (fat-free mass) is folded in with an explicit distinctness caveat because consumer scales use the terms interchangeably. LOINC 91557-9 'Lean body weight' is the method-less concept, deliberately preferred over method-bound 8342-8 (immersion), 8343-6 (skin fold), and 88334-8 (Calculated); verified on tx.fhir.org (LOINC 2.82): PROPERTY Mass (LP6826-4), SCALE Qn, ACTIVE. UCUM kg parses as prefix k on base unit g, dimension {g:1}, matching the pinned Mass propertyDimension; a point reading takes effectiveDateTime."
     },
     "light-sleep-duration": {
-      "status": "pending-owner-approval",
+      "status": "approved",
+      "approvedBy": [
+        "P. Schmiedmayer (repository owner)"
+      ],
+      "approvedOn": "2026-12-24",
       "digest": "sha256:6bf6c2e761323454f576963d8948b0553c00b20dec817bd3a8c7f205ede330c4",
       "provenance": "reviewed",
       "previousReview": {
@@ -2426,7 +2743,11 @@
       "notes": "Three provider stage-total rows with no stage intervals, hence aggregate-family. Verified 93830-8 'Light sleep duration' ACTIVE, PROPERTY Time, SCALE Qn on NLM Clinical Tables. min, dimension {s:1}; sleep-session effective Period."
     },
     "low-cardio-fitness-notification": {
-      "status": "pending-owner-approval",
+      "status": "approved",
+      "approvedBy": [
+        "P. Schmiedmayer (repository owner)"
+      ],
+      "approvedOn": "2026-12-24",
       "digest": "sha256:04659e3b4280cecd2eed6a11429c93e360e747870cc030845e5c50736883bc1a",
       "provenance": "adoption-gap closure",
       "previousReview": {
@@ -2450,7 +2771,11 @@
       "notes": "Raised when the VO2max estimate falls below a threshold. The threshold shares vo2-max's UCUM code mL/kg/min, so it carries the identical dimension {g:-1, m:3, s:-1}; the example is 30, inside Apple's low-fitness band, not a value no human has recorded. Value code from HKCategoryValueLowCardioFitnessEvent.lowFitness."
     },
     "low-heart-rate-notification": {
-      "status": "pending-owner-approval",
+      "status": "approved",
+      "approvedBy": [
+        "P. Schmiedmayer (repository owner)"
+      ],
+      "approvedOn": "2026-12-24",
       "digest": "sha256:a7772be1952ff4db8a894c58a66f0d4d6062b7f4e10932fcbbd79e87cf67377e",
       "provenance": "adoption-gap closure",
       "previousReview": {
@@ -2518,7 +2843,11 @@
       "notes": "Panel decision: the period interval is the HC-recorded companion of menstruation-flow; single-source, so platform-exclusive to the Health Connect guide."
     },
     "mindfulness-session": {
-      "status": "pending-owner-approval",
+      "status": "approved",
+      "approvedBy": [
+        "P. Schmiedmayer (repository owner)"
+      ],
+      "approvedOn": "2026-12-24",
       "digest": "sha256:0a5a2a3db28dbbb33bd8068e203fd854cb8fab237c99838b0478fb91cf4ab025",
       "provenance": "reviewed",
       "previousReview": {
@@ -2543,7 +2872,11 @@
       "notes": "Two sources (HealthKit MindfulSession category samples, Health Connect MindfulnessSessionRecord) evidence a bounded mindfulness session, so it is shared. LOINC search for mindfulness/meditation (NLM Clinical Tables) returns only the FFMQ questionnaire panel 100280-7, no session-duration observation, so a Grove code is defined. Session shape mirrors sleep-duration: value is the session duration, effective is the exact session Period; min carries dimension {s:1} per the pinned UCUM table."
     },
     "muscle-mass": {
-      "status": "pending-owner-approval",
+      "status": "approved",
+      "approvedBy": [
+        "P. Schmiedmayer (repository owner)"
+      ],
+      "approvedOn": "2026-12-24",
       "digest": "sha256:063b1c88ec8c9114e1b6db8041219af2125a59b4ac82f0c75161ad6a35107b2f",
       "provenance": "reviewed",
       "previousReview": {
@@ -2568,7 +2901,11 @@
       "notes": "Only Withings (measure type 76) evidences whole-body muscle mass — neither mobile platform nor another provider carries it — so it fails the two-source bar and lands in the providers adapter guide as its one owning guide. LOINC 73964-9 'Body muscle mass Calculated' verified on tx.fhir.org (LOINC 2.82): PROPERTY Mass (LP6826-4), SCALE Qn, ACTIVE; the Calculated method faithfully matches impedance derivation. Withings segmental muscle mass (type 175) is a different, per-region concept and stays unmodeled."
     },
     "number-of-alcoholic-beverages": {
-      "status": "pending-owner-approval",
+      "status": "approved",
+      "approvedBy": [
+        "P. Schmiedmayer (repository owner)"
+      ],
+      "approvedOn": "2026-12-24",
       "digest": "sha256:b309f779b58a10b8cb8a13a188a786964ad59bd6a57dd7c1ff40e682add35eb0",
       "provenance": "reviewed",
       "previousReview": {
@@ -2593,7 +2930,11 @@
       "notes": "LOINC's alcohol-use concepts are survey items (drinks per day/week ratios) rather than an interval drink total, so a Grove code is defined. HealthKit models this as a cumulative quantity, hence effective Period. The unit requires extending the closed annotation allowlist with {drinks} (justified above); the annotation is dimensionless by definition, so the dimension vector is empty."
     },
     "number-of-times-fallen": {
-      "status": "pending-owner-approval",
+      "status": "approved",
+      "approvedBy": [
+        "P. Schmiedmayer (repository owner)"
+      ],
+      "approvedOn": "2026-12-24",
       "digest": "sha256:9b7be2a4e30c601db5ae27a59c0a5f97964983fb90a619c80ffc08d1fd5cf104",
       "provenance": "reviewed",
       "previousReview": {
@@ -2618,7 +2959,11 @@
       "notes": "Only HealthKit evidences the interval fall count, so it is platform-exclusive. LOINC number-of-falls codes (75856-5 past 12 months Reported, 91380-6 past 3 months, 5485x CMS assessment windows) all fix a reporting window or assessment context and are not faithful to an arbitrary-interval device count, so a Grove code is defined with the caveat in the description. New annotation {falls} (justification: fall events as counted by the source device or user entry); effective is the exact source Period."
     },
     "oura-cardiovascular-age": {
-      "status": "pending-owner-approval",
+      "status": "approved",
+      "approvedBy": [
+        "P. Schmiedmayer (repository owner)"
+      ],
+      "approvedOn": "2026-12-24",
       "digest": "sha256:1666cbb4ad598a2b56c13ec66d4ca11d2dc80240cb78df68f62b27e3fddc3137",
       "provenance": "Oura daily_cardiovascular_age.vascular_age. No LOINC code is used, for the same reason as the Withings vascular age, and the two are deliberately separate measurements with vendor-named codes so no receiver can treat them as comparable. The vendor reports the figure on an age scale in years, so UCUM a is the honest unit; a parses to dimension {s:1}, which the declared dimension matches. The source is a civil-day summary, so effective is a complete day Period. No LOINC verification applies because no LOINC code is bound.",
       "previousReview": {
@@ -2693,7 +3038,11 @@
       "notes": "Verified 103209-3 'Mean oxygen saturation' on tx.fhir.org (STATUS ACTIVE, SCALE LP7753-9=Qn, PROPERTY LP6839-7=NRat) with NLM Clinical Tables agreeing on component and NRat; the window-agnostic mean fits both daily averages, with the civil day carried by effectivePeriod. Caveat for the gate: LOINC 2.82 assigns PROPERTY NRat to this term although values are percent, so the pinned propertyDimensions NRat entry ({s:-1}) must not be used to dimension-check this concept's % unit (dimension {}); the unit table, not the property, is authoritative here. Two provider sources (google-health-api dailyOxygenSaturation.averagePercentage, Oura daily_spo2 spo2_percentage.average) satisfy the two-source bar, so ownership is mobile. Adjudicated across batch conflict per policy (LOINC exactness / fail-closed); see integration commit."
     },
     "peak-expiratory-flow-rate": {
-      "status": "pending-owner-approval",
+      "status": "approved",
+      "approvedBy": [
+        "P. Schmiedmayer (repository owner)"
+      ],
+      "approvedOn": "2026-12-24",
       "digest": "sha256:4b8c985756454c8e1766dc68bda0aa23228354d7fca7b177f154fd10ac20a3de",
       "provenance": "reviewed",
       "previousReview": {
@@ -2761,7 +3110,11 @@
       "ratification": "pending-pull-request-review"
     },
     "phq9-assessment": {
-      "status": "pending-owner-approval",
+      "status": "approved",
+      "approvedBy": [
+        "P. Schmiedmayer (repository owner)"
+      ],
+      "approvedOn": "2026-12-24",
       "digest": "sha256:27c41f37b6e82a5b1f51338e7b731b65ae27eff31df222a33c07f738e841b0b7",
       "provenance": "reviewed",
       "previousReview": {
@@ -2786,7 +3139,11 @@
       "notes": "preferNotToAnswer is the one modeling wrinkle; dataAbsentReason asked-declined on the item component resolves it without inventing codes. Intentionally-unsupported was rejected: these are validated instruments with first-class LOINC, and dropping them would discard exact clinical semantics."
     },
     "physical-effort": {
-      "status": "pending-owner-approval",
+      "status": "approved",
+      "approvedBy": [
+        "P. Schmiedmayer (repository owner)"
+      ],
+      "approvedOn": "2026-12-24",
       "digest": "sha256:a01f0087e5265c8cf36171b8ed4ed209068c86e633ec87fbffa48d00df5d5f81",
       "provenance": "reviewed",
       "previousReview": {
@@ -2811,7 +3168,11 @@
       "notes": "Only HealthKit evidences this intensity estimate, so it is platform-exclusive. Apple documents the native unit kcal/(kg*hr); the UCUM expression kcal/kg/h parses against the pinned table (kcal {g:1,m:2,s:-2} / kg {g:1} / h {s:1} = {m:2,s:-3}). The pinned [MET] entry has dimension {m:3,s:-1,g:-1} (oxygen-volume based), so a lossless conversion to [MET] does not exist dimensionally and the energy-based unit is kept; LOINC has MET assessment codes but no continuous device intensity stream, so a Grove code is defined."
     },
     "power": {
-      "status": "pending-owner-approval",
+      "status": "approved",
+      "approvedBy": [
+        "P. Schmiedmayer (repository owner)"
+      ],
+      "approvedOn": "2026-12-24",
       "digest": "sha256:a08382596dd3bb83aa577c71fae7aeb7faeeb0f43bdea27a27ee39055f2a2798",
       "provenance": "reviewed",
       "previousReview": {
@@ -2836,7 +3197,11 @@
       "notes": "HealthKit (RunningPower, CyclingPower) and Health Connect (PowerRecord) both evidence instantaneous exercise power, so it is shared with the sport tag as context, following the distance-merge precedent. LOINC 2.82 has no instantaneous power-output code: NLM Clinical Tables 'watts' returns only 93342-4 'Power level --peak during exercise' (EngRat), a peak aggregate that is not faithful to per-sample data, so a Grove code is defined. UCUM W is in the pinned essence with dimension {g:1,m:2,s:-3}; Health Connect PowerRecord samples normalize to point effectiveDateTime observations."
     },
     "pr-interval": {
-      "status": "pending-owner-approval",
+      "status": "approved",
+      "approvedBy": [
+        "P. Schmiedmayer (repository owner)"
+      ],
+      "approvedOn": "2026-12-24",
       "digest": "sha256:0b7eded6168c97899088b50d8af58847592e75ef3fe2083a79479fb3a3463bbf",
       "provenance": "LOINC 8625-6 'P-R Interval' verified 2026-08-26 on both required terminology servers: tx.fhir.org/r4 CodeSystem/$lookup returned STATUS ACTIVE, PROPERTY LP6879-3 (Time), SCALE_TYP LP7753-9 (Qn), display 'P-R Interval', LOINC version 2.82; r4.ontoserver.csiro.au/fhir CodeSystem/$lookup returned the same display with inactive=false, LOINC version 2.82. Withings meastype 136 is the only inventoried source that reports the interval as a discrete measure. The provider value is milliseconds, and UCUM ms carries dimension {s:1}, which matches the pinned PROPERTY Time.",
       "previousReview": {
@@ -2935,7 +3300,11 @@
       "ratification": "pending-pull-request-review"
     },
     "qrs-duration": {
-      "status": "pending-owner-approval",
+      "status": "approved",
+      "approvedBy": [
+        "P. Schmiedmayer (repository owner)"
+      ],
+      "approvedOn": "2026-12-24",
       "digest": "sha256:aea63f29abab853f3b1da275801e219de796bf52cbf436eb408496cfb6d84625",
       "provenance": "LOINC 8633-0 'QRS duration' verified 2026-08-26 on both required terminology servers: tx.fhir.org/r4 CodeSystem/$lookup returned STATUS ACTIVE, PROPERTY LP6879-3 (Time), SCALE_TYP LP7753-9 (Qn), display 'QRS duration', LOINC version 2.82; r4.ontoserver.csiro.au/fhir CodeSystem/$lookup returned the same display with inactive=false, LOINC version 2.82. Withings meastype 135 is the only inventoried source that reports the interval as a discrete measure, so the profile is provider-scoped. The provider value is milliseconds, and UCUM ms carries dimension {s:1}, which matches the pinned PROPERTY Time.",
       "previousReview": {
@@ -2947,7 +3316,11 @@
       }
     },
     "qt-interval": {
-      "status": "pending-owner-approval",
+      "status": "approved",
+      "approvedBy": [
+        "P. Schmiedmayer (repository owner)"
+      ],
+      "approvedOn": "2026-12-24",
       "digest": "sha256:10ae3b4164f53f8ebea950189a23ee8a1aae6f5085746c1e4401a2d09d3a1073",
       "provenance": "LOINC 8634-8 'Q-T interval' verified 2026-08-26 on both required terminology servers: tx.fhir.org/r4 CodeSystem/$lookup returned STATUS ACTIVE, PROPERTY LP6879-3 (Time), SCALE_TYP LP7753-9 (Qn), display 'Q-T interval', LOINC version 2.82; r4.ontoserver.csiro.au/fhir CodeSystem/$lookup returned the same display with inactive=false, LOINC version 2.82. Withings meastype 137 is the only inventoried source that reports the uncorrected interval as a discrete measure. The rate-corrected interval is a separate LOINC concept and a separate measurement. The provider value is milliseconds, and UCUM ms carries dimension {s:1}, which matches the pinned PROPERTY Time.",
       "previousReview": {
@@ -2959,7 +3332,11 @@
       }
     },
     "rem-sleep-duration": {
-      "status": "pending-owner-approval",
+      "status": "approved",
+      "approvedBy": [
+        "P. Schmiedmayer (repository owner)"
+      ],
+      "approvedOn": "2026-12-24",
       "digest": "sha256:2a9bcc0f7894100e253667f5aaf466c46cefc3d7ff4e782ef75e0469c347eaa1",
       "provenance": "reviewed",
       "previousReview": {
@@ -2984,7 +3361,11 @@
       "notes": "Same evidence pattern as deep sleep: three provider stage-total rows with no stage intervals, hence aggregate-family. Verified 93829-0 'REM sleep duration' ACTIVE, PROPERTY Time, SCALE Qn on NLM Clinical Tables. min, dimension {s:1}; sleep-session effective Period."
     },
     "respiratory-rate": {
-      "status": "pending-owner-approval",
+      "status": "approved",
+      "approvedBy": [
+        "P. Schmiedmayer (repository owner)"
+      ],
+      "approvedOn": "2026-12-24",
       "digest": "sha256:7fcc29aff6090d5ab1459e997a57224d35929854f4893cc86a4ddf1f5ed8471a",
       "provenance": "bootstrap",
       "previousReview": {
@@ -2997,7 +3378,11 @@
       }
     },
     "respiratory-rate-average": {
-      "status": "pending-owner-approval",
+      "status": "approved",
+      "approvedBy": [
+        "P. Schmiedmayer (repository owner)"
+      ],
+      "approvedOn": "2026-12-24",
       "digest": "sha256:2dbca37270a15c356824f340d1ef989701e0ef23409fcc72a5b9fb3597252cfa",
       "provenance": "reviewed",
       "previousReview": {
@@ -3022,7 +3407,11 @@
       "notes": "Verified 103217-6 'Mean respiratory rate' on NLM Clinical Tables (PROPERTY NRat, matching the pinned NRat dimension {s:-1} for /min); the component is window-agnostic, so one concept faithfully covers Google's civil-date dailyRespiratoryRate.breathsPerMinute, Oura's sleep-session average_breath, and Withings' getsummary rr_average, with the differing windows expressed only through effectivePeriod. UCUM /min parses from the pinned table. Three distinct provider sources clear the two-source bar, so ownership is mobile; the review summary for the aggregate design should note the window heterogeneity explicitly. Adjudicated across batch conflict per policy (LOINC exactness / fail-closed); see integration commit."
     },
     "resting-heart-rate": {
-      "status": "pending-owner-approval",
+      "status": "approved",
+      "approvedBy": [
+        "P. Schmiedmayer (repository owner)"
+      ],
+      "approvedOn": "2026-12-24",
       "digest": "sha256:59e5d1ae90408cfdfdca6e7ab883b3fd78a992390b12d294a734d45a6766aff1",
       "provenance": "reviewed",
       "previousReview": {
@@ -3047,7 +3436,11 @@
       "notes": "Corrected after the clinical-semantics audit. LOINC 40443-4 was verified on the official LOINC site as Heart rate --resting with NRat property, matching UCUM /min. AndroidX 1.1 explicitly defines RestingHeartRateRecord as one instantaneous measurement with an Instant time, and HealthKit restingHeartRate quantity samples are point observations. The shared profile therefore uses effectiveDateTime, vital-signs category, and LOINC 40443-4, while requiring LOINC 8867-4 exactly once and imposing the authoritative FHIR R4 Heart Rate profile. It must never receive a source daily/window aggregate."
     },
     "resting-heart-rate-daily-average": {
-      "status": "pending-owner-approval",
+      "status": "approved",
+      "approvedBy": [
+        "P. Schmiedmayer (repository owner)"
+      ],
+      "approvedOn": "2026-12-24",
       "digest": "sha256:88029dd1d9c956e1c46238bff37fdab4e2e9e42969587c80ec4564007a884849",
       "provenance": "reviewed",
       "previousReview": {
@@ -3072,7 +3465,11 @@
       "notes": "Separated from point resting heart rate. This Google Health adapter concept is admitted only for the Google dailyRestingHeartRate result with an explicit civil-day Period and mean aggregation semantics. It requires the daily-mean method and cannot represent AndroidX RestingHeartRateRecord or a HealthKit point quantity sample. Ownership moved from Mobile to the Google Health guide because only one source currently supplies the exact semantic contract."
     },
     "running-ground-contact-time": {
-      "status": "pending-owner-approval",
+      "status": "approved",
+      "approvedBy": [
+        "P. Schmiedmayer (repository owner)"
+      ],
+      "approvedOn": "2026-12-24",
       "digest": "sha256:a9baa5460354ebd2510150e964b2922aac3b301f05bcfb3bed0a4e990fffe96e",
       "provenance": "reviewed",
       "previousReview": {
@@ -3097,7 +3494,11 @@
       "notes": "HK-only running dynamics metric (millisecond unit per Apple docs); no faithful LOINC concept; platform-exclusive per the one-source rule. Authored at integration after the gait batch omitted it."
     },
     "running-stride-length": {
-      "status": "pending-owner-approval",
+      "status": "approved",
+      "approvedBy": [
+        "P. Schmiedmayer (repository owner)"
+      ],
+      "approvedOn": "2026-12-24",
       "digest": "sha256:5bf3d8690c759b46656de839e22c69107ea4e741bf187fcf960e4ee23e6a56dc",
       "provenance": "reviewed",
       "previousReview": {
@@ -3122,7 +3523,11 @@
       "notes": "HK-only running dynamics metric (meter unit per Apple docs); no faithful LOINC stride-length observation exists (gait analysis LOINC codes are instrument-bound); platform-exclusive per the one-source rule. Authored at integration after the gait batch omitted it; unit verified against HKUnit meter."
     },
     "running-vertical-oscillation": {
-      "status": "pending-owner-approval",
+      "status": "approved",
+      "approvedBy": [
+        "P. Schmiedmayer (repository owner)"
+      ],
+      "approvedOn": "2026-12-24",
       "digest": "sha256:f8aaeeaa933bf0544adb5567ab97dbf1981bcd21c5ffab166d3d69fba1af04b9",
       "provenance": "reviewed",
       "previousReview": {
@@ -3169,7 +3574,11 @@
       "notes": "Panel-verified: HC PROTECTION_USED_PROTECTED/UNPROTECTED absorb directly; HealthKit has no enum - its boolean HKMetadataKeySexualActivityProtectionUsed maps losslessly with absent metadata mapping to #unknown and no second coding retained."
     },
     "six-minute-walk-test-distance": {
-      "status": "pending-owner-approval",
+      "status": "approved",
+      "approvedBy": [
+        "P. Schmiedmayer (repository owner)"
+      ],
+      "approvedOn": "2026-12-24",
       "digest": "sha256:c3dae442b13ddb07aa6a8ee477e204a94db6e64cefec23561ecd67752dd3ce6e",
       "provenance": "reviewed",
       "previousReview": {
@@ -3194,7 +3603,11 @@
       "notes": "Only HealthKit evidences the type. LOINC 64098-7 verified via tx.fhir.org $lookup on LOINC 2.82: STATUS ACTIVE, SCALE Qn (LP7753-9), PROPERTY LP6822-3 - the identical part code as the pinned 103208-5 Distance traveled (Len), confirming it denotes the walked distance in metres; corroborated by loinc.org search results describing 64098-7 as total distance walked in six minutes. m carries dimension {m:1}; the windowed estimate takes a Period effective in the aggregate design."
     },
     "skin-temperature": {
-      "status": "pending-owner-approval",
+      "status": "approved",
+      "approvedBy": [
+        "P. Schmiedmayer (repository owner)"
+      ],
+      "approvedOn": "2026-12-24",
       "digest": "sha256:e72c16ebaea37d74364abfd20e2ab26ef56208a987bea44314ee22c483c21ba5",
       "provenance": "reviewed",
       "previousReview": {
@@ -3240,7 +3653,11 @@
       "ratification": "pending-pull-request-review"
     },
     "sleep-awake-duration": {
-      "status": "pending-owner-approval",
+      "status": "approved",
+      "approvedBy": [
+        "P. Schmiedmayer (repository owner)"
+      ],
+      "approvedOn": "2026-12-24",
       "digest": "sha256:f4c9059acbcb90b9d8c1b984b036b1a547485bfc231f331b69dba4ed97efb7ab",
       "provenance": "reviewed",
       "previousReview": {
@@ -3265,7 +3682,11 @@
       "notes": "Three provider rows total awake time inside a sleep session, hence aggregate-family alongside the other stage totals. Verified 93828-2 'Nighttime awakening duration' ACTIVE, PROPERTY Time, SCALE Qn on NLM Clinical Tables (103210-1 'Awakening duration' was noted; 93828-2 sits in the same consumer sleep panel as 93829-0/93830-8/93831-6, keeping the family coherent). min, dimension {s:1}; sleep-session effective Period."
     },
     "sleep-duration": {
-      "status": "pending-owner-approval",
+      "status": "approved",
+      "approvedBy": [
+        "P. Schmiedmayer (repository owner)"
+      ],
+      "approvedOn": "2026-12-24",
       "digest": "sha256:df080ba1c7bb42624c677e7636e28219afd83300637f9abec44b45f01735185a",
       "provenance": "bootstrap",
       "previousReview": {
@@ -3278,7 +3699,11 @@
       }
     },
     "sleep-heart-rate": {
-      "status": "pending-owner-approval",
+      "status": "approved",
+      "approvedBy": [
+        "P. Schmiedmayer (repository owner)"
+      ],
+      "approvedOn": "2026-12-24",
       "digest": "sha256:c18f9ba21cc15aeecca3337476712830ca46c0a2b047c7e20ad0f1f683d969bb",
       "provenance": "reviewed",
       "previousReview": {
@@ -3313,7 +3738,11 @@
       "reviewedOn": "2026-08-21"
     },
     "sleeping-breathing-disturbances": {
-      "status": "pending-owner-approval",
+      "status": "approved",
+      "approvedBy": [
+        "P. Schmiedmayer (repository owner)"
+      ],
+      "approvedOn": "2026-12-24",
       "digest": "sha256:0ecea8231e9282371e4103251dc40f7543cc3f451a11eaade8e69d5d16c9c5ec",
       "provenance": "reviewed",
       "previousReview": {
@@ -3338,7 +3767,11 @@
       "notes": "Apple's September 2024 white paper 'Estimating Breathing Disturbances and Sleep Apnea Risk from Apple Watch' states the algorithm output 'is expressed as a continuous variable, which has units of events per hour' produced as a nightly measurement, fixing UCUM /h (dimension {s:-1}) over the night's Period. LOINC 90566-1 Respiratory disturbance index exists but was rejected: Apple's metric is a proprietary accelerometry estimate explicitly not equivalent to a polysomnography-derived RDI/AHI, so relabeling would be diagnostic overreach; a Grove code is defined instead. Only HealthKit evidences the concept, so the aggregate family stays adapter-owned."
     },
     "speed": {
-      "status": "pending-owner-approval",
+      "status": "approved",
+      "approvedBy": [
+        "P. Schmiedmayer (repository owner)"
+      ],
+      "approvedOn": "2026-12-24",
       "digest": "sha256:fe7e8311f2d42425bb1e339e55a5660dcbb2c626e4dd21ade5c1a12878e2ba48",
       "provenance": "reviewed",
       "previousReview": {
@@ -3363,7 +3796,11 @@
       "notes": "Two distinct sources evidence one instantaneous-speed concept: HealthKit's five sport-scoped speed types and Health Connect's activity-agnostic SpeedRecord, so it becomes a shared measurement with the sport tag demoted to context, exactly as the shipped distance measurement merges nine HK distance types. LOINC 2.82 was searched on NLM Clinical Tables and tx.fhir.org: only walking-speed calculated aggregates exist (41956-4 family) and no code for a generic instantaneous speed sample, so a Grove code is defined. UCUM m/s parses with dimension {m:1,s:-1}; Health Connect SpeedRecord is a sample series whose per-sample times normalize to point effectiveDateTime observations."
     },
     "stair-ascent-speed": {
-      "status": "pending-owner-approval",
+      "status": "approved",
+      "approvedBy": [
+        "P. Schmiedmayer (repository owner)"
+      ],
+      "approvedOn": "2026-12-24",
       "digest": "sha256:81499e4ba9d64f02003d52506620d1aea9d32fac269e74d0d155c72d84112466",
       "provenance": "reviewed",
       "previousReview": {
@@ -3388,7 +3825,11 @@
       "notes": "LOINC 112431-2 'Stair ascent speed [Velocity]' verified ACTIVE on tx.fhir.org and Ontoserver (LOINC 2.82): PROPERTY Vel (LP6888-4), SCALE Qn (LP7753-9), EXAMPLE_UCUM_UNITS m/s — an exact match for the HealthKit mobility metric. UCUM m/s parses against the pinned essence with dimension {m:1,s:-1}. HealthKit is the only evidencing source; discrete samples take effectiveDateTime."
     },
     "stair-descent-speed": {
-      "status": "pending-owner-approval",
+      "status": "approved",
+      "approvedBy": [
+        "P. Schmiedmayer (repository owner)"
+      ],
+      "approvedOn": "2026-12-24",
       "digest": "sha256:7331183378ccf78571f84734e589825dc4e61641f2b949178f22282bcf9f64b8",
       "provenance": "reviewed",
       "previousReview": {
@@ -3434,7 +3875,11 @@
       "ratification": "pending-pull-request-review"
     },
     "step-cadence": {
-      "status": "pending-owner-approval",
+      "status": "approved",
+      "approvedBy": [
+        "P. Schmiedmayer (repository owner)"
+      ],
+      "approvedOn": "2026-12-24",
       "digest": "sha256:c90df3ff5540b22304d552ec2e12d649cb925b3ce474990ba38d1a0c9edbd053",
       "provenance": "reviewed",
       "previousReview": {
@@ -3459,7 +3904,11 @@
       "notes": "Only Health Connect's StepsCadenceRecord evidences a step-rate sample (HealthKit has no step-cadence identifier and no provider catalogs one), so it is platform-exclusive to the Health Connect adapter guide. LOINC 2.82 has no cadence or steps-per-minute concept (NLM Clinical Tables and tx.fhir.org expansions both empty), so a Grove code is defined. The unit {steps}/min reuses the already-allowlisted {steps} annotation over min, parsing to dimension {s:-1} with no annotation-allowlist extension; series samples normalize to point effectiveDateTime observations."
     },
     "step-count": {
-      "status": "pending-owner-approval",
+      "status": "approved",
+      "approvedBy": [
+        "P. Schmiedmayer (repository owner)"
+      ],
+      "approvedOn": "2026-12-24",
       "digest": "sha256:1512e69d3babaa3ce2ce1e71afe88b37c7112f15796013117bba2e517f1dfb3d",
       "provenance": "bootstrap",
       "previousReview": {
@@ -3472,7 +3921,11 @@
       }
     },
     "swimming-stroke-count": {
-      "status": "pending-owner-approval",
+      "status": "approved",
+      "approvedBy": [
+        "P. Schmiedmayer (repository owner)"
+      ],
+      "approvedOn": "2026-12-24",
       "digest": "sha256:dd18939338f31f9baf479e82bfd8f4e27011001291353fd80a58cdea75282621",
       "provenance": "reviewed",
       "previousReview": {
@@ -4311,7 +4764,11 @@
       "notes": "Only instrument-bound LOINC: 28399-4 Wheezing [HIV-SSC], remainder PhenX; Grove code used. HKCategoryValueSeverity verified."
     },
     "time-in-daylight": {
-      "status": "pending-owner-approval",
+      "status": "approved",
+      "approvedBy": [
+        "P. Schmiedmayer (repository owner)"
+      ],
+      "approvedOn": "2026-12-24",
       "digest": "sha256:6d53a11dd1a8616215b8a0aef8e1fd4f429c02e3ac48e6e2f6354b9475a3ac20",
       "provenance": "reviewed",
       "previousReview": {
@@ -4336,7 +4793,11 @@
       "notes": "Apple docs verified: time units and cumulative values, so this is an interval total with effectivePeriod, and UCUM min (pinned table, dimension {s:1}) is exact. NLM Clinical Tables has zero results for 'daylight' and only PhenX recall questionnaires for sun-exposure hours, none a device-measured duration, so a Grove code is defined. No second source exists: Health Connect, SensorKit, and the providers catalog carry no daylight-time element."
     },
     "toothbrushing-session": {
-      "status": "pending-owner-approval",
+      "status": "approved",
+      "approvedBy": [
+        "P. Schmiedmayer (repository owner)"
+      ],
+      "approvedOn": "2026-12-24",
       "digest": "sha256:ca462cd6eb1502f2965eb76616f57c8097845d3760ff85afa4cdb248c0c412b9",
       "provenance": "reviewed",
       "previousReview": {
@@ -4361,7 +4822,11 @@
       "notes": "Value is the exact Period length in seconds; the interval semantics come straight from Apple's documentation (duration set by differing start and end dates). Verifier: identifier and abstract re-confirmed on Apple docs; no Health Connect toothbrushing record confirmed; UCUM s with dimension {s:1} correct."
     },
     "total-energy": {
-      "status": "pending-owner-approval",
+      "status": "approved",
+      "approvedBy": [
+        "P. Schmiedmayer (repository owner)"
+      ],
+      "approvedOn": "2026-12-24",
       "digest": "sha256:5afc90ea5b1609f36bd0366a38118034c856c673fd549247f0f57ecba9c8453b",
       "provenance": "reviewed",
       "previousReview": {
@@ -4408,7 +4873,11 @@
       "notes": "Single-source (HealthKit only), so platform-exclusive. NLM Clinical Tables search for depth-of-water concepts returned no observation code, so a Grove code is defined; the UCUM base unit m ({m:1}) is exact and each sample is a point reading (effectiveDateTime). Depth is non-negative and measured from the water surface."
     },
     "uv-exposure": {
-      "status": "pending-owner-approval",
+      "status": "approved",
+      "approvedBy": [
+        "P. Schmiedmayer (repository owner)"
+      ],
+      "approvedOn": "2026-12-24",
       "digest": "sha256:f6a73f4ab9407eb44d9db56b60ac19f6fd95c1a7f783188b038caebdd338f198",
       "provenance": "reviewed",
       "previousReview": {
@@ -4455,7 +4924,11 @@
       "notes": "MUST be normalized with the symptoms batch: use the identical Grove severity value set and profile shape the symptoms batch defines (the adapter already has HealthKitSymptomSeverityCS); if that batch chooses a different verdict pattern for severity symptoms, this row follows it. Verifier: all five Severity cases re-verified verbatim; the symptoms-batch normalization requirement stands as the binding open item."
     },
     "vo2-max": {
-      "status": "pending-owner-approval",
+      "status": "approved",
+      "approvedBy": [
+        "P. Schmiedmayer (repository owner)"
+      ],
+      "approvedOn": "2026-12-24",
       "digest": "sha256:7686f2faa68ce3a26dc90dd16f9136dab87cdae720fa53a609d5bad426de4906",
       "provenance": "reviewed",
       "previousReview": {
@@ -4480,7 +4953,11 @@
       "notes": "The nearest LOINC, 94122-9 'Oxygen consumption (VO2)/Body weight [Volume Rate Content] --peak during exercise' (verified via NLM Clinical Tables, PROPERTY VRatCnt), was reviewed and rejected: its --peak-during-exercise challenge asserts a measured peak-exercise value, while all five evidencing sources (HealthKit, Health Connect Vo2MaxRecord with mixed measurementMethods, Google, Oura, Withings meastype 123) predominantly deliver estimated maxima, so a Grove code is the faithful choice; 60842-2 lacks both the per-mass denominator and the maximal qualifier. mL/kg/min parses under pinned UCUM 2.2 with dimension {m:3,g:-1,s:-1}; effective dateTime because each value is a point estimate. Adjudicated across batch conflict per policy (LOINC exactness / fail-closed); see integration commit."
     },
     "waist-circumference": {
-      "status": "pending-owner-approval",
+      "status": "approved",
+      "approvedBy": [
+        "P. Schmiedmayer (repository owner)"
+      ],
+      "approvedOn": "2026-12-24",
       "digest": "sha256:0669d6e65d0a9307ae4e799f770089fa2e27d4d54479d727a3c0f23154e82380",
       "provenance": "reviewed",
       "previousReview": {
@@ -4549,7 +5026,11 @@
       "notes": "LOINC 112434-6 'Walking double support [Percentile]' verified ACTIVE on tx.fhir.org and Ontoserver (LOINC 2.82): PROPERTY Prctl (LP6846-2), SCALE Qn (LP7753-9), EXAMPLE_UCUM_UNITS % — an exact match for the HealthKit metric this code was created to represent. UCUM % parses with an empty dimension vector. Only HealthKit evidences it; discrete samples take effectiveDateTime."
     },
     "walking-heart-rate-average": {
-      "status": "pending-owner-approval",
+      "status": "approved",
+      "approvedBy": [
+        "P. Schmiedmayer (repository owner)"
+      ],
+      "approvedOn": "2026-12-24",
       "digest": "sha256:880dd0fda09962ad28a88f305463daee950a1e63622a4a275b34732cd3076f5a",
       "provenance": "reviewed",
       "previousReview": {
@@ -4574,7 +5055,11 @@
       "notes": "NLM Clinical Tables returns no LOINC concept for a walking heart-rate mean ('heart rate walking' yields zero results), and generic pedometer-mean codes do not carry the walking-activity qualifier, so a Grove code is defined. /min parses under pinned UCUM 2.2 with dimension {s:-1}. Explicitly named in the aggregate-family policy list; effective Period covers the daily estimation window. Re-recorded on 2026-08-22 for a spelling correction in the narrative description; the concept, code, unit, and dimension are unchanged."
     },
     "walking-speed": {
-      "status": "pending-owner-approval",
+      "status": "approved",
+      "approvedBy": [
+        "P. Schmiedmayer (repository owner)"
+      ],
+      "approvedOn": "2026-12-24",
       "digest": "sha256:8e58601ddcfa51551725dbd4aa28d11224bfe41794c4c0fddb0dbe4621697c03",
       "provenance": "reviewed",
       "previousReview": {
@@ -4642,7 +5127,11 @@
       "ratification": "pending-pull-request-review"
     },
     "walking-step-length": {
-      "status": "pending-owner-approval",
+      "status": "approved",
+      "approvedBy": [
+        "P. Schmiedmayer (repository owner)"
+      ],
+      "approvedOn": "2026-12-24",
       "digest": "sha256:7d27a8929ba5807d9ce3503bd0f3f79ac5eaa9e011259b37c8a28e470061462a",
       "provenance": "reviewed",
       "previousReview": {
@@ -4667,7 +5156,11 @@
       "notes": "LOINC 2.82 has no step-length concept: NLM Clinical Tables 'step length' returns only lensmeter and planimetry terms and the tx.fhir.org LOINC expansion for 'step length' is empty, so a Grove code is defined. UCUM cm parses as prefix c on metric base unit m, dimension {m:1}, matching the body-height precedent in the shipped catalog. HealthKit is the only evidencing source; discrete samples take effectiveDateTime."
     },
     "water-temperature": {
-      "status": "pending-owner-approval",
+      "status": "approved",
+      "approvedBy": [
+        "P. Schmiedmayer (repository owner)"
+      ],
+      "approvedOn": "2026-12-24",
       "digest": "sha256:f43280c58029546fbba8743bcc118687c8faea30cf504e306337e6ee8b876073",
       "provenance": "reviewed",
       "previousReview": {
@@ -4692,7 +5185,11 @@
       "notes": "Only HealthKit (Apple Watch Ultra submersion sampling) evidences the concept, so it is platform-exclusive to the HealthKit guide. NLM Clinical Tables search for 'water temperature' returned only a social-determinants survey item (112291-0), confirming no faithful patient-linked environmental LOINC exists, so a Grove code is defined. UCUM Cel is pinned with dimension {K:1}; each sample is a point reading, so effectiveDateTime."
     },
     "wheelchair-push-count": {
-      "status": "pending-owner-approval",
+      "status": "approved",
+      "approvedBy": [
+        "P. Schmiedmayer (repository owner)"
+      ],
+      "approvedOn": "2026-12-24",
       "digest": "sha256:220a6a89bd74f306815ff00ab0a8b9821b6c3adc45c45fffe3dc08c1ec7fda31",
       "provenance": "reviewed",
       "previousReview": {
@@ -4739,7 +5236,11 @@
       "notes": "Judged platform-exclusive. Grove coding is honest only with 95738-1 explicitly considered and rejected — now documented. Flag for the standing reviewer since memory previously leaned intentionally-unsupported pending overrule."
     },
     "withings-ecg-classification": {
-      "status": "pending-owner-approval",
+      "status": "approved",
+      "approvedBy": [
+        "P. Schmiedmayer (repository owner)"
+      ],
+      "approvedOn": "2026-12-24",
       "digest": "sha256:21b85038b3b510a86d06908cc2f94a2b97a8903bd812eff7f990f10bbaeb7985",
       "provenance": "Withings meastype 130. The Withings API reference documents 14 results, 0 to 13. No LOINC code is used: the result is the output of one vendor's algorithm and not a rhythm finding, so the code is minted in the Withings code system."
     },
@@ -4753,7 +5254,11 @@
       "provenance": "Withings meastype 167, the vendor's nerve-health figure computed from electrochemical skin conductance at the feet. The vendor publishes no physical unit, so the value carries the already-allowlisted dimensionless UCUM annotation {score} rather than an invented unit or the conductance it derives from; {score} parses to the empty dimension, which the declared dimension matches. The code is minted in the providers code system because Withings positions the figure as small-fiber-neuropathy screening and no LOINC concept may be used that would turn it into a neuropathy finding. No LOINC verification applies because no LOINC code is bound."
     },
     "withings-pulse-wave-velocity": {
-      "status": "pending-owner-approval",
+      "status": "approved",
+      "approvedBy": [
+        "P. Schmiedmayer (repository owner)"
+      ],
+      "approvedOn": "2026-12-24",
       "digest": "sha256:d483172d3ae70d7f9a9a1a9fdbdd41d9036a0a75090bcb9c591fe32d426c65ed",
       "provenance": "Withings meastype 91. The vendor documents the value in metres per second, so UCUM m/s is the source unit, parsing to dimension {m:1,s:-1}, which the declared dimension matches. The code is minted in the providers code system rather than taken from LOINC: a scale-derived single-vendor estimate is not interchangeable with a tonometric pulse-wave velocity, and a LOINC binding would assert that interchangeability. No LOINC verification applies because no LOINC code is bound.",
       "previousReview": {
@@ -4765,7 +5270,11 @@
       }
     },
     "withings-vascular-age": {
-      "status": "pending-owner-approval",
+      "status": "approved",
+      "approvedBy": [
+        "P. Schmiedmayer (repository owner)"
+      ],
+      "approvedOn": "2026-12-24",
       "digest": "sha256:1c89fed925647a2a32acbb4decdbef8c0c05185aebd916347fb573fdfcb378b8",
       "provenance": "Withings meastype 155. No LOINC code is used: the figure is the output of an undisclosed vendor algorithm over the vendor's own pulse-wave-velocity estimate, so the code is minted in the providers code system and names the vendor, which keeps it apart from the Oura cardiovascular age. The vendor reports the figure on an age scale in years, so UCUM a is the honest unit rather than an invented one; a parses to dimension {s:1}, which the declared dimension matches. No LOINC verification applies because no LOINC code is bound.",
       "previousReview": {
@@ -4786,7 +5295,11 @@
       "provenance": "Withings meastype 170, which the API returns without a unit. The figure is a bounded rating on the vendor's own scale rather than a mass or an area, so it carries the already-allowlisted dimensionless UCUM annotation {score}, parsing to the empty dimension, which the declared dimension matches. The code is minted in the providers code system and names the vendor so the figure is never folded into a shared body-composition measurement. No LOINC verification applies because no LOINC code is bound."
     },
     "workout": {
-      "status": "pending-owner-approval",
+      "status": "approved",
+      "approvedBy": [
+        "P. Schmiedmayer (repository owner)"
+      ],
+      "approvedOn": "2026-12-24",
       "digest": "sha256:3aa6e7f194970c8dbbbd26e5c041c063d1b5562ea7353c49c241ffc339c4ab58",
       "provenance": "reviewed",
       "previousReview": {
@@ -4811,7 +5324,11 @@
       "notes": "Implements the decided core workout design: the 28-code shared activity value set covers every activity present on all four enumerable platform taxonomies (panel-verified membership 2026-08-21); the long tail maps to #other with the exact platform token retained as a secondary coding; statistics are bound to HKWorkout.allStatistics rather than the deprecated total* properties; segments/laps stay lossless as hasMember children per the amendment."
     },
     "workout-effort-score": {
-      "status": "pending-owner-approval",
+      "status": "approved",
+      "approvedBy": [
+        "P. Schmiedmayer (repository owner)"
+      ],
+      "approvedOn": "2026-12-24",
       "digest": "sha256:340edb6897bc85a0f94b0302c591eaa9d986719e7b2fd2282fd7433da5b0d5d1",
       "provenance": "reviewed",
       "previousReview": {
@@ -4836,7 +5353,11 @@
       "notes": "Only HealthKit evidences the appleEffortScore scale, so both identifiers merge into one platform-exclusive measurement distinguished by rating method. The scale is Apple-proprietary (appleEffortScore), not the Borg RPE instruments LOINC carries (e.g., 89204-2 family), so relabeling to a Borg code would misstate the scale and a Grove code is defined. New annotation {score} (justification: a dimensionless ordinal rating on the source-defined scale); the score characterizes the associated workout interval, so effective is Period."
     },
     "workout-segment": {
-      "status": "pending-owner-approval",
+      "status": "approved",
+      "approvedBy": [
+        "P. Schmiedmayer (repository owner)"
+      ],
+      "approvedOn": "2026-12-24",
       "digest": "sha256:ac46782199acfee37efdab68c272e0365c2587b04328d9c5308b1d3ac7feee09",
       "provenance": "reviewed",
       "previousReview": {
