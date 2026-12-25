@@ -54,7 +54,7 @@ Adapter packages define mappings and conformance; they do not fetch provider or 
 
 ## Development
 
-Use a current Node.js LTS release, Ruby 3.3 or newer, a current Python 3 release, and Java 21 or newer. CI uses Java 25 LTS.
+Use a current Node.js LTS release, Ruby 3.3 to 4.0, a current Python 3 release, and Java 21 or newer. CI uses Java 25 LTS.
 It uses lockfile-pinned SUSHI and Jekyll dependencies and downloads checksum-pinned FHIR Publisher and Validator releases.
 Run `npm run dependencies:update` to refresh the build toolchain and external FHIR packages locally. The [dependency update guide](publication/dependency-compatibility.md) explains the workflow and validation.
 
