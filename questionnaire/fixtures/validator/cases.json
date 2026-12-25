@@ -577,6 +577,16 @@
       }
     },
     {
+      "id": "questionnaire-option-of-two-code-points-longer-than-the-maximum",
+      "base": "valid/questionnaire-constraints.json",
+      "expectedRule": "qg-option-limits-1",
+      "mutation": {
+        "op": "replace",
+        "path": "/item/1/answerOption/0/valueString",
+        "value": "👍🏽"
+      }
+    },
+    {
       "id": "questionnaire-option-longer-than-the-maximum",
       "base": "valid/questionnaire-conditions.json",
       "expectedRule": "qg-option-limits-1",

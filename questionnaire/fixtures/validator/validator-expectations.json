@@ -299,6 +299,14 @@
         "detailsContains": "Constraint failed: qg-option-limits-1: 'An item with answer options has no minValue, maxValue, minLength, or regex, except minLength and regex for the free text of an open-choice item, and no option is longer than maxLength.' (defined in https://grovealliance.org/fhir/questionnaire/StructureDefinition/grove-questionnaire)"
       }
     ],
+    "questionnaire-option-of-two-code-points-longer-than-the-maximum": [
+      {
+        "messageId": "https://grovealliance.org/fhir/questionnaire/StructureDefinition/grove-questionnaire#qg-option-limits-1",
+        "code": "invariant",
+        "expression": "Questionnaire",
+        "detailsContains": "Constraint failed: qg-option-limits-1: 'An item with answer options has no minValue, maxValue, minLength, or regex, except minLength and regex for the free text of an open-choice item, and no option is longer than maxLength.' (defined in https://grovealliance.org/fhir/questionnaire/StructureDefinition/grove-questionnaire)"
+      }
+    ],
     "questionnaire-option-longer-than-the-maximum": [
       {
         "messageId": "https://grovealliance.org/fhir/questionnaire/StructureDefinition/grove-questionnaire#qg-option-limits-1",
