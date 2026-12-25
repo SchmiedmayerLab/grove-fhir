@@ -73,8 +73,8 @@ For a maintained code set, use `answerValueSet`.
 Scoring weights are supported only on inline answer options: `itemWeight` sits on the `answerOption` or its `valueCoding`.
 `qg-weight-1` refuses an item weight in a contained ValueSet, so an option from `answerValueSet` carries no weight.
 A canonical names exactly one contained ValueSet: a contained ValueSet without a version is the only one with its url, and `qg-contained-value-set-1` refuses two that share a url and version.
-A code that an expansion lists only as `abstract` is a heading: it cannot be an answer, an initial value, or a unit, also when the `compose` of the ValueSet includes it.
-Where `sdc-questionnaire-unitOpen` is `optionsOrType`, a quantity takes any coded unit, also such a code.
+A code that an expansion lists only as `abstract` is a heading: it cannot be an answer, an initial value, or a unit, even if the `compose` of the ValueSet includes it.
+When `sdc-questionnaire-unitOpen` is `optionsOrType`, an answer and an initial Quantity take any coded unit without a check of the unit ValueSet, including one marked `abstract`.
 A `choice` question takes the types its `answerOption` values use, and a `Coding` when it has an `answerValueSet` or no options.
 This is the guide's reading of FHIR: R4 and SDC describe the answer of a `choice` question as a Coding, while R4 also allows integer, date, time, and string options, and the FHIR Validator accepts such answers.
 An `open-choice` question also takes a free `string`.
@@ -88,7 +88,7 @@ On an `open-choice` question, `minLength` and `regex` remain allowed and apply t
 Like `qg-length-1` and `qg-regex-1`, this departs from SDC, which uses no such limit on a question with options; the same holds for `maxLength` beside options.
 
 An `initial` value has the answer type of its item, without conversion: a decimal question starts with a `valueDecimal`, not a `valueInteger` (`qg-initial-type-1`).
-A form stores an unchanged initial value as the answer, so the unit of an initial Quantity is one of the `questionnaire-unitOption` units unless `sdc-questionnaire-unitOpen` allows others (`qg-initial-unit-1`), and an initial code or unit is in the `answerValueSet` or `questionnaire-unitValueSet`.
+A form stores an unchanged initial value as the answer, so an initial code is in the `answerValueSet`, and the unit of an initial Quantity is one of the `questionnaire-unitOption` units (`qg-initial-unit-1`) or in the `questionnaire-unitValueSet`, unless `sdc-questionnaire-unitOpen` allows others.
 The reference validator checks the ValueSet when it is contained or supplied (`qg-initial-value-set`).
 An initial Quantity without a `value` states the default unit.
 A question with `answerOption` preselects an option with `initialSelected` instead of `initial`, and only a repeating question starts with several values or preselected options (`qg-initial-selected-1`).
