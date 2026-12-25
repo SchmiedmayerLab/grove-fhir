@@ -64,6 +64,7 @@
         "required": [
           "code",
           "answerTypes",
+          "answerOptionTypes",
           "enableWhenAnswerTypes"
         ],
         "properties": {
@@ -71,6 +72,15 @@
             "$ref": "#/$defs/itemType"
           },
           "answerTypes": {
+            "type": "array",
+            "uniqueItems": true,
+            "items": {
+              "$ref": "#/$defs/answerType"
+            },
+            "description": "The types of an answer and of an initial value."
+          },
+          "answerOptionTypes": {
+            "description": "The value types an answerOption can have; empty for an item type that takes no options.",
             "type": "array",
             "uniqueItems": true,
             "items": {

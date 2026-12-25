@@ -9,6 +9,7 @@
     "valid/questionnaire-response.json"
   ],
   "warnings": [
+    {"id": "questionnaire-condition-order-across-units", "base": "valid/questionnaire-conditions.json", "expectedRule": "qg-enable-condition-unit-1", "expectedPath": "Questionnaire.item[2].item[15].enableWhen[0]", "mutation": {"op": "add", "path": "/item/2/item/6/extension/-", "value": {"url": "http://hl7.org/fhir/StructureDefinition/questionnaire-unitOption", "valueCoding": {"system": "http://unitsofmeasure.org", "code": "g"}}}},
     {"id": "questionnaire-ucum-coding-display", "base": "valid/questionnaire-typed-constraints.json", "expectedRule": "qg-ucum-display-1", "expectedPath": "Questionnaire.item[1].extension[2].valueCoding", "mutation": {"op": "add", "path": "/item/1/extension/2/valueCoding/display", "value": "kilogram"}},
     {"id": "questionnaire-ucum-include-concept-display", "base": "valid/questionnaire-presentation.json", "expectedRule": "qg-ucum-display-1", "expectedPath": "Questionnaire.contained[0].compose.include[0].concept[0]", "mutation": {"op": "replace", "path": "/contained/0/compose/include/0", "value": {"system": "http://unitsofmeasure.org", "concept": [{"code": "%", "display": "percent"}]}}},
     {"id": "questionnaire-ucum-expansion-display", "base": "valid/questionnaire-presentation.json", "expectedRule": "qg-ucum-display-1", "expectedPath": "Questionnaire.contained[0].expansion.contains[0].contains[0]", "mutation": {"op": "add", "path": "/contained/0/expansion", "value": {"timestamp": "2026-01-01", "contains": [{"abstract": true, "display": "Metric", "contains": [{"system": "http://unitsofmeasure.org", "code": "mm[Hg]", "display": "mmHg"}]}]}}}
@@ -367,6 +368,189 @@
           "question": "wake",
           "operator": "=",
           "answerTime": "23:59:60.5"
+        }
+      }
+    },
+    {
+      "id": "questionnaire-condition-order-with-unit-text-only",
+      "base": "valid/questionnaire-conditions.json",
+      "expectedRule": "qg-enable-condition-1",
+      "mutation": {
+        "op": "replace",
+        "path": "/item/1/enableWhen/0",
+        "value": {
+          "question": "weight",
+          "operator": ">",
+          "answerQuantity": {
+            "value": 70,
+            "unit": "kg"
+          }
+        }
+      }
+    },
+    {
+      "id": "questionnaire-condition-order-in-an-unlisted-unit",
+      "base": "valid/questionnaire-conditions.json",
+      "expectedRule": "qg-enable-condition-1",
+      "mutation": {
+        "op": "replace",
+        "path": "/item/1/enableWhen/0",
+        "value": {
+          "question": "weight",
+          "operator": ">",
+          "answerQuantity": {
+            "value": 70000,
+            "system": "http://unitsofmeasure.org",
+            "code": "g"
+          }
+        }
+      }
+    },
+    {
+      "id": "questionnaire-initial-type",
+      "base": "valid/questionnaire-conditions.json",
+      "expectedRule": "qg-initial-type-1",
+      "mutation": {
+        "op": "add",
+        "path": "/item/-",
+        "value": {
+          "linkId": "added",
+          "text": "Added",
+          "type": "decimal",
+          "initial": [
+            {
+              "valueInteger": 3
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "questionnaire-initial-unlisted-unit",
+      "base": "valid/questionnaire-conditions.json",
+      "expectedRule": "qg-initial-unit-1",
+      "mutation": {
+        "op": "add",
+        "path": "/item/-",
+        "value": {
+          "linkId": "added",
+          "text": "Added",
+          "type": "quantity",
+          "extension": [
+            {
+              "url": "http://hl7.org/fhir/StructureDefinition/questionnaire-unitOption",
+              "valueCoding": {
+                "system": "http://unitsofmeasure.org",
+                "code": "kg"
+              }
+            }
+          ],
+          "initial": [
+            {
+              "valueQuantity": {
+                "value": 70000,
+                "system": "http://unitsofmeasure.org",
+                "code": "g"
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "questionnaire-initial-several-selected",
+      "base": "valid/questionnaire-conditions.json",
+      "expectedRule": "qg-initial-selected-1",
+      "mutation": {
+        "op": "add",
+        "path": "/item/-",
+        "value": {
+          "linkId": "added",
+          "text": "Added",
+          "type": "integer",
+          "answerOption": [
+            {
+              "valueInteger": 1,
+              "initialSelected": true
+            },
+            {
+              "valueInteger": 2,
+              "initialSelected": true
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "questionnaire-option-type",
+      "base": "valid/questionnaire-conditions.json",
+      "expectedRule": "qg-option-type-1",
+      "mutation": {
+        "op": "add",
+        "path": "/item/-",
+        "value": {
+          "linkId": "added",
+          "text": "Added",
+          "type": "integer",
+          "answerOption": [
+            {
+              "valueString": "one"
+            },
+            {
+              "valueString": "two"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "questionnaire-option-beside-a-bound",
+      "base": "valid/questionnaire-conditions.json",
+      "expectedRule": "qg-option-limits-1",
+      "mutation": {
+        "op": "add",
+        "path": "/item/-",
+        "value": {
+          "linkId": "added",
+          "text": "Added",
+          "type": "integer",
+          "extension": [
+            {
+              "url": "http://hl7.org/fhir/StructureDefinition/maxValue",
+              "valueInteger": 5
+            }
+          ],
+          "answerOption": [
+            {
+              "valueInteger": 1
+            },
+            {
+              "valueInteger": 2
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "questionnaire-option-longer-than-the-maximum",
+      "base": "valid/questionnaire-conditions.json",
+      "expectedRule": "qg-option-limits-1",
+      "mutation": {
+        "op": "add",
+        "path": "/item/-",
+        "value": {
+          "linkId": "added",
+          "text": "Added",
+          "type": "string",
+          "maxLength": 5,
+          "answerOption": [
+            {
+              "valueString": "small"
+            },
+            {
+              "valueString": "medium"
+            }
+          ]
         }
       }
     },

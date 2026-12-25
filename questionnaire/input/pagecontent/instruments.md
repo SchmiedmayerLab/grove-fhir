@@ -74,9 +74,21 @@ Scoring weights are supported only on inline answer options: `itemWeight` sits o
 `qg-weight-1` refuses an item weight in a contained ValueSet, so an option from `answerValueSet` carries no weight.
 A canonical names exactly one contained ValueSet: a contained ValueSet without a version is the only one with its url, and `qg-contained-value-set-1` refuses two that share a url and version.
 A `choice` question takes the types its `answerOption` values use, and a `Coding` when it has an `answerValueSet` or no options.
+This is the guide's reading of FHIR: R4 and SDC describe the answer of a `choice` question as a Coding, while R4 also allows integer, date, time, and string options, and the FHIR Validator accepts such answers.
 An `open-choice` question also takes a free `string`.
 Answers and `enableWhen` conditions follow the same rule: a `choice` question with the options `valueInteger` 1 and 2 takes `valueInteger` 2 as an answer and `answerInteger` 2 in a condition, and an `open-choice` question with coded options takes one of its Codings or a text such as `Teal`.
 Preserve system and code, not only display.
+
+An integer, date, time, or string question can also list `answerOption` values, which have the type of the question; other item types take no options (`qg-option-type-1`, `answerOptionTypes` in `catalog/questionnaire-authoring.json`).
+The options state the allowed answers, so `minValue`, `maxValue`, `minLength`, and `regex` are not used beside them, and no option is longer than `maxLength` (`qg-option-limits-1`).
+On an `open-choice` question, `minLength` and `regex` remain allowed and apply to the free text only.
+Like `qg-length-1` and `qg-regex-1`, this departs from SDC, which uses no such limit on a question with options.
+
+An `initial` value has the answer type of its item, without conversion: a decimal question starts with a `valueDecimal`, not a `valueInteger` (`qg-initial-type-1`).
+A form stores an unchanged initial value as the answer, so the unit of an initial Quantity is one of the `questionnaire-unitOption` units unless `questionnaire-unitOpen` allows others (`qg-initial-unit-1`), and an initial code or unit is in the `answerValueSet` or `questionnaire-unitValueSet`.
+The reference validator checks the ValueSet when it is contained or supplied (`qg-initial-value-set`).
+An initial Quantity without a `value` states the default unit.
+A question with `answerOption` preselects an option with `initialSelected` instead of `initial`, and only a repeating question starts with several values or preselected options (`qg-initial-selected-1`).
 
 When `repeats=true` on a question, the corresponding response item may contain multiple answers of the question's declared type.
 When `repeats=true` on a group, the response represents each repetition as a separate group-item occurrence.

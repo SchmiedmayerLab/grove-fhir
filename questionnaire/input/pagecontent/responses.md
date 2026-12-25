@@ -123,10 +123,13 @@ An importer, an editor's publication, and a validator SHALL refuse a Questionnai
 - has a type that does not fit the question, such as a code for a date question;
 - is a boolean, a string, or a Coding while the operator is `>`, `<`, `>=`, or `<=`;
 - is a Coding without a `code` or a Quantity without a `value`;
-- is a Quantity with a unit `code` and no `system`, or with a `comparator`; or
+- is a Quantity with a unit `code` and no `system`, or with a `comparator`;
+- is a Quantity without a unit `code` while the operator is `>`, `<`, `>=`, or `<=`, or one in a unit that is not among the `questionnaire-unitOption` units of the question, unless its `questionnaire-unitOpen` is `optionsOrType`; or
 - is a date or time that does not exist, such as `2026-02-29`, or has a fractional leap second.
 
 Such a condition never has an outcome, whatever the answers are.
+When only some answers have no order to the condition, the Questionnaire is accepted with the warning `qg-enable-condition-unit-1`.
+This applies to a Quantity condition with `>`, `<`, `>=`, or `<=` unless the unit of the condition is the only unit the question takes: a participant who answers "more than 70 kg" in g cannot complete the response.
 An answer type fits when `enableWhenAnswerTypes` in `catalog/questionnaire-authoring.json` lists it for the item type; `exists` takes a boolean on every question.
 For a `choice` or `open-choice` question with `answerOption`, the types of the options take the place of the Coding; a decimal does not fit integer options.
 An importer and an editor name the item and the reason in their error.

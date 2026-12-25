@@ -60,6 +60,7 @@ MAX_QUANTITY = (
 MAX_DECIMAL_PLACES = "http://hl7.org/fhir/StructureDefinition/maxDecimalPlaces"
 QUESTIONNAIRE_UNIT = "http://hl7.org/fhir/StructureDefinition/questionnaire-unit"
 UNIT_OPTION = "http://hl7.org/fhir/StructureDefinition/questionnaire-unitOption"
+UNIT_OPEN = "http://hl7.org/fhir/StructureDefinition/questionnaire-unitOpen"
 UNIT_VALUE_SET = "http://hl7.org/fhir/StructureDefinition/questionnaire-unitValueSet"
 MIN_OCCURS = "http://hl7.org/fhir/StructureDefinition/questionnaire-minOccurs"
 MAX_OCCURS = "http://hl7.org/fhir/StructureDefinition/questionnaire-maxOccurs"
@@ -149,7 +150,13 @@ CONDITION_TYPES: dict[str, frozenset[str]] = {
     if item_type["answerTypes"]
 }
 CHOICE_TYPES = frozenset(item_type["code"] for item_type in AUTHORING["itemTypes"] if item_type.get("optionsReplaceCoding"))
+OPTION_TYPES: dict[str, frozenset[str]] = {
+    item_type["code"]: frozenset(item_type["answerOptionTypes"])
+    for item_type in AUTHORING["itemTypes"]
+    if "refusedBy" not in item_type
+}
 OPTION_VALUE_KEYS = frozenset(AUTHORING["answerOptionValueTypes"])
+ORDER_OPERATORS = frozenset({">", "<", ">=", "<="})
 NUMERIC_VALUE_KEYS = frozenset({"valueInteger", "valueDecimal"})
 TEMPORAL_VALUE_KEYS = frozenset({"valueDate", "valueDateTime", "valueTime"})
 UNORDERED_VALUE_KEYS = frozenset({"valueBoolean", "valueString", "valueCoding"})
@@ -704,6 +711,23 @@ def item_value_types(item: dict[str, Any], table: dict[str, frozenset[str]]) -> 
     return types - {"valueCoding"} | {key for option in options for key in option if key in OPTION_VALUE_KEYS}
 
 
+def coded_unit(value: Any) -> tuple[Any, Any]:
+    """The system and code of a Quantity's unit or a unit option."""
+    return (value.get("system"), value.get("code")) if isinstance(value, dict) else (None, None)
+
+
+def listed_units(item: dict[str, Any], *closed: str) -> frozenset[tuple[Any, Any]] | None:
+    """The coded units of the item's unitOption, or None when it has none or its unitOpen is not one of `closed`.
+
+    An absent unitOpen means that only the listed units are allowed.
+    """
+    options = extensions(item, UNIT_OPTION)
+    _, unit_open = first_extension_value(item, UNIT_OPEN)
+    if not options or unit_open not in (None, *closed):
+        return None
+    return frozenset(coded_unit(extension_value(option)[1]) for option in options)
+
+
 def is_unknown_quantity(value: TypedAnswerValue) -> bool:
     """Whether a Quantity has a unit code without a system, which R4 qty-3 forbids, so its unit is unknown."""
     return (
@@ -835,6 +859,61 @@ def validate_bound_pair(
         )
 
 
+def value_set_membership(
+    questionnaire: dict[str, Any], value_sets: Sequence[dict[str, Any]], reference: Any, coding: Any
+) -> bool | None:
+    """Whether a contained or supplied ValueSet has the coding; None when it is unavailable or not enumerable."""
+    contained = [value_set for _, value_set in resolve_value_set(questionnaire, reference)]
+    if len(contained) == 1:
+        return ValueSetResolver([{**contained[0], "url": "contained"}]).contains("contained", coding)
+    if contained or not isinstance(reference, str):
+        return None
+    return ValueSetResolver(value_sets).contains(reference, coding)
+
+
+def initial_and_option_issues(
+    questionnaire: dict[str, Any], value_sets: Sequence[dict[str, Any]], item: dict[str, Any], path: str
+) -> Iterator[Issue]:
+    """The issues of the item's initial values and answer options."""
+    item_type = item.get("type")
+    options = item.get("answerOption") or []
+    initial = [answer_value(value) for value in item.get("initial") or []]
+    if options and initial:
+        yield Issue("que-11", path, "An item with answerOption preselects with initialSelected, not with initial")
+    if len(initial) > 1 and item.get("repeats") is not True:
+        yield Issue("que-13", path, "Only a repeating item has several initial values")
+    if item.get("repeats") is not True and sum(option.get("initialSelected") is True for option in options) > 1:
+        yield Issue("qg-initial-selected-1", path, "Only a repeating item preselects several options")
+    if any(key not in ANSWER_TYPES.get(str(item_type), {key}) for key, _ in initial):
+        yield Issue("qg-initial-type-1", path, "An initial value has the answer type of the item")
+
+    # A form stores an unchanged initial value as the answer, so its unit and code follow the rules of an answer.
+    units = listed_units(item, "optionsOnly")
+    quantities = [value for key, value in initial if key == "valueQuantity"]
+    if units is not None and any(coded_unit(value) not in units for value in quantities):
+        yield Issue("qg-initial-unit-1", path, "The unit of an initial Quantity is one of the unitOption units")
+    _, unit_value_set = first_extension_value(item, UNIT_VALUE_SET)
+    _, unit_open = first_extension_value(item, UNIT_OPEN)
+    codings = [(item.get("answerValueSet"), value) for key, value in initial if key == "valueCoding"]
+    if unit_open in (None, "optionsOnly"):
+        codings += [(unit_value_set, dict(zip(("system", "code"), coded_unit(value)))) for value in quantities]
+    if any(value_set_membership(questionnaire, value_sets, reference, coding) is False for reference, coding in codings):
+        yield Issue("qg-initial-value-set", path, "An initial code or unit is in the ValueSet of the item")
+
+    if not options:
+        return
+    values = [(key, option[key]) for option in options for key in option if key.startswith("value")]
+    if any(key not in OPTION_TYPES.get(str(item_type), {key}) for key, _ in values):
+        yield Issue("qg-option-type-1", path, "An answer option has the answer type of an item that takes options")
+    limits = [MIN_VALUE, MAX_VALUE] + ([] if item_type == "open-choice" else [MIN_LENGTH, REGEX])
+    maximum_length = item.get("maxLength")
+    if any(extensions(item, url) for url in limits) or (
+        isinstance(maximum_length, int)
+        and any(key == "valueString" and isinstance(value, str) and len(value) > maximum_length for key, value in values)
+    ):
+        yield Issue("qg-option-limits-1", path, "Answer options state the allowed answers, so other limits do not apply to them")
+
+
 def is_hidden_during_capture(item: dict[str, Any]) -> bool:
     """Whether questionnaire-hidden or a display-only usageMode keeps the item out of capture."""
     return any(extension.get("valueBoolean") is True for extension in extensions(item, HIDDEN_ITEM)) or any(
@@ -842,7 +921,9 @@ def is_hidden_during_capture(item: dict[str, Any]) -> bool:
     )
 
 
-def validate_questionnaire(questionnaire: dict[str, Any]) -> list[Issue]:
+def validate_questionnaire(
+    questionnaire: dict[str, Any], value_sets: Sequence[dict[str, Any]] = ()
+) -> list[Issue]:
     issues: list[Issue] = []
     if questionnaire.get("resourceType") != "Questionnaire":
         return [Issue("qg-resource-type", "Questionnaire", "Expected a Questionnaire resource")]
@@ -969,6 +1050,7 @@ def validate_questionnaire(questionnaire: dict[str, Any]) -> list[Issue]:
             issues.append(Issue("qg-enable-1", path, "Use either enableWhen or enableWhenExpression"))
         if item.get("initial") and extensions(item, INITIAL_EXPRESSION):
             issues.append(Issue("qg-initial-1", path, "Use either initial or initialExpression"))
+        issues.extend(initial_and_option_issues(questionnaire, value_sets, item, path))
         if extensions(item, STYLE_SENSITIVE):
             issues.append(Issue("qg-style-sensitive-1", f"{path}.extension", "styleSensitive is not supported"))
 
@@ -1120,6 +1202,15 @@ def validate_questionnaire(questionnaire: dict[str, Any]) -> list[Issue]:
             issues.append(Issue("qg-min-max-1", path, "Occurrence bounds are invalid or reversed"))
 
     enable_targets = seen_link_ids
+    for path in conditions_without_shared_unit(all_items):
+        issues.append(
+            Issue(
+                "qg-enable-condition-unit-1",
+                path,
+                "The question takes answers in another unit or without a coded one, which have no order to the condition",
+                "warning",
+            )
+        )
     for refusal in refused_conditions(all_items):
         issues.append(
             Issue(
@@ -1332,6 +1423,8 @@ REFUSAL_REASONS = {
     "answer-incomplete": "its answer has no code or value to compare",
     "unit-code-without-system": "its unit has a code but no system",
     "quantity-comparator": "its quantity has a comparator",
+    "unit-without-code": "its operator orders a quantity without a coded unit",
+    "unit-not-listed": "its operator orders a quantity in a unit the question does not offer",
 }
 
 
@@ -1350,26 +1443,52 @@ def is_unreadable(value: TypedAnswerValue) -> bool:
     return value.key in TEMPORAL_VALUE_KEYS and temporal_interval(value.key, value.value) is None
 
 
-def refusal_reasons(operator: Any, expected: TypedAnswerValue, fitting: frozenset[str] | None) -> tuple[str, ...]:
-    """Why a condition is refused; `fitting` is None when the condition's question has no answers or is unknown."""
+@dataclass(frozen=True)
+class QuestionTypes:
+    """What a condition on a question can name."""
+
+    # The value types of its answers.
+    values: frozenset[str]
+    # The coded units an answer can have, or None when any is possible.
+    units: frozenset[tuple[Any, Any]] | None = None
+
+
+def question_types(item: dict[str, Any]) -> QuestionTypes | None:
+    """What a condition on the item can name, or None for an item without answers."""
+    values = item_value_types(item, CONDITION_TYPES)
+    # Free unit text adds no coded unit, so optionsOrString leaves the coded units closed.
+    return None if values is None else QuestionTypes(values, listed_units(item, "optionsOnly", "optionsOrString"))
+
+
+def refusal_reasons(operator: Any, expected: TypedAnswerValue, question: QuestionTypes | None) -> tuple[str, ...]:
+    """Why a condition is refused; `question` is None when it has no answers or is unknown."""
     if is_unreadable(expected):
         return ("answer-unreadable",)
+    fitting = question.values if question else None
     if operator == "exists":
         fitting = frozenset({"valueBoolean"})
     member = {"valueCoding": "code", "valueQuantity": "value"}.get(expected.key)
+    ordered = isinstance(operator, str) and operator in ORDER_OPERATORS
+    unit = coded_unit(expected.value) if ordered and expected.key == "valueQuantity" else None
     applies = {
         "answer-type": fitting is not None and expected.key not in fitting,
-        "answer-unordered": operator in (">", "<", ">=", "<=") and expected.key in UNORDERED_VALUE_KEYS,
+        "answer-unordered": ordered and expected.key in UNORDERED_VALUE_KEYS,
         "answer-incomplete": member is not None and isinstance(expected.value, dict) and member not in expected.value,
         "unit-code-without-system": is_unknown_quantity(expected),
         "quantity-comparator": has_comparator(expected),
+        "unit-without-code": unit is not None and not unit[1],
+        "unit-not-listed": unit is not None
+        and all(unit)
+        and question is not None
+        and question.units is not None
+        and unit not in question.units,
     }
     return tuple(reason for reason, found in applies.items() if found)
 
 
-def is_comparable(operator: Any, expected: TypedAnswerValue, fitting: frozenset[str] | None) -> bool:
-    """Whether a condition has an outcome for a question that takes these types, whatever its answers are."""
-    if operator not in ("exists", "=", "!=", ">", "<", ">=", "<=") or refusal_reasons(operator, expected, fitting):
+def is_comparable(operator: Any, expected: TypedAnswerValue, question: QuestionTypes | None) -> bool:
+    """Whether a condition has an outcome for some answer of the question."""
+    if operator not in ("exists", "=", "!=", ">", "<", ">=", "<=") or refusal_reasons(operator, expected, question):
         return False
     if operator == "exists":
         return isinstance(expected.value, bool)
@@ -1384,35 +1503,56 @@ def is_comparable(operator: Any, expected: TypedAnswerValue, fitting: frozenset[
     return True
 
 
-def refused_conditions(all_items: list[tuple[dict[str, Any], str]]) -> list[RefusedCondition]:
-    """The enableWhen conditions the guide refuses, in document order."""
-    fitting: dict[str, frozenset[str] | None] = {}
+def stated_conditions(
+    all_items: list[tuple[dict[str, Any], str]],
+) -> Iterator[tuple[str, dict[str, Any], dict[str, Any], TypedAnswerValue, dict[str, Any] | None]]:
+    """The path, item, condition, answer and question item of every condition with one answer, in document order."""
+    questions: dict[str, dict[str, Any]] = {}
     for item, _ in all_items:
         if isinstance(item.get("linkId"), str):
-            fitting.setdefault(item["linkId"], item_value_types(item, CONDITION_TYPES))
-    refused: list[RefusedCondition] = []
+            questions.setdefault(item["linkId"], item)
     for item, path in all_items:
         for index, condition in enumerate(item.get("enableWhen", [])):
             expected = condition_value(condition)
-            if expected is None:
-                continue
-            question = condition.get("question")
-            types = fitting.get(question) if isinstance(question, str) else None
-            reasons = refusal_reasons(condition.get("operator"), expected, types)
-            if reasons:
-                refused.append(RefusedCondition(f"{path}.enableWhen[{index}]", item.get("linkId"), question, reasons))
+            if expected is not None:
+                question = condition.get("question")
+                named = questions.get(question) if isinstance(question, str) else None
+                yield f"{path}.enableWhen[{index}]", item, condition, expected, named
+
+
+def refused_conditions(all_items: list[tuple[dict[str, Any], str]]) -> list[RefusedCondition]:
+    """The enableWhen conditions the guide refuses, in document order."""
+    refused: list[RefusedCondition] = []
+    for path, item, condition, expected, question in stated_conditions(all_items):
+        reasons = refusal_reasons(condition.get("operator"), expected, question_types(question) if question else None)
+        if reasons:
+            refused.append(RefusedCondition(path, item.get("linkId"), condition.get("question"), reasons))
     return refused
 
 
-QuestionSource = Callable[[str], "tuple[list[TypedAnswerValue], bool | None, frozenset[str] | None] | None"]
+def conditions_without_shared_unit(all_items: list[tuple[dict[str, Any], str]]) -> list[str]:
+    """The paths of accepted order conditions whose quantity question also takes an answer in another unit or none."""
+    return [
+        path
+        for path, _, condition, expected, question in stated_conditions(all_items)
+        if question is not None
+        and question.get("type") == "quantity"
+        and expected.key == "valueQuantity"
+        and condition.get("operator") in ORDER_OPERATORS
+        and not refusal_reasons(condition.get("operator"), expected, question_types(question))
+        and listed_units(question, "optionsOnly") != {coded_unit(expected.value)}
+    ]
+
+
+QuestionSource = Callable[[str], "tuple[list[TypedAnswerValue], bool | None, QuestionTypes | None] | None"]
 
 
 def evaluate_enable_when(item: dict[str, Any], source: QuestionSource) -> bool | None:
     """Evaluate the item's core enableWhen.
 
     `source` returns the answers of the question occurrence a condition reads,
-    whether that occurrence is enabled, and the types a condition on the question
-    takes (None for an item without answers), or None when the condition has no
+    whether that occurrence is enabled, and what a condition on the question can
+    name (None for an item without answers), or None when the condition has no
     occurrence to read. A disabled question counts
     as unanswered.
     """
@@ -1434,10 +1574,11 @@ def evaluate_enable_when(item: dict[str, Any], source: QuestionSource) -> bool |
         if question is None:
             outcomes.append(None)
             continue
-        answers, enabled, fitting = question
-        if fitting is not None and not is_comparable(operator, expected, fitting):
+        answers, enabled, types = question
+        if types is not None and not is_comparable(operator, expected, types):
             outcomes.append(None)
             continue
+        fitting = types.values if types else None
         if enabled is True:
             outcomes.append(condition_outcome(operator, expected, answers, fitting))
         elif enabled is False:
@@ -1457,15 +1598,15 @@ def cyclic_link_ids(items: Iterable[dict[str, Any]]) -> set[str]:
     A condition that has no outcome whatever its question's answers are never closes a cycle.
     """
     items = list(items)
-    types = {item.get("linkId"): item_value_types(item, CONDITION_TYPES) for item, _ in iter_items(items)}
+    types = {item.get("linkId"): question_types(item) for item, _ in iter_items(items)}
     dependencies: dict[str, set[str]] = {}
 
     def has_outcome(condition: Any) -> bool:
         if not isinstance(condition, dict) or not isinstance(condition.get("question"), str):
             return False
         expected = condition_value(condition)
-        fitting = types.get(condition["question"])
-        return fitting is not None and expected is not None and is_comparable(condition.get("operator"), expected, fitting)
+        question = types.get(condition["question"])
+        return question is not None and expected is not None and is_comparable(condition.get("operator"), expected, question)
 
     def collect(entries: Iterable[dict[str, Any]], parent: str | None) -> None:
         for item in entries:
@@ -1694,7 +1835,7 @@ class ResponseOccurrences:
         source = self.source(link_id, occurrence)
         if source is None:
             return None
-        return self.answers[source], self.states.get(source), item_value_types(self.definitions[source], CONDITION_TYPES)
+        return self.answers[source], self.states.get(source), question_types(self.definitions[source])
 
     def condition_state(self, path: str) -> bool | None:
         """The outcome of the occurrence's own enablement at a response path, or at the key of an omitted one.
@@ -1850,6 +1991,7 @@ def validate_answer_constraints(
             issues.append(Issue("pair-answer-number", answer_path, "Quantity answer must carry a finite numeric value"))
             continue
         options = definition.get("answerOption", [])
+        option = None
         if options and value_key in {"valueCoding", "valueString", "valueInteger", "valueDate", "valueTime"}:
             option = selected_inline_option(
                 definition, TypedAnswerValue(value_key, value)
@@ -1869,7 +2011,8 @@ def validate_answer_constraints(
         if value_key in {"valueString", "valueUri"}:
             _, minimum_length = first_extension_value(definition, MIN_LENGTH)
             maximum_length = definition.get("maxLength")
-            if isinstance(minimum_length, int) and len(value) < minimum_length:
+            # The minimum of an open choice applies to its free text, not to a listed option.
+            if isinstance(minimum_length, int) and option is None and len(value) < minimum_length:
                 issues.append(Issue("pair-answer-length", answer_path, "Answer is shorter than minLength"))
             if isinstance(maximum_length, int) and len(value) > maximum_length:
                 issues.append(Issue("pair-answer-length", answer_path, "Answer exceeds maxLength"))
@@ -2005,7 +2148,7 @@ def validate_pair(
     response: dict[str, Any],
     value_sets: Sequence[dict[str, Any]] = (),
 ) -> list[Issue]:
-    issues = validate_questionnaire(questionnaire) + validate_response(response)
+    issues = validate_questionnaire(questionnaire, value_sets) + validate_response(response)
     expected_canonical = f"{questionnaire.get('url', '')}|{questionnaire.get('version', '')}"
     if response.get("questionnaire") != expected_canonical:
         issues.append(Issue("pair-questionnaire-canonical", "QuestionnaireResponse.questionnaire", f"Expected exact canonical {expected_canonical!r}"))
@@ -2242,7 +2385,7 @@ def main(argv: Sequence[str] | None = None) -> int:
     issues = (
         validate_pair(questionnaire, response, value_sets)
         if response is not None
-        else validate_questionnaire(questionnaire)
+        else validate_questionnaire(questionnaire, value_sets)
     )
     if arguments.json_output:
         print(json.dumps({"valid": not any(issue.severity == "error" for issue in issues), "issues": [asdict(issue) for issue in issues]}, indent=2, sort_keys=True))

@@ -295,6 +295,8 @@ LIMITED_WHERE = re.compile(
     rf"repeat\(item\)\.where\((?P<present>{PRESENT}(?: or {PRESENT})*)\)\.all\((?P<types>{TYPE_LIST})\)"
 )
 REQUIRED_QUESTIONS = re.compile(r"\.where\(required = true and type != 'group'\)")
+# These read an extension of an item together with its conditions or options; other invariants state its item types.
+RELATED = frozenset({"qg-enable-condition-1", "qg-enable-condition-unit-1", "qg-option-limits-1"})
 LIMITED_EMPTY = re.compile(rf"\(extension\('(?P<url>[^']+)'\)\.empty\(\) or (?P<types>{TYPE_LIST})\)")
 
 
@@ -316,7 +318,7 @@ def item_type_limits(invariants: list[dict[str, Any]]) -> dict[str, dict[str, An
         for match in LIMITED_EMPTY.finditer(invariant["expression"]):
             add(match.group("url"), match.group("types"), invariant["key"])
         # A filter for required questions selects the items a rule reads and places no extension.
-        if re.search(r"type !?= '", REQUIRED_QUESTIONS.sub("", invariant["expression"])):
+        if invariant["key"] not in RELATED and re.search(r"type !?= '", REQUIRED_QUESTIONS.sub("", invariant["expression"])):
             for url in re.findall(r"extension\('([^']+)'\)", invariant["expression"]):
                 if invariant["key"] not in limits.get(url, {}).get("invariants", []):
                     raise RenderError(f"{invariant['key']} names {url} and item types in a form this renderer does not read")

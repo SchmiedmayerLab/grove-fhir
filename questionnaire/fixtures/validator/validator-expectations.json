@@ -66,7 +66,7 @@
         "messageId": "https://grovealliance.org/fhir/questionnaire/StructureDefinition/grove-questionnaire#qg-enable-condition-1",
         "code": "invariant",
         "expression": "Questionnaire",
-        "detailsContains": "Constraint failed: qg-enable-condition-1: 'The answer of an enableWhen condition fits the question's type, or is a boolean for exists; it is no boolean, string, or Coding for an order operator; a Coding has a code; a Quantity has a value, no comparator, and no unit code without a system; a date exists; and a time has no fractional leap second.' (defined in https://grovealliance.org/fhir/questionnaire/StructureDefinition/grove-questionnaire)"
+        "detailsContains": "Constraint failed: qg-enable-condition-1: 'The answer of an enableWhen condition fits the question's type, or is a boolean for exists; it is no boolean, string, or Coding for an order operator; a Coding has a code; a Quantity has a value, no comparator, no unit code without a system, and for an order operator a unit code its question can offer; a date exists; and a time has no fractional leap second.' (defined in https://grovealliance.org/fhir/questionnaire/StructureDefinition/grove-questionnaire)"
       }
     ],
     "questionnaire-condition-number-type": [
@@ -74,7 +74,7 @@
         "messageId": "https://grovealliance.org/fhir/questionnaire/StructureDefinition/grove-questionnaire#qg-enable-condition-1",
         "code": "invariant",
         "expression": "Questionnaire",
-        "detailsContains": "Constraint failed: qg-enable-condition-1: 'The answer of an enableWhen condition fits the question's type, or is a boolean for exists; it is no boolean, string, or Coding for an order operator; a Coding has a code; a Quantity has a value, no comparator, and no unit code without a system; a date exists; and a time has no fractional leap second.' (defined in https://grovealliance.org/fhir/questionnaire/StructureDefinition/grove-questionnaire)"
+        "detailsContains": "Constraint failed: qg-enable-condition-1: 'The answer of an enableWhen condition fits the question's type, or is a boolean for exists; it is no boolean, string, or Coding for an order operator; a Coding has a code; a Quantity has a value, no comparator, no unit code without a system, and for an order operator a unit code its question can offer; a date exists; and a time has no fractional leap second.' (defined in https://grovealliance.org/fhir/questionnaire/StructureDefinition/grove-questionnaire)"
       }
     ],
     "questionnaire-condition-date-type": [
@@ -82,7 +82,7 @@
         "messageId": "https://grovealliance.org/fhir/questionnaire/StructureDefinition/grove-questionnaire#qg-enable-condition-1",
         "code": "invariant",
         "expression": "Questionnaire",
-        "detailsContains": "Constraint failed: qg-enable-condition-1: 'The answer of an enableWhen condition fits the question's type, or is a boolean for exists; it is no boolean, string, or Coding for an order operator; a Coding has a code; a Quantity has a value, no comparator, and no unit code without a system; a date exists; and a time has no fractional leap second.' (defined in https://grovealliance.org/fhir/questionnaire/StructureDefinition/grove-questionnaire)"
+        "detailsContains": "Constraint failed: qg-enable-condition-1: 'The answer of an enableWhen condition fits the question's type, or is a boolean for exists; it is no boolean, string, or Coding for an order operator; a Coding has a code; a Quantity has a value, no comparator, no unit code without a system, and for an order operator a unit code its question can offer; a date exists; and a time has no fractional leap second.' (defined in https://grovealliance.org/fhir/questionnaire/StructureDefinition/grove-questionnaire)"
       }
     ],
     "questionnaire-condition-open-choice-type": [
@@ -90,7 +90,7 @@
         "messageId": "https://grovealliance.org/fhir/questionnaire/StructureDefinition/grove-questionnaire#qg-enable-condition-1",
         "code": "invariant",
         "expression": "Questionnaire",
-        "detailsContains": "Constraint failed: qg-enable-condition-1: 'The answer of an enableWhen condition fits the question's type, or is a boolean for exists; it is no boolean, string, or Coding for an order operator; a Coding has a code; a Quantity has a value, no comparator, and no unit code without a system; a date exists; and a time has no fractional leap second.' (defined in https://grovealliance.org/fhir/questionnaire/StructureDefinition/grove-questionnaire)"
+        "detailsContains": "Constraint failed: qg-enable-condition-1: 'The answer of an enableWhen condition fits the question's type, or is a boolean for exists; it is no boolean, string, or Coding for an order operator; a Coding has a code; a Quantity has a value, no comparator, no unit code without a system, and for an order operator a unit code its question can offer; a date exists; and a time has no fractional leap second.' (defined in https://grovealliance.org/fhir/questionnaire/StructureDefinition/grove-questionnaire)"
       }
     ],
     "questionnaire-condition-url-type": [
@@ -98,7 +98,7 @@
         "messageId": "https://grovealliance.org/fhir/questionnaire/StructureDefinition/grove-questionnaire#qg-enable-condition-1",
         "code": "invariant",
         "expression": "Questionnaire",
-        "detailsContains": "Constraint failed: qg-enable-condition-1: 'The answer of an enableWhen condition fits the question's type, or is a boolean for exists; it is no boolean, string, or Coding for an order operator; a Coding has a code; a Quantity has a value, no comparator, and no unit code without a system; a date exists; and a time has no fractional leap second.' (defined in https://grovealliance.org/fhir/questionnaire/StructureDefinition/grove-questionnaire)"
+        "detailsContains": "Constraint failed: qg-enable-condition-1: 'The answer of an enableWhen condition fits the question's type, or is a boolean for exists; it is no boolean, string, or Coding for an order operator; a Coding has a code; a Quantity has a value, no comparator, no unit code without a system, and for an order operator a unit code its question can offer; a date exists; and a time has no fractional leap second.' (defined in https://grovealliance.org/fhir/questionnaire/StructureDefinition/grove-questionnaire)"
       }
     ],
     "questionnaire-condition-exists-without-boolean": [
@@ -112,7 +112,7 @@
         "messageId": "https://grovealliance.org/fhir/questionnaire/StructureDefinition/grove-questionnaire#qg-enable-condition-1",
         "code": "invariant",
         "expression": "Questionnaire",
-        "detailsContains": "Constraint failed: qg-enable-condition-1: 'The answer of an enableWhen condition fits the question's type, or is a boolean for exists; it is no boolean, string, or Coding for an order operator; a Coding has a code; a Quantity has a value, no comparator, and no unit code without a system; a date exists; and a time has no fractional leap second.' (defined in https://grovealliance.org/fhir/questionnaire/StructureDefinition/grove-questionnaire)"
+        "detailsContains": "Constraint failed: qg-enable-condition-1: 'The answer of an enableWhen condition fits the question's type, or is a boolean for exists; it is no boolean, string, or Coding for an order operator; a Coding has a code; a Quantity has a value, no comparator, no unit code without a system, and for an order operator a unit code its question can offer; a date exists; and a time has no fractional leap second.' (defined in https://grovealliance.org/fhir/questionnaire/StructureDefinition/grove-questionnaire)"
       }
     ],
     "questionnaire-condition-order-of-strings": [
@@ -120,7 +120,7 @@
         "messageId": "https://grovealliance.org/fhir/questionnaire/StructureDefinition/grove-questionnaire#qg-enable-condition-1",
         "code": "invariant",
         "expression": "Questionnaire",
-        "detailsContains": "Constraint failed: qg-enable-condition-1: 'The answer of an enableWhen condition fits the question's type, or is a boolean for exists; it is no boolean, string, or Coding for an order operator; a Coding has a code; a Quantity has a value, no comparator, and no unit code without a system; a date exists; and a time has no fractional leap second.' (defined in https://grovealliance.org/fhir/questionnaire/StructureDefinition/grove-questionnaire)"
+        "detailsContains": "Constraint failed: qg-enable-condition-1: 'The answer of an enableWhen condition fits the question's type, or is a boolean for exists; it is no boolean, string, or Coding for an order operator; a Coding has a code; a Quantity has a value, no comparator, no unit code without a system, and for an order operator a unit code its question can offer; a date exists; and a time has no fractional leap second.' (defined in https://grovealliance.org/fhir/questionnaire/StructureDefinition/grove-questionnaire)"
       }
     ],
     "questionnaire-condition-coding-without-code": [
@@ -128,7 +128,7 @@
         "messageId": "https://grovealliance.org/fhir/questionnaire/StructureDefinition/grove-questionnaire#qg-enable-condition-1",
         "code": "invariant",
         "expression": "Questionnaire",
-        "detailsContains": "Constraint failed: qg-enable-condition-1: 'The answer of an enableWhen condition fits the question's type, or is a boolean for exists; it is no boolean, string, or Coding for an order operator; a Coding has a code; a Quantity has a value, no comparator, and no unit code without a system; a date exists; and a time has no fractional leap second.' (defined in https://grovealliance.org/fhir/questionnaire/StructureDefinition/grove-questionnaire)"
+        "detailsContains": "Constraint failed: qg-enable-condition-1: 'The answer of an enableWhen condition fits the question's type, or is a boolean for exists; it is no boolean, string, or Coding for an order operator; a Coding has a code; a Quantity has a value, no comparator, no unit code without a system, and for an order operator a unit code its question can offer; a date exists; and a time has no fractional leap second.' (defined in https://grovealliance.org/fhir/questionnaire/StructureDefinition/grove-questionnaire)"
       }
     ],
     "questionnaire-condition-quantity-without-value": [
@@ -136,7 +136,7 @@
         "messageId": "https://grovealliance.org/fhir/questionnaire/StructureDefinition/grove-questionnaire#qg-enable-condition-1",
         "code": "invariant",
         "expression": "Questionnaire",
-        "detailsContains": "Constraint failed: qg-enable-condition-1: 'The answer of an enableWhen condition fits the question's type, or is a boolean for exists; it is no boolean, string, or Coding for an order operator; a Coding has a code; a Quantity has a value, no comparator, and no unit code without a system; a date exists; and a time has no fractional leap second.' (defined in https://grovealliance.org/fhir/questionnaire/StructureDefinition/grove-questionnaire)"
+        "detailsContains": "Constraint failed: qg-enable-condition-1: 'The answer of an enableWhen condition fits the question's type, or is a boolean for exists; it is no boolean, string, or Coding for an order operator; a Coding has a code; a Quantity has a value, no comparator, no unit code without a system, and for an order operator a unit code its question can offer; a date exists; and a time has no fractional leap second.' (defined in https://grovealliance.org/fhir/questionnaire/StructureDefinition/grove-questionnaire)"
       }
     ],
     "questionnaire-condition-quantity-comparator": [
@@ -144,7 +144,7 @@
         "messageId": "https://grovealliance.org/fhir/questionnaire/StructureDefinition/grove-questionnaire#qg-enable-condition-1",
         "code": "invariant",
         "expression": "Questionnaire",
-        "detailsContains": "Constraint failed: qg-enable-condition-1: 'The answer of an enableWhen condition fits the question's type, or is a boolean for exists; it is no boolean, string, or Coding for an order operator; a Coding has a code; a Quantity has a value, no comparator, and no unit code without a system; a date exists; and a time has no fractional leap second.' (defined in https://grovealliance.org/fhir/questionnaire/StructureDefinition/grove-questionnaire)"
+        "detailsContains": "Constraint failed: qg-enable-condition-1: 'The answer of an enableWhen condition fits the question's type, or is a boolean for exists; it is no boolean, string, or Coding for an order operator; a Coding has a code; a Quantity has a value, no comparator, no unit code without a system, and for an order operator a unit code its question can offer; a date exists; and a time has no fractional leap second.' (defined in https://grovealliance.org/fhir/questionnaire/StructureDefinition/grove-questionnaire)"
       }
     ],
     "questionnaire-condition-unit-code-without-system": [
@@ -158,7 +158,7 @@
         "messageId": "https://grovealliance.org/fhir/questionnaire/StructureDefinition/grove-questionnaire#qg-enable-condition-1",
         "code": "invariant",
         "expression": "Questionnaire",
-        "detailsContains": "Constraint failed: qg-enable-condition-1: 'The answer of an enableWhen condition fits the question's type, or is a boolean for exists; it is no boolean, string, or Coding for an order operator; a Coding has a code; a Quantity has a value, no comparator, and no unit code without a system; a date exists; and a time has no fractional leap second.' (defined in https://grovealliance.org/fhir/questionnaire/StructureDefinition/grove-questionnaire)"
+        "detailsContains": "Constraint failed: qg-enable-condition-1: 'The answer of an enableWhen condition fits the question's type, or is a boolean for exists; it is no boolean, string, or Coding for an order operator; a Coding has a code; a Quantity has a value, no comparator, no unit code without a system, and for an order operator a unit code its question can offer; a date exists; and a time has no fractional leap second.' (defined in https://grovealliance.org/fhir/questionnaire/StructureDefinition/grove-questionnaire)"
       }
     ],
     "questionnaire-condition-date-that-does-not-exist": [
@@ -172,7 +172,7 @@
         "messageId": "https://grovealliance.org/fhir/questionnaire/StructureDefinition/grove-questionnaire#qg-enable-condition-1",
         "code": "invariant",
         "expression": "Questionnaire",
-        "detailsContains": "Constraint failed: qg-enable-condition-1: 'The answer of an enableWhen condition fits the question's type, or is a boolean for exists; it is no boolean, string, or Coding for an order operator; a Coding has a code; a Quantity has a value, no comparator, and no unit code without a system; a date exists; and a time has no fractional leap second.' (defined in https://grovealliance.org/fhir/questionnaire/StructureDefinition/grove-questionnaire)"
+        "detailsContains": "Constraint failed: qg-enable-condition-1: 'The answer of an enableWhen condition fits the question's type, or is a boolean for exists; it is no boolean, string, or Coding for an order operator; a Coding has a code; a Quantity has a value, no comparator, no unit code without a system, and for an order operator a unit code its question can offer; a date exists; and a time has no fractional leap second.' (defined in https://grovealliance.org/fhir/questionnaire/StructureDefinition/grove-questionnaire)"
       }
     ],
     "questionnaire-condition-integer-beside-string-options": [
@@ -180,7 +180,7 @@
         "messageId": "https://grovealliance.org/fhir/questionnaire/StructureDefinition/grove-questionnaire#qg-enable-condition-1",
         "code": "invariant",
         "expression": "Questionnaire",
-        "detailsContains": "Constraint failed: qg-enable-condition-1: 'The answer of an enableWhen condition fits the question's type, or is a boolean for exists; it is no boolean, string, or Coding for an order operator; a Coding has a code; a Quantity has a value, no comparator, and no unit code without a system; a date exists; and a time has no fractional leap second.' (defined in https://grovealliance.org/fhir/questionnaire/StructureDefinition/grove-questionnaire)"
+        "detailsContains": "Constraint failed: qg-enable-condition-1: 'The answer of an enableWhen condition fits the question's type, or is a boolean for exists; it is no boolean, string, or Coding for an order operator; a Coding has a code; a Quantity has a value, no comparator, no unit code without a system, and for an order operator a unit code its question can offer; a date exists; and a time has no fractional leap second.' (defined in https://grovealliance.org/fhir/questionnaire/StructureDefinition/grove-questionnaire)"
       }
     ],
     "questionnaire-condition-coding-beside-string-options": [
@@ -188,7 +188,7 @@
         "messageId": "https://grovealliance.org/fhir/questionnaire/StructureDefinition/grove-questionnaire#qg-enable-condition-1",
         "code": "invariant",
         "expression": "Questionnaire",
-        "detailsContains": "Constraint failed: qg-enable-condition-1: 'The answer of an enableWhen condition fits the question's type, or is a boolean for exists; it is no boolean, string, or Coding for an order operator; a Coding has a code; a Quantity has a value, no comparator, and no unit code without a system; a date exists; and a time has no fractional leap second.' (defined in https://grovealliance.org/fhir/questionnaire/StructureDefinition/grove-questionnaire)"
+        "detailsContains": "Constraint failed: qg-enable-condition-1: 'The answer of an enableWhen condition fits the question's type, or is a boolean for exists; it is no boolean, string, or Coding for an order operator; a Coding has a code; a Quantity has a value, no comparator, no unit code without a system, and for an order operator a unit code its question can offer; a date exists; and a time has no fractional leap second.' (defined in https://grovealliance.org/fhir/questionnaire/StructureDefinition/grove-questionnaire)"
       }
     ],
     "questionnaire-condition-order-of-booleans": [
@@ -196,7 +196,7 @@
         "messageId": "https://grovealliance.org/fhir/questionnaire/StructureDefinition/grove-questionnaire#qg-enable-condition-1",
         "code": "invariant",
         "expression": "Questionnaire",
-        "detailsContains": "Constraint failed: qg-enable-condition-1: 'The answer of an enableWhen condition fits the question's type, or is a boolean for exists; it is no boolean, string, or Coding for an order operator; a Coding has a code; a Quantity has a value, no comparator, and no unit code without a system; a date exists; and a time has no fractional leap second.' (defined in https://grovealliance.org/fhir/questionnaire/StructureDefinition/grove-questionnaire)"
+        "detailsContains": "Constraint failed: qg-enable-condition-1: 'The answer of an enableWhen condition fits the question's type, or is a boolean for exists; it is no boolean, string, or Coding for an order operator; a Coding has a code; a Quantity has a value, no comparator, no unit code without a system, and for an order operator a unit code its question can offer; a date exists; and a time has no fractional leap second.' (defined in https://grovealliance.org/fhir/questionnaire/StructureDefinition/grove-questionnaire)"
       }
     ],
     "questionnaire-condition-order-of-codings": [
@@ -204,7 +204,7 @@
         "messageId": "https://grovealliance.org/fhir/questionnaire/StructureDefinition/grove-questionnaire#qg-enable-condition-1",
         "code": "invariant",
         "expression": "Questionnaire",
-        "detailsContains": "Constraint failed: qg-enable-condition-1: 'The answer of an enableWhen condition fits the question's type, or is a boolean for exists; it is no boolean, string, or Coding for an order operator; a Coding has a code; a Quantity has a value, no comparator, and no unit code without a system; a date exists; and a time has no fractional leap second.' (defined in https://grovealliance.org/fhir/questionnaire/StructureDefinition/grove-questionnaire)"
+        "detailsContains": "Constraint failed: qg-enable-condition-1: 'The answer of an enableWhen condition fits the question's type, or is a boolean for exists; it is no boolean, string, or Coding for an order operator; a Coding has a code; a Quantity has a value, no comparator, no unit code without a system, and for an order operator a unit code its question can offer; a date exists; and a time has no fractional leap second.' (defined in https://grovealliance.org/fhir/questionnaire/StructureDefinition/grove-questionnaire)"
       }
     ],
     "questionnaire-condition-time-type": [
@@ -212,7 +212,7 @@
         "messageId": "https://grovealliance.org/fhir/questionnaire/StructureDefinition/grove-questionnaire#qg-enable-condition-1",
         "code": "invariant",
         "expression": "Questionnaire",
-        "detailsContains": "Constraint failed: qg-enable-condition-1: 'The answer of an enableWhen condition fits the question's type, or is a boolean for exists; it is no boolean, string, or Coding for an order operator; a Coding has a code; a Quantity has a value, no comparator, and no unit code without a system; a date exists; and a time has no fractional leap second.' (defined in https://grovealliance.org/fhir/questionnaire/StructureDefinition/grove-questionnaire)"
+        "detailsContains": "Constraint failed: qg-enable-condition-1: 'The answer of an enableWhen condition fits the question's type, or is a boolean for exists; it is no boolean, string, or Coding for an order operator; a Coding has a code; a Quantity has a value, no comparator, no unit code without a system, and for an order operator a unit code its question can offer; a date exists; and a time has no fractional leap second.' (defined in https://grovealliance.org/fhir/questionnaire/StructureDefinition/grove-questionnaire)"
       }
     ],
     "questionnaire-condition-date-time-that-does-not-exist": [
@@ -226,7 +226,7 @@
         "messageId": "https://grovealliance.org/fhir/questionnaire/StructureDefinition/grove-questionnaire#qg-enable-condition-1",
         "code": "invariant",
         "expression": "Questionnaire",
-        "detailsContains": "Constraint failed: qg-enable-condition-1: 'The answer of an enableWhen condition fits the question's type, or is a boolean for exists; it is no boolean, string, or Coding for an order operator; a Coding has a code; a Quantity has a value, no comparator, and no unit code without a system; a date exists; and a time has no fractional leap second.' (defined in https://grovealliance.org/fhir/questionnaire/StructureDefinition/grove-questionnaire)"
+        "detailsContains": "Constraint failed: qg-enable-condition-1: 'The answer of an enableWhen condition fits the question's type, or is a boolean for exists; it is no boolean, string, or Coding for an order operator; a Coding has a code; a Quantity has a value, no comparator, no unit code without a system, and for an order operator a unit code its question can offer; a date exists; and a time has no fractional leap second.' (defined in https://grovealliance.org/fhir/questionnaire/StructureDefinition/grove-questionnaire)"
       }
     ],
     "questionnaire-condition-fractional-leap-second": [
@@ -240,7 +240,71 @@
         "messageId": "https://grovealliance.org/fhir/questionnaire/StructureDefinition/grove-questionnaire#qg-enable-condition-1",
         "code": "invariant",
         "expression": "Questionnaire",
-        "detailsContains": "Constraint failed: qg-enable-condition-1: 'The answer of an enableWhen condition fits the question's type, or is a boolean for exists; it is no boolean, string, or Coding for an order operator; a Coding has a code; a Quantity has a value, no comparator, and no unit code without a system; a date exists; and a time has no fractional leap second.' (defined in https://grovealliance.org/fhir/questionnaire/StructureDefinition/grove-questionnaire)"
+        "detailsContains": "Constraint failed: qg-enable-condition-1: 'The answer of an enableWhen condition fits the question's type, or is a boolean for exists; it is no boolean, string, or Coding for an order operator; a Coding has a code; a Quantity has a value, no comparator, no unit code without a system, and for an order operator a unit code its question can offer; a date exists; and a time has no fractional leap second.' (defined in https://grovealliance.org/fhir/questionnaire/StructureDefinition/grove-questionnaire)"
+      }
+    ],
+    "questionnaire-condition-order-with-unit-text-only": [
+      {
+        "messageId": "https://grovealliance.org/fhir/questionnaire/StructureDefinition/grove-questionnaire#qg-enable-condition-1",
+        "code": "invariant",
+        "expression": "Questionnaire",
+        "detailsContains": "Constraint failed: qg-enable-condition-1: 'The answer of an enableWhen condition fits the question's type, or is a boolean for exists; it is no boolean, string, or Coding for an order operator; a Coding has a code; a Quantity has a value, no comparator, no unit code without a system, and for an order operator a unit code its question can offer; a date exists; and a time has no fractional leap second.' (defined in https://grovealliance.org/fhir/questionnaire/StructureDefinition/grove-questionnaire)"
+      }
+    ],
+    "questionnaire-condition-order-in-an-unlisted-unit": [
+      {
+        "messageId": "https://grovealliance.org/fhir/questionnaire/StructureDefinition/grove-questionnaire#qg-enable-condition-1",
+        "code": "invariant",
+        "expression": "Questionnaire",
+        "detailsContains": "Constraint failed: qg-enable-condition-1: 'The answer of an enableWhen condition fits the question's type, or is a boolean for exists; it is no boolean, string, or Coding for an order operator; a Coding has a code; a Quantity has a value, no comparator, no unit code without a system, and for an order operator a unit code its question can offer; a date exists; and a time has no fractional leap second.' (defined in https://grovealliance.org/fhir/questionnaire/StructureDefinition/grove-questionnaire)"
+      }
+    ],
+    "questionnaire-initial-type": [
+      {
+        "messageId": "https://grovealliance.org/fhir/questionnaire/StructureDefinition/grove-questionnaire#qg-initial-type-1",
+        "code": "invariant",
+        "expression": "Questionnaire",
+        "detailsContains": "Constraint failed: qg-initial-type-1: 'An initial value has the answer type of its item.' (defined in https://grovealliance.org/fhir/questionnaire/StructureDefinition/grove-questionnaire)"
+      }
+    ],
+    "questionnaire-initial-unlisted-unit": [
+      {
+        "messageId": "https://grovealliance.org/fhir/questionnaire/StructureDefinition/grove-questionnaire#qg-initial-unit-1",
+        "code": "invariant",
+        "expression": "Questionnaire",
+        "detailsContains": "Constraint failed: qg-initial-unit-1: 'The unit of an initial Quantity is one of the item's unitOption units, unless unitOpen allows others.' (defined in https://grovealliance.org/fhir/questionnaire/StructureDefinition/grove-questionnaire)"
+      }
+    ],
+    "questionnaire-initial-several-selected": [
+      {
+        "messageId": "https://grovealliance.org/fhir/questionnaire/StructureDefinition/grove-questionnaire#qg-initial-selected-1",
+        "code": "invariant",
+        "expression": "Questionnaire",
+        "detailsContains": "Constraint failed: qg-initial-selected-1: 'Only a repeating item preselects more than one answer option.' (defined in https://grovealliance.org/fhir/questionnaire/StructureDefinition/grove-questionnaire)"
+      }
+    ],
+    "questionnaire-option-type": [
+      {
+        "messageId": "https://grovealliance.org/fhir/questionnaire/StructureDefinition/grove-questionnaire#qg-option-type-1",
+        "code": "invariant",
+        "expression": "Questionnaire",
+        "detailsContains": "Constraint failed: qg-option-type-1: 'Answer options are used only on integer, date, time, string, choice, or open-choice items, and have the type of an integer, date, time, or string item.' (defined in https://grovealliance.org/fhir/questionnaire/StructureDefinition/grove-questionnaire)"
+      }
+    ],
+    "questionnaire-option-beside-a-bound": [
+      {
+        "messageId": "https://grovealliance.org/fhir/questionnaire/StructureDefinition/grove-questionnaire#qg-option-limits-1",
+        "code": "invariant",
+        "expression": "Questionnaire",
+        "detailsContains": "Constraint failed: qg-option-limits-1: 'An item with answer options has no minValue, maxValue, minLength, or regex, except minLength and regex for the free text of an open-choice item, and no option is longer than maxLength.' (defined in https://grovealliance.org/fhir/questionnaire/StructureDefinition/grove-questionnaire)"
+      }
+    ],
+    "questionnaire-option-longer-than-the-maximum": [
+      {
+        "messageId": "https://grovealliance.org/fhir/questionnaire/StructureDefinition/grove-questionnaire#qg-option-limits-1",
+        "code": "invariant",
+        "expression": "Questionnaire",
+        "detailsContains": "Constraint failed: qg-option-limits-1: 'An item with answer options has no minValue, maxValue, minLength, or regex, except minLength and regex for the free text of an open-choice item, and no option is longer than maxLength.' (defined in https://grovealliance.org/fhir/questionnaire/StructureDefinition/grove-questionnaire)"
       }
     ],
     "questionnaire-variable-name-missing": [

@@ -83,9 +83,9 @@ def load_generated(filename: str) -> dict:
     return json.loads(path.read_text(encoding="utf-8"))
 
 
-def enabled_answers(answers: dict, item_type: str = "") -> Callable[[str], tuple[list, bool, frozenset | None]]:
+def enabled_answers(answers: dict, item_type: str = "") -> Callable[[str], tuple[list, bool, object]]:
     """Return an enableWhen source that reads enabled questions of one type with the given answers."""
-    types = validator.CONDITION_TYPES.get(item_type)
+    types = validator.question_types({"type": item_type})
     return lambda question: (answers.get(question, []), True, types)
 
 
@@ -1082,9 +1082,15 @@ class QuestionnaireContractTests(unittest.TestCase):
                 "qg-reference-1",
                 "qg-enable-1",
                 "qg-enable-condition-1",
+                "qg-enable-condition-unit-1",
                 "qg-expression-1",
                 "qg-variable-name-1",
                 "qg-initial-1",
+                "qg-initial-type-1",
+                "qg-initial-unit-1",
+                "qg-initial-selected-1",
+                "qg-option-type-1",
+                "qg-option-limits-1",
                 "qg-length-1",
                 "qg-decimal-1",
                 "qg-value-bounds-1",
@@ -1632,7 +1638,36 @@ class QuestionnaireContractTests(unittest.TestCase):
                     self.assertEqual(conditions[refusal.path], (refusal.link_id, refusal.question))
                 questionnaire = {**load_json(PAIR_FIXTURES / "valid/questionnaire.json"), "item": case["items"]}
                 issues = validator.validate_questionnaire(questionnaire)
-                self.assertEqual({issue.rule for issue in issues}, {"qg-enable-condition-1"} if case["refused"] else set())
+                warned = [conditions[issue.path] for issue in issues if issue.severity == "warning"]
+                self.assertEqual(
+                    [{"linkId": link_id, "question": question} for link_id, question in warned], case.get("warned", [])
+                )
+                expected = {"qg-enable-condition-1"} if case["refused"] else set()
+                expected |= {"qg-enable-condition-unit-1"} if warned else set()
+                self.assertEqual({issue.rule for issue in issues}, expected)
+
+    def test_item_rule_corpus(self) -> None:
+        base = load_json(PAIR_FIXTURES / "valid/questionnaire.json")
+        identifiers: set[str] = set()
+        for case in load_json(PAIR_FIXTURES / "cases.json")["itemRuleCases"]:
+            with self.subTest(case=case["id"]):
+                self.assertNotIn(case["id"], identifiers)
+                identifiers.add(case["id"])
+                questionnaire = {**base, "contained": case.get("contained", []), "item": [case["item"]]}
+                issues = validator.validate_questionnaire(questionnaire)
+                self.assertEqual([issue.rule for issue in issues], case["rules"])
+                self.assertTrue(all(issue.severity == "error" for issue in issues))
+
+    def test_an_initial_code_is_checked_against_a_supplied_value_set(self) -> None:
+        value_set = load_json(PAIR_FIXTURES / "cases.json")["choiceAnswerValueSet"]
+        code = value_set["compose"]["include"][0]
+        listed = {"system": code["system"], "code": code["concept"][0]["code"]}
+        base = load_json(PAIR_FIXTURES / "valid/questionnaire.json")
+        for coding, rules in ((listed, []), ({**listed, "code": "unlisted"}, ["qg-initial-value-set"])):
+            item = {"linkId": "q", "text": "Q", "type": "choice", "answerValueSet": value_set["url"], "initial": [{"valueCoding": coding}]}
+            questionnaire = {**base, "item": [item]}
+            self.assertEqual([issue.rule for issue in validator.validate_questionnaire(questionnaire, [value_set])], rules)
+            self.assertEqual(validator.validate_questionnaire(questionnaire), [])
 
     def test_choice_answer_corpus(self) -> None:
         manifest = load_json(PAIR_FIXTURES / "cases.json")
