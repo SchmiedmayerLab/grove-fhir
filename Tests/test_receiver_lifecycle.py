@@ -115,6 +115,8 @@ class ReceiverLifecycleTests(unittest.TestCase):
     def test_protocol_rules_and_base_bundles_still_match_the_pinned_source(self):
         protocol = json.loads((ROOT / "catalog/exchange-protocol.json").read_text())
         del protocol["testVectors"]
+        # Study export identifiers never enter an exchange record.
+        del protocol["studyExportIdentity"]
         metadata = protocol["governedSourceIdentifier"]["validation"]["forbiddenIdentityUseEnforcement"]["untypedMetadata"]
         self.assertEqual(metadata, {
             "r4Paths": [],

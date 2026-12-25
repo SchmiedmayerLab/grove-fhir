@@ -1143,3 +1143,32 @@ class ProducerSensorkitProvidersTests(ProducerValidationTestCase):
                         providers.validate_provider_identity(resource, "Observation")
                 else:
                     providers.validate_provider_identity(resource, "Observation")
+
+    def test_provider_workouts_state_only_their_codings_in_order(self) -> None:
+        directory = ROOT / "Conformance/corpora/provider-workout-activity"
+        foreign = {"system": "https://example.org/activities", "code": "run"}
+        for name in ("control", "google-health", "other-activity", "unlisted-type", "oura"):
+            resource = json.loads((directory / f"{name}.json").read_text(encoding="utf-8"))
+            providers.validate_provider_identity(resource, "Observation")
+            codings = resource["valueCodeableConcept"]["coding"]
+            if len(codings) == 1:
+                changed = copy.deepcopy(resource)
+                changed["valueCodeableConcept"]["text"] = 128
+                with self.subTest(fixture=name, change="number as text"), self.assertRaisesRegex(
+                    diagnostics.ProducerValidationError, "workout must carry"
+                ):
+                    providers.validate_provider_identity(changed, "Observation")
+            changes = {
+                "additional last": [*codings, foreign],
+                "additional first": [foreign, *codings],
+                "shared twice": [codings[0], *codings],
+            }
+            if len(codings) > 1:
+                changes["reversed"] = codings[::-1]
+            for change, changed_codings in changes.items():
+                changed = copy.deepcopy(resource)
+                changed["valueCodeableConcept"]["coding"] = changed_codings
+                with self.subTest(fixture=name, change=change), self.assertRaisesRegex(
+                    diagnostics.ProducerValidationError, "workout must carry"
+                ):
+                    providers.validate_provider_identity(changed, "Observation")

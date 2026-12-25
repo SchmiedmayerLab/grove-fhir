@@ -4889,6 +4889,210 @@
         }
       },
       "valid": false
+    },
+    {
+      "id": "quantity-abstract-unit-with-other-codes-allowed",
+      "contained": [
+        {
+          "resourceType": "ValueSet",
+          "id": "units",
+          "url": "https://example.org/fhir/ValueSet/units",
+          "version": "1.0.0",
+          "status": "active",
+          "compose": {
+            "include": [
+              {
+                "system": "http://unitsofmeasure.org",
+                "concept": [
+                  {
+                    "code": "kg"
+                  },
+                  {
+                    "code": "g"
+                  }
+                ]
+              }
+            ]
+          },
+          "expansion": {
+            "timestamp": "2026-12-01T00:00:00Z",
+            "total": 2,
+            "contains": [
+              {
+                "system": "http://unitsofmeasure.org",
+                "code": "kg",
+                "abstract": true,
+                "contains": [
+                  {
+                    "system": "http://unitsofmeasure.org",
+                    "code": "g"
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ],
+      "item": {
+        "linkId": "q",
+        "text": "Question",
+        "type": "quantity",
+        "extension": [
+          {
+            "url": "http://hl7.org/fhir/StructureDefinition/questionnaire-unitValueSet",
+            "valueCanonical": "#units"
+          },
+          {
+            "url": "http://hl7.org/fhir/uv/sdc/StructureDefinition/sdc-questionnaire-unitOpen",
+            "valueCode": "optionsOrType"
+          }
+        ]
+      },
+      "answer": {
+        "valueQuantity": {
+          "value": 70,
+          "unit": "kg",
+          "system": "http://unitsofmeasure.org",
+          "code": "kg"
+        }
+      },
+      "valid": true
+    },
+    {
+      "id": "quantity-abstract-unit-with-options-only",
+      "contained": [
+        {
+          "resourceType": "ValueSet",
+          "id": "units",
+          "url": "https://example.org/fhir/ValueSet/units",
+          "version": "1.0.0",
+          "status": "active",
+          "compose": {
+            "include": [
+              {
+                "system": "http://unitsofmeasure.org",
+                "concept": [
+                  {
+                    "code": "kg"
+                  },
+                  {
+                    "code": "g"
+                  }
+                ]
+              }
+            ]
+          },
+          "expansion": {
+            "timestamp": "2026-12-01T00:00:00Z",
+            "total": 2,
+            "contains": [
+              {
+                "system": "http://unitsofmeasure.org",
+                "code": "kg",
+                "abstract": true,
+                "contains": [
+                  {
+                    "system": "http://unitsofmeasure.org",
+                    "code": "g"
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ],
+      "item": {
+        "linkId": "q",
+        "text": "Question",
+        "type": "quantity",
+        "extension": [
+          {
+            "url": "http://hl7.org/fhir/StructureDefinition/questionnaire-unitValueSet",
+            "valueCanonical": "#units"
+          },
+          {
+            "url": "http://hl7.org/fhir/uv/sdc/StructureDefinition/sdc-questionnaire-unitOpen",
+            "valueCode": "optionsOnly"
+          }
+        ]
+      },
+      "answer": {
+        "valueQuantity": {
+          "value": 70,
+          "unit": "kg",
+          "system": "http://unitsofmeasure.org",
+          "code": "kg"
+        }
+      },
+      "valid": false
+    },
+    {
+      "id": "quantity-abstract-unit-with-unit-text-allowed",
+      "contained": [
+        {
+          "resourceType": "ValueSet",
+          "id": "units",
+          "url": "https://example.org/fhir/ValueSet/units",
+          "version": "1.0.0",
+          "status": "active",
+          "compose": {
+            "include": [
+              {
+                "system": "http://unitsofmeasure.org",
+                "concept": [
+                  {
+                    "code": "kg"
+                  },
+                  {
+                    "code": "g"
+                  }
+                ]
+              }
+            ]
+          },
+          "expansion": {
+            "timestamp": "2026-12-01T00:00:00Z",
+            "total": 2,
+            "contains": [
+              {
+                "system": "http://unitsofmeasure.org",
+                "code": "kg",
+                "abstract": true,
+                "contains": [
+                  {
+                    "system": "http://unitsofmeasure.org",
+                    "code": "g"
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ],
+      "item": {
+        "linkId": "q",
+        "text": "Question",
+        "type": "quantity",
+        "extension": [
+          {
+            "url": "http://hl7.org/fhir/StructureDefinition/questionnaire-unitValueSet",
+            "valueCanonical": "#units"
+          },
+          {
+            "url": "http://hl7.org/fhir/uv/sdc/StructureDefinition/sdc-questionnaire-unitOpen",
+            "valueCode": "optionsOrString"
+          }
+        ]
+      },
+      "answer": {
+        "valueQuantity": {
+          "value": 70,
+          "unit": "kg",
+          "system": "http://unitsofmeasure.org",
+          "code": "kg"
+        }
+      },
+      "valid": false
     }
   ],
   "textLengthCases": [
@@ -6801,6 +7005,288 @@
             "valueCoding": {
               "system": "https://example.org/colors",
               "code": "warm"
+            }
+          }
+        ]
+      },
+      "rules": [
+        "qg-initial-value-set"
+      ]
+    },
+    {
+      "id": "initial-quantity-with-an-abstract-unit",
+      "contained": [
+        {
+          "resourceType": "ValueSet",
+          "id": "units",
+          "url": "https://example.org/fhir/ValueSet/units",
+          "version": "1.0.0",
+          "status": "active",
+          "compose": {
+            "include": [
+              {
+                "system": "http://unitsofmeasure.org",
+                "concept": [
+                  {
+                    "code": "kg"
+                  },
+                  {
+                    "code": "g"
+                  }
+                ]
+              }
+            ]
+          },
+          "expansion": {
+            "timestamp": "2026-12-01T00:00:00Z",
+            "total": 2,
+            "contains": [
+              {
+                "system": "http://unitsofmeasure.org",
+                "code": "kg",
+                "abstract": true,
+                "contains": [
+                  {
+                    "system": "http://unitsofmeasure.org",
+                    "code": "g"
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ],
+      "item": {
+        "linkId": "q",
+        "text": "Question",
+        "type": "quantity",
+        "extension": [
+          {
+            "url": "http://hl7.org/fhir/StructureDefinition/questionnaire-unitValueSet",
+            "valueCanonical": "#units"
+          }
+        ],
+        "initial": [
+          {
+            "valueQuantity": {
+              "value": 70,
+              "unit": "kg",
+              "system": "http://unitsofmeasure.org",
+              "code": "kg"
+            }
+          }
+        ]
+      },
+      "rules": [
+        "qg-initial-value-set"
+      ]
+    },
+    {
+      "id": "initial-quantity-with-an-abstract-unit-and-other-codes-allowed",
+      "contained": [
+        {
+          "resourceType": "ValueSet",
+          "id": "units",
+          "url": "https://example.org/fhir/ValueSet/units",
+          "version": "1.0.0",
+          "status": "active",
+          "compose": {
+            "include": [
+              {
+                "system": "http://unitsofmeasure.org",
+                "concept": [
+                  {
+                    "code": "kg"
+                  },
+                  {
+                    "code": "g"
+                  }
+                ]
+              }
+            ]
+          },
+          "expansion": {
+            "timestamp": "2026-12-01T00:00:00Z",
+            "total": 2,
+            "contains": [
+              {
+                "system": "http://unitsofmeasure.org",
+                "code": "kg",
+                "abstract": true,
+                "contains": [
+                  {
+                    "system": "http://unitsofmeasure.org",
+                    "code": "g"
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ],
+      "item": {
+        "linkId": "q",
+        "text": "Question",
+        "type": "quantity",
+        "extension": [
+          {
+            "url": "http://hl7.org/fhir/StructureDefinition/questionnaire-unitValueSet",
+            "valueCanonical": "#units"
+          },
+          {
+            "url": "http://hl7.org/fhir/uv/sdc/StructureDefinition/sdc-questionnaire-unitOpen",
+            "valueCode": "optionsOrType"
+          }
+        ],
+        "initial": [
+          {
+            "valueQuantity": {
+              "value": 70,
+              "unit": "kg",
+              "system": "http://unitsofmeasure.org",
+              "code": "kg"
+            }
+          }
+        ]
+      },
+      "rules": []
+    },
+    {
+      "id": "initial-quantity-with-an-abstract-unit-with-options-only",
+      "contained": [
+        {
+          "resourceType": "ValueSet",
+          "id": "units",
+          "url": "https://example.org/fhir/ValueSet/units",
+          "version": "1.0.0",
+          "status": "active",
+          "compose": {
+            "include": [
+              {
+                "system": "http://unitsofmeasure.org",
+                "concept": [
+                  {
+                    "code": "kg"
+                  },
+                  {
+                    "code": "g"
+                  }
+                ]
+              }
+            ]
+          },
+          "expansion": {
+            "timestamp": "2026-12-01T00:00:00Z",
+            "total": 2,
+            "contains": [
+              {
+                "system": "http://unitsofmeasure.org",
+                "code": "kg",
+                "abstract": true,
+                "contains": [
+                  {
+                    "system": "http://unitsofmeasure.org",
+                    "code": "g"
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ],
+      "item": {
+        "linkId": "q",
+        "text": "Question",
+        "type": "quantity",
+        "extension": [
+          {
+            "url": "http://hl7.org/fhir/StructureDefinition/questionnaire-unitValueSet",
+            "valueCanonical": "#units"
+          },
+          {
+            "url": "http://hl7.org/fhir/uv/sdc/StructureDefinition/sdc-questionnaire-unitOpen",
+            "valueCode": "optionsOnly"
+          }
+        ],
+        "initial": [
+          {
+            "valueQuantity": {
+              "value": 70,
+              "unit": "kg",
+              "system": "http://unitsofmeasure.org",
+              "code": "kg"
+            }
+          }
+        ]
+      },
+      "rules": [
+        "qg-initial-value-set"
+      ]
+    },
+    {
+      "id": "initial-quantity-with-an-abstract-unit-with-unit-text-allowed",
+      "contained": [
+        {
+          "resourceType": "ValueSet",
+          "id": "units",
+          "url": "https://example.org/fhir/ValueSet/units",
+          "version": "1.0.0",
+          "status": "active",
+          "compose": {
+            "include": [
+              {
+                "system": "http://unitsofmeasure.org",
+                "concept": [
+                  {
+                    "code": "kg"
+                  },
+                  {
+                    "code": "g"
+                  }
+                ]
+              }
+            ]
+          },
+          "expansion": {
+            "timestamp": "2026-12-01T00:00:00Z",
+            "total": 2,
+            "contains": [
+              {
+                "system": "http://unitsofmeasure.org",
+                "code": "kg",
+                "abstract": true,
+                "contains": [
+                  {
+                    "system": "http://unitsofmeasure.org",
+                    "code": "g"
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ],
+      "item": {
+        "linkId": "q",
+        "text": "Question",
+        "type": "quantity",
+        "extension": [
+          {
+            "url": "http://hl7.org/fhir/StructureDefinition/questionnaire-unitValueSet",
+            "valueCanonical": "#units"
+          },
+          {
+            "url": "http://hl7.org/fhir/uv/sdc/StructureDefinition/sdc-questionnaire-unitOpen",
+            "valueCode": "optionsOrString"
+          }
+        ],
+        "initial": [
+          {
+            "valueQuantity": {
+              "value": 70,
+              "unit": "kg",
+              "system": "http://unitsofmeasure.org",
+              "code": "kg"
             }
           }
         ]

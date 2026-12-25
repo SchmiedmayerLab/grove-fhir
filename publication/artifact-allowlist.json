@@ -952,6 +952,13 @@
           "classification": "example"
         },
         {
+          "fshName": "GroveStudyExportIdentity",
+          "fshType": "Instance",
+          "resourceType": "NamingSystem",
+          "id": "grove-study-export-identity-v0",
+          "classification": "definition"
+        },
+        {
           "fshName": "MobileSourceRecordIdentifierExample",
           "fshType": "Instance",
           "resourceType": "NamingSystem",

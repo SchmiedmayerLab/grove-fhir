@@ -67,7 +67,10 @@ def validate_workout_type(
     ]
     value = resource.get("valueCodeableConcept") or {}
     codings = value.get("coding", [])
+    text = value.get("text") if isinstance(value.get("text"), str) else None
     systems = {element["activityCodeSystem"] for element in elements}
+    # The order is part of the record version, so the complete list is compared.
+    stated = [(coding.get("system"), coding.get("code")) for coding in codings]
     exact = [coding for coding in codings if coding.get("system") in systems]
     element = next(
         (element for source in provider["sourceTypes"] for element in source["elements"] if "activityPath" in element),
@@ -77,10 +80,9 @@ def validate_workout_type(
         if exact:
             raise ProducerValidationError(f"{label} carries a workout type its source does not state")
         return
-    shared = [coding.get("code") for coding in codings if coding.get("system") == WORKOUT_ACTIVITY_SYSTEM]
     if "activityTypes" not in element:
         # The provider documents no list of activities, so its text stands for the exact type.
-        if len(codings) != 1 or shared != ["other"] or not value.get("text"):
+        if stated != [(WORKOUT_ACTIVITY_SYSTEM, "other")] or not text:
             raise ProducerValidationError(
                 f"{label} workout must carry the shared activity other as its only coding and "
                 f"the exact {provider['title']} activity as text"
@@ -88,20 +90,18 @@ def validate_workout_type(
         return
     if exact:
         code = exact[0].get("code")
-        admitted = (
-            len(exact) == 1
-            and exact[0]["system"] == element["activityCodeSystem"]
-            and code in element["activityTypes"]
-        )
-        activity = element["activityMapping"].get(code, "other")
+        admitted = code in element["activityTypes"]
+        expected = [
+            (WORKOUT_ACTIVITY_SYSTEM, element["activityMapping"].get(code, "other")),
+            (element["activityCodeSystem"], code),
+        ]
     else:
-        text = value.get("text")
         admitted = bool(text) and text not in {*element["activityTypes"], *element["activityExclusions"]}
-        activity = "other"
-    if not admitted or shared != [activity]:
+        expected = [(WORKOUT_ACTIVITY_SYSTEM, "other")]
+    if not admitted or stated != expected:
         raise ProducerValidationError(
-            f"{label} workout must carry one exact {provider['title']} type and the shared activity "
-            "the adapter catalog maps it to, or the shared activity other and an unlisted type as text"
+            f"{label} workout must carry the shared activity the adapter catalog gives, then the exact "
+            f"{provider['title']} type, or only the shared activity other and an unlisted type as text"
         )
 
 

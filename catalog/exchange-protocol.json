@@ -1033,6 +1033,105 @@
       "privacy": "UUID version 5 is formatting only and makes no concealment claim."
     }
   },
+  "studyExportIdentity": {
+    "algorithm": "HMAC-SHA-256",
+    "domain": "org.grovealliance.fhir.study-export-identity.v0",
+    "purpose": "The identifiers a study's export states in place of the identifiers its records carry. One record has the same identifier in every export of one study, across corrections, and unlinkable identifiers in different studies.",
+    "preimage": "The domain, one kind from the closed kinds list, Identifier.system and Identifier.value of each identifier that kind names, in declared order, and the study's Identifier.system and Identifier.value. Every field is a non-empty Unicode-scalar string, encoded as an unsigned 32-bit big-endian byte length followed by its exact UTF-8 bytes. Every system is an absolute ASCII RFC 3986 URI other than the export identifier system.",
+    "valueForm": "v0:<43-character-base64url-digest-without-padding>",
+    "identifierSystem": "https://grovealliance.org/fhir/mobile/NamingSystem/grove-study-export-identity-v0",
+    "keyRequirements": {
+      "minimumBytes": 32,
+      "managedSecret": true,
+      "testKeysProhibited": true,
+      "scope": "One random key per study, kept for the life of the study and used for no other purpose. It never enters an export. A replaced key gives every record another identifier and must not be presented as the same study's key."
+    },
+    "kinds": [
+      {
+        "kind": "source-record",
+        "identifiers": [
+          "source-record"
+        ]
+      },
+      {
+        "kind": "source-output",
+        "identifiers": [
+          "source-output"
+        ]
+      },
+      {
+        "kind": "writer-record",
+        "identifiers": [
+          "writer-record"
+        ]
+      },
+      {
+        "kind": "source-artifact",
+        "identifiers": [
+          "source-artifact"
+        ]
+      },
+      {
+        "kind": "source-context",
+        "identifiers": [
+          "source-context"
+        ]
+      },
+      {
+        "kind": "recording-device",
+        "identifiers": [
+          "recording-device"
+        ]
+      },
+      {
+        "kind": "record-version",
+        "identifiers": [
+          "record-version"
+        ]
+      },
+      {
+        "kind": "record-retraction",
+        "identifiers": [
+          "record-retraction"
+        ]
+      },
+      {
+        "kind": "questionnaire-response",
+        "identifiers": [
+          "questionnaire-response"
+        ]
+      },
+      {
+        "kind": "task",
+        "identifiers": [
+          "task"
+        ]
+      },
+      {
+        "kind": "location",
+        "identifiers": [
+          "location"
+        ]
+      },
+      {
+        "kind": "omitted-record",
+        "identifiers": [
+          "native-record"
+        ]
+      },
+      {
+        "kind": "resource",
+        "identifiers": [
+          "record-version",
+          "resource"
+        ]
+      }
+    ],
+    "roleRule": "An exported identifier whose source carries a Grove identifier role uses the kind of that name and keeps the role coding. All export identifiers share one system, so the rule that a Grove Identifier.system names one role applies to exchange Bundles only and not to an export.",
+    "address": "An exported resource's fullUrl is the entryIdentity.fullUrl UUID of its export identifier, and Resource.id is that UUID. A resource of a record uses kind resource over the record version and the identifier that names the resource within it, so every version has its own address while its business identifiers stay the same. A Task or QuestionnaireResponse uses its own export identifier.",
+    "removal": "An export states no other identifier of a record: no source identifier with or without a Grove role, native record identifier, readable sync identifier, entry key, content-snapshot key or payload digest. It names the subject by an identifier the study issued and never by the deployment-scoped pseudonym. Identifiers that a study issued for itself and identifiers of software products are not record identifiers.",
+    "limits": "Equal values and times can still match between the exports of different studies. An export identifier depends on the source identifier, so a record whose source identity key or epoch changes has another export identifier."
+  },
   "lifecycle": {
     "active": {
       "activitySystem": "http://terminology.hl7.org/CodeSystem/iso-21089-lifecycle",
@@ -2684,6 +2783,205 @@
           "{\"code\":{\"coding\":[{\"code\":\"8867-4\",\"system\":\"http://loinc.org\"}]},\"effectiveDateTime\":\"2026-08-20T08:30:00.251-07:00\",\"identifier\":[{\"system\":\"https://study.example.org/fhir/NamingSystem/grove-source-record-v0/test-key/1\",\"type\":{\"coding\":[{\"code\":\"source-record\",\"system\":\"https://grovealliance.org/fhir/mobile/CodeSystem/grove-identifier-role\"}]},\"value\":\"v0:test-key:1:ptHr751zWyYfaR2WIvrP1TfnVEK4bInC__ibP_AYfVY\"},{\"system\":\"https://study.example.org/fhir/NamingSystem/grove-source-output-v0/test-key/1\",\"type\":{\"coding\":[{\"code\":\"source-output\",\"system\":\"https://grovealliance.org/fhir/mobile/CodeSystem/grove-identifier-role\"}]},\"value\":\"v0:test-key:1:PPULnf0LKpASjIj8mU5TKafPKig_oqWND3_dHFShGd8\"}],\"meta\":{\"profile\":[\"https://grovealliance.org/fhir/mobile/StructureDefinition/grove-mobile-heart-rate\"]},\"resourceType\":\"Observation\",\"status\":\"final\",\"subject\":{\"identifier\":{\"system\":\"https://study.example.org/fhir/identifiers/participant\",\"value\":\"participant-001\"},\"type\":\"Patient\"},\"valueQuantity\":{\"code\":\"/min\",\"system\":\"http://unitsofmeasure.org\",\"unit\":\"beats/minute\",\"value\":72.0}}"
         ],
         "recordContentDigest": "1VvPJMtUBZEzD8DX5WFNjMr8pMVyKERNzlUyAKQLpuk"
+      }
+    ],
+    "studyExports": [
+      {
+        "id": "source-record",
+        "kind": "source-record",
+        "identifiers": [
+          {
+            "system": "https://study.example.org/fhir/NamingSystem/grove-source-record-v0/test-key/1",
+            "value": "v0:test-key:1:ptHr751zWyYfaR2WIvrP1TfnVEK4bInC__ibP_AYfVY"
+          }
+        ],
+        "study": {
+          "system": "https://study.example.org/fhir/NamingSystem/study",
+          "value": "example-study"
+        },
+        "value": "v0:V6wX8CFxDW77myK_f0j4v2ojOWRVXgIS0RP8906B3Ig",
+        "fullUrl": "urn:uuid:a465cf06-2ac4-5102-9a70-b92bf74bb830"
+      },
+      {
+        "id": "source-record-in-another-study",
+        "kind": "source-record",
+        "identifiers": [
+          {
+            "system": "https://study.example.org/fhir/NamingSystem/grove-source-record-v0/test-key/1",
+            "value": "v0:test-key:1:ptHr751zWyYfaR2WIvrP1TfnVEK4bInC__ibP_AYfVY"
+          }
+        ],
+        "study": {
+          "system": "https://study.example.org/fhir/NamingSystem/study",
+          "value": "other-study"
+        },
+        "value": "v0:z5ZJY3TBQK8ghNcOPcjViTqOGbEHGCIJLCXk-h_emPo",
+        "fullUrl": "urn:uuid:0efa1c5f-b93c-5a35-ae70-a3e8acf8c961"
+      },
+      {
+        "id": "record-version",
+        "kind": "record-version",
+        "identifiers": [
+          {
+            "system": "https://study.example.org/fhir/NamingSystem/grove-record-version-v0/test-key/1",
+            "value": "v0:test-key:1:xjbzwZqYyBE1boHxzOoS09iLXEMrvo0o8dpxtlwPQhE"
+          }
+        ],
+        "study": {
+          "system": "https://study.example.org/fhir/NamingSystem/study",
+          "value": "example-study"
+        },
+        "value": "v0:l-iPeT7dfaxqKkzax0Sh4REhp9zNO9VCkLpWCZfsa0Q",
+        "fullUrl": "urn:uuid:27745f88-ba9f-5d3e-9b48-961323630fa6"
+      },
+      {
+        "id": "source-output",
+        "kind": "source-output",
+        "identifiers": [
+          {
+            "system": "https://study.example.org/fhir/NamingSystem/grove-source-output-v0/test-key/1",
+            "value": "v0:test-key:1:MYPFjAMsSt0suOqpN29y_KjG__sagIpCbYKAfVKx6ck"
+          }
+        ],
+        "study": {
+          "system": "https://study.example.org/fhir/NamingSystem/study",
+          "value": "example-study"
+        },
+        "value": "v0:_TBkJ1omYH_5ggCvObKXBZp379pQ31M3rIxwUPa9P9k",
+        "fullUrl": "urn:uuid:fdea41fe-4ddf-5511-b10a-d4ebeb01cdc4"
+      },
+      {
+        "id": "resource-of-one-version",
+        "kind": "resource",
+        "identifiers": [
+          {
+            "system": "https://study.example.org/fhir/NamingSystem/grove-record-version-v0/test-key/1",
+            "value": "v0:test-key:1:xjbzwZqYyBE1boHxzOoS09iLXEMrvo0o8dpxtlwPQhE"
+          },
+          {
+            "system": "https://study.example.org/fhir/NamingSystem/grove-source-output-v0/test-key/1",
+            "value": "v0:test-key:1:MYPFjAMsSt0suOqpN29y_KjG__sagIpCbYKAfVKx6ck"
+          }
+        ],
+        "study": {
+          "system": "https://study.example.org/fhir/NamingSystem/study",
+          "value": "example-study"
+        },
+        "value": "v0:Zo17nn7zF_Z8cEkMzK8RJgXk4uN9JToTe4C2FbyoR0I",
+        "fullUrl": "urn:uuid:dec3594d-00f2-5f2b-8505-392f51734f2f"
+      },
+      {
+        "id": "resource-of-another-version",
+        "kind": "resource",
+        "identifiers": [
+          {
+            "system": "https://study.example.org/fhir/NamingSystem/grove-record-version-v0/test-key/1",
+            "value": "v0:test-key:1:z2SXdSGr63iLne5oavwMibQClshhTEABve_JEZLljCo"
+          },
+          {
+            "system": "https://study.example.org/fhir/NamingSystem/grove-source-output-v0/test-key/1",
+            "value": "v0:test-key:1:MYPFjAMsSt0suOqpN29y_KjG__sagIpCbYKAfVKx6ck"
+          }
+        ],
+        "study": {
+          "system": "https://study.example.org/fhir/NamingSystem/study",
+          "value": "example-study"
+        },
+        "value": "v0:0mfIHFLWoNZ6jsxlAWfJqYPc4hQ-BHtRK4j9dnA_FDE",
+        "fullUrl": "urn:uuid:f2988f27-e8b3-5e38-9052-14c7b44f399c"
+      },
+      {
+        "id": "unicode-questionnaire-response",
+        "kind": "questionnaire-response",
+        "identifiers": [
+          {
+            "system": "https://study.example.org/fhir/NamingSystem/questionnaire-response",
+            "value": "回答|1"
+          }
+        ],
+        "study": {
+          "system": "https://study.example.org/fhir/NamingSystem/study",
+          "value": "example-study"
+        },
+        "value": "v0:mDCrlYW25F3EzmcqTUlvLxMV7dlB1ywA6r0jOp-RuJQ",
+        "fullUrl": "urn:uuid:aa6ef6d9-3105-532f-93b9-f2cbd3fe54df"
+      }
+    ],
+    "invalidStudyExports": [
+      {
+        "id": "unknown-kind",
+        "kind": "device-snapshot",
+        "identifiers": [
+          {
+            "system": "https://study.example.org/fhir/NamingSystem/grove-source-record-v0/test-key/1",
+            "value": "v0:test-key:1:ptHr751zWyYfaR2WIvrP1TfnVEK4bInC__ibP_AYfVY"
+          }
+        ],
+        "study": {
+          "system": "https://study.example.org/fhir/NamingSystem/study",
+          "value": "example-study"
+        },
+        "expectedError": "unknown-kind"
+      },
+      {
+        "id": "one-identifier-for-a-resource",
+        "kind": "resource",
+        "identifiers": [
+          {
+            "system": "https://study.example.org/fhir/NamingSystem/grove-record-version-v0/test-key/1",
+            "value": "v0:test-key:1:xjbzwZqYyBE1boHxzOoS09iLXEMrvo0o8dpxtlwPQhE"
+          }
+        ],
+        "study": {
+          "system": "https://study.example.org/fhir/NamingSystem/study",
+          "value": "example-study"
+        },
+        "expectedError": "identifier-count"
+      },
+      {
+        "id": "empty-value",
+        "kind": "source-record",
+        "identifiers": [
+          {
+            "system": "https://study.example.org/fhir/NamingSystem/grove-source-record-v0/test-key/1",
+            "value": ""
+          }
+        ],
+        "study": {
+          "system": "https://study.example.org/fhir/NamingSystem/study",
+          "value": "example-study"
+        },
+        "expectedError": "empty-value"
+      },
+      {
+        "id": "relative-system",
+        "kind": "source-record",
+        "identifiers": [
+          {
+            "system": "source-record",
+            "value": "v0:test-key:1:ptHr751zWyYfaR2WIvrP1TfnVEK4bInC__ibP_AYfVY"
+          }
+        ],
+        "study": {
+          "system": "https://study.example.org/fhir/NamingSystem/study",
+          "value": "example-study"
+        },
+        "expectedError": "invalid-system"
+      },
+      {
+        "id": "exported-identifier",
+        "kind": "source-record",
+        "identifiers": [
+          {
+            "system": "https://grovealliance.org/fhir/mobile/NamingSystem/grove-study-export-identity-v0",
+            "value": "v0:V6wX8CFxDW77myK_f0j4v2ojOWRVXgIS0RP8906B3Ig"
+          }
+        ],
+        "study": {
+          "system": "https://study.example.org/fhir/NamingSystem/study",
+          "value": "example-study"
+        },
+        "expectedError": "export-system"
       }
     ],
     "keyFingerprint": [
