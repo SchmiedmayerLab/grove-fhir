@@ -113,6 +113,9 @@ Put each extension only on the item types for which it is defined:
 | `questionnaire-maxOccurs` | repeating question or group (`repeats=true`); counts answers for a question and occurrences for a group; when both bounds are present, the minimum is no greater than the maximum |
 | `mimeType`, `maxSize` | attachment only; positive maximum size |
 
+`minLength` and `maxLength` count the Unicode code points of the text as it is stored, without normalization: `👍` is one, while `👍🏽`, `🇦🇹`, and an `é` written as `e` with a combining accent are two each.
+The FHIR Validator counts UTF-16 units in an answer, so for characters outside the Basic Multilingual Plane it is stricter at `maxLength` and more lenient at `minLength`.
+
 The Questionnaire profile enforces relationships evaluable from that resource alone.
 The release states these limits as data in `catalog/questionnaire-authoring.json`, together with every named extension slice of the two profiles with its location, cardinality, and value types, the item and answer types, the `enableWhen` operators, the `observationExtract` values, and every profile invariant.
 The catalog is rendered from this guide's FSH and pinned packages.

@@ -1454,6 +1454,14 @@ class QuestionnaireContractTests(unittest.TestCase):
                     [(case["expectedRule"], case["expectedPath"], "warning")],
                 )
 
+    def test_known_differences_name_the_verdict_of_the_guide(self) -> None:
+        for case in load_json(VALIDATOR_FIXTURES / "cases.json")["knownDifferences"]:
+            with self.subTest(case=case["id"]):
+                issues = validator.validate_pair(*fhir_validator.known_difference_pair(case))
+                self.assertEqual([issue.rule for issue in issues], case["expectedRules"])
+                # A case on which both validators agree is no difference.
+                self.assertNotEqual(bool(issues), bool(case["fhirValidatorErrors"]))
+
     def test_official_validator_expectations_reject_extra_or_overlapping_errors(self) -> None:
         def issue(message_id: str) -> dict:
             return {
@@ -1732,7 +1740,7 @@ class QuestionnaireContractTests(unittest.TestCase):
     def test_choice_answer_corpus(self) -> None:
         manifest = load_json(PAIR_FIXTURES / "cases.json")
         identifiers: set[str] = set()
-        for case in manifest["choiceAnswerCases"] + manifest["unitAnswerCases"]:
+        for case in manifest["choiceAnswerCases"] + manifest["unitAnswerCases"] + manifest["textLengthCases"]:
             with self.subTest(case=case["id"]):
                 self.assertNotIn(case["id"], identifiers)
                 identifiers.add(case["id"])

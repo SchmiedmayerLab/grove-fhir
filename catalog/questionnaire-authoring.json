@@ -2355,7 +2355,7 @@
       "profile": "https://grovealliance.org/fhir/questionnaire/StructureDefinition/grove-questionnaire",
       "severity": "error",
       "human": "An item with answer options has no minValue, maxValue, minLength, or regex, except minLength and regex for the free text of an open-choice item, and no option is longer than maxLength.",
-      "expression": "repeat(item).where(answerOption.exists()).all(extension('http://hl7.org/fhir/StructureDefinition/minValue').empty() and extension('http://hl7.org/fhir/StructureDefinition/maxValue').empty() and (type = 'open-choice' or (extension('http://hl7.org/fhir/StructureDefinition/minLength').empty() and extension('http://hl7.org/fhir/StructureDefinition/regex').empty())) and (maxLength.empty() or answerOption.value.ofType(string).empty() or answerOption.value.ofType(string).select(length()).aggregate(iif($total.empty() or $this > $total, $this, $total)) <= maxLength))"
+      "expression": "repeat(item).where(answerOption.exists()).all(extension('http://hl7.org/fhir/StructureDefinition/minValue').empty() and extension('http://hl7.org/fhir/StructureDefinition/maxValue').empty() and (type = 'open-choice' or (extension('http://hl7.org/fhir/StructureDefinition/minLength').empty() and extension('http://hl7.org/fhir/StructureDefinition/regex').empty())) and (maxLength.empty() or answerOption.value.ofType(string).empty() or answerOption.value.ofType(string).select(replaceMatches('[\\\\s\\\\S]', 'x').length()).aggregate(iif($total.empty() or $this > $total, $this, $total)) <= maxLength))"
     },
     {
       "key": "qg-length-1",

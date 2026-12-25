@@ -4339,6 +4339,171 @@
       "valid": false
     }
   ],
+  "textLengthCases": [
+    {
+      "id": "text-length-maximum-one-emoji",
+      "item": {
+        "linkId": "q",
+        "text": "Question",
+        "type": "string",
+        "maxLength": 1
+      },
+      "answer": {
+        "valueString": "👍"
+      },
+      "valid": true
+    },
+    {
+      "id": "text-length-maximum-emoji-with-skin-tone",
+      "item": {
+        "linkId": "q",
+        "text": "Question",
+        "type": "string",
+        "maxLength": 1
+      },
+      "answer": {
+        "valueString": "👍🏽"
+      },
+      "valid": false
+    },
+    {
+      "id": "text-length-maximum-flag",
+      "item": {
+        "linkId": "q",
+        "text": "Question",
+        "type": "string",
+        "maxLength": 1
+      },
+      "answer": {
+        "valueString": "🇦🇹"
+      },
+      "valid": false
+    },
+    {
+      "id": "text-length-maximum-letter-with-combining-accent",
+      "item": {
+        "linkId": "q",
+        "text": "Question",
+        "type": "string",
+        "maxLength": 1
+      },
+      "answer": {
+        "valueString": "é"
+      },
+      "valid": false
+    },
+    {
+      "id": "text-length-maximum-precomposed-letter",
+      "item": {
+        "linkId": "q",
+        "text": "Question",
+        "type": "string",
+        "maxLength": 1
+      },
+      "answer": {
+        "valueString": "é"
+      },
+      "valid": true
+    },
+    {
+      "id": "text-length-maximum-two-for-emoji-with-skin-tone",
+      "item": {
+        "linkId": "q",
+        "text": "Question",
+        "type": "string",
+        "maxLength": 2
+      },
+      "answer": {
+        "valueString": "👍🏽"
+      },
+      "valid": true
+    },
+    {
+      "id": "text-length-maximum-line-break-of-two-characters",
+      "item": {
+        "linkId": "q",
+        "text": "Question",
+        "type": "text",
+        "maxLength": 1
+      },
+      "answer": {
+        "valueString": "\r\n"
+      },
+      "valid": false
+    },
+    {
+      "id": "text-length-maximum-free-text-of-an-open-choice",
+      "item": {
+        "linkId": "q",
+        "text": "Question",
+        "type": "open-choice",
+        "maxLength": 1,
+        "answerOption": [
+          {
+            "valueString": "a"
+          }
+        ]
+      },
+      "answer": {
+        "valueString": "👍🏽"
+      },
+      "valid": false
+    },
+    {
+      "id": "text-length-minimum-one-emoji",
+      "item": {
+        "linkId": "q",
+        "text": "Question",
+        "type": "string",
+        "extension": [
+          {
+            "url": "http://hl7.org/fhir/StructureDefinition/minLength",
+            "valueInteger": 2
+          }
+        ]
+      },
+      "answer": {
+        "valueString": "👍"
+      },
+      "valid": false
+    },
+    {
+      "id": "text-length-minimum-emoji-with-skin-tone",
+      "item": {
+        "linkId": "q",
+        "text": "Question",
+        "type": "string",
+        "extension": [
+          {
+            "url": "http://hl7.org/fhir/StructureDefinition/minLength",
+            "valueInteger": 2
+          }
+        ]
+      },
+      "answer": {
+        "valueString": "👍🏽"
+      },
+      "valid": true
+    },
+    {
+      "id": "text-length-minimum-letter-with-combining-accent",
+      "item": {
+        "linkId": "q",
+        "text": "Question",
+        "type": "string",
+        "extension": [
+          {
+            "url": "http://hl7.org/fhir/StructureDefinition/minLength",
+            "valueInteger": 2
+          }
+        ]
+      },
+      "answer": {
+        "valueString": "é"
+      },
+      "valid": true
+    }
+  ],
   "itemRuleCases": [
     {
       "id": "initial-boolean",
@@ -5986,6 +6151,44 @@
       },
       "rules": [
         "qg-unit-1"
+      ]
+    },
+    {
+      "id": "option-of-one-emoji-within-the-maximum-length",
+      "item": {
+        "linkId": "q",
+        "text": "Question",
+        "type": "string",
+        "maxLength": 1,
+        "answerOption": [
+          {
+            "valueString": "a"
+          },
+          {
+            "valueString": "👍"
+          }
+        ]
+      },
+      "rules": []
+    },
+    {
+      "id": "option-of-an-emoji-with-skin-tone-longer-than-the-maximum-length",
+      "item": {
+        "linkId": "q",
+        "text": "Question",
+        "type": "string",
+        "maxLength": 1,
+        "answerOption": [
+          {
+            "valueString": "a"
+          },
+          {
+            "valueString": "👍🏽"
+          }
+        ]
+      },
+      "rules": [
+        "qg-option-limits-1"
       ]
     }
   ],

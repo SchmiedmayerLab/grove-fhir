@@ -8,6 +8,50 @@
     "valid/questionnaire-presentation.json",
     "valid/questionnaire-response.json"
   ],
+  "knownDifferences": [
+    {
+      "id": "one-code-point-in-two-utf-16-units-at-the-maximum-length",
+      "questionnaireMutation": {
+        "op": "add",
+        "path": "/item/0/maxLength",
+        "value": 1
+      },
+      "responseMutation": {
+        "op": "replace",
+        "path": "/item/0/answer/0/valueString",
+        "value": "👍"
+      },
+      "expectedRules": [],
+      "fhirValidatorErrors": [
+        {
+          "expression": "QuestionnaireResponse.item[0].answer[0].value.ofType(string)",
+          "detailsContains": "is longer then the allowed maximum length of 1"
+        }
+      ]
+    },
+    {
+      "id": "one-code-point-in-two-utf-16-units-below-the-minimum-length",
+      "questionnaireMutation": {
+        "op": "add",
+        "path": "/item/0/extension",
+        "value": [
+          {
+            "url": "http://hl7.org/fhir/StructureDefinition/minLength",
+            "valueInteger": 2
+          }
+        ]
+      },
+      "responseMutation": {
+        "op": "replace",
+        "path": "/item/0/answer/0/valueString",
+        "value": "👍"
+      },
+      "expectedRules": [
+        "pair-answer-length"
+      ],
+      "fhirValidatorErrors": []
+    }
+  ],
   "warnings": [
     {"id": "questionnaire-condition-order-with-other-unit-codes-allowed", "base": "valid/questionnaire-conditions.json", "expectedRule": "qg-enable-condition-unit-1", "expectedPath": "Questionnaire.item[2].item[15].enableWhen[0]", "mutation": {"op": "add", "path": "/item/2/item/6/extension/-", "value": {"url": "http://hl7.org/fhir/uv/sdc/StructureDefinition/sdc-questionnaire-unitOpen", "valueCode": "optionsOrType"}}},
     {"id": "questionnaire-condition-order-across-units", "base": "valid/questionnaire-conditions.json", "expectedRule": "qg-enable-condition-unit-1", "expectedPath": "Questionnaire.item[2].item[15].enableWhen[0]", "mutation": {"op": "add", "path": "/item/2/item/6/extension/-", "value": {"url": "http://hl7.org/fhir/StructureDefinition/questionnaire-unitOption", "valueCoding": {"system": "http://unitsofmeasure.org", "code": "g"}}}},
