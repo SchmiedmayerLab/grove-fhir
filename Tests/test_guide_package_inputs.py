@@ -226,6 +226,21 @@ class GuidePackageInputTests(unittest.TestCase):
         self.assertEqual(result["qaJsonSHA256"], inputs.digest(self.package.with_name("qa.json")))
         self.assertEqual(result["qaHtmlSHA256"], inputs.digest(self.package.with_name("qa.html")))
 
+    def test_single_sushi_warning(self):
+        singular = self.good.replace("7 Warnings", "1 Warning")
+        self.log.write_text(singular)
+        result = inputs.selections(self.log, self.public, self.declared, self.manifest)
+        self.assertEqual(result["sushi"], sorted(self.declared | {inputs.TOOLS, self.core}))
+
+        for log, builds in (
+            (singular.replace("0 Errors", "1 Error"), 1),
+            (singular + "Sushi: | Repeated. 0 Errors 1 Warning |\n", 1),
+            (singular * 2 + "Sushi: | Late. 0 Errors 1 Warning |\n", 2),
+        ):
+            with self.subTest(log=log, builds=builds), self.assertRaises(ValueError):
+                self.log.write_text(log)
+                inputs.selections(self.log, self.public, self.declared, self.manifest, builds=builds)
+
     def test_incomplete_zero_and_unpinned_selections(self):
         for log in (self.good.replace("1.3.0", "1.3.1"),
                     self.good + "Sushi: info Resolved x#latest to concrete version\n",

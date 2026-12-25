@@ -25,6 +25,7 @@ TOOLS = "hl7.fhir.uv.tools.r4#1.3.0"
 TOOLS_RESOURCE_COUNT = 128
 ANSI = re.compile(r"\x1b\[[0-9;]*m")
 IDENTITY = r"[a-z0-9][a-z0-9.-]*#[A-Za-z0-9][A-Za-z0-9.+-]*"
+SUSHI_SUMMARY = r"^Sushi: .*\b(?P<errors>\d+) Errors?\s+\d+ Warnings?\s*\|"
 
 
 def digest(path: Path) -> str:
@@ -84,7 +85,7 @@ def selections(log: Path, public: set[str], declared: set[str], manifest: dict, 
             raise ValueError("publication rebuild package selections differ")
         if re.search(r"^Sushi: .*\b(?:Resolved|Attempting to download|Downloaded|Loaded)\b|"
                      r"^Run Sushi on |^Load Package |^Core Package |^Load Template from |"
-                     r"^Initialization complete|^Built\. Times:|^Sushi: .*\b\d+ Errors\s+\d+ Warnings\s*\|",
+                     r"^Initialization complete|^Built\. Times:|" + SUSHI_SUMMARY,
                      text[ends[-1]:], re.M):
             raise ValueError("unexpected package selection after final completion")
         return results[0]
@@ -106,14 +107,15 @@ def parse_selection_text(text: str, public: set[str], declared: set[str], manife
         return matches[0]
 
     sushi_start, _ = phase(r"^Run Sushi on ")
-    sushi_end, summary = phase(r"^Sushi: .*\b\d+ Errors\s+\d+ Warnings\s*\|")
+    sushi_end, summary_line = phase(SUSHI_SUMMARY)
+    summary = re.match(SUSHI_SUMMARY, summary_line)
     template_index, template_line = phase(r"^Load Template from ")
     core_index, core_line = phase(r"^Core Package ")
     initialized, _ = phase(r"^Initialization complete(?=\s|$)")
     built, _ = phase(r"^Built\. Times:")
     finished, _ = phase(r"^Finished @ \S")
     if (not sushi_start < sushi_end < template_index < core_index < initialized < built < finished
-            or not re.search(r"\b0 Errors\s+\d+ Warnings\s*\|", summary)
+            or summary is None or summary["errors"] != "0"
             or not re.match(rf"^Load Template from {re.escape(expected_template)}(?=\s|$)", template_line)
             or not re.match(rf"^Core Package {re.escape(expected_core)}(?=\s|$)", core_line)):
         raise ValueError("invalid build phase order or unexpected Publisher core/template selection")

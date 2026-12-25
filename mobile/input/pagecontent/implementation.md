@@ -63,7 +63,20 @@ It cannot prove that a source value was mapped to the correct clinical code or t
 
 The Grove exchange entry key inherits the extensible R4 `Identifier.type` binding.
 The [exchange protocol](https://grovealliance.org/fhir/catalog/exchange-protocol.json) records why the pinned R4 value set has no applicable member for each of the four reviewed entry-key roles.
-The review covers a single Grove role coding on the exchange entry-key extension. Other Identifier fields, role codes and additional codings have their own terminology obligations.
+The entry-key disposition covers a single Grove role coding on the exchange entry-key extension.
+In active exchange Bundles, the same rationale applies to exact copies of the selected entry key in the following resource fields.
+
+| Grove role | Resource field |
+| --- | --- |
+| `source-output` | The selected `Observation.identifier` |
+| `device-snapshot` | The selected `Device.identifier` |
+| `context-snapshot` | The selected `PlanDefinition.identifier`, `ResearchStudy.identifier`, or `ResearchSubject.identifier` |
+| `record-version` | The `grove-record-version` extension's `valueIdentifier` on an active conversion Provenance |
+
+For this disposition, the resource Identifier and its entry key must have the same written `system` and `value`, and the same single Grove role Coding with only `system` and `code`.
+Both Identifiers must carry only `system`, `value`, and `type`, with only the single `coding` in `type`.
+Retraction Bundles and other fields, roles, forms with extra members, or copies that differ from the entry key require their own terminology review.
+The applicable resource and extension profile rules still apply.
 
 At minimum, test one valid example for every supported measurement mapping and one invalid example for each contract rule.
 Include identity collisions, missing results, point and interval timing, exact step-count intervals, source time zones, absent devices, gateway applications, study links, conversion provenance, and Bundles of several records that share their nodes.

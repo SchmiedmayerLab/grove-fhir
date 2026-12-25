@@ -1001,6 +1001,23 @@
         "device-snapshot": "Identifies the rendered content of a Device snapshot. The R4 serial number, regulated device identifier, and microchip number codes identify hardware.",
         "context-snapshot": "Identifies rendered content for a shared context resource. The R4 medical record and jurisdictional health number codes identify clinical or administrative records or persons.",
         "record-version": "Identifies a conversion version of a source record and its outputs. The R4 medical record, accession, and placer or filler order codes do not describe a conversion version."
+      },
+      "resourceCopies": {
+        "lifecycle": "active",
+        "entryKeyMatch": "exact-unextended-single-coding-identifier",
+        "locationsByRole": {
+          "source-output": [{ "r4Element": "Observation.identifier.type" }],
+          "device-snapshot": [{ "r4Element": "Device.identifier.type" }],
+          "context-snapshot": [
+            { "r4Element": "PlanDefinition.identifier.type" },
+            { "r4Element": "ResearchStudy.identifier.type" },
+            { "r4Element": "ResearchSubject.identifier.type" }
+          ],
+          "record-version": [{
+            "r4Element": "Provenance.extension.value[x].type",
+            "extension": "https://grovealliance.org/fhir/mobile/StructureDefinition/grove-record-version"
+          }]
+        }
       }
     },
     "selection": "Every entry carries its entry key in the Grove exchange entry-key extension. The key is the resource's highest-priority typed Resource.identifier in resourceIdentifierPriority: an output selects its source-output or source-artifact Identifier, and every shared node except a QuestionnaireResponse (the application, host, and recording Device, Patient, ResearchStudy, ResearchSubject, and PlanDefinition) selects its content-snapshot Identifier, device-snapshot or context-snapshot, from Resource.identifier. Every shared context node is keyed by its content HMAC: a canonical url|version or an untyped business identifier never selects an entry key, even when immutable. Two resource types carry their key in the entry-key extension with no typed Resource.identifier. A Provenance has no identifier in R4, so it uses its record-version (active) or record-retraction (retraction) Identifier (provenanceKey), and a conversion Provenance repeats it in grove-record-version. A QuestionnaireResponse's one R4 identifier holds the submission's business identifier, so it uses its context-snapshot Identifier, node role questionnaire-response, and repeats it in grove-context-snapshot. Only a retraction Provenance carries its key on the entry alone.",

@@ -212,6 +212,15 @@ class ReceiverLifecycleTests(unittest.TestCase):
         self.assertEqual(set(binding["noApplicableMember"]), {
             "source-output", "device-snapshot", "context-snapshot", "record-version",
         })
+        copies = binding["resourceCopies"]
+        self.assertEqual(copies["lifecycle"], "active")
+        self.assertEqual(copies["entryKeyMatch"], "exact-unextended-single-coding-identifier")
+        locations = copies["locationsByRole"]
+        self.assertEqual(set(locations), set(binding["noApplicableMember"]))
+        self.assertEqual(locations["record-version"], [{
+            "r4Element": "Provenance.extension.value[x].type",
+            "extension": protocol["extensions"]["recordVersion"],
+        }])
         rules = json.dumps(protocol, sort_keys=True, separators=(",", ":")).encode()
         self.assertEqual(hashlib.sha256(rules).hexdigest(), "e8c50f1b72ece2b0940b24e83d8b0fb12fbadbeb5ebcff916ab362389be107da")
         for name, digest in {
