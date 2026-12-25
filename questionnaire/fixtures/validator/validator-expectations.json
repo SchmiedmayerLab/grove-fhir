@@ -272,7 +272,7 @@
         "messageId": "https://grovealliance.org/fhir/questionnaire/StructureDefinition/grove-questionnaire#qg-initial-unit-1",
         "code": "invariant",
         "expression": "Questionnaire",
-        "detailsContains": "Constraint failed: qg-initial-unit-1: 'The unit of an initial Quantity is one of the item's unitOption units, unless unitOpen allows others.' (defined in https://grovealliance.org/fhir/questionnaire/StructureDefinition/grove-questionnaire)"
+        "detailsContains": "Constraint failed: qg-initial-unit-1: 'The unit of an initial Quantity is one of the item's unitOption units or one its unitOpen allows.' (defined in https://grovealliance.org/fhir/questionnaire/StructureDefinition/grove-questionnaire)"
       }
     ],
     "questionnaire-initial-several-selected": [
@@ -288,7 +288,7 @@
         "messageId": "https://grovealliance.org/fhir/questionnaire/StructureDefinition/grove-questionnaire#qg-option-type-1",
         "code": "invariant",
         "expression": "Questionnaire",
-        "detailsContains": "Constraint failed: qg-option-type-1: 'Answer options are used only on integer, date, time, string, choice, or open-choice items, and have the type of an integer, date, time, or string item.' (defined in https://grovealliance.org/fhir/questionnaire/StructureDefinition/grove-questionnaire)"
+        "detailsContains": "Constraint failed: qg-option-type-1: 'Only integer, date, time, string, choice, and open-choice items have answer options, and the options of an integer, date, time, or string item have its type.' (defined in https://grovealliance.org/fhir/questionnaire/StructureDefinition/grove-questionnaire)"
       }
     ],
     "questionnaire-option-beside-a-bound": [

@@ -233,6 +233,7 @@ def validator_command(
     allow_example_urls: bool,
     fhir_home: Path,
     profile: str | None,
+    level: str = "errors",
 ) -> list[str]:
     command = [
         "java",
@@ -248,7 +249,7 @@ def validator_command(
         "n/a",
         "-no-http-access",
         "-level",
-        "errors",
+        level,
         "-output-style",
         "json",
         "-output",
@@ -429,6 +430,43 @@ def validate_batch(
     return results
 
 
+def guide_warnings(
+    validator: Path, package: Path, resource_paths: Sequence[Path], outcome_path: Path, fhir_home: Path
+) -> dict[Path, set[str]]:
+    """The keys of the guide's own warnings the Validator reports for each Questionnaire.
+
+    The other runs report errors only, so a warning invariant that never fires, or always does, would pass them.
+    """
+    paths = sorted(resource_paths, key=lambda path: path.as_posix())
+    profile = PROFILES["Questionnaire"]
+    warnings: dict[Path, set[str]] = {}
+
+    def read_errors(value: Any) -> list[tuple[Path, list[dict[str, Any]]]]:
+        try:
+            outcomes = validator_outcomes(value, paths)
+        except ProducerValidationError as error:
+            raise ValueError(str(error)) from error
+        results = []
+        for path, outcome in outcomes:
+            issues = operation_outcome_issues(outcome, path)
+            warnings[path] = {
+                message_id.removeprefix(f"{profile}#")
+                for issue in issues
+                if issue["severity"] == "warning" and (message_id := issue_message_id(issue) or "").startswith(f"{profile}#")
+            }
+            results.append((path, error_issues(issues)))
+        return results
+
+    run_validator(
+        validator_command(validator, package, paths, outcome_path, True, fhir_home, profile, "warnings"),
+        outcome_path,
+        f"the warnings of {len(paths)} Questionnaires",
+        VALIDATOR_TIMEOUT_SECONDS + VALIDATOR_TIMEOUT_SECONDS_PER_RESOURCE * len(paths),
+        read_errors,
+    )
+    return warnings
+
+
 def main(argv: Sequence[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument(
@@ -478,6 +516,7 @@ def main(argv: Sequence[str] | None = None) -> int:
     failures: list[str] = []
     passed = 0
     expectations: dict[str, list[dict[str, str]]] = {}
+    expected_warnings: dict[Path, set[str]] = {}
     with tempfile.TemporaryDirectory(prefix="grove-questionnaire-validator-") as temporary:
         # Resolved, because the Validator attributes each outcome to the input path as written
         # and a batch is matched to its inputs by that path.
@@ -512,6 +551,12 @@ def main(argv: Sequence[str] | None = None) -> int:
                 path = invalid_directory / f"{case['id']}.json"
                 write_json(path, resource)
                 resources.append((path, True, None))
+                expected_warnings[path] = {case["expectedRule"]}
+            expected_warnings.update(
+                (path, set())
+                for path, valid, _ in resources
+                if valid and path not in expected_warnings and load_json(path).get("resourceType") == "Questionnaire"
+            )
             for case in manifest["invalid"]:
                 if case.get("fhirValidator") is False:
                     continue
@@ -584,6 +629,20 @@ def main(argv: Sequence[str] | None = None) -> int:
                 f"PASS {resource_path.name}: "
                 f"{'valid' if expected_valid else 'rejected as expected'}"
             )
+
+        if expected_warnings:
+            try:
+                reported = guide_warnings(
+                    validator, package, list(expected_warnings), temporary_path / "outcome-warnings.json", arguments.fhir_home.resolve()
+                )
+            except (OSError, RuntimeError, ValueError) as error:
+                failures.append(str(error))
+            else:
+                failures += [
+                    f"{path}: expected the warnings {sorted(expected)}, found {sorted(reported[path])}"
+                    for path, expected in expected_warnings.items()
+                    if reported[path] != expected
+                ]
 
     if failures:
         print("Questionnaire FHIR validation failed:", file=sys.stderr)

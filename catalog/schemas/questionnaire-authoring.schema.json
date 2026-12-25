@@ -392,6 +392,14 @@
           "itemTypes": {
             "$ref": "#/$defs/itemTypes"
           },
+          "itemTypesWithAnswerOption": {
+            "description": "The item types that may carry the extension beside answerOption, when that differs from itemTypes.",
+            "type": "array",
+            "uniqueItems": true,
+            "items": {
+              "$ref": "#/$defs/itemType"
+            }
+          },
           "invariants": {
             "$ref": "#/$defs/invariantKeys"
           },

@@ -14,6 +14,7 @@ Alias: $maxDecimalPlaces = http://hl7.org/fhir/StructureDefinition/maxDecimalPla
 Alias: $questionnaireUnit = http://hl7.org/fhir/StructureDefinition/questionnaire-unit|5.4.0
 Alias: $unitOption = http://hl7.org/fhir/StructureDefinition/questionnaire-unitOption|5.4.0
 Alias: $unitValueSet = http://hl7.org/fhir/StructureDefinition/questionnaire-unitValueSet|5.4.0
+Alias: $unitOpen = http://hl7.org/fhir/uv/sdc/StructureDefinition/sdc-questionnaire-unitOpen
 Alias: $minOccurs = http://hl7.org/fhir/StructureDefinition/questionnaire-minOccurs|5.4.0
 Alias: $maxOccurs = http://hl7.org/fhir/StructureDefinition/questionnaire-maxOccurs|5.4.0
 Alias: $optionExclusive = http://hl7.org/fhir/StructureDefinition/questionnaire-optionExclusive|5.4.0

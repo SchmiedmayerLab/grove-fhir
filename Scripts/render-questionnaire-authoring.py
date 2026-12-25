@@ -295,8 +295,11 @@ LIMITED_WHERE = re.compile(
     rf"repeat\(item\)\.where\((?P<present>{PRESENT}(?: or {PRESENT})*)\)\.all\((?P<types>{TYPE_LIST})\)"
 )
 REQUIRED_QUESTIONS = re.compile(r"\.where\(required = true and type != 'group'\)")
-# These read an extension of an item together with its conditions or options; other invariants state its item types.
-RELATED = frozenset({"qg-enable-condition-1", "qg-enable-condition-unit-1", "qg-option-limits-1"})
+# A filter that yields linkIds selects the questions a condition names.
+NAMED_QUESTIONS = re.compile(r"repeat\(item\)\.where\((?:(?!repeat\(item\)).)*?\)\.linkId")
+OPTION_ITEMS = "repeat(item).where(answerOption.exists()).all("
+EMPTY = r"extension\('[^']+'\)\.empty\(\)"
+LIMITED_BESIDE_OPTIONS = re.compile(rf"\((?P<types>{TYPE_LIST}) or \((?P<absent>{EMPTY}(?: and {EMPTY})*)\)\)")
 LIMITED_EMPTY = re.compile(rf"\(extension\('(?P<url>[^']+)'\)\.empty\(\) or (?P<types>{TYPE_LIST})\)")
 
 
@@ -317,11 +320,29 @@ def item_type_limits(invariants: list[dict[str, Any]]) -> dict[str, dict[str, An
                 add(subject[0] or subject[1], match.group("types"), invariant["key"])
         for match in LIMITED_EMPTY.finditer(invariant["expression"]):
             add(match.group("url"), match.group("types"), invariant["key"])
-        # A filter for required questions selects the items a rule reads and places no extension.
-        if invariant["key"] not in RELATED and re.search(r"type !?= '", REQUIRED_QUESTIONS.sub("", invariant["expression"])):
+        # A filter for required or named questions selects the items a rule reads and places no extension.
+        placed = NAMED_QUESTIONS.sub("", REQUIRED_QUESTIONS.sub("", invariant["expression"]))
+        if placed.startswith(OPTION_ITEMS):
+            # option_limits reads these.
+            placed = LIMITED_BESIDE_OPTIONS.sub("", placed)
+        if re.search(r"type !?= '", placed):
             for url in re.findall(r"extension\('([^']+)'\)", invariant["expression"]):
                 if invariant["key"] not in limits.get(url, {}).get("invariants", []):
                     raise RenderError(f"{invariant['key']} names {url} and item types in a form this renderer does not read")
+    return limits
+
+
+def option_limits(invariants: list[dict[str, Any]]) -> dict[str, list[str]]:
+    """The item types that may combine an extension with answerOption, for each extension an invariant limits there."""
+    limits: dict[str, list[str]] = {}
+    for invariant in invariants:
+        if not invariant["expression"].startswith(OPTION_ITEMS):
+            continue
+        for match in LIMITED_BESIDE_OPTIONS.finditer(invariant["expression"]):
+            for url in re.findall(r"extension\('([^']+)'\)", match["absent"]):
+                limits[url] = re.findall(r"type = '([A-Za-z-]+)'", match["types"])
+        for url in re.findall(r"extension\('([^']+)'\)\.empty\(\)", LIMITED_BESIDE_OPTIONS.sub("", invariant["expression"])):
+            limits[url] = []
     return limits
 
 
@@ -461,6 +482,7 @@ def render(committed: dict[str, Any], packages: Packages | None, guide: Path = G
             if package is not None and package["version"] != version:
                 raise RenderError(f"{alias} pins {version}, but the guide depends on {package['id']} {package['version']}")
     limits = item_type_limits(invariants)
+    beside_options = option_limits(invariants)
     committed_extensions = {(entry["r4Location"], entry["id"]): entry for entry in committed.get("extensions", [])}
 
     extensions: list[dict[str, Any]] = []
@@ -523,6 +545,8 @@ def render(committed: dict[str, Any], packages: Packages | None, guide: Path = G
                 rendered["profileConstraints"] = entry["profileConstraints"]
             if limit:
                 rendered["itemTypes"] = limit["itemTypes"]
+                if entry["url"] in beside_options:
+                    rendered["itemTypesWithAnswerOption"] = beside_options[entry["url"]]
             keys = [
                 invariant["key"]
                 for invariant in invariants

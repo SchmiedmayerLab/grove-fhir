@@ -1658,6 +1658,23 @@ class QuestionnaireContractTests(unittest.TestCase):
                 self.assertEqual([issue.rule for issue in issues], case["rules"])
                 self.assertTrue(all(issue.severity == "error" for issue in issues))
 
+    def test_a_supplied_value_set_decides_what_the_contained_one_does_not_enumerate(self) -> None:
+        url, system = "https://example.org/fhir/ValueSet/colors", "https://example.org/colors"
+        contained = {"resourceType": "ValueSet", "id": "colors", "url": url, "compose": {"include": [{"system": system}]}}
+        supplied = {**contained, "expansion": {"total": 1, "contains": [{"system": system, "code": "red"}]}}
+        questionnaire = {"resourceType": "Questionnaire", "contained": [contained]}
+        for value_sets, code, expected in (([], "red", None), ([supplied], "red", True), ([supplied], "blue", False)):
+            with self.subTest(supplied=bool(value_sets), code=code):
+                resolver = validator.ValueSetResolver(value_sets, questionnaire)
+                self.assertIs(resolver.contains(url, {"system": system, "code": code}), expected)
+
+    def test_malformed_initial_values_and_options_do_not_stop_the_validator(self) -> None:
+        base = load_json(PAIR_FIXTURES / "valid/questionnaire.json")
+        for member in ({"initial": {"valueInteger": 1}}, {"initial": [1]}, {"answerOption": ["x"]}, {"answerOption": {"valueInteger": 1}}):
+            with self.subTest(member=member):
+                item = {"linkId": "q", "text": "Q", "type": "integer", **member}
+                self.assertEqual(validator.validate_questionnaire({**base, "item": [item]}), [])
+
     def test_an_initial_code_is_checked_against_a_supplied_value_set(self) -> None:
         value_set = load_json(PAIR_FIXTURES / "cases.json")["choiceAnswerValueSet"]
         code = value_set["compose"]["include"][0]
@@ -1673,7 +1690,7 @@ class QuestionnaireContractTests(unittest.TestCase):
         manifest = load_json(PAIR_FIXTURES / "cases.json")
         value_sets = validator.ValueSetResolver([manifest["choiceAnswerValueSet"]])
         identifiers: set[str] = set()
-        for case in manifest["choiceAnswerCases"]:
+        for case in manifest["choiceAnswerCases"] + manifest["unitAnswerCases"]:
             with self.subTest(case=case["id"]):
                 self.assertNotIn(case["id"], identifiers)
                 identifiers.add(case["id"])
