@@ -2017,6 +2017,37 @@
           ]
         }
       ]
+    },
+    {
+      "id": "fractional-leap-second",
+      "items": [
+        {
+          "linkId": "wake",
+          "text": "Wake-up time",
+          "type": "time"
+        },
+        {
+          "linkId": "target",
+          "text": "Target",
+          "type": "string",
+          "enableWhen": [
+            {
+              "question": "wake",
+              "operator": "=",
+              "answerTime": "23:59:60.5"
+            }
+          ]
+        }
+      ],
+      "refused": [
+        {
+          "linkId": "target",
+          "question": "wake",
+          "reasons": [
+            "answer-unreadable"
+          ]
+        }
+      ]
     }
   ],
   "choiceAnswerValueSet": {

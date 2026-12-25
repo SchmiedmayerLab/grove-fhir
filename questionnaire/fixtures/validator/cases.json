@@ -357,6 +357,20 @@
       }
     },
     {
+      "id": "questionnaire-condition-fractional-leap-second",
+      "base": "valid/questionnaire-conditions.json",
+      "expectedRule": "qg-enable-condition-1",
+      "mutation": {
+        "op": "replace",
+        "path": "/item/1/enableWhen/0",
+        "value": {
+          "question": "wake",
+          "operator": "=",
+          "answerTime": "23:59:60.5"
+        }
+      }
+    },
+    {
       "id": "questionnaire-variable-name-missing",
       "base": "valid/questionnaire-expressions.json",
       "expectedRule": "qg-variable-name-1",

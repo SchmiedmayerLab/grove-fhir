@@ -1660,7 +1660,7 @@ class QuestionnaireContractTests(unittest.TestCase):
             ("exists", {"answerString": "x"}, ("answer-type",)),
             ("=", {"answerBoolean": True}, ()),
             ("=", {"answerTime": "24:00:00"}, ("answer-unreadable",)),
-            ("=", {"answerTime": "23:59:60.5"}, ()),
+            ("=", {"answerTime": "23:59:60"}, ()),
             (">", {"answerReference": {"reference": "Patient/1"}}, ()),
             ([">"], {"answerBoolean": True}, ()),
         ]

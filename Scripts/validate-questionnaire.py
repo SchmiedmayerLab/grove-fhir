@@ -1346,11 +1346,8 @@ class RefusedCondition:
 
 
 def is_unreadable(value: TypedAnswerValue) -> bool:
-    """Whether a date or time does not exist. R4 allows a fractional leap second, so that one is readable."""
-    if value.key not in TEMPORAL_VALUE_KEYS:
-        return False
-    text = re.sub(r":60\.[0-9]+", ":60", value.value) if isinstance(value.value, str) else value.value
-    return temporal_interval(value.key, text) is None
+    """Whether a date or time does not exist or states a fractional leap second, which the contracts reject."""
+    return value.key in TEMPORAL_VALUE_KEYS and temporal_interval(value.key, value.value) is None
 
 
 def refusal_reasons(operator: Any, expected: TypedAnswerValue, fitting: frozenset[str] | None) -> tuple[str, ...]:
