@@ -170,15 +170,32 @@ class PublicSourceEvidenceTests(unittest.TestCase):
             timezone_evidence = {"catalog": "catalog/timezone-catalog.json", "catalogSha256": "b" * 64,
                                  "wheel": {"file": "tzdata-test.whl", "sha256": "c" * 64},
                                  "extensionArchive": filename}
+            guide_receipt = {"guide": "mobile", "packageSHA256": guide_hash,
+                             "qaJsonSHA256": COLLECT.sha256(guide_output / "qa.json"),
+                             "qaHtmlSHA256": COLLECT.sha256(guide_output / "qa.html")}
             with mock.patch.object(sys, "argv", argv), mock.patch.multiple(
                 COLLECT, ROOT=root, MANIFEST=manifest_path, MOBILE_SEMANTICS=semantic,
                 git_head=mock.Mock(return_value="a" * 40), git_status=mock.Mock(return_value=""),
                 command_version=mock.Mock(return_value="fixture"), validate_json_schema=mock.Mock(),
                 machine_contract_index=mock.Mock(return_value=(index, (manifest_path,))),
                 public_timezone_evidence=mock.Mock(return_value=timezone_evidence),
+                verify_build_inputs=mock.Mock(return_value=[guide_receipt]),
             ), mock.patch.object(COLLECT.subprocess, "check_output", return_value=listing), \
                     mock.patch.object(COLLECT.platform, "platform", return_value="fixture-os"):
                 self.assertEqual(COLLECT.main(), 0)
+                # Mutating either copied QA artifact must prevent checksum sealing.
+                copy_new = COLLECT.copy_new
+                for qa_name in ("qa.json", "qa.html"):
+                    rejected = root / ".build" / f"changed-{qa_name}"
+                    argv[2] = str(rejected)
+                    def tamper(source, target):
+                        copy_new(source, target)
+                        if source.name == qa_name:
+                            target.write_bytes(target.read_bytes() + b" ")
+                    with mock.patch.object(COLLECT, "copy_new", side_effect=tamper):
+                        with self.assertRaisesRegex(COLLECT.EvidenceError, "copied guide package or QA artifact"):
+                            COLLECT.main()
+                    self.assertFalse((rejected / "SHA256SUMS").exists())
             provenance = json.loads((output / "build-provenance-0.10.0.json").read_bytes())
             self.assertEqual(provenance["schemaVersion"], 1)
             self.assertEqual(provenance["sourceRevision"], "a" * 40)
@@ -189,6 +206,8 @@ class PublicSourceEvidenceTests(unittest.TestCase):
                 "packageId": "example.public", "version": "1.2.3", "file": filename, "sha256": bootstrap_hash,
             }])
             self.assertEqual(provenance["dependencyBootstrap"]["publicTimezone"], timezone_evidence)
+            self.assertEqual(provenance["dependencyBootstrap"]["guidePackageInputs"],
+                             [guide_receipt])
             self.assertFalse((output / filename).exists())
             ARCHIVE.verify_evidence(output)
             first, second = root / "first.tar.gz", root / "second.tar.gz"

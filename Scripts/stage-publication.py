@@ -23,6 +23,17 @@ import urllib.request
 from datetime import date
 from pathlib import Path, PurePosixPath
 
+try:
+    from guide_package_inputs import (
+        cache_content, cache_inventory, declared_dependencies, normalize_packages, release_artifact_hashes, selections,
+        verify_installed_packages, verify_publication_package,
+    )
+except ModuleNotFoundError:
+    from Scripts.guide_package_inputs import (
+        cache_content, cache_inventory, declared_dependencies, normalize_packages, release_artifact_hashes, selections,
+        verify_installed_packages, verify_publication_package,
+    )
+
 
 ROOT = Path(__file__).resolve().parents[1]
 HISTORY_REVISION = "8a90b35a2d839cc463eaf3d1c04a02ea60abb998"
@@ -235,7 +246,6 @@ def stage(*, output: Path, evidence: Path, publication_date: str) -> Path:
     revision = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=ROOT, text=True).strip()
     if subprocess.check_output(["git", "status", "--porcelain"], cwd=ROOT, text=True).strip():
         raise ValueError("publication requires a clean source revision")
-    subprocess.run([str(ROOT / "Scripts/download-fhir-tools.sh"), "--offline"], cwd=ROOT, check=True)
     workspace = ROOT / ".build" / f"publication-{version}"
     if workspace.exists():
         raise ValueError(f"publication workspace already exists: {workspace}")
@@ -247,8 +257,37 @@ def stage(*, output: Path, evidence: Path, publication_date: str) -> Path:
     if (provenance.get("sourceRevision") != revision or provenance.get("releaseVersion") != version
             or provenance.get("releaseManifestSha256") != CHECK.digest(ROOT / "catalog/release-manifest.json")):
         raise ValueError("source evidence must match this revision and release manifest")
+    input_evidence = provenance["dependencyBootstrap"]["guidePackageInputs"]
+    guide_inputs = {row["guide"]: row for row in input_evidence}
+    manifest = json.loads((ROOT / "catalog/release-manifest.json").read_text())
+    if len(guide_inputs) != len(input_evidence) or set(guide_inputs) != {entry["source"] for entry in manifest["guides"]}:
+        raise ValueError("source evidence lacks exact guide input receipts")
+    if any(row["sourceRevision"] != revision or row["releaseManifestSha256"] != provenance["releaseManifestSha256"]
+           for row in input_evidence):
+        raise ValueError("publication guide input receipts do not identify this source")
+    # verify_evidence already hashed these files. Cross-check the verified
+    # checksum ledger against the source-bound package and both QA digests.
+    evidence_checksums = {name: sha for sha, name in
+                          (line.split("  ", 1) for line in (evidence / "SHA256SUMS").read_text().splitlines())}
+    for entry in manifest["guides"]:
+        row = guide_inputs[entry["source"]]
+        if any(evidence_checksums.get(name) != sha for name, sha in
+               release_artifact_hashes(entry["packageId"], version, row).items()):
+            raise ValueError(f"source guide package or QA evidence differs from receipt: {entry['source']}")
     archive_path = output / f"grove-fhir-publication-{version}.tar.gz"
     workspace.mkdir(parents=True)
+    home = workspace / "fhir-home"
+    subprocess.run([str(ROOT / "Scripts/download-fhir-tools.sh"), "--offline"], cwd=ROOT, check=True,
+                   env=dict(os.environ, GROVE_FHIR_HOME_OVERRIDE=str(home)))
+    cache = home / ".fhir/packages"
+    public_identities = set(input_evidence[0]["seedArchiveSHA256"])
+    if set(cache_inventory(cache)) != public_identities:
+        raise ValueError("publication public cache roster differs from verified source-build seed")
+    raw, public_content = normalize_packages(ROOT, manifest, cache, public_identities)
+    for row in input_evidence:
+        if (raw != row["seedArchiveContent"]
+                or public_content != {name: sha for name, sha in row["content"].items() if name not in row["dependencies"]}):
+            raise ValueError("publication public cache differs from verified source-build seed")
     web = workspace / "web"
     web.mkdir()
     previous = release.get("previousPublication")
@@ -302,7 +341,6 @@ def stage(*, output: Path, evidence: Path, publication_date: str) -> Path:
         raise ValueError("history template checksum mismatch")
     history = workspace / "history"
     checked_extract(history_archive, history, strip_root=True)
-    home = ROOT / ".build/fhir-home"
     java = str(ROOT / ".build/jdk21/Contents/Home/bin/java")
     if not Path(java).is_file():
         java = "java"
@@ -314,11 +352,15 @@ def stage(*, output: Path, evidence: Path, publication_date: str) -> Path:
     subprocess.run([*publisher, "-generate-package-registry", str(web)], env=env, check=True)
     by_source = {g["source"]: g for g in configuration["guides"]}
     packages = {}
+    published_content = {}
     for source_name in [name for wave in PLAN.waves() for name in wave]:
         guide = by_source[source_name]
         source = workspace / "sources" / source_name
         shutil.copytree(ROOT / source_name, source,
                         ignore=shutil.ignore_patterns("temp", "template", "translations"))
+        row = guide_inputs[source_name]
+        if CHECK.digest(source / "output/package.tgz") != row["packageSHA256"]:
+            raise ValueError(f"publication input differs from source receipt: {source_name}")
         metadata = CHECK.package_metadata(source / "output/package.tgz")
         if metadata["version"] != version:
             raise ValueError(f"{source_name} has not been built at {version}")
@@ -337,13 +379,35 @@ def stage(*, output: Path, evidence: Path, publication_date: str) -> Path:
         # This is publication rendering, not the offline structural evidence lane.
         temp = workspace / "temp" / source_name
         temp.mkdir(parents=True)
-        subprocess.run([*publisher, "-go-publish", "-source", str(source), "-web", str(web),
+        current_content = cache_content(cache)
+        if any(current_content.get(name) != sha for name, sha in {**public_content, **published_content}.items()):
+            raise ValueError("publication altered verified public or local package inputs")
+        publication_log = workspace / f"{source_name}.publisher.log"
+        with publication_log.open("xb") as log:
+            subprocess.run([*publisher, "-go-publish", "-source", str(source), "-web", str(web),
                         "-registry", str(registry), "-history", str(history),
                         "-templates", str(ROOT / "publication/templates"),
                         "-temp", str(temp), "-zips", str(workspace / "build-zips"),
-                        "-date", publication_date, "-tx", "n/a"], cwd=ROOT, env=env, check=True)
+                        "-date", publication_date, "-tx", "n/a"], cwd=ROOT, env=env, check=True,
+                           stdout=log, stderr=subprocess.STDOUT)
+        current_content = cache_content(cache)
+        if any(current_content.get(name) != sha for name, sha in {**public_content, **published_content}.items()):
+            raise ValueError("publication altered verified public or local package inputs")
+        public = set(row["content"]) - set(row["dependencies"])
+        selected = selections(publication_log, public, declared_dependencies(manifest, source_name), manifest, builds=2)
+        if any(selected[key] != row[key] for key in selected):
+            raise ValueError(f"publication rebuild selected different package inputs: {source_name}")
         published = check_published_guide(web, guide, configuration, version)
-        check_package_portability(published / "package.tgz")
+        published_archive = published / "package.tgz"
+        published_sha = CHECK.digest(published_archive)
+        check_package_portability(published_archive)
+        source_archive = evidence / f"{metadata['name']}-{version}.tgz"
+        published_semantics = verify_publication_package(
+            source_archive, published_archive, row["packageSHA256"], release_label=release["status"],
+        )
+        verify_publication_package(
+            source_archive, guide_root / "package.tgz", row["packageSHA256"], release_label=release["status"],
+        )
         # Audit the actual release output, not only the earlier development build.
         qa_root = workspace / "qa" / source_name
         qa_root.mkdir(parents=True)
@@ -361,11 +425,18 @@ def stage(*, output: Path, evidence: Path, publication_date: str) -> Path:
         subprocess.run(["python3", str(ROOT / "Scripts/check-guide-qa.py"),
                         "--offline-terminology", str(qa_root)], check=True)
         # Published dependencies must be used by subsequent adapter publication builds.
+        if CHECK.digest(published_archive) != published_sha:
+            raise ValueError(f"published dependency changed after semantic validation: {source_name}")
         subprocess.run(["node", str(ROOT / "Scripts/cache-fhir-package.cjs"),
-                        "--cache-root", str(home / ".fhir/packages"), str(published / "package.tgz")], check=True)
+                        "--cache-root", str(home / ".fhir/packages"), str(published_archive)], check=True)
+        identity = f"{metadata['name']}#{version}"
+        _, normalized = verify_installed_packages(ROOT, manifest, cache, {identity: (published_archive, published_sha)})
+        published_content[identity] = normalized[identity]
         packages[metadata["name"]] = {
             "version": version, "path": f"{guide['canonicalPath']}/{version}/package.tgz",
-            "sha256": CHECK.digest(published / "package.tgz"),
+            "sha256": published_sha,
+            "sourcePackageSha256": row["packageSHA256"], "semanticSha256": published_semantics,
+            "publisherLogSha256": CHECK.digest(publication_log),
         }
         canonical = CHECK.canonical_for_guide(configuration, guide)
         if not complete:
