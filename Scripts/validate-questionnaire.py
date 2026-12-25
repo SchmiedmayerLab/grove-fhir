@@ -1907,7 +1907,7 @@ class ValueSetResolver:
 
             collect(contains)
             if (key[0], key[2]) in expanded_codes:
-                # An abstract entry is a heading that cannot be selected; the total still counts it.
+                # An abstract entry is a heading that cannot be selected; the total still counts its code.
                 return (key[0], key[2]) in selectable_codes
 
             limited = any(
