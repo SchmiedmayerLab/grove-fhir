@@ -9,7 +9,7 @@
     "mobile/input/fsh/terminology.fsh",
     "mobile/input/fsh/profiles.fsh"
   ],
-  "groundTruthDigest": "sha256:7f93018c4bbc59505e4ae1654a7c000a984d5bb52cfb682c8b48d3b5803c0cd0",
+  "groundTruthDigest": "sha256:466111ee9e3d463878641c1a959f39344ad800ed67cc7510ab16ebd792100a36",
   "valueDomainReview": {
     "status": "approved",
     "preparedOn": "2026-12-24",
@@ -5650,6 +5650,14 @@
       "baseCommit": "beeb156",
       "change": "Added invariants to the exchange and retraction Bundles for Device roles, literal reference resolution, unreferenced Devices, source Identifiers and adapter source markers, and limited Observation.focus to a Location.",
       "measurementImpact": "None. The change is confined to Bundle invariants and Observation.focus; no measurement code, binding, or per-measurement digest changes.",
+      "review": "Pending pull-request review of the exchange graph rules."
+    },
+    {
+      "from": "sha256:7f93018c4bbc59505e4ae1654a7c000a984d5bb52cfb682c8b48d3b5803c0cd0",
+      "to": "sha256:466111ee9e3d463878641c1a959f39344ad800ed67cc7510ab16ebd792100a36",
+      "baseCommit": "a29e51b",
+      "change": "Rewrote the condition of the grove-active-adapter-marker-1 Bundle invariant from extension('...') to extension.where(url = '...'), the selection FHIR defines for that function; no terminology changes.",
+      "measurementImpact": "None. The change is confined to that Bundle invariant; no measurement code, binding, or per-measurement digest changes.",
       "review": "Pending pull-request review of the exchange graph rules."
     }
   ]
