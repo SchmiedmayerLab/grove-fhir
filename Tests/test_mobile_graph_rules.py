@@ -37,6 +37,7 @@ REFUSED = {
         "google-health-other-source-type": "mobile-output.source-type-profile",
         "second-sync-identifier": "mobile-output.source-identifier-cap",
         "healthkit-marker-without-profile": "mobile-output.adapter-source-marker",
+        "second-adapter-marker": "mobile-output.adapter-source-marker",
         "health-connect-marker-without-profile": "mobile-output.adapter-source-marker",
         "sensorkit-marker-without-profile": "mobile-output.adapter-source-marker",
         "provider-marker-without-profile": "mobile-output.adapter-source-marker",
@@ -84,7 +85,7 @@ class MobileGraphRuleTests(unittest.TestCase):
         providers = catalogs["providers"]
         marker = "grove-active-adapter-marker-1"
         self.assertEqual(
-            canonicals(marker, r"extension\("),
+            canonicals(marker, r"extension\.where\(url = "),
             {catalog["sourceTypeExtension"]["url"] for catalog in catalogs.values()}
             | {providers["providerExtension"]["url"]},
         )
