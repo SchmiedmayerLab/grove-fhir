@@ -3744,6 +3744,82 @@
         "valueString": "tan"
       },
       "valid": false
+    },
+    {
+      "id": "choice-code-in-a-contained-value-set",
+      "contained": [
+        {
+          "resourceType": "ValueSet",
+          "id": "colors",
+          "status": "active",
+          "compose": {
+            "include": [
+              {
+                "system": "https://example.org/colors",
+                "concept": [
+                  {
+                    "code": "red"
+                  },
+                  {
+                    "code": "blue"
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ],
+      "item": {
+        "linkId": "q",
+        "text": "Question",
+        "type": "choice",
+        "answerValueSet": "#colors"
+      },
+      "answer": {
+        "valueCoding": {
+          "system": "https://example.org/colors",
+          "code": "red"
+        }
+      },
+      "valid": true
+    },
+    {
+      "id": "choice-code-outside-a-contained-value-set",
+      "contained": [
+        {
+          "resourceType": "ValueSet",
+          "id": "colors",
+          "status": "active",
+          "compose": {
+            "include": [
+              {
+                "system": "https://example.org/colors",
+                "concept": [
+                  {
+                    "code": "red"
+                  },
+                  {
+                    "code": "blue"
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ],
+      "item": {
+        "linkId": "q",
+        "text": "Question",
+        "type": "choice",
+        "answerValueSet": "#colors"
+      },
+      "answer": {
+        "valueCoding": {
+          "system": "https://example.org/colors",
+          "code": "teal"
+        }
+      },
+      "valid": false
     }
   ],
   "unitAnswerCases": [
@@ -3908,6 +3984,356 @@
         "valueQuantity": {
           "value": 2,
           "unit": "cups"
+        }
+      },
+      "valid": false
+    },
+    {
+      "id": "quantity-unit-listed-with-other-codes-allowed",
+      "item": {
+        "linkId": "q",
+        "text": "Question",
+        "type": "quantity",
+        "extension": [
+          {
+            "url": "http://hl7.org/fhir/StructureDefinition/questionnaire-unitOption",
+            "valueCoding": {
+              "system": "http://unitsofmeasure.org",
+              "code": "kg"
+            }
+          },
+          {
+            "url": "http://hl7.org/fhir/uv/sdc/StructureDefinition/sdc-questionnaire-unitOpen",
+            "valueCode": "optionsOrType"
+          }
+        ]
+      },
+      "answer": {
+        "valueQuantity": {
+          "value": 70,
+          "unit": "kg",
+          "system": "http://unitsofmeasure.org",
+          "code": "kg"
+        }
+      },
+      "valid": true
+    },
+    {
+      "id": "quantity-unit-listed-with-unit-text-allowed",
+      "item": {
+        "linkId": "q",
+        "text": "Question",
+        "type": "quantity",
+        "extension": [
+          {
+            "url": "http://hl7.org/fhir/StructureDefinition/questionnaire-unitOption",
+            "valueCoding": {
+              "system": "http://unitsofmeasure.org",
+              "code": "kg"
+            }
+          },
+          {
+            "url": "http://hl7.org/fhir/uv/sdc/StructureDefinition/sdc-questionnaire-unitOpen",
+            "valueCode": "optionsOrString"
+          }
+        ]
+      },
+      "answer": {
+        "valueQuantity": {
+          "value": 70,
+          "unit": "kg",
+          "system": "http://unitsofmeasure.org",
+          "code": "kg"
+        }
+      },
+      "valid": true
+    },
+    {
+      "id": "quantity-unit-unlisted-with-an-unknown-unit-open",
+      "item": {
+        "linkId": "q",
+        "text": "Question",
+        "type": "quantity",
+        "extension": [
+          {
+            "url": "http://hl7.org/fhir/StructureDefinition/questionnaire-unitOption",
+            "valueCoding": {
+              "system": "http://unitsofmeasure.org",
+              "code": "kg"
+            }
+          },
+          {
+            "url": "http://hl7.org/fhir/uv/sdc/StructureDefinition/sdc-questionnaire-unitOpen",
+            "valueCode": "anything"
+          }
+        ]
+      },
+      "answer": {
+        "valueQuantity": {
+          "value": 2,
+          "system": "http://unitsofmeasure.org",
+          "code": "g"
+        }
+      },
+      "valid": false
+    },
+    {
+      "id": "quantity-unit-value-set-in",
+      "contained": [
+        {
+          "resourceType": "ValueSet",
+          "id": "units",
+          "status": "active",
+          "compose": {
+            "include": [
+              {
+                "system": "http://unitsofmeasure.org",
+                "concept": [
+                  {
+                    "code": "kg"
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ],
+      "item": {
+        "linkId": "q",
+        "text": "Question",
+        "type": "quantity",
+        "extension": [
+          {
+            "url": "http://hl7.org/fhir/StructureDefinition/questionnaire-unitValueSet",
+            "valueCanonical": "#units"
+          }
+        ]
+      },
+      "answer": {
+        "valueQuantity": {
+          "value": 70,
+          "unit": "kg",
+          "system": "http://unitsofmeasure.org",
+          "code": "kg"
+        }
+      },
+      "valid": true
+    },
+    {
+      "id": "quantity-unit-value-set-outside",
+      "contained": [
+        {
+          "resourceType": "ValueSet",
+          "id": "units",
+          "status": "active",
+          "compose": {
+            "include": [
+              {
+                "system": "http://unitsofmeasure.org",
+                "concept": [
+                  {
+                    "code": "kg"
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ],
+      "item": {
+        "linkId": "q",
+        "text": "Question",
+        "type": "quantity",
+        "extension": [
+          {
+            "url": "http://hl7.org/fhir/StructureDefinition/questionnaire-unitValueSet",
+            "valueCanonical": "#units"
+          }
+        ]
+      },
+      "answer": {
+        "valueQuantity": {
+          "value": 2,
+          "system": "http://unitsofmeasure.org",
+          "code": "g"
+        }
+      },
+      "valid": false
+    },
+    {
+      "id": "quantity-unit-value-set-outside-with-other-codes-allowed",
+      "contained": [
+        {
+          "resourceType": "ValueSet",
+          "id": "units",
+          "status": "active",
+          "compose": {
+            "include": [
+              {
+                "system": "http://unitsofmeasure.org",
+                "concept": [
+                  {
+                    "code": "kg"
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ],
+      "item": {
+        "linkId": "q",
+        "text": "Question",
+        "type": "quantity",
+        "extension": [
+          {
+            "url": "http://hl7.org/fhir/StructureDefinition/questionnaire-unitValueSet",
+            "valueCanonical": "#units"
+          },
+          {
+            "url": "http://hl7.org/fhir/uv/sdc/StructureDefinition/sdc-questionnaire-unitOpen",
+            "valueCode": "optionsOrType"
+          }
+        ]
+      },
+      "answer": {
+        "valueQuantity": {
+          "value": 2,
+          "system": "http://unitsofmeasure.org",
+          "code": "g"
+        }
+      },
+      "valid": true
+    },
+    {
+      "id": "quantity-unit-value-set-text-with-other-codes-allowed",
+      "contained": [
+        {
+          "resourceType": "ValueSet",
+          "id": "units",
+          "status": "active",
+          "compose": {
+            "include": [
+              {
+                "system": "http://unitsofmeasure.org",
+                "concept": [
+                  {
+                    "code": "kg"
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ],
+      "item": {
+        "linkId": "q",
+        "text": "Question",
+        "type": "quantity",
+        "extension": [
+          {
+            "url": "http://hl7.org/fhir/StructureDefinition/questionnaire-unitValueSet",
+            "valueCanonical": "#units"
+          },
+          {
+            "url": "http://hl7.org/fhir/uv/sdc/StructureDefinition/sdc-questionnaire-unitOpen",
+            "valueCode": "optionsOrType"
+          }
+        ]
+      },
+      "answer": {
+        "valueQuantity": {
+          "value": 2,
+          "unit": "cups"
+        }
+      },
+      "valid": false
+    },
+    {
+      "id": "quantity-unit-value-set-text-with-unit-text-allowed",
+      "contained": [
+        {
+          "resourceType": "ValueSet",
+          "id": "units",
+          "status": "active",
+          "compose": {
+            "include": [
+              {
+                "system": "http://unitsofmeasure.org",
+                "concept": [
+                  {
+                    "code": "kg"
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ],
+      "item": {
+        "linkId": "q",
+        "text": "Question",
+        "type": "quantity",
+        "extension": [
+          {
+            "url": "http://hl7.org/fhir/StructureDefinition/questionnaire-unitValueSet",
+            "valueCanonical": "#units"
+          },
+          {
+            "url": "http://hl7.org/fhir/uv/sdc/StructureDefinition/sdc-questionnaire-unitOpen",
+            "valueCode": "optionsOrString"
+          }
+        ]
+      },
+      "answer": {
+        "valueQuantity": {
+          "value": 2,
+          "unit": "cups"
+        }
+      },
+      "valid": true
+    },
+    {
+      "id": "quantity-unit-value-set-outside-with-unit-text-allowed",
+      "contained": [
+        {
+          "resourceType": "ValueSet",
+          "id": "units",
+          "status": "active",
+          "compose": {
+            "include": [
+              {
+                "system": "http://unitsofmeasure.org",
+                "concept": [
+                  {
+                    "code": "kg"
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ],
+      "item": {
+        "linkId": "q",
+        "text": "Question",
+        "type": "quantity",
+        "extension": [
+          {
+            "url": "http://hl7.org/fhir/StructureDefinition/questionnaire-unitValueSet",
+            "valueCanonical": "#units"
+          },
+          {
+            "url": "http://hl7.org/fhir/uv/sdc/StructureDefinition/sdc-questionnaire-unitOpen",
+            "valueCode": "optionsOrString"
+          }
+        ]
+      },
+      "answer": {
+        "valueQuantity": {
+          "value": 2,
+          "system": "http://unitsofmeasure.org",
+          "code": "g"
         }
       },
       "valid": false
@@ -5521,6 +5947,45 @@
       },
       "rules": [
         "qg-option-limits-1"
+      ]
+    },
+    {
+      "id": "unit-open-on-a-quantity",
+      "item": {
+        "linkId": "q",
+        "text": "Question",
+        "type": "quantity",
+        "extension": [
+          {
+            "url": "http://hl7.org/fhir/StructureDefinition/questionnaire-unitOption",
+            "valueCoding": {
+              "system": "http://unitsofmeasure.org",
+              "code": "kg"
+            }
+          },
+          {
+            "url": "http://hl7.org/fhir/uv/sdc/StructureDefinition/sdc-questionnaire-unitOpen",
+            "valueCode": "optionsOrType"
+          }
+        ]
+      },
+      "rules": []
+    },
+    {
+      "id": "unit-open-on-an-integer",
+      "item": {
+        "linkId": "q",
+        "text": "Question",
+        "type": "integer",
+        "extension": [
+          {
+            "url": "http://hl7.org/fhir/uv/sdc/StructureDefinition/sdc-questionnaire-unitOpen",
+            "valueCode": "optionsOrType"
+          }
+        ]
+      },
+      "rules": [
+        "qg-unit-1"
       ]
     }
   ],

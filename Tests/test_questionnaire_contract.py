@@ -1667,6 +1667,37 @@ class QuestionnaireContractTests(unittest.TestCase):
             with self.subTest(supplied=bool(value_sets), code=code):
                 resolver = validator.ValueSetResolver(value_sets, questionnaire)
                 self.assertIs(resolver.contains(url, {"system": system, "code": code}), expected)
+        # An unversioned canonical does not say which of two contained versions it names.
+        versions = {"contained": [{**supplied, "version": version} for version in ("1.0.0", "2.0.0")]}
+        for value_sets, expected in (([], None), ([supplied], True)):
+            resolver = validator.ValueSetResolver(value_sets, versions)
+            self.assertIs(resolver.contains(url, {"system": system, "code": "red"}), expected)
+
+    def test_guide_warnings_are_read_from_the_validator_outcomes(self) -> None:
+        profile = fhir_validator.PROFILES["Questionnaire"]
+        paths = [Path("a.json"), Path("b.json")]
+
+        def warning(message_id: str, severity: str = "warning") -> dict:
+            return {
+                "severity": severity,
+                "code": "invariant",
+                "extension": [{"url": fhir_validator.MESSAGE_ID_URL, "valueString": message_id}],
+            }
+
+        outcomes = [
+            (paths[0], {"resourceType": "OperationOutcome", "issue": [warning(f"{profile}#qg-ucum-display-1"), warning("other#x")]}),
+            (paths[1], {"resourceType": "OperationOutcome", "issue": [warning(f"{profile}#qg-unit-1", "error")]}),
+        ]
+        with (
+            mock.patch.object(fhir_validator, "validator_outcomes", return_value=outcomes),
+            mock.patch.object(
+                fhir_validator, "run_validator", side_effect=lambda command, outcome, label, timeout, read: (read({}), "")
+            ) as run,
+        ):
+            found = fhir_validator.guide_warnings(Path("v.jar"), Path("p.tgz"), paths, Path("o.json"), Path("home"))
+        self.assertEqual(found, {paths[0]: {"qg-ucum-display-1"}, paths[1]: set()})
+        command = run.call_args.args[0]
+        self.assertEqual(command[command.index("-level") + 1], "warnings")
 
     def test_malformed_initial_values_and_options_do_not_stop_the_validator(self) -> None:
         base = load_json(PAIR_FIXTURES / "valid/questionnaire.json")
@@ -1688,7 +1719,6 @@ class QuestionnaireContractTests(unittest.TestCase):
 
     def test_choice_answer_corpus(self) -> None:
         manifest = load_json(PAIR_FIXTURES / "cases.json")
-        value_sets = validator.ValueSetResolver([manifest["choiceAnswerValueSet"]])
         identifiers: set[str] = set()
         for case in manifest["choiceAnswerCases"] + manifest["unitAnswerCases"]:
             with self.subTest(case=case["id"]):
@@ -1699,7 +1729,7 @@ class QuestionnaireContractTests(unittest.TestCase):
                     case["item"],
                     [case["answer"]],
                     "QuestionnaireResponse.item[0]",
-                    value_sets,
+                    validator.ValueSetResolver([manifest["choiceAnswerValueSet"]], {"contained": case.get("contained", [])}),
                     issues,
                     enforce_minimum_occurs=True,
                     enforce_maximum_occurs=True,

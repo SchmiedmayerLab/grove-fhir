@@ -118,6 +118,7 @@ Order compares numeric values only when both quantities carry the same coded uni
 A comparison with an answer that has a `comparator` is therefore indeterminate, also against a `minQuantity` or `maxQuantity` bound, which such an answer does not satisfy.
 Unit-option membership is a separate Coding comparison against the Quantity's `system` and `code`; it is not equality with the complete Quantity.
 When `sdc-questionnaire-unitOpen` is `optionsOrType`, an answer may have another coded unit, and when it is `optionsOrString`, a unit text without a `code`.
+The guide does not restrict the other coded units to a `sdc-questionnaire-unitSupplementalSystem`.
 
 An importer, an editor's publication, and a validator SHALL refuse a Questionnaire with an `enableWhen` condition whose answer:
 

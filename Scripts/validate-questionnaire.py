@@ -1152,7 +1152,7 @@ def validate_questionnaire(
         unit_value_sets = extensions(item, UNIT_VALUE_SET)
         if fixed_units and item_type not in {"integer", "decimal"}:
             issues.append(Issue("qg-unit-1", path, "A fixed unit requires an integer or decimal item"))
-        if (unit_options or unit_value_sets) and item_type != "quantity":
+        if (unit_options or unit_value_sets or extensions(item, UNIT_OPEN)) and item_type != "quantity":
             issues.append(Issue("qg-unit-1", path, "Selectable units require a quantity item"))
         if unit_options and unit_value_sets:
             issues.append(Issue("qg-unit-1", path, "Use unitOption or unitValueSet, not both"))
@@ -1871,10 +1871,9 @@ class ValueSetResolver:
         if not isinstance(canonical, str):
             return None
         contained = [value_set for _, value_set in resolve_value_set(self._questionnaire, canonical)]
-        if len(contained) > 1:
-            return None
-        # A supplied expansion decides what a contained ValueSet does not enumerate.
-        value_sets = [value_set for value_set in (*contained, self._resources.get(canonical)) if value_set is not None]
+        # A supplied ValueSet decides when the canonical names several contained ones or one that enumerates nothing.
+        named = contained if len(contained) == 1 else []
+        value_sets = [value_set for value_set in (*named, self._resources.get(canonical)) if value_set is not None]
         if not value_sets:
             return None
         key = coding_key(coding)

@@ -294,6 +294,20 @@ class QuestionnaireAuthoringCatalogTests(unittest.TestCase):
             else:
                 self.assertEqual(set(map(value_type, item["answerOptionTypes"])), options.get(item["code"], set()))
 
+    def test_limits_beside_options_match_the_reference_validator(self) -> None:
+        base = json.loads((VALIDATOR_FIXTURES / "valid/questionnaire.json").read_text(encoding="utf-8"))
+        limited = [entry for entry in catalog()["extensions"] if "itemTypesWithAnswerOption" in entry]
+        self.assertEqual({entry["id"] for entry in limited}, {"minValue", "maxValue", "minLength", "regex"})
+        for entry in limited:
+            name = entry["valueTypes"][0]
+            name = name[0].upper() + name[1:]
+            for code in ("integer", "date", "time", "string", "choice", "open-choice"):
+                with self.subTest(extension=entry["id"], itemType=code):
+                    limit = {"url": entry["url"], f"value{name}": SAMPLES[name]}
+                    item = {"linkId": "q", "text": "Q", "type": code, "extension": [limit], "answerOption": [{"valueInteger": 1}]}
+                    rules = {issue.rule for issue in validator.validate_questionnaire({**base, "item": [item]})}
+                    self.assertEqual("qg-option-limits-1" in rules, code not in entry["itemTypesWithAnswerOption"])
+
     def test_enable_when_table_matches_the_reference_validator(self) -> None:
         data = catalog()
         for item_type in data["itemTypes"]:

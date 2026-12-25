@@ -428,7 +428,7 @@
         "messageId": "https://grovealliance.org/fhir/questionnaire/StructureDefinition/grove-questionnaire#qg-unit-1",
         "code": "invariant",
         "expression": "Questionnaire",
-        "detailsContains": "Constraint failed: qg-unit-1: 'A fixed questionnaire unit is used only for integer or decimal items; selectable units are used only for quantity items and come from either inline options or one ValueSet.' (defined in https://grovealliance.org/fhir/questionnaire/StructureDefinition/grove-questionnaire)"
+        "detailsContains": "Constraint failed: qg-unit-1: 'A fixed questionnaire unit is used only for integer or decimal items; selectable units are used only for quantity items and come from either inline options or one ValueSet, and unitOpen states whether other units are allowed.' (defined in https://grovealliance.org/fhir/questionnaire/StructureDefinition/grove-questionnaire)"
       }
     ],
     "questionnaire-unit-choice-exclusive": [
@@ -436,7 +436,7 @@
         "messageId": "https://grovealliance.org/fhir/questionnaire/StructureDefinition/grove-questionnaire#qg-unit-1",
         "code": "invariant",
         "expression": "Questionnaire",
-        "detailsContains": "Constraint failed: qg-unit-1: 'A fixed questionnaire unit is used only for integer or decimal items; selectable units are used only for quantity items and come from either inline options or one ValueSet.' (defined in https://grovealliance.org/fhir/questionnaire/StructureDefinition/grove-questionnaire)"
+        "detailsContains": "Constraint failed: qg-unit-1: 'A fixed questionnaire unit is used only for integer or decimal items; selectable units are used only for quantity items and come from either inline options or one ValueSet, and unitOpen states whether other units are allowed.' (defined in https://grovealliance.org/fhir/questionnaire/StructureDefinition/grove-questionnaire)"
       }
     ],
     "questionnaire-attachment-placement": [

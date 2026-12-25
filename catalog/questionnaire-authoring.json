@@ -1259,7 +1259,7 @@
       "r4Location": "Questionnaire.item",
       "min": 0,
       "max": "1",
-      "mustSupport": false,
+      "mustSupport": true,
       "inherited": false,
       "valueTypes": [
         "code"
@@ -1268,10 +1268,14 @@
         "strength": "required",
         "valueSet": "http://hl7.org/fhir/uv/sdc/ValueSet/questionnaire-answer-constraint"
       },
+      "itemTypes": [
+        "quantity"
+      ],
       "invariants": [
         "qg-enable-condition-1",
         "qg-enable-condition-unit-1",
-        "qg-initial-unit-1"
+        "qg-initial-unit-1",
+        "qg-unit-1"
       ]
     },
     {
@@ -2392,8 +2396,8 @@
       "key": "qg-unit-1",
       "profile": "https://grovealliance.org/fhir/questionnaire/StructureDefinition/grove-questionnaire",
       "severity": "error",
-      "human": "A fixed questionnaire unit is used only for integer or decimal items; selectable units are used only for quantity items and come from either inline options or one ValueSet.",
-      "expression": "repeat(item).all((extension('http://hl7.org/fhir/StructureDefinition/questionnaire-unit').empty() or type = 'integer' or type = 'decimal') and (extension('http://hl7.org/fhir/StructureDefinition/questionnaire-unitOption').empty() or type = 'quantity') and (extension('http://hl7.org/fhir/StructureDefinition/questionnaire-unitValueSet').empty() or type = 'quantity') and (extension('http://hl7.org/fhir/StructureDefinition/questionnaire-unitOption').empty() or extension('http://hl7.org/fhir/StructureDefinition/questionnaire-unitValueSet').empty()))"
+      "human": "A fixed questionnaire unit is used only for integer or decimal items; selectable units are used only for quantity items and come from either inline options or one ValueSet, and unitOpen states whether other units are allowed.",
+      "expression": "repeat(item).all((extension('http://hl7.org/fhir/StructureDefinition/questionnaire-unit').empty() or type = 'integer' or type = 'decimal') and (extension('http://hl7.org/fhir/StructureDefinition/questionnaire-unitOption').empty() or type = 'quantity') and (extension('http://hl7.org/fhir/StructureDefinition/questionnaire-unitValueSet').empty() or type = 'quantity') and (extension('http://hl7.org/fhir/uv/sdc/StructureDefinition/sdc-questionnaire-unitOpen').empty() or type = 'quantity') and (extension('http://hl7.org/fhir/StructureDefinition/questionnaire-unitOption').empty() or extension('http://hl7.org/fhir/StructureDefinition/questionnaire-unitValueSet').empty()))"
     },
     {
       "key": "qg-attachment-1",

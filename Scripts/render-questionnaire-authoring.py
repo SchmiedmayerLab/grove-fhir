@@ -296,7 +296,7 @@ LIMITED_WHERE = re.compile(
 )
 REQUIRED_QUESTIONS = re.compile(r"\.where\(required = true and type != 'group'\)")
 # A filter that yields linkIds selects the questions a condition names.
-NAMED_QUESTIONS = re.compile(r"repeat\(item\)\.where\((?:(?!repeat\(item\)).)*?\)\.linkId")
+NAMED_QUESTIONS = re.compile(r"(?:\bin %resource\.|\.intersect\()repeat\(item\)\.where\((?:(?!repeat\(item\)).)*?\)\.linkId")
 OPTION_ITEMS = "repeat(item).where(answerOption.exists()).all("
 EMPTY = r"extension\('[^']+'\)\.empty\(\)"
 LIMITED_BESIDE_OPTIONS = re.compile(rf"\((?P<types>{TYPE_LIST}) or \((?P<absent>{EMPTY}(?: and {EMPTY})*)\)\)")
@@ -335,14 +335,19 @@ def item_type_limits(invariants: list[dict[str, Any]]) -> dict[str, dict[str, An
 def option_limits(invariants: list[dict[str, Any]]) -> dict[str, list[str]]:
     """The item types that may combine an extension with answerOption, for each extension an invariant limits there."""
     limits: dict[str, list[str]] = {}
+
+    def add(url: str, codes: list[str], key: str) -> None:
+        if limits.setdefault(url, codes) != codes:
+            raise RenderError(f"{url} is limited to different item types beside answerOption by {key}")
+
     for invariant in invariants:
         if not invariant["expression"].startswith(OPTION_ITEMS):
             continue
         for match in LIMITED_BESIDE_OPTIONS.finditer(invariant["expression"]):
             for url in re.findall(r"extension\('([^']+)'\)", match["absent"]):
-                limits[url] = re.findall(r"type = '([A-Za-z-]+)'", match["types"])
+                add(url, re.findall(r"type = '([A-Za-z-]+)'", match["types"]), invariant["key"])
         for url in re.findall(r"extension\('([^']+)'\)\.empty\(\)", LIMITED_BESIDE_OPTIONS.sub("", invariant["expression"])):
-            limits[url] = []
+            add(url, [], invariant["key"])
     return limits
 
 

@@ -112,9 +112,9 @@ Severity: #error
 Expression: "repeat(item).extension.where(url = 'http://hl7.org/fhir/uv/sdc/StructureDefinition/sdc-questionnaire-minQuantity' or url = 'http://hl7.org/fhir/uv/sdc/StructureDefinition/sdc-questionnaire-maxQuantity').value.ofType(Quantity).all(comparator.empty())"
 
 Invariant: qg-unit-1
-Description: "A fixed questionnaire unit is used only for integer or decimal items; selectable units are used only for quantity items and come from either inline options or one ValueSet."
+Description: "A fixed questionnaire unit is used only for integer or decimal items; selectable units are used only for quantity items and come from either inline options or one ValueSet, and unitOpen states whether other units are allowed."
 Severity: #error
-Expression: "repeat(item).all((extension('http://hl7.org/fhir/StructureDefinition/questionnaire-unit').empty() or type = 'integer' or type = 'decimal') and (extension('http://hl7.org/fhir/StructureDefinition/questionnaire-unitOption').empty() or type = 'quantity') and (extension('http://hl7.org/fhir/StructureDefinition/questionnaire-unitValueSet').empty() or type = 'quantity') and (extension('http://hl7.org/fhir/StructureDefinition/questionnaire-unitOption').empty() or extension('http://hl7.org/fhir/StructureDefinition/questionnaire-unitValueSet').empty()))"
+Expression: "repeat(item).all((extension('http://hl7.org/fhir/StructureDefinition/questionnaire-unit').empty() or type = 'integer' or type = 'decimal') and (extension('http://hl7.org/fhir/StructureDefinition/questionnaire-unitOption').empty() or type = 'quantity') and (extension('http://hl7.org/fhir/StructureDefinition/questionnaire-unitValueSet').empty() or type = 'quantity') and (extension('http://hl7.org/fhir/uv/sdc/StructureDefinition/sdc-questionnaire-unitOpen').empty() or type = 'quantity') and (extension('http://hl7.org/fhir/StructureDefinition/questionnaire-unitOption').empty() or extension('http://hl7.org/fhir/StructureDefinition/questionnaire-unitValueSet').empty()))"
 
 Invariant: qg-attachment-1
 Description: "MIME type and maximum-size constraints are used only on attachment items."
@@ -245,7 +245,7 @@ Description: "A versioned SDC Questionnaire that can be administered and answere
     $definitionExtractValue named definitionExtractValue 0..* MS and
     $unitOption named unitOption 0..* MS and
     $unitValueSet named unitValueSet 0..1 MS and
-    $unitOpen named unitOpen 0..1 and
+    $unitOpen named unitOpen 0..1 MS and
     $minOccurs named minOccurs 0..1 MS and
     $maxOccurs named maxOccurs 0..1 MS and
     $mimeType named mimeType 0..* MS and
