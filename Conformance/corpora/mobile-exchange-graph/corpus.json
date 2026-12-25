@@ -84,6 +84,10 @@
       "expectedInvariant": "grove-active-adapter-marker-1"
     },
     {
+      "path": "second-adapter-marker.json",
+      "expectedInvariant": "grove-active-adapter-marker-1"
+    },
+    {
       "path": "health-connect-marker-without-profile.json",
       "expectedInvariant": "grove-active-adapter-marker-1"
     },
