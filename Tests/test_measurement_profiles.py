@@ -67,7 +67,7 @@ class MeasurementProfileProjectionTests(unittest.TestCase):
         self.assertTrue(expressions)
         for source, expression in expressions:
             with self.subTest(source=source, expression=expression):
-                without_literals = re.sub(r"'(?:\\.|[^'])*'|\(-[\d.]+\)", "0", expression)
+                without_literals = re.sub(r"'(?:\\.|[^'\\])*'|\(-[\d.]+\)", "0", expression)
                 self.assertNotRegex(without_literals, unary_minus)
         self.assertRegex("x - -1 > 0 and y", unary_minus)
 

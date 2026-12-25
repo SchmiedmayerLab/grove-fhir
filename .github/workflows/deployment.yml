@@ -153,7 +153,8 @@ jobs:
           java-version: "25"
       - uses: ruby/setup-ruby@v1
         with:
-          ruby-version: "ruby"
+          # eventmachine, which Jekyll needs, does not compile with Ruby 4.1.
+          ruby-version: "4.0"
           bundler-cache: false
           bundler: latest
       - uses: actions/cache@v6
