@@ -36,6 +36,20 @@
       "text": "Comment",
       "type": "string",
       "maxLength": 8
+    },
+    {
+      "linkId": "mood",
+      "text": "Mood",
+      "type": "string",
+      "maxLength": 1,
+      "answerOption": [
+        {
+          "valueString": "👍"
+        },
+        {
+          "valueString": "👎"
+        }
+      ]
     }
   ]
 }

@@ -233,6 +233,8 @@ def validator_command(
     allow_example_urls: bool,
     fhir_home: Path,
     profile: str | None,
+    level: str = "errors",
+    definitions: Sequence[Path] = (),
 ) -> list[str]:
     command = [
         "java",
@@ -244,11 +246,12 @@ def validator_command(
         "4.0.1",
         "-ig",
         str(package),
+        *(argument for path in definitions for argument in ("-ig", str(path))),
         "-tx",
         "n/a",
         "-no-http-access",
         "-level",
-        "errors",
+        level,
         "-output-style",
         "json",
         "-output",
@@ -336,6 +339,7 @@ def validate_one(
     outcome_path: Path,
     allow_example_urls: bool,
     fhir_home: Path,
+    definitions: Sequence[Path] = (),
 ) -> tuple[list[dict[str, Any]], str]:
     resource = load_json(resource_path)
     command = validator_command(
@@ -346,6 +350,7 @@ def validate_one(
         allow_example_urls,
         fhir_home,
         PROFILES.get(resource.get("resourceType")),
+        definitions=definitions,
     )
     results, logs = run_validator(
         command,
@@ -429,6 +434,70 @@ def validate_batch(
     return results
 
 
+def guide_warnings(
+    validator: Path, package: Path, resource_paths: Sequence[Path], outcome_path: Path, fhir_home: Path
+) -> dict[Path, set[str]]:
+    """The keys of the guide's own warnings the Validator reports for each Questionnaire.
+
+    The other runs report errors only, so a warning invariant that never fires, or always does, would pass them.
+    """
+    paths = sorted(resource_paths, key=lambda path: path.as_posix())
+    profile = PROFILES["Questionnaire"]
+    warnings: dict[Path, set[str]] = {}
+
+    def read_errors(value: Any) -> list[tuple[Path, list[dict[str, Any]]]]:
+        try:
+            outcomes = validator_outcomes(value, paths)
+        except ProducerValidationError as error:
+            raise ValueError(str(error)) from error
+        results = []
+        for path, outcome in outcomes:
+            issues = operation_outcome_issues(outcome, path)
+            warnings[path] = {
+                message_id.removeprefix(f"{profile}#")
+                for issue in issues
+                if issue["severity"] == "warning" and (message_id := issue_message_id(issue) or "").startswith(f"{profile}#")
+            }
+            results.append((path, error_issues(issues)))
+        return results
+
+    run_validator(
+        validator_command(validator, package, paths, outcome_path, True, fhir_home, profile, "warnings"),
+        outcome_path,
+        f"the warnings of {len(paths)} Questionnaires",
+        VALIDATOR_TIMEOUT_SECONDS + VALIDATOR_TIMEOUT_SECONDS_PER_RESOURCE * len(paths),
+        read_errors,
+    )
+    return warnings
+
+
+def known_difference_pair(case: dict[str, Any]) -> tuple[dict[str, Any], dict[str, Any]]:
+    """The Questionnaire and QuestionnaireResponse of a case the FHIR Validator decides differently from the guide."""
+    questionnaire, response = (
+        apply_mutation(load_json(CORPUS / f"valid/{name}.json"), case[mutation])
+        for name, mutation in (
+            ("questionnaire", "questionnaireMutation"),
+            ("questionnaire-response", "responseMutation"),
+        )
+    )
+    return questionnaire, response
+
+
+def known_difference_failure(
+    validator: Path, package: Path, case: dict[str, Any], directory: Path, fhir_home: Path
+) -> str | None:
+    """Require exactly the errors the case names, so that a new or vanished difference is noticed."""
+    questionnaire, response = known_difference_pair(case)
+    questionnaire_path = directory / f"{case['id']}-questionnaire.json"
+    response_path = directory / f"{case['id']}-response.json"
+    write_json(questionnaire_path, questionnaire)
+    write_json(response_path, response)
+    errors, _ = validate_one(
+        validator, package, response_path, directory / "outcome-difference.json", True, fhir_home, [questionnaire_path]
+    )
+    return exact_error_failure(errors, case["fhirValidatorErrors"])
+
+
 def main(argv: Sequence[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument(
@@ -478,6 +547,8 @@ def main(argv: Sequence[str] | None = None) -> int:
     failures: list[str] = []
     passed = 0
     expectations: dict[str, list[dict[str, str]]] = {}
+    expected_warnings: dict[Path, set[str]] = {}
+    known_differences: list[dict[str, Any]] = []
     with tempfile.TemporaryDirectory(prefix="grove-questionnaire-validator-") as temporary:
         # Resolved, because the Validator attributes each outcome to the input path as written
         # and a batch is matched to its inputs by that path.
@@ -506,12 +577,19 @@ def main(argv: Sequence[str] | None = None) -> int:
             invalid_directory = temporary_path / "invalid"
             invalid_directory.mkdir()
             allow_example_urls = True
+            known_differences = manifest["knownDifferences"]
             for case in manifest["warnings"]:
                 # A warning must not refuse the resource; the Validator runs at the error level here.
                 resource = apply_mutation(load_json(resolve_corpus_file(CORPUS, case["base"], f"Questionnaire case {case['id']} base")), case["mutation"])
                 path = invalid_directory / f"{case['id']}.json"
                 write_json(path, resource)
                 resources.append((path, True, None))
+                expected_warnings[path] = {case["expectedRule"]}
+            expected_warnings.update(
+                (path, set())
+                for path, valid, _ in resources
+                if valid and path not in expected_warnings and load_json(path).get("resourceType") == "Questionnaire"
+            )
             for case in manifest["invalid"]:
                 if case.get("fhirValidator") is False:
                     continue
@@ -584,6 +662,33 @@ def main(argv: Sequence[str] | None = None) -> int:
                 f"PASS {resource_path.name}: "
                 f"{'valid' if expected_valid else 'rejected as expected'}"
             )
+
+        if expected_warnings:
+            try:
+                reported = guide_warnings(
+                    validator, package, list(expected_warnings), temporary_path / "outcome-warnings.json", arguments.fhir_home.resolve()
+                )
+            except (OSError, RuntimeError, ValueError) as error:
+                failures.append(str(error))
+            else:
+                failures += [
+                    f"{path}: expected the warnings {sorted(expected)}, found {sorted(reported[path])}"
+                    for path, expected in expected_warnings.items()
+                    if reported[path] != expected
+                ]
+
+        for case in known_differences:
+            try:
+                failure = known_difference_failure(
+                    validator, package, case, temporary_path, arguments.fhir_home.resolve()
+                )
+            except (OSError, RuntimeError, ValueError) as error:
+                failure = str(error)
+            if failure:
+                failures.append(f"known difference {case['id']}: {failure}")
+            else:
+                passed += 1
+                print(f"PASS {case['id']}: known difference")
 
     if failures:
         print("Questionnaire FHIR validation failed:", file=sys.stderr)

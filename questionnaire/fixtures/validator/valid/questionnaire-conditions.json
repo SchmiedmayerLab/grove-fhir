@@ -80,7 +80,16 @@
         {
           "linkId": "weight",
           "text": "Weight",
-          "type": "quantity"
+          "type": "quantity",
+          "extension": [
+            {
+              "url": "http://hl7.org/fhir/StructureDefinition/questionnaire-unitOption",
+              "valueCoding": {
+                "system": "http://unitsofmeasure.org",
+                "code": "kg"
+              }
+            }
+          ]
         },
         {
           "linkId": "site",

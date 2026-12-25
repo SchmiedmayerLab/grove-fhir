@@ -83,9 +83,9 @@ def load_generated(filename: str) -> dict:
     return json.loads(path.read_text(encoding="utf-8"))
 
 
-def enabled_answers(answers: dict, item_type: str = "") -> Callable[[str], tuple[list, bool, frozenset | None]]:
+def enabled_answers(answers: dict, item_type: str = "") -> Callable[[str], tuple[list, bool, object]]:
     """Return an enableWhen source that reads enabled questions of one type with the given answers."""
-    types = validator.CONDITION_TYPES.get(item_type)
+    types = validator.question_types({"type": item_type})
     return lambda question: (answers.get(question, []), True, types)
 
 
@@ -1082,9 +1082,15 @@ class QuestionnaireContractTests(unittest.TestCase):
                 "qg-reference-1",
                 "qg-enable-1",
                 "qg-enable-condition-1",
+                "qg-enable-condition-unit-1",
                 "qg-expression-1",
                 "qg-variable-name-1",
                 "qg-initial-1",
+                "qg-initial-type-1",
+                "qg-initial-unit-1",
+                "qg-initial-selected-1",
+                "qg-option-type-1",
+                "qg-option-limits-1",
                 "qg-length-1",
                 "qg-decimal-1",
                 "qg-value-bounds-1",
@@ -1448,6 +1454,14 @@ class QuestionnaireContractTests(unittest.TestCase):
                     [(case["expectedRule"], case["expectedPath"], "warning")],
                 )
 
+    def test_known_differences_name_the_verdict_of_the_guide(self) -> None:
+        for case in load_json(VALIDATOR_FIXTURES / "cases.json")["knownDifferences"]:
+            with self.subTest(case=case["id"]):
+                issues = validator.validate_pair(*fhir_validator.known_difference_pair(case))
+                self.assertEqual([issue.rule for issue in issues], case["expectedRules"])
+                # A case on which both validators agree is no difference.
+                self.assertNotEqual(bool(issues), bool(case["fhirValidatorErrors"]))
+
     def test_official_validator_expectations_reject_extra_or_overlapping_errors(self) -> None:
         def issue(message_id: str) -> dict:
             return {
@@ -1632,13 +1646,101 @@ class QuestionnaireContractTests(unittest.TestCase):
                     self.assertEqual(conditions[refusal.path], (refusal.link_id, refusal.question))
                 questionnaire = {**load_json(PAIR_FIXTURES / "valid/questionnaire.json"), "item": case["items"]}
                 issues = validator.validate_questionnaire(questionnaire)
-                self.assertEqual({issue.rule for issue in issues}, {"qg-enable-condition-1"} if case["refused"] else set())
+                warned = [conditions[issue.path] for issue in issues if issue.severity == "warning"]
+                self.assertEqual(
+                    [{"linkId": link_id, "question": question} for link_id, question in warned], case.get("warned", [])
+                )
+                expected = {"qg-enable-condition-1"} if case["refused"] else set()
+                expected |= {"qg-enable-condition-unit-1"} if warned else set()
+                self.assertEqual({issue.rule for issue in issues}, expected)
+
+    def test_item_rule_corpus(self) -> None:
+        base = load_json(PAIR_FIXTURES / "valid/questionnaire.json")
+        identifiers: set[str] = set()
+        for case in load_json(PAIR_FIXTURES / "cases.json")["itemRuleCases"]:
+            with self.subTest(case=case["id"]):
+                self.assertNotIn(case["id"], identifiers)
+                identifiers.add(case["id"])
+                questionnaire = {**base, "contained": case.get("contained", []), "item": [case["item"]]}
+                issues = validator.validate_questionnaire(questionnaire)
+                self.assertEqual([issue.rule for issue in issues], case["rules"])
+                self.assertTrue(all(issue.severity == "error" for issue in issues))
+
+    def test_a_supplied_value_set_decides_what_the_contained_one_does_not_enumerate(self) -> None:
+        url, system = "https://example.org/fhir/ValueSet/colors", "https://example.org/colors"
+        contained = {"resourceType": "ValueSet", "id": "colors", "url": url, "compose": {"include": [{"system": system}]}}
+        supplied = {**contained, "expansion": {"total": 1, "contains": [{"system": system, "code": "red"}]}}
+        questionnaire = {"resourceType": "Questionnaire", "contained": [contained]}
+        for value_sets, code, expected in (([], "red", None), ([supplied], "red", True), ([supplied], "blue", False)):
+            with self.subTest(supplied=bool(value_sets), code=code):
+                resolver = validator.ValueSetResolver(value_sets, questionnaire)
+                self.assertIs(resolver.contains(url, {"system": system, "code": code}), expected)
+        # An unversioned canonical does not say which of two contained versions it names.
+        versions = {"contained": [{**supplied, "version": version} for version in ("1.0.0", "2.0.0")]}
+        for value_sets, expected in (([], None), ([supplied], True)):
+            resolver = validator.ValueSetResolver(value_sets, versions)
+            self.assertIs(resolver.contains(url, {"system": system, "code": "red"}), expected)
+
+    def test_an_incomplete_expansion_without_a_compose_does_not_decide(self) -> None:
+        url, system = "https://example.org/fhir/ValueSet/colors", "https://example.org/colors"
+        listed = {"contains": [{"system": system, "code": "red"}]}
+        limited = {**listed, "parameter": [{"name": "limitedExpansion", "valueBoolean": True}]}
+        supplied = {"resourceType": "ValueSet", "url": url, "expansion": {"contains": [{"system": system, "code": "blue"}]}}
+        for expansion in ({**listed, "total": 2}, limited):
+            contained = {"resourceType": "ValueSet", "id": "colors", "url": url, "expansion": expansion}
+            for value_sets, code, expected in (([], "red", True), ([], "blue", None), ([supplied], "blue", True)):
+                with self.subTest(expansion=expansion, supplied=bool(value_sets), code=code):
+                    resolver = validator.ValueSetResolver(value_sets, {"contained": [contained]})
+                    self.assertIs(resolver.contains(url, {"system": system, "code": code}), expected)
+
+    def test_guide_warnings_are_read_from_the_validator_outcomes(self) -> None:
+        profile = fhir_validator.PROFILES["Questionnaire"]
+        paths = [Path("a.json"), Path("b.json")]
+
+        def warning(message_id: str, severity: str = "warning") -> dict:
+            return {
+                "severity": severity,
+                "code": "invariant",
+                "extension": [{"url": fhir_validator.MESSAGE_ID_URL, "valueString": message_id}],
+            }
+
+        outcomes = [
+            (paths[0], {"resourceType": "OperationOutcome", "issue": [warning(f"{profile}#qg-ucum-display-1"), warning("other#x")]}),
+            (paths[1], {"resourceType": "OperationOutcome", "issue": [warning(f"{profile}#qg-unit-1", "error")]}),
+        ]
+        with (
+            mock.patch.object(fhir_validator, "validator_outcomes", return_value=outcomes),
+            mock.patch.object(
+                fhir_validator, "run_validator", side_effect=lambda command, outcome, label, timeout, read: (read({}), "")
+            ) as run,
+        ):
+            found = fhir_validator.guide_warnings(Path("v.jar"), Path("p.tgz"), paths, Path("o.json"), Path("home"))
+        self.assertEqual(found, {paths[0]: {"qg-ucum-display-1"}, paths[1]: set()})
+        command = run.call_args.args[0]
+        self.assertEqual(command[command.index("-level") + 1], "warnings")
+
+    def test_malformed_initial_values_and_options_do_not_stop_the_validator(self) -> None:
+        base = load_json(PAIR_FIXTURES / "valid/questionnaire.json")
+        for member in ({"initial": {"valueInteger": 1}}, {"initial": [1]}, {"answerOption": ["x"]}, {"answerOption": {"valueInteger": 1}}):
+            with self.subTest(member=member):
+                item = {"linkId": "q", "text": "Q", "type": "integer", **member}
+                self.assertEqual(validator.validate_questionnaire({**base, "item": [item]}), [])
+
+    def test_an_initial_code_is_checked_against_a_supplied_value_set(self) -> None:
+        value_set = load_json(PAIR_FIXTURES / "cases.json")["choiceAnswerValueSet"]
+        code = value_set["compose"]["include"][0]
+        listed = {"system": code["system"], "code": code["concept"][0]["code"]}
+        base = load_json(PAIR_FIXTURES / "valid/questionnaire.json")
+        for coding, rules in ((listed, []), ({**listed, "code": "unlisted"}, ["qg-initial-value-set"])):
+            item = {"linkId": "q", "text": "Q", "type": "choice", "answerValueSet": value_set["url"], "initial": [{"valueCoding": coding}]}
+            questionnaire = {**base, "item": [item]}
+            self.assertEqual([issue.rule for issue in validator.validate_questionnaire(questionnaire, [value_set])], rules)
+            self.assertEqual(validator.validate_questionnaire(questionnaire), [])
 
     def test_choice_answer_corpus(self) -> None:
         manifest = load_json(PAIR_FIXTURES / "cases.json")
-        value_sets = validator.ValueSetResolver([manifest["choiceAnswerValueSet"]])
         identifiers: set[str] = set()
-        for case in manifest["choiceAnswerCases"]:
+        for case in manifest["choiceAnswerCases"] + manifest["unitAnswerCases"] + manifest["textLengthCases"]:
             with self.subTest(case=case["id"]):
                 self.assertNotIn(case["id"], identifiers)
                 identifiers.add(case["id"])
@@ -1647,7 +1749,7 @@ class QuestionnaireContractTests(unittest.TestCase):
                     case["item"],
                     [case["answer"]],
                     "QuestionnaireResponse.item[0]",
-                    value_sets,
+                    validator.ValueSetResolver([manifest["choiceAnswerValueSet"]], {"contained": case.get("contained", [])}),
                     issues,
                     enforce_minimum_occurs=True,
                     enforce_maximum_occurs=True,
@@ -1660,7 +1762,7 @@ class QuestionnaireContractTests(unittest.TestCase):
             ("exists", {"answerString": "x"}, ("answer-type",)),
             ("=", {"answerBoolean": True}, ()),
             ("=", {"answerTime": "24:00:00"}, ("answer-unreadable",)),
-            ("=", {"answerTime": "23:59:60.5"}, ()),
+            ("=", {"answerTime": "23:59:60"}, ()),
             (">", {"answerReference": {"reference": "Patient/1"}}, ()),
             ([">"], {"answerBoolean": True}, ()),
         ]

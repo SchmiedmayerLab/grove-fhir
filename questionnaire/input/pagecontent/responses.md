@@ -117,16 +117,22 @@ Order compares numeric values only when both quantities carry the same coded uni
 `Quantity.comparator` is a modifier element: a Quantity with one states a bound, not a value.
 A comparison with an answer that has a `comparator` is therefore indeterminate, also against a `minQuantity` or `maxQuantity` bound, which such an answer does not satisfy.
 Unit-option membership is a separate Coding comparison against the Quantity's `system` and `code`; it is not equality with the complete Quantity.
+When `sdc-questionnaire-unitOpen` is `optionsOrType`, an answer may have another coded unit, and when it is `optionsOrString`, a unit text without a `code`.
+The guide does not restrict the other coded units to a `sdc-questionnaire-unitSupplementalSystem`.
 
 An importer, an editor's publication, and a validator SHALL refuse a Questionnaire with an `enableWhen` condition whose answer:
 
 - has a type that does not fit the question, such as a code for a date question;
 - is a boolean, a string, or a Coding while the operator is `>`, `<`, `>=`, or `<=`;
 - is a Coding without a `code` or a Quantity without a `value`;
-- is a Quantity with a unit `code` and no `system`, or with a `comparator`; or
-- is a date or time that does not exist, such as `2026-02-29`.
+- is a Quantity with a unit `code` and no `system`, or with a `comparator`;
+- while the operator is `>`, `<`, `>=`, or `<=`, is a Quantity without a unit `code`, or in a unit that is not among the `questionnaire-unitOption` units of the question, unless its `sdc-questionnaire-unitOpen` is `optionsOrType`; or
+- is a date or time that does not exist, such as `2026-02-29`, or has a fractional leap second.
 
 Such a condition never has an outcome, whatever the answers are.
+When only some answers have no order to the condition, the Questionnaire is accepted with the warning `qg-enable-condition-unit-1`.
+This applies to a Quantity condition with `>`, `<`, `>=`, or `<=` unless its unit is the only `questionnaire-unitOption` unit of the question and `sdc-questionnaire-unitOpen` allows no others.
+With the condition "more than 70 kg", for example, a participant who answers in g cannot complete the response.
 An answer type fits when `enableWhenAnswerTypes` in `catalog/questionnaire-authoring.json` lists it for the item type; `exists` takes a boolean on every question.
 For a `choice` or `open-choice` question with `answerOption`, the types of the options take the place of the Coding; a decimal does not fit integer options.
 An importer and an editor name the item and the reason in their error.
