@@ -73,7 +73,8 @@ For a maintained code set, use `answerValueSet`.
 Scoring weights are supported only on inline answer options: `itemWeight` sits on the `answerOption` or its `valueCoding`.
 `qg-weight-1` refuses an item weight in a contained ValueSet, so an option from `answerValueSet` carries no weight.
 A canonical names exactly one contained ValueSet: a contained ValueSet without a version is the only one with its url, and `qg-contained-value-set-1` refuses two that share a url and version.
-A code that an expansion lists only as `abstract` is a heading: it is no answer, no initial value, and no unit.
+A code that an expansion lists only as `abstract` is a heading: it cannot be an answer, an initial value, or a unit, also when the `compose` of the ValueSet includes it.
+Where `sdc-questionnaire-unitOpen` is `optionsOrType`, a quantity takes any coded unit, also such a code.
 A `choice` question takes the types its `answerOption` values use, and a `Coding` when it has an `answerValueSet` or no options.
 This is the guide's reading of FHIR: R4 and SDC describe the answer of a `choice` question as a Coding, while R4 also allows integer, date, time, and string options, and the FHIR Validator accepts such answers.
 An `open-choice` question also takes a free `string`.
