@@ -3820,6 +3820,316 @@
         }
       },
       "valid": false
+    },
+    {
+      "id": "choice-abstract-code-of-an-expansion",
+      "contained": [
+        {
+          "resourceType": "ValueSet",
+          "id": "grouped-colors",
+          "url": "https://example.org/fhir/ValueSet/grouped-colors",
+          "version": "1.0.0",
+          "status": "active",
+          "compose": {
+            "include": [
+              {
+                "system": "https://example.org/colors",
+                "concept": [
+                  {
+                    "code": "warm"
+                  },
+                  {
+                    "code": "red"
+                  },
+                  {
+                    "code": "blue"
+                  }
+                ]
+              }
+            ]
+          },
+          "expansion": {
+            "timestamp": "2026-12-01T00:00:00Z",
+            "total": 2,
+            "contains": [
+              {
+                "system": "https://example.org/colors",
+                "code": "warm",
+                "display": "Warm colors",
+                "abstract": true,
+                "contains": [
+                  {
+                    "system": "https://example.org/colors",
+                    "code": "red",
+                    "display": "Red"
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ],
+      "item": {
+        "linkId": "q",
+        "text": "Question",
+        "type": "choice",
+        "answerValueSet": "#grouped-colors"
+      },
+      "answer": {
+        "valueCoding": {
+          "system": "https://example.org/colors",
+          "code": "warm"
+        }
+      },
+      "valid": false
+    },
+    {
+      "id": "choice-code-nested-under-an-abstract-code",
+      "contained": [
+        {
+          "resourceType": "ValueSet",
+          "id": "grouped-colors",
+          "url": "https://example.org/fhir/ValueSet/grouped-colors",
+          "version": "1.0.0",
+          "status": "active",
+          "compose": {
+            "include": [
+              {
+                "system": "https://example.org/colors",
+                "concept": [
+                  {
+                    "code": "warm"
+                  },
+                  {
+                    "code": "red"
+                  },
+                  {
+                    "code": "blue"
+                  }
+                ]
+              }
+            ]
+          },
+          "expansion": {
+            "timestamp": "2026-12-01T00:00:00Z",
+            "total": 2,
+            "contains": [
+              {
+                "system": "https://example.org/colors",
+                "code": "warm",
+                "display": "Warm colors",
+                "abstract": true,
+                "contains": [
+                  {
+                    "system": "https://example.org/colors",
+                    "code": "red",
+                    "display": "Red"
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ],
+      "item": {
+        "linkId": "q",
+        "text": "Question",
+        "type": "choice",
+        "answerValueSet": "#grouped-colors"
+      },
+      "answer": {
+        "valueCoding": {
+          "system": "https://example.org/colors",
+          "code": "red"
+        }
+      },
+      "valid": true
+    },
+    {
+      "id": "choice-code-outside-an-expansion-whose-total-counts-an-abstract-code",
+      "contained": [
+        {
+          "resourceType": "ValueSet",
+          "id": "grouped-colors",
+          "url": "https://example.org/fhir/ValueSet/grouped-colors",
+          "version": "1.0.0",
+          "status": "active",
+          "compose": {
+            "include": [
+              {
+                "system": "https://example.org/colors",
+                "concept": [
+                  {
+                    "code": "warm"
+                  },
+                  {
+                    "code": "red"
+                  },
+                  {
+                    "code": "blue"
+                  }
+                ]
+              }
+            ]
+          },
+          "expansion": {
+            "timestamp": "2026-12-01T00:00:00Z",
+            "total": 2,
+            "contains": [
+              {
+                "system": "https://example.org/colors",
+                "code": "warm",
+                "display": "Warm colors",
+                "abstract": true,
+                "contains": [
+                  {
+                    "system": "https://example.org/colors",
+                    "code": "red",
+                    "display": "Red"
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ],
+      "item": {
+        "linkId": "q",
+        "text": "Question",
+        "type": "choice",
+        "answerValueSet": "#grouped-colors"
+      },
+      "answer": {
+        "valueCoding": {
+          "system": "https://example.org/colors",
+          "code": "blue"
+        }
+      },
+      "valid": false
+    },
+    {
+      "id": "choice-code-in-a-value-set-named-by-url",
+      "contained": [
+        {
+          "resourceType": "ValueSet",
+          "id": "grouped-colors",
+          "url": "https://example.org/fhir/ValueSet/grouped-colors",
+          "version": "1.0.0",
+          "status": "active",
+          "compose": {
+            "include": [
+              {
+                "system": "https://example.org/colors",
+                "concept": [
+                  {
+                    "code": "warm"
+                  },
+                  {
+                    "code": "red"
+                  },
+                  {
+                    "code": "blue"
+                  }
+                ]
+              }
+            ]
+          },
+          "expansion": {
+            "timestamp": "2026-12-01T00:00:00Z",
+            "total": 2,
+            "contains": [
+              {
+                "system": "https://example.org/colors",
+                "code": "warm",
+                "display": "Warm colors",
+                "abstract": true,
+                "contains": [
+                  {
+                    "system": "https://example.org/colors",
+                    "code": "red",
+                    "display": "Red"
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ],
+      "item": {
+        "linkId": "q",
+        "text": "Question",
+        "type": "choice",
+        "answerValueSet": "https://example.org/fhir/ValueSet/grouped-colors"
+      },
+      "answer": {
+        "valueCoding": {
+          "system": "https://example.org/colors",
+          "code": "red"
+        }
+      },
+      "valid": true
+    },
+    {
+      "id": "choice-code-in-a-value-set-named-by-url-and-version",
+      "contained": [
+        {
+          "resourceType": "ValueSet",
+          "id": "grouped-colors",
+          "url": "https://example.org/fhir/ValueSet/grouped-colors",
+          "version": "1.0.0",
+          "status": "active",
+          "compose": {
+            "include": [
+              {
+                "system": "https://example.org/colors",
+                "concept": [
+                  {
+                    "code": "warm"
+                  },
+                  {
+                    "code": "red"
+                  },
+                  {
+                    "code": "blue"
+                  }
+                ]
+              }
+            ]
+          },
+          "expansion": {
+            "timestamp": "2026-12-01T00:00:00Z",
+            "total": 2,
+            "contains": [
+              {
+                "system": "https://example.org/colors",
+                "code": "warm",
+                "display": "Warm colors",
+                "abstract": true,
+                "contains": [
+                  {
+                    "system": "https://example.org/colors",
+                    "code": "red",
+                    "display": "Red"
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ],
+      "item": {
+        "linkId": "q",
+        "text": "Question",
+        "type": "choice",
+        "answerValueSet": "https://example.org/fhir/ValueSet/grouped-colors|1.0.0"
+      },
+      "answer": {
+        "valueCoding": {
+          "system": "https://example.org/colors",
+          "code": "red"
+        }
+      },
+      "valid": true
     }
   ],
   "unitAnswerCases": [

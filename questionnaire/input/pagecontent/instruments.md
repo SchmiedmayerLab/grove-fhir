@@ -76,6 +76,7 @@ A canonical names exactly one contained ValueSet: a contained ValueSet without a
 A `choice` question takes the types its `answerOption` values use, and a `Coding` when it has an `answerValueSet` or no options.
 This is the guide's reading of FHIR: R4 and SDC describe the answer of a `choice` question as a Coding, while R4 also allows integer, date, time, and string options, and the FHIR Validator accepts such answers.
 An `open-choice` question also takes a free `string`.
+A code that a ValueSet expansion marks `abstract` is a heading, not an answer.
 Answers and `enableWhen` conditions follow the same rule: a `choice` question with the options `valueInteger` 1 and 2 takes `valueInteger` 2 as an answer and `answerInteger` 2 in a condition, and an `open-choice` question with coded options takes one of its Codings or a text such as `Teal`.
 Preserve system and code, not only display.
 

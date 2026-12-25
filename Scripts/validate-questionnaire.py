@@ -1891,6 +1891,7 @@ class ValueSetResolver:
                 return None
 
             expanded_codes: set[tuple[Any, Any]] = set()
+            selectable_codes: set[tuple[Any, Any]] = set()
 
             def collect(entries: list[Any]) -> None:
                 for entry in entries:
@@ -1898,13 +1899,16 @@ class ValueSetResolver:
                         continue
                     if entry.get("system") is not None and entry.get("code") is not None:
                         expanded_codes.add((entry.get("system"), entry.get("code")))
+                        if entry.get("abstract") is not True:
+                            selectable_codes.add((entry.get("system"), entry.get("code")))
                     nested = entry.get("contains")
                     if isinstance(nested, list):
                         collect(nested)
 
             collect(contains)
             if (key[0], key[2]) in expanded_codes:
-                return True
+                # An abstract entry is a heading that cannot be selected; the total still counts it.
+                return (key[0], key[2]) in selectable_codes
 
             limited = any(
                 isinstance(parameter, dict)
