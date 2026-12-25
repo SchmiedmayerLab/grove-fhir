@@ -1153,7 +1153,7 @@ def validate_questionnaire(
         if fixed_units and item_type not in {"integer", "decimal"}:
             issues.append(Issue("qg-unit-1", path, "A fixed unit requires an integer or decimal item"))
         if (unit_options or unit_value_sets or extensions(item, UNIT_OPEN)) and item_type != "quantity":
-            issues.append(Issue("qg-unit-1", path, "Selectable units require a quantity item"))
+            issues.append(Issue("qg-unit-1", path, "Selectable units and unitOpen require a quantity item"))
         if unit_options and unit_value_sets:
             issues.append(Issue("qg-unit-1", path, "Use unitOption or unitValueSet, not both"))
 
@@ -1935,8 +1935,11 @@ class ValueSetResolver:
             if complete:
                 return False
 
-        unresolved = bool(value_set.get("compose", {}).get("exclude"))
-        for include in value_set.get("compose", {}).get("include", []):
+        compose = value_set.get("compose", {})
+        includes = compose.get("include", [])
+        # Without a complete expansion or an include, nothing lists the codes.
+        unresolved = not includes or bool(compose.get("exclude"))
+        for include in includes:
             if include.get("filter") or include.get("valueSet"):
                 unresolved = True
                 continue

@@ -1673,6 +1673,18 @@ class QuestionnaireContractTests(unittest.TestCase):
             resolver = validator.ValueSetResolver(value_sets, versions)
             self.assertIs(resolver.contains(url, {"system": system, "code": "red"}), expected)
 
+    def test_an_incomplete_expansion_without_a_compose_does_not_decide(self) -> None:
+        url, system = "https://example.org/fhir/ValueSet/colors", "https://example.org/colors"
+        listed = {"contains": [{"system": system, "code": "red"}]}
+        limited = {**listed, "parameter": [{"name": "limitedExpansion", "valueBoolean": True}]}
+        supplied = {"resourceType": "ValueSet", "url": url, "expansion": {"contains": [{"system": system, "code": "blue"}]}}
+        for expansion in ({**listed, "total": 2}, limited):
+            contained = {"resourceType": "ValueSet", "id": "colors", "url": url, "expansion": expansion}
+            for value_sets, code, expected in (([], "red", True), ([], "blue", None), ([supplied], "blue", True)):
+                with self.subTest(expansion=expansion, supplied=bool(value_sets), code=code):
+                    resolver = validator.ValueSetResolver(value_sets, {"contained": [contained]})
+                    self.assertIs(resolver.contains(url, {"system": system, "code": code}), expected)
+
     def test_guide_warnings_are_read_from_the_validator_outcomes(self) -> None:
         profile = fhir_validator.PROFILES["Questionnaire"]
         paths = [Path("a.json"), Path("b.json")]

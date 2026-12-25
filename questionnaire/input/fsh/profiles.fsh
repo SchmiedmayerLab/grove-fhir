@@ -112,7 +112,7 @@ Severity: #error
 Expression: "repeat(item).extension.where(url = 'http://hl7.org/fhir/uv/sdc/StructureDefinition/sdc-questionnaire-minQuantity' or url = 'http://hl7.org/fhir/uv/sdc/StructureDefinition/sdc-questionnaire-maxQuantity').value.ofType(Quantity).all(comparator.empty())"
 
 Invariant: qg-unit-1
-Description: "A fixed questionnaire unit is used only for integer or decimal items; selectable units are used only for quantity items and come from either inline options or one ValueSet, and unitOpen states whether other units are allowed."
+Description: "A fixed questionnaire unit is used only for integer or decimal items; selectable units and unitOpen are used only for quantity items, and the units come from either inline options or one ValueSet."
 Severity: #error
 Expression: "repeat(item).all((extension('http://hl7.org/fhir/StructureDefinition/questionnaire-unit').empty() or type = 'integer' or type = 'decimal') and (extension('http://hl7.org/fhir/StructureDefinition/questionnaire-unitOption').empty() or type = 'quantity') and (extension('http://hl7.org/fhir/StructureDefinition/questionnaire-unitValueSet').empty() or type = 'quantity') and (extension('http://hl7.org/fhir/uv/sdc/StructureDefinition/sdc-questionnaire-unitOpen').empty() or type = 'quantity') and (extension('http://hl7.org/fhir/StructureDefinition/questionnaire-unitOption').empty() or extension('http://hl7.org/fhir/StructureDefinition/questionnaire-unitValueSet').empty()))"
 
