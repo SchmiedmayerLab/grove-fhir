@@ -83,9 +83,9 @@ def load_generated(filename: str) -> dict:
     return json.loads(path.read_text(encoding="utf-8"))
 
 
-def enabled_answers(answers: dict, item_type: str = "") -> Callable[[str], tuple[list, bool, frozenset]]:
+def enabled_answers(answers: dict, item_type: str = "") -> Callable[[str], tuple[list, bool, frozenset | None]]:
     """Return an enableWhen source that reads enabled questions of one type with the given answers."""
-    types = validator.ANSWER_TYPES.get(item_type, frozenset())
+    types = validator.CONDITION_TYPES.get(item_type)
     return lambda question: (answers.get(question, []), True, types)
 
 
@@ -1081,6 +1081,7 @@ class QuestionnaireContractTests(unittest.TestCase):
                 "qg-item-text-1",
                 "qg-reference-1",
                 "qg-enable-1",
+                "qg-enable-condition-1",
                 "qg-expression-1",
                 "qg-variable-name-1",
                 "qg-initial-1",
@@ -1607,6 +1608,71 @@ class QuestionnaireContractTests(unittest.TestCase):
                     case["expected"],
                 )
 
+    def test_refused_condition_corpus(self) -> None:
+        identifiers: set[str] = set()
+        for case in load_json(PAIR_FIXTURES / "cases.json")["refusedConditionCases"]:
+            with self.subTest(case=case["id"]):
+                self.assertNotIn(case["id"], identifiers)
+                identifiers.add(case["id"])
+                items = list(validator.iter_items(case["items"]))
+                refused = validator.refused_conditions(items)
+                self.assertEqual(
+                    [
+                        {"linkId": refusal.link_id, "question": refusal.question, "reasons": list(refusal.reasons)}
+                        for refusal in refused
+                    ],
+                    case["refused"],
+                )
+                conditions = {
+                    f"{path}.enableWhen[{index}]": (item["linkId"], condition["question"])
+                    for item, path in items
+                    for index, condition in enumerate(item.get("enableWhen", []))
+                }
+                for refusal in refused:
+                    self.assertEqual(conditions[refusal.path], (refusal.link_id, refusal.question))
+                questionnaire = {**load_json(PAIR_FIXTURES / "valid/questionnaire.json"), "item": case["items"]}
+                issues = validator.validate_questionnaire(questionnaire)
+                self.assertEqual({issue.rule for issue in issues}, {"qg-enable-condition-1"} if case["refused"] else set())
+
+    def test_choice_answer_corpus(self) -> None:
+        manifest = load_json(PAIR_FIXTURES / "cases.json")
+        value_sets = validator.ValueSetResolver([manifest["choiceAnswerValueSet"]])
+        identifiers: set[str] = set()
+        for case in manifest["choiceAnswerCases"]:
+            with self.subTest(case=case["id"]):
+                self.assertNotIn(case["id"], identifiers)
+                identifiers.add(case["id"])
+                issues: list = []
+                validator.validate_answer_constraints(
+                    case["item"],
+                    [case["answer"]],
+                    "QuestionnaireResponse.item[0]",
+                    value_sets,
+                    issues,
+                    enforce_minimum_occurs=True,
+                    enforce_maximum_occurs=True,
+                )
+                self.assertEqual(not issues, case["valid"], issues)
+
+    def test_a_condition_is_refused_for_its_own_answer_also_without_a_question(self) -> None:
+        cases = [
+            ("=", {"answerQuantity": {"value": 1, "comparator": "<"}}, ("quantity-comparator",)),
+            ("exists", {"answerString": "x"}, ("answer-type",)),
+            ("=", {"answerBoolean": True}, ()),
+            ("=", {"answerTime": "24:00:00"}, ("answer-unreadable",)),
+            ("=", {"answerTime": "23:59:60.5"}, ()),
+            (">", {"answerReference": {"reference": "Patient/1"}}, ()),
+            ([">"], {"answerBoolean": True}, ()),
+        ]
+        group = {"linkId": "group", "text": "Group", "type": "group", "item": [{"linkId": "a", "text": "A", "type": "string"}]}
+        for operator, answer, reasons in cases:
+            for question in ("group", "unknown"):
+                with self.subTest(operator=operator, answer=answer, question=question):
+                    target = {"linkId": "target", "text": "Target", "type": "string"}
+                    target["enableWhen"] = [{"question": question, "operator": operator, **answer}]
+                    refused = validator.refused_conditions(list(validator.iter_items([group, target])))
+                    self.assertEqual([refusal.reasons for refusal in refused], [reasons] if reasons else [])
+
     def test_enablement_corpus(self) -> None:
         manifest = load_json(PAIR_FIXTURES / "cases.json")
         identifiers: set[str] = set()
@@ -1851,19 +1917,19 @@ class QuestionnaireContractTests(unittest.TestCase):
         self.assertTrue(
             validator.evaluate_enable_when(
                 condition,
-                lambda question: ([validator.TypedAnswerValue("valueCoding", expected)], False, frozenset()),
+                lambda question: ([validator.TypedAnswerValue("valueCoding", expected)], False, None),
             )
         )
         self.assertTrue(
             validator.evaluate_enable_when(
                 condition,
-                lambda question: ([validator.TypedAnswerValue("valueCoding", other)], None, frozenset()),
+                lambda question: ([validator.TypedAnswerValue("valueCoding", other)], None, None),
             )
         )
         self.assertIsNone(
             validator.evaluate_enable_when(
                 condition,
-                lambda question: ([validator.TypedAnswerValue("valueCoding", expected)], None, frozenset()),
+                lambda question: ([validator.TypedAnswerValue("valueCoding", expected)], None, None),
             )
         )
         date_condition = {
@@ -2309,7 +2375,13 @@ class QuestionnaireContractTests(unittest.TestCase):
         self.assertEqual(cyclic({"answerBoolean": True, **code}), set())
         # The second question is decided: the first has no answer, whether or not it is enabled.
         response = [self.boolean_answer("second", True)]
-        self.assertEqual(self.pair_issues(items(code), response), {("pair-enable-evaluation", "QuestionnaireResponse.item")})
+        self.assertEqual(
+            self.pair_issues(items(code), response),
+            {
+                ("qg-enable-condition-1", "Questionnaire.item[0].enableWhen[0]"),
+                ("pair-enable-evaluation", "QuestionnaireResponse.item"),
+            },
+        )
         questionnaire = {"item": items(code)}
         occurrences = validator.ResponseOccurrences(questionnaire, {"item": response})
         self.assertIsNone(occurrences.condition_state('QuestionnaireResponse.item."first"'))

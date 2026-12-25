@@ -91,8 +91,8 @@ Use the answer field dictated by the Questionnaire item type:
 | time | `valueTime` |
 | string, text | `valueString` |
 | url | `valueUri` |
-| choice | `valueCoding` |
-| open-choice | `valueCoding` for a listed choice or `valueString` for other text |
+| choice | `valueCoding`, or the type of its `answerOption` values |
+| open-choice | `valueCoding`, or the type of its `answerOption` values, for a listed choice; `valueString` for other text |
 | quantity | `valueQuantity` |
 | attachment | `valueAttachment` |
 | group, display | no answer value |
@@ -115,8 +115,21 @@ The `unit` element is presentation text in that case, so `kg` and `kilogram` rem
 When both quantities omit coded unit identity, equality instead compares the numeric value and `unit` text; a coded and an uncoded Quantity are not equal.
 Order compares numeric values only when both quantities carry the same coded unit; quantities that differ in coded unit or carry only `unit` text have no determinate order, and the guide does not convert units.
 `Quantity.comparator` is a modifier element: a Quantity with one states a bound, not a value.
-A comparison with an answer that has a `comparator` is therefore indeterminate, also against a `minQuantity` or `maxQuantity` bound, which such an answer does not satisfy, and a condition whose `answerQuantity` has a `comparator`, or a unit `code` without a `system`, cannot be evaluated.
+A comparison with an answer that has a `comparator` is therefore indeterminate, also against a `minQuantity` or `maxQuantity` bound, which such an answer does not satisfy.
 Unit-option membership is a separate Coding comparison against the Quantity's `system` and `code`; it is not equality with the complete Quantity.
+
+An importer, an editor's publication, and a validator SHALL refuse a Questionnaire with an `enableWhen` condition whose answer:
+
+- has a type that does not fit the question, such as a code for a date question;
+- is a boolean, a string, or a Coding while the operator is `>`, `<`, `>=`, or `<=`;
+- is a Coding without a `code` or a Quantity without a `value`;
+- is a Quantity with a unit `code` and no `system`, or with a `comparator`; or
+- is a date or time that does not exist, such as `2026-02-29`.
+
+Such a condition never has an outcome, whatever the answers are.
+An answer type fits when `enableWhenAnswerTypes` in `catalog/questionnaire-authoring.json` lists it for the item type; `exists` takes a boolean on every question.
+For a `choice` or `open-choice` question with `answerOption`, the types of the options take the place of the Coding; a decimal does not fit integer options.
+An importer and an editor name the item and the reason in their error.
 
 ### Enablement, required items, and repetition
 
@@ -143,7 +156,7 @@ The answers of a disabled question count as absent, also when an earlier occurre
 A condition with `!=` is true when no answer of the question equals the condition's answer, also when the question has no answer; a condition with `=`, `>`, `<`, `>=`, or `<=` is true when at least one answer satisfies it.
 In an `open-choice` question, free text is not equal to a code, and a code is not equal to free text.
 An integer and a decimal compare by their exact value: the integer `80` equals the decimal `80.0` and is less than `80.5`.
-A condition whose value has a type its question never takes, such as a code for a date question, cannot be evaluated, whether or not the question has an answer.
+A condition the guide [refuses](#comparison-semantics) cannot be evaluated, whether or not the question has an answer.
 An item whose enablement depends on itself, through its conditions or its enclosing items, cannot be evaluated; a condition that cannot be evaluated creates no such dependency.
 For enabled items, `questionnaire-maxOccurs` always limits occurrences; `questionnaire-minOccurs` is enforced when the response is `completed` or `amended`.
 An option marked exclusive cannot be combined with another answer.

@@ -235,12 +235,39 @@ class QuestionnaireAuthoringCatalogTests(unittest.TestCase):
         invariants = {invariant["key"]: invariant for invariant in data["invariants"]}
         self.assertIn("type = 'reference'", invariants[refused[0]["refusedBy"]]["expression"])
 
+    def test_condition_invariant_states_the_answer_types_of_the_catalog(self) -> None:
+        data = json.loads(CATALOG.read_text(encoding="utf-8"))
+        expression = next(rule["expression"] for rule in data["invariants"] if rule["key"] == "qg-enable-condition-1")
+        stated = {}
+        for answers, types in re.findall(
+            r"where\(operator != 'exists'((?: and answer\.ofType\(\w+\)\.empty\(\))*)\)\.question"
+            r"\.intersect\(repeat\(item\)\.where\(((?:type = '[\w-]+'(?: or )?)+)\)\.linkId\)",
+            expression,
+        ):
+            for item_type in re.findall(r"type = '([^']+)'", types):
+                self.assertNotIn(item_type, stated)
+                stated[item_type] = {f"answer{name[0].upper()}{name[1:]}" for name in re.findall(r"ofType\((\w+)\)", answers)}
+        # A choice item takes the types its options use, which the invariant checks option by option.
+        options = {name.replace("value", "answer", 1) for name in data["answerOptionValueTypes"]}
+        self.assertEqual(
+            stated,
+            {
+                item["code"]: options if item.get("optionsReplaceCoding") else set(item["enableWhenAnswerTypes"])
+                for item in data["itemTypes"]
+                if item["answerTypes"]
+            },
+        )
+        for name in data["answerOptionValueTypes"]:
+            code = name.removeprefix("value")
+            code = code if code == "Coding" else code[0].lower() + code[1:]
+            self.assertIn(f"answerOption.value.ofType({code}).empty()", expression)
+
     def test_enable_when_table_matches_the_reference_validator(self) -> None:
         data = catalog()
         for item_type in data["itemTypes"]:
             if not item_type["answerTypes"]:
                 continue
-            answer_types = validator.ANSWER_TYPES[item_type["code"]]
+            fitting = validator.CONDITION_TYPES[item_type["code"]]
             for operator in data["enableWhen"]["operators"]:
                 for condition_type in R4_CONDITION_TYPES:
                     listed = operator["answerTypes"]
@@ -252,7 +279,7 @@ class QuestionnaireAuthoringCatalogTests(unittest.TestCase):
                     sample = SAMPLES[condition_type.removeprefix("answer")]
                     value = validator.TypedAnswerValue(condition_type.replace("answer", "value", 1), sample)
                     with self.subTest(itemType=item_type["code"], operator=operator["code"], answer=condition_type):
-                        self.assertEqual(validator.is_comparable(operator["code"], value, answer_types), expected)
+                        self.assertEqual(validator.is_comparable(operator["code"], value, fitting), expected)
 
     def test_refused_extensions_name_their_invariant(self) -> None:
         data = catalog()

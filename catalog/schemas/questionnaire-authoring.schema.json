@@ -84,6 +84,10 @@
               "$ref": "#/$defs/conditionType"
             }
           },
+          "optionsReplaceCoding": {
+            "description": "The value types of the item's answerOption, when it has any, take the place of valueCoding in answerTypes and of answerCoding in enableWhenAnswerTypes.",
+            "const": true
+          },
           "refusedBy": {
             "$ref": "#/$defs/invariantKey"
           }

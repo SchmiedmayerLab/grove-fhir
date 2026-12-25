@@ -85,6 +85,278 @@
       }
     },
     {
+      "id": "questionnaire-condition-answer-type",
+      "base": "valid/questionnaire-conditions.json",
+      "expectedRule": "qg-enable-condition-1",
+      "mutation": {
+        "op": "replace",
+        "path": "/item/1/enableWhen/0",
+        "value": {
+          "question": "show-detail",
+          "operator": "=",
+          "answerString": "true"
+        }
+      }
+    },
+    {
+      "id": "questionnaire-condition-number-type",
+      "base": "valid/questionnaire-conditions.json",
+      "expectedRule": "qg-enable-condition-1",
+      "mutation": {
+        "op": "replace",
+        "path": "/item/1/enableWhen/0",
+        "value": {
+          "question": "age",
+          "operator": "=",
+          "answerString": "18"
+        }
+      }
+    },
+    {
+      "id": "questionnaire-condition-date-type",
+      "base": "valid/questionnaire-conditions.json",
+      "expectedRule": "qg-enable-condition-1",
+      "mutation": {
+        "op": "replace",
+        "path": "/item/1/enableWhen/0",
+        "value": {
+          "question": "born",
+          "operator": "=",
+          "answerDateTime": "2026-12-02"
+        }
+      }
+    },
+    {
+      "id": "questionnaire-condition-open-choice-type",
+      "base": "valid/questionnaire-conditions.json",
+      "expectedRule": "qg-enable-condition-1",
+      "mutation": {
+        "op": "replace",
+        "path": "/item/1/enableWhen/0",
+        "value": {
+          "question": "color",
+          "operator": "=",
+          "answerInteger": 1
+        }
+      }
+    },
+    {
+      "id": "questionnaire-condition-url-type",
+      "base": "valid/questionnaire-conditions.json",
+      "expectedRule": "qg-enable-condition-1",
+      "mutation": {
+        "op": "replace",
+        "path": "/item/1/enableWhen/0",
+        "value": {
+          "question": "site",
+          "operator": "=",
+          "answerString": "https://example.org"
+        }
+      }
+    },
+    {
+      "id": "questionnaire-condition-exists-without-boolean",
+      "base": "valid/questionnaire-conditions.json",
+      "expectedRule": "qg-enable-condition-1",
+      "mutation": {
+        "op": "replace",
+        "path": "/item/1/enableWhen/0",
+        "value": {
+          "question": "age",
+          "operator": "exists",
+          "answerInteger": 1
+        }
+      }
+    },
+    {
+      "id": "questionnaire-condition-order-of-strings",
+      "base": "valid/questionnaire-conditions.json",
+      "expectedRule": "qg-enable-condition-1",
+      "mutation": {
+        "op": "replace",
+        "path": "/item/1/enableWhen/0",
+        "value": {
+          "question": "note",
+          "operator": ">",
+          "answerString": "a"
+        }
+      }
+    },
+    {
+      "id": "questionnaire-condition-coding-without-code",
+      "base": "valid/questionnaire-conditions.json",
+      "expectedRule": "qg-enable-condition-1",
+      "mutation": {
+        "op": "replace",
+        "path": "/item/1/enableWhen/0",
+        "value": {
+          "question": "color",
+          "operator": "=",
+          "answerCoding": {
+            "system": "https://example.org/colors",
+            "display": "Red"
+          }
+        }
+      }
+    },
+    {
+      "id": "questionnaire-condition-quantity-without-value",
+      "base": "valid/questionnaire-conditions.json",
+      "expectedRule": "qg-enable-condition-1",
+      "mutation": {
+        "op": "replace",
+        "path": "/item/1/enableWhen/0",
+        "value": {
+          "question": "weight",
+          "operator": "=",
+          "answerQuantity": {
+            "system": "http://unitsofmeasure.org",
+            "code": "kg"
+          }
+        }
+      }
+    },
+    {
+      "id": "questionnaire-condition-quantity-comparator",
+      "base": "valid/questionnaire-conditions.json",
+      "expectedRule": "qg-enable-condition-1",
+      "mutation": {
+        "op": "replace",
+        "path": "/item/1/enableWhen/0",
+        "value": {
+          "question": "weight",
+          "operator": "=",
+          "answerQuantity": {
+            "value": 80,
+            "system": "http://unitsofmeasure.org",
+            "code": "kg",
+            "comparator": "<"
+          }
+        }
+      }
+    },
+    {
+      "id": "questionnaire-condition-unit-code-without-system",
+      "base": "valid/questionnaire-conditions.json",
+      "expectedRule": "qg-enable-condition-1",
+      "mutation": {
+        "op": "replace",
+        "path": "/item/1/enableWhen/0",
+        "value": {
+          "question": "weight",
+          "operator": "=",
+          "answerQuantity": {
+            "value": 80,
+            "code": "kg"
+          }
+        }
+      }
+    },
+    {
+      "id": "questionnaire-condition-date-that-does-not-exist",
+      "base": "valid/questionnaire-conditions.json",
+      "expectedRule": "qg-enable-condition-1",
+      "mutation": {
+        "op": "replace",
+        "path": "/item/1/enableWhen/0",
+        "value": {
+          "question": "born",
+          "operator": "=",
+          "answerDate": "2026-02-29"
+        }
+      }
+    },
+    {
+      "id": "questionnaire-condition-integer-beside-string-options",
+      "base": "valid/questionnaire-conditions.json",
+      "expectedRule": "qg-enable-condition-1",
+      "mutation": {
+        "op": "replace",
+        "path": "/item/1/enableWhen/0",
+        "value": {
+          "question": "size",
+          "operator": "=",
+          "answerInteger": 1
+        }
+      }
+    },
+    {
+      "id": "questionnaire-condition-coding-beside-string-options",
+      "base": "valid/questionnaire-conditions.json",
+      "expectedRule": "qg-enable-condition-1",
+      "mutation": {
+        "op": "replace",
+        "path": "/item/1/enableWhen/0",
+        "value": {
+          "question": "size",
+          "operator": "=",
+          "answerCoding": {
+            "system": "https://example.org/colors",
+            "code": "red"
+          }
+        }
+      }
+    },
+    {
+      "id": "questionnaire-condition-order-of-booleans",
+      "base": "valid/questionnaire-conditions.json",
+      "expectedRule": "qg-enable-condition-1",
+      "mutation": {
+        "op": "replace",
+        "path": "/item/1/enableWhen/0",
+        "value": {
+          "question": "show-detail",
+          "operator": ">=",
+          "answerBoolean": true
+        }
+      }
+    },
+    {
+      "id": "questionnaire-condition-order-of-codings",
+      "base": "valid/questionnaire-conditions.json",
+      "expectedRule": "qg-enable-condition-1",
+      "mutation": {
+        "op": "replace",
+        "path": "/item/1/enableWhen/0",
+        "value": {
+          "question": "color",
+          "operator": "<",
+          "answerCoding": {
+            "system": "https://example.org/colors",
+            "code": "red"
+          }
+        }
+      }
+    },
+    {
+      "id": "questionnaire-condition-time-type",
+      "base": "valid/questionnaire-conditions.json",
+      "expectedRule": "qg-enable-condition-1",
+      "mutation": {
+        "op": "replace",
+        "path": "/item/1/enableWhen/0",
+        "value": {
+          "question": "wake",
+          "operator": "=",
+          "answerString": "09:00:00"
+        }
+      }
+    },
+    {
+      "id": "questionnaire-condition-date-time-that-does-not-exist",
+      "base": "valid/questionnaire-conditions.json",
+      "expectedRule": "qg-enable-condition-1",
+      "mutation": {
+        "op": "replace",
+        "path": "/item/1/enableWhen/0",
+        "value": {
+          "question": "onset",
+          "operator": ">",
+          "answerDateTime": "2026-04-31T09:00:00Z"
+        }
+      }
+    },
+    {
       "id": "questionnaire-variable-name-missing",
       "base": "valid/questionnaire-expressions.json",
       "expectedRule": "qg-variable-name-1",

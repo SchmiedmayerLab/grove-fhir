@@ -73,7 +73,9 @@ For a maintained code set, use `answerValueSet`.
 Scoring weights are supported only on inline answer options: `itemWeight` sits on the `answerOption` or its `valueCoding`.
 `qg-weight-1` refuses an item weight in a contained ValueSet, so an option from `answerValueSet` carries no weight.
 A canonical names exactly one contained ValueSet: a contained ValueSet without a version is the only one with its url, and `qg-contained-value-set-1` refuses two that share a url and version.
-A `choice` answer is a `Coding`; an `open-choice` answer is either a listed `Coding` or free `string`.
+A `choice` question takes the types its `answerOption` values use, and a `Coding` when it has an `answerValueSet` or no options.
+An `open-choice` question also takes a free `string`.
+Answers and `enableWhen` conditions follow the same rule: a `choice` question with the options `valueInteger` 1 and 2 takes `valueInteger` 2 as an answer and `answerInteger` 2 in a condition, and an `open-choice` question with coded options takes one of its Codings or a text such as `Teal`.
 Preserve system and code, not only display.
 
 When `repeats=true` on a question, the corresponding response item may contain multiple answers of the question's declared type.
