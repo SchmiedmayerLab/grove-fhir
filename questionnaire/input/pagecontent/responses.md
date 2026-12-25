@@ -126,7 +126,8 @@ An importer, an editor's publication, and a validator SHALL refuse a Questionnai
 - is a boolean, a string, or a Coding while the operator is `>`, `<`, `>=`, or `<=`;
 - is a Coding without a `code` or a Quantity without a `value`;
 - is a Quantity with a unit `code` and no `system`, or with a `comparator`;
-- while the operator is `>`, `<`, `>=`, or `<=`, is a Quantity without a unit `code`, or in a unit that is not among the `questionnaire-unitOption` units of the question, unless its `sdc-questionnaire-unitOpen` is `optionsOrType`; or
+- is a Quantity without a unit `code` while the operator is `>`, `<`, `>=`, or `<=`;
+- is a Quantity with such an operator in a unit that is not among the `questionnaire-unitOption` units, when the question lists any and its `sdc-questionnaire-unitOpen` is not `optionsOrType`; or
 - is a date or time that does not exist, such as `2026-02-29`, or has a fractional leap second.
 
 Such a condition never has an outcome, whatever the answers are.
