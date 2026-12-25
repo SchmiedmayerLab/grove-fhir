@@ -2819,7 +2819,7 @@
         "electrodermal-activity"
       ],
       "profiles": [
-        "https://grovealliance.org/fhir/mobile/StructureDefinition/grove-mobile-electrodermal-activity"
+        "https://grovealliance.org/fhir/healthkit/StructureDefinition/healthkit-electrodermal-activity"
       ]
     },
     {

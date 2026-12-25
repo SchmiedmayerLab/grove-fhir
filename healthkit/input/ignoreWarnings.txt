@@ -182,6 +182,7 @@ WARNING: Observation/HealthkitBloodTypeExample: Observation: Best Practice Recom
 WARNING: Observation/HealthkitContraceptiveUseExample: Observation: Best Practice Recommendation: In general, all observations should have a performer
 WARNING: Observation/HealthkitCyclingFunctionalThresholdPowerExample: Observation: Best Practice Recommendation: In general, all observations should have a performer
 WARNING: Observation/HealthkitDateOfBirthExample: Observation: Best Practice Recommendation: In general, all observations should have a performer
+WARNING: Observation/HealthkitElectrodermalActivityExample: Observation: Best Practice Recommendation: In general, all observations should have a performer
 WARNING: Observation/HealthkitEnvironmentalAudioExposureExample: Observation: Best Practice Recommendation: In general, all observations should have a performer
 WARNING: Observation/HealthkitEnvironmentalAudioExposureNotificationExample: Observation: Best Practice Recommendation: In general, all observations should have a performer
 WARNING: Observation/HealthkitEnvironmentalSoundReductionExample: Observation: Best Practice Recommendation: In general, all observations should have a performer

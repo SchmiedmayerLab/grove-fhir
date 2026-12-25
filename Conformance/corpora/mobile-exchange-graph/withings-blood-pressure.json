@@ -246,8 +246,7 @@
           "coding": [
             {
               "code": "85354-9",
-              "system": "http://loinc.org",
-              "display": "Blood pressure panel with all children optional"
+              "system": "http://loinc.org"
             }
           ]
         },
@@ -322,8 +321,7 @@
               "coding": [
                 {
                   "code": "8480-6",
-                  "system": "http://loinc.org",
-                  "display": "Systolic blood pressure"
+                  "system": "http://loinc.org"
                 }
               ]
             },
@@ -339,8 +337,7 @@
               "coding": [
                 {
                   "code": "8462-4",
-                  "system": "http://loinc.org",
-                  "display": "Diastolic blood pressure"
+                  "system": "http://loinc.org"
                 }
               ]
             },

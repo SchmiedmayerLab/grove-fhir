@@ -1,0 +1,69 @@
+{
+  "schemaVersion": 0,
+  "purpose": "Workouts of Withings, Google Health and Oura. The value states the shared activity and the provider's exact type. google-health.json, other-activity.json, unlisted-type.json, text-with-table-syntax.json, oura.json and the three manual-entry files are validated as conforming resources. unlisted-type.json keeps a type the provider added later as text, text-with-table-syntax.json keeps such a text with the separators of the invariant's table, and oura.json keeps Oura's activity as text, because Oura documents no list of activities. The manual-entry files state the recording method of a workout that the provider documents as entered manually, with its display and before the provider extensions. The opaque identities are published test vectors. Tests/test_producer_sensorkit_providers.py applies the producer check to the same files.",
+  "profile": [
+    "https://grovealliance.org/fhir/mobile/StructureDefinition/grove-mobile-workout",
+    "https://grovealliance.org/fhir/withings/StructureDefinition/withings-observation",
+    "https://grovealliance.org/fhir/google-health/StructureDefinition/google-health-observation",
+    "https://grovealliance.org/fhir/oura/StructureDefinition/oura-observation"
+  ],
+  "control": "control.json",
+  "cases": [
+    {
+      "path": "type-missing.json",
+      "expectedInvariant": "withings-workout-1"
+    },
+    {
+      "path": "type-missing-google-health.json",
+      "expectedInvariant": "google-health-workout-1"
+    },
+    {
+      "path": "two-types.json",
+      "expectedInvariant": "withings-workout-1"
+    },
+    {
+      "path": "no-activity.json",
+      "expectedInvariant": "withings-workout-1",
+      "alsoRejected": [
+        "Unknown code '128'",
+        "None of the codings provided are in the value set 'Grove Workout Activity'"
+      ]
+    },
+    {
+      "path": "type-of-other-provider.json",
+      "expectedInvariant": "withings-workout-1"
+    },
+    {
+      "path": "activity-text-missing-oura.json",
+      "expectedInvariant": "oura-workout-1"
+    },
+    {
+      "path": "activity-derived-from-text-oura.json",
+      "expectedInvariant": "oura-workout-1"
+    },
+    {
+      "path": "other-shared-activity.json",
+      "expectedInvariant": "withings-workout-1"
+    },
+    {
+      "path": "type-of-other-provider-beside-text.json",
+      "expectedInvariant": "withings-workout-1"
+    },
+    {
+      "path": "excluded-type-as-text.json",
+      "expectedInvariant": "withings-workout-1"
+    },
+    {
+      "path": "listed-type-as-text.json",
+      "expectedInvariant": "withings-workout-1"
+    },
+    {
+      "path": "listed-type-as-text-google-health.json",
+      "expectedInvariant": "google-health-workout-1"
+    },
+    {
+      "path": "excluded-type-as-text-google-health.json",
+      "expectedInvariant": "google-health-workout-1"
+    }
+  ]
+}

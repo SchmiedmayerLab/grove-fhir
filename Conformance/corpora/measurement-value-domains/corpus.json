@@ -1,0 +1,72 @@
+{
+  "schemaVersion": 0,
+  "purpose": "The value domains the measurement catalog states: a quantity that cannot be negative, a temperature above absolute zero, a score within its scale, and a component that cannot be negative. The control carries the value 0. The lane also requires the official Validator to accept the values on a boundary. The opaque identities are published test vectors.",
+  "profile": [
+    "https://grovealliance.org/fhir/mobile/StructureDefinition/grove-mobile-body-weight",
+    "https://grovealliance.org/fhir/mobile/StructureDefinition/grove-mobile-body-temperature",
+    "https://grovealliance.org/fhir/healthkit/StructureDefinition/healthkit-gad7-assessment",
+    "https://grovealliance.org/fhir/mobile/StructureDefinition/grove-mobile-blood-pressure",
+    "https://grovealliance.org/fhir/healthkit/StructureDefinition/healthkit-workout-effort-score",
+    "https://grovealliance.org/fhir/oura/StructureDefinition/oura-cardiovascular-age",
+    "https://grovealliance.org/fhir/oura/StructureDefinition/oura-observation",
+    "https://grovealliance.org/fhir/mobile/StructureDefinition/grove-mobile-workout",
+    "https://grovealliance.org/fhir/healthkit/StructureDefinition/healthkit-number-of-alcoholic-beverages",
+    "https://grovealliance.org/fhir/mobile/StructureDefinition/grove-mobile-flights-climbed",
+    "https://grovealliance.org/fhir/health-connect/StructureDefinition/health-connect-elevation-gained",
+    "https://grovealliance.org/fhir/health-connect/StructureDefinition/health-connect-whole-blood-glucose"
+  ],
+  "control": "control.json",
+  "cases": [
+    {
+      "path": "negative-weight.json",
+      "expectedInvariant": "grove-mobile-body-weight-value-domain-1",
+      "alsoRejected": [
+        "less than permitted minimum value of DecimalType[0]"
+      ]
+    },
+    {
+      "path": "below-absolute-zero.json",
+      "expectedInvariant": "grove-mobile-body-temperature-value-domain-1",
+      "alsoRejected": [
+        "less than permitted minimum value of DecimalType[-273.15]"
+      ]
+    },
+    {
+      "path": "score-above-scale.json",
+      "expectedInvariant": "healthkit-gad7-assessment-value-domain-1",
+      "alsoRejected": [
+        "greater than permitted maximum value of DecimalType[21]"
+      ]
+    },
+    {
+      "path": "fractional-score.json",
+      "expectedInvariant": "healthkit-gad7-assessment-value-domain-1"
+    },
+    {
+      "path": "negative-effort.json",
+      "expectedInvariant": "healthkit-workout-effort-score-value-domain-1",
+      "alsoRejected": [
+        "less than permitted minimum value of DecimalType[0]"
+      ]
+    },
+    {
+      "path": "vascular-age-below-scale.json",
+      "expectedInvariant": "oura-cardiovascular-age-value-domain-1",
+      "alsoRejected": [
+        "less than permitted minimum value of DecimalType[18]"
+      ]
+    },
+    {
+      "path": "negative-pressure.json",
+      "expectedMinimum": "0"
+    },
+    {
+      "path": "negative-workout-distance.json",
+      "expectedMinimum": "0"
+    },
+    {
+      "path": "negative-glucose.json",
+      "expectedMinimum": "0"
+    }
+  ]
+}

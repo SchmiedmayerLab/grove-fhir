@@ -62,7 +62,7 @@
       "adapters": ["google-health-api", "oura", "withings"],
       "precision": "source",
       "rounding": "none",
-      "rule": "Preserve each exact source instant and its supplied numeric UTC offset, including fractional seconds. Do not round provider effective times to milliseconds. Insignificant trailing zero digits may be normalized without changing the instant."
+      "rule": "Preserve each exact source instant and its supplied numeric UTC offset, including fractional seconds. Do not round provider effective times to milliseconds. Write the fraction digits as the source states them, including trailing zeros."
     }
   },
   "measurements": [
@@ -88,6 +88,10 @@
           "g": 1,
           "m": 2,
           "s": -2
+        },
+        "valueDomain": {
+          "minimum": { "value": 0, "inclusive": true },
+          "integerOnly": false
         }
       },
       "effective": "Period",
@@ -125,6 +129,10 @@
         "example": 32,
         "dimension": {
           "s": 1
+        },
+        "valueDomain": {
+          "minimum": { "value": 0, "inclusive": true },
+          "integerOnly": false
         }
       },
       "effective": "Period",
@@ -162,6 +170,10 @@
         "example": 45,
         "dimension": {
           "s": 1
+        },
+        "valueDomain": {
+          "minimum": { "value": 0, "inclusive": true },
+          "integerOnly": false
         }
       },
       "effective": "Period",
@@ -246,6 +258,10 @@
         "example": 12,
         "dimension": {
           "s": 1
+        },
+        "valueDomain": {
+          "minimum": { "value": 0, "inclusive": true },
+          "integerOnly": false
         }
       },
       "effective": "Period",
@@ -971,6 +987,10 @@
         "example": 36.4,
         "dimension": {
           "K": 1
+        },
+        "valueDomain": {
+          "minimum": { "value": -273.15, "inclusive": true },
+          "integerOnly": false
         }
       },
       "effective": "dateTime",
@@ -1009,6 +1029,10 @@
           "g": 1,
           "m": 2,
           "s": -2
+        },
+        "valueDomain": {
+          "minimum": { "value": 0, "inclusive": true },
+          "integerOnly": false
         }
       },
       "effective": "Period",
@@ -1048,6 +1072,10 @@
           "g": 1,
           "m": 2,
           "s": -3
+        },
+        "valueDomain": {
+          "minimum": { "value": 0, "inclusive": true },
+          "integerOnly": false
         }
       },
       "effective": "dateTime",
@@ -1409,6 +1437,10 @@
         "dimension": {
           "g": 1,
           "m": -3
+        },
+        "valueDomain": {
+          "minimum": { "value": 0, "inclusive": true },
+          "integerOnly": false
         }
       },
       "effective": "dateTime",
@@ -1458,6 +1490,10 @@
               "g": 1,
               "m": -1,
               "s": -2
+            },
+            "valueDomain": {
+              "minimum": { "value": 0, "inclusive": true },
+              "integerOnly": false
             }
           }
         },
@@ -1474,6 +1510,10 @@
               "g": 1,
               "m": -1,
               "s": -2
+            },
+            "valueDomain": {
+              "minimum": { "value": 0, "inclusive": true },
+              "integerOnly": false
             }
           }
         }
@@ -1595,6 +1635,10 @@
         "example": 16.4,
         "dimension": {
           "g": 1
+        },
+        "valueDomain": {
+          "minimum": { "value": 0, "inclusive": true },
+          "integerOnly": false
         }
       },
       "effective": "dateTime",
@@ -1672,6 +1716,10 @@
         "example": 175,
         "dimension": {
           "m": 1
+        },
+        "valueDomain": {
+          "minimum": { "value": 0, "inclusive": true },
+          "integerOnly": false
         }
       },
       "effective": "dateTime",
@@ -1711,6 +1759,10 @@
         "example": 36.8,
         "dimension": {
           "K": 1
+        },
+        "valueDomain": {
+          "minimum": { "value": -273.15, "inclusive": true },
+          "integerOnly": false
         }
       },
       "effective": "dateTime",
@@ -1746,6 +1798,10 @@
         "example": 42,
         "dimension": {
           "g": 1
+        },
+        "valueDomain": {
+          "minimum": { "value": 0, "inclusive": true },
+          "integerOnly": false
         }
       },
       "effective": "dateTime",
@@ -1785,6 +1841,10 @@
         "example": 72.5,
         "dimension": {
           "g": 1
+        },
+        "valueDomain": {
+          "minimum": { "value": 0, "inclusive": true },
+          "integerOnly": false
         }
       },
       "effective": "dateTime",
@@ -1820,6 +1880,10 @@
         "example": 3.1,
         "dimension": {
           "g": 1
+        },
+        "valueDomain": {
+          "minimum": { "value": 0, "inclusive": true },
+          "integerOnly": false
         }
       },
       "effective": "dateTime",
@@ -2037,6 +2101,10 @@
         "example": 410,
         "dimension": {
           "s": 1
+        },
+        "valueDomain": {
+          "minimum": { "value": 0, "inclusive": true },
+          "integerOnly": false
         }
       },
       "effective": "dateTime",
@@ -2073,6 +2141,10 @@
         "example": 85,
         "dimension": {
           "s": -1
+        },
+        "valueDomain": {
+          "minimum": { "value": 0, "inclusive": true },
+          "integerOnly": false
         }
       },
       "effective": "dateTime",
@@ -2112,6 +2184,10 @@
           "g": 1,
           "m": 2,
           "s": -3
+        },
+        "valueDomain": {
+          "minimum": { "value": 0, "inclusive": true },
+          "integerOnly": false
         }
       },
       "effective": "dateTime",
@@ -2176,6 +2252,10 @@
         "example": 78,
         "dimension": {
           "s": 1
+        },
+        "valueDomain": {
+          "minimum": { "value": 0, "inclusive": true },
+          "integerOnly": false
         }
       },
       "method": {
@@ -2216,6 +2296,10 @@
         "example": 30,
         "dimension": {
           "g": 1
+        },
+        "valueDomain": {
+          "minimum": { "value": 0, "inclusive": true },
+          "integerOnly": false
         }
       },
       "effective": "Period",
@@ -2252,6 +2336,10 @@
         "example": 95,
         "dimension": {
           "g": 1
+        },
+        "valueDomain": {
+          "minimum": { "value": 0, "inclusive": true },
+          "integerOnly": false
         }
       },
       "effective": "Period",
@@ -2288,6 +2376,10 @@
         "example": 1000,
         "dimension": {
           "g": 1
+        },
+        "valueDomain": {
+          "minimum": { "value": 0, "inclusive": true },
+          "integerOnly": false
         }
       },
       "effective": "Period",
@@ -2323,6 +2415,10 @@
         "example": 275,
         "dimension": {
           "g": 1
+        },
+        "valueDomain": {
+          "minimum": { "value": 0, "inclusive": true },
+          "integerOnly": false
         }
       },
       "effective": "Period",
@@ -2359,6 +2455,10 @@
         "example": 2300,
         "dimension": {
           "g": 1
+        },
+        "valueDomain": {
+          "minimum": { "value": 0, "inclusive": true },
+          "integerOnly": false
         }
       },
       "effective": "Period",
@@ -2395,6 +2495,10 @@
         "example": 250,
         "dimension": {
           "g": 1
+        },
+        "valueDomain": {
+          "minimum": { "value": 0, "inclusive": true },
+          "integerOnly": false
         }
       },
       "effective": "Period",
@@ -2431,6 +2535,10 @@
         "example": 35,
         "dimension": {
           "g": 1
+        },
+        "valueDomain": {
+          "minimum": { "value": 0, "inclusive": true },
+          "integerOnly": false
         }
       },
       "effective": "Period",
@@ -2467,6 +2575,10 @@
         "example": 900,
         "dimension": {
           "g": 1
+        },
+        "valueDomain": {
+          "minimum": { "value": 0, "inclusive": true },
+          "integerOnly": false
         }
       },
       "effective": "Period",
@@ -2504,6 +2616,10 @@
           "g": 1,
           "m": 2,
           "s": -2
+        },
+        "valueDomain": {
+          "minimum": { "value": 0, "inclusive": true },
+          "integerOnly": false
         }
       },
       "effective": "Period",
@@ -2543,6 +2659,10 @@
           "g": 1,
           "m": 2,
           "s": -2
+        },
+        "valueDomain": {
+          "minimum": { "value": 0, "inclusive": true },
+          "integerOnly": false
         }
       },
       "effective": "Period",
@@ -2579,6 +2699,10 @@
         "example": 35,
         "dimension": {
           "g": 1
+        },
+        "valueDomain": {
+          "minimum": { "value": 0, "inclusive": true },
+          "integerOnly": false
         }
       },
       "effective": "Period",
@@ -2615,6 +2739,10 @@
         "example": 22,
         "dimension": {
           "g": 1
+        },
+        "valueDomain": {
+          "minimum": { "value": 0, "inclusive": true },
+          "integerOnly": false
         }
       },
       "effective": "Period",
@@ -2651,6 +2779,10 @@
         "example": 20,
         "dimension": {
           "g": 1
+        },
+        "valueDomain": {
+          "minimum": { "value": 0, "inclusive": true },
+          "integerOnly": false
         }
       },
       "effective": "Period",
@@ -2686,6 +2818,10 @@
         "example": 78,
         "dimension": {
           "g": 1
+        },
+        "valueDomain": {
+          "minimum": { "value": 0, "inclusive": true },
+          "integerOnly": false
         }
       },
       "effective": "Period",
@@ -2723,6 +2859,10 @@
         "example": 1,
         "dimension": {
           "g": 1
+        },
+        "valueDomain": {
+          "minimum": { "value": 0, "inclusive": true },
+          "integerOnly": false
         }
       },
       "effective": "Period",
@@ -2760,6 +2900,10 @@
         "example": 57,
         "dimension": {
           "g": 1
+        },
+        "valueDomain": {
+          "minimum": { "value": 0, "inclusive": true },
+          "integerOnly": false
         }
       },
       "effective": "Period",
@@ -2796,6 +2940,10 @@
         "example": 28,
         "dimension": {
           "g": 1
+        },
+        "valueDomain": {
+          "minimum": { "value": 0, "inclusive": true },
+          "integerOnly": false
         }
       },
       "effective": "Period",
@@ -2832,6 +2980,10 @@
         "example": 400,
         "dimension": {
           "g": 1
+        },
+        "valueDomain": {
+          "minimum": { "value": 0, "inclusive": true },
+          "integerOnly": false
         }
       },
       "effective": "Period",
@@ -2869,6 +3021,10 @@
         "example": 400,
         "dimension": {
           "g": 1
+        },
+        "valueDomain": {
+          "minimum": { "value": 0, "inclusive": true },
+          "integerOnly": false
         }
       },
       "effective": "Period",
@@ -2905,6 +3061,10 @@
         "example": 150,
         "dimension": {
           "g": 1
+        },
+        "valueDomain": {
+          "minimum": { "value": 0, "inclusive": true },
+          "integerOnly": false
         }
       },
       "effective": "Period",
@@ -2941,6 +3101,10 @@
         "example": 18,
         "dimension": {
           "g": 1
+        },
+        "valueDomain": {
+          "minimum": { "value": 0, "inclusive": true },
+          "integerOnly": false
         }
       },
       "effective": "Period",
@@ -2977,6 +3141,10 @@
         "example": 400,
         "dimension": {
           "g": 1
+        },
+        "valueDomain": {
+          "minimum": { "value": 0, "inclusive": true },
+          "integerOnly": false
         }
       },
       "effective": "Period",
@@ -3013,6 +3181,10 @@
         "example": 2.3,
         "dimension": {
           "g": 1
+        },
+        "valueDomain": {
+          "minimum": { "value": 0, "inclusive": true },
+          "integerOnly": false
         }
       },
       "effective": "Period",
@@ -3049,6 +3221,10 @@
         "example": 45,
         "dimension": {
           "g": 1
+        },
+        "valueDomain": {
+          "minimum": { "value": 0, "inclusive": true },
+          "integerOnly": false
         }
       },
       "effective": "Period",
@@ -3085,6 +3261,10 @@
         "example": 16,
         "dimension": {
           "g": 1
+        },
+        "valueDomain": {
+          "minimum": { "value": 0, "inclusive": true },
+          "integerOnly": false
         }
       },
       "effective": "Period",
@@ -3121,6 +3301,10 @@
         "example": 5,
         "dimension": {
           "g": 1
+        },
+        "valueDomain": {
+          "minimum": { "value": 0, "inclusive": true },
+          "integerOnly": false
         }
       },
       "effective": "Period",
@@ -3157,6 +3341,10 @@
         "example": 700,
         "dimension": {
           "g": 1
+        },
+        "valueDomain": {
+          "minimum": { "value": 0, "inclusive": true },
+          "integerOnly": false
         }
       },
       "effective": "Period",
@@ -3193,6 +3381,10 @@
         "example": 3400,
         "dimension": {
           "g": 1
+        },
+        "valueDomain": {
+          "minimum": { "value": 0, "inclusive": true },
+          "integerOnly": false
         }
       },
       "effective": "Period",
@@ -3228,6 +3420,10 @@
         "example": 50,
         "dimension": {
           "g": 1
+        },
+        "valueDomain": {
+          "minimum": { "value": 0, "inclusive": true },
+          "integerOnly": false
         }
       },
       "effective": "Period",
@@ -3264,6 +3460,10 @@
         "example": 1.3,
         "dimension": {
           "g": 1
+        },
+        "valueDomain": {
+          "minimum": { "value": 0, "inclusive": true },
+          "integerOnly": false
         }
       },
       "effective": "Period",
@@ -3300,6 +3500,10 @@
         "example": 55,
         "dimension": {
           "g": 1
+        },
+        "valueDomain": {
+          "minimum": { "value": 0, "inclusive": true },
+          "integerOnly": false
         }
       },
       "effective": "Period",
@@ -3336,6 +3540,10 @@
         "example": 2300,
         "dimension": {
           "g": 1
+        },
+        "valueDomain": {
+          "minimum": { "value": 0, "inclusive": true },
+          "integerOnly": false
         }
       },
       "effective": "Period",
@@ -3372,6 +3580,10 @@
         "example": 50,
         "dimension": {
           "g": 1
+        },
+        "valueDomain": {
+          "minimum": { "value": 0, "inclusive": true },
+          "integerOnly": false
         }
       },
       "effective": "Period",
@@ -3408,6 +3620,10 @@
         "example": 1.2,
         "dimension": {
           "g": 1
+        },
+        "valueDomain": {
+          "minimum": { "value": 0, "inclusive": true },
+          "integerOnly": false
         }
       },
       "effective": "Period",
@@ -3444,6 +3660,10 @@
         "example": 900,
         "dimension": {
           "g": 1
+        },
+        "valueDomain": {
+          "minimum": { "value": 0, "inclusive": true },
+          "integerOnly": false
         }
       },
       "effective": "Period",
@@ -3480,6 +3700,10 @@
         "example": 2.4,
         "dimension": {
           "g": 1
+        },
+        "valueDomain": {
+          "minimum": { "value": 0, "inclusive": true },
+          "integerOnly": false
         }
       },
       "effective": "Period",
@@ -3516,6 +3740,10 @@
         "example": 1.7,
         "dimension": {
           "g": 1
+        },
+        "valueDomain": {
+          "minimum": { "value": 0, "inclusive": true },
+          "integerOnly": false
         }
       },
       "effective": "Period",
@@ -3552,6 +3780,10 @@
         "example": 90,
         "dimension": {
           "g": 1
+        },
+        "valueDomain": {
+          "minimum": { "value": 0, "inclusive": true },
+          "integerOnly": false
         }
       },
       "effective": "Period",
@@ -3588,6 +3820,10 @@
         "example": 20,
         "dimension": {
           "g": 1
+        },
+        "valueDomain": {
+          "minimum": { "value": 0, "inclusive": true },
+          "integerOnly": false
         }
       },
       "effective": "Period",
@@ -3624,6 +3860,10 @@
         "example": 15,
         "dimension": {
           "g": 1
+        },
+        "valueDomain": {
+          "minimum": { "value": 0, "inclusive": true },
+          "integerOnly": false
         }
       },
       "effective": "Period",
@@ -3660,6 +3900,10 @@
         "example": 120,
         "dimension": {
           "g": 1
+        },
+        "valueDomain": {
+          "minimum": { "value": 0, "inclusive": true },
+          "integerOnly": false
         }
       },
       "effective": "Period",
@@ -3696,6 +3940,10 @@
         "example": 11,
         "dimension": {
           "g": 1
+        },
+        "valueDomain": {
+          "minimum": { "value": 0, "inclusive": true },
+          "integerOnly": false
         }
       },
       "effective": "Period",
@@ -3730,6 +3978,10 @@
         "example": 5200,
         "dimension": {
           "m": 1
+        },
+        "valueDomain": {
+          "minimum": { "value": 0, "inclusive": true },
+          "integerOnly": false
         }
       },
       "effective": "Period",
@@ -3757,17 +4009,18 @@
     },
     {
       "id": "electrodermal-activity",
-      "profile": "grove-mobile-electrodermal-activity",
+      "profile": "healthkit-electrodermal-activity",
       "standardProfile": null,
       "title": "Electrodermal Activity",
-      "description": "Skin electrical conductance normalized to UCUM microsiemens. Two sources evidence the raw scalar — HealthKit's electrodermal activity samples and the Withings Body Scan feet measurement (meastype 196) — and the sensor body site is preserved as a body-site coding rather than collapsed.",
+      "description": "Skin electrical conductance of one HealthKit electrodermal activity sample, normalized to UCUM microsiemens. HealthKit is the only source with an established mapping, so the measurement belongs to the HealthKit guide.",
       "code": {
-        "system": "https://grovealliance.org/fhir/mobile/CodeSystem/grove-mobile-measurement",
+        "system": "https://grovealliance.org/fhir/healthkit/CodeSystem/healthkit-measurement",
         "code": "electrodermal-activity",
         "display": "Electrodermal activity",
         "definition": "The electrical conductance of the skin at the Observation effective instant."
       },
       "valueKind": "quantity",
+      "owner": "healthkit",
       "quantity": {
         "system": "http://unitsofmeasure.org",
         "code": "uS",
@@ -3778,6 +4031,10 @@
           "g": -1,
           "m": -2,
           "s": 1
+        },
+        "valueDomain": {
+          "minimum": { "value": 0, "inclusive": true },
+          "integerOnly": false
         }
       },
       "effective": "dateTime",
@@ -3790,8 +4047,8 @@
         "sensorkit": "unmodeled",
         "google-health-api": "unmodeled",
         "oura": "unmodeled",
-        "withings": "supported",
-        "questionnaire": "supported"
+        "withings": "deferred",
+        "questionnaire": "platform-exclusive"
       }
     },
     {
@@ -3971,6 +4228,10 @@
         "example": 17,
         "dimension": {
           "g": 1
+        },
+        "valueDomain": {
+          "minimum": { "value": 0, "inclusive": true },
+          "integerOnly": false
         }
       },
       "effective": "dateTime",
@@ -4077,7 +4338,7 @@
         "dimension": {},
         "valueDomain": {
           "minimum": { "value": 0, "inclusive": true },
-          "integerOnly": true
+          "integerOnly": false
         }
       },
       "effective": "Period",
@@ -4113,6 +4374,10 @@
         "example": 250,
         "dimension": {
           "m": 3
+        },
+        "valueDomain": {
+          "minimum": { "value": 0, "inclusive": true },
+          "integerOnly": false
         }
       },
       "effective": "Period",
@@ -4181,6 +4446,10 @@
         "example": 3.6,
         "dimension": {
           "m": 3
+        },
+        "valueDomain": {
+          "minimum": { "value": 0, "inclusive": true },
+          "integerOnly": false
         }
       },
       "effective": "dateTime",
@@ -4217,6 +4486,10 @@
         "example": 4.5,
         "dimension": {
           "m": 3
+        },
+        "valueDomain": {
+          "minimum": { "value": 0, "inclusive": true },
+          "integerOnly": false
         }
       },
       "effective": "dateTime",
@@ -4251,7 +4524,12 @@
         "code": "{score}",
         "unit": "score",
         "example": 6,
-        "dimension": {}
+        "dimension": {},
+        "valueDomain": {
+          "minimum": { "value": 0, "inclusive": true },
+          "maximum": { "value": 21, "inclusive": true },
+          "integerOnly": true
+        }
       },
       "effective": "dateTime",
       "generation": {
@@ -4288,6 +4566,10 @@
         "example": 22,
         "dimension": {
           "s": 1
+        },
+        "valueDomain": {
+          "minimum": { "value": 0, "inclusive": true },
+          "integerOnly": false
         }
       },
       "effective": "Period",
@@ -4408,6 +4690,10 @@
         "example": 72,
         "dimension": {
           "s": -1
+        },
+        "valueDomain": {
+          "minimum": { "value": 0, "inclusive": true },
+          "integerOnly": false
         }
       },
       "effective": "dateTime-or-Period",
@@ -4504,6 +4790,10 @@
         "example": 42,
         "dimension": {
           "s": 1
+        },
+        "valueDomain": {
+          "minimum": { "value": 0, "inclusive": true },
+          "integerOnly": false
         }
       },
       "effective": "dateTime-or-Period",
@@ -4539,6 +4829,10 @@
         "example": 58,
         "dimension": {
           "s": 1
+        },
+        "valueDomain": {
+          "minimum": { "value": 0, "inclusive": true },
+          "integerOnly": false
         }
       },
       "effective": "dateTime",
@@ -4611,6 +4905,10 @@
             "example": 120,
             "dimension": {
               "s": -1
+            },
+            "valueDomain": {
+              "minimum": { "value": 0, "inclusive": true },
+              "integerOnly": false
             }
           }
         }
@@ -4726,7 +5024,7 @@
         "dimension": {},
         "valueDomain": {
           "minimum": { "value": 0, "inclusive": true },
-          "integerOnly": true
+          "integerOnly": false
         }
       },
       "effective": "Period",
@@ -4762,7 +5060,11 @@
         "code": "[iU]",
         "unit": "IU",
         "example": 6,
-        "dimension": {}
+        "dimension": {},
+        "valueDomain": {
+          "minimum": { "value": 0, "inclusive": true },
+          "integerOnly": false
+        }
       },
       "effective": "Period",
       "generation": {
@@ -4848,6 +5150,10 @@
         "example": 25,
         "dimension": {
           "g": 1
+        },
+        "valueDomain": {
+          "minimum": { "value": 0, "inclusive": true },
+          "integerOnly": false
         }
       },
       "effective": "dateTime",
@@ -5011,6 +5317,10 @@
         "example": 56,
         "dimension": {
           "g": 1
+        },
+        "valueDomain": {
+          "minimum": { "value": 0, "inclusive": true },
+          "integerOnly": false
         }
       },
       "effective": "dateTime",
@@ -5046,6 +5356,10 @@
         "example": 244,
         "dimension": {
           "s": 1
+        },
+        "valueDomain": {
+          "minimum": { "value": 0, "inclusive": true },
+          "integerOnly": false
         }
       },
       "method": {
@@ -5124,6 +5438,10 @@
               "g": -1,
               "m": 3,
               "s": -1
+            },
+            "valueDomain": {
+              "minimum": { "value": 0, "inclusive": true },
+              "integerOnly": false
             }
           }
         }
@@ -5185,6 +5503,10 @@
             "example": 40,
             "dimension": {
               "s": -1
+            },
+            "valueDomain": {
+              "minimum": { "value": 0, "inclusive": true },
+              "integerOnly": false
             }
           }
         }
@@ -5392,6 +5714,10 @@
         "example": 10,
         "dimension": {
           "s": 1
+        },
+        "valueDomain": {
+          "minimum": { "value": 0, "inclusive": true },
+          "integerOnly": false
         }
       },
       "effective": "Period",
@@ -5429,6 +5755,10 @@
         "example": 31.5,
         "dimension": {
           "g": 1
+        },
+        "valueDomain": {
+          "minimum": { "value": 0, "inclusive": true },
+          "integerOnly": false
         }
       },
       "effective": "dateTime",
@@ -5467,7 +5797,7 @@
         "dimension": {},
         "valueDomain": {
           "minimum": { "value": 0, "inclusive": true },
-          "integerOnly": true
+          "integerOnly": false
         }
       },
       "effective": "Period",
@@ -5506,7 +5836,7 @@
         "dimension": {},
         "valueDomain": {
           "minimum": { "value": 0, "inclusive": true },
-          "integerOnly": true
+          "integerOnly": false
         }
       },
       "effective": "Period",
@@ -5544,6 +5874,11 @@
         "example": 38,
         "dimension": {
           "s": 1
+        },
+        "valueDomain": {
+          "minimum": { "value": 18, "inclusive": true },
+          "maximum": { "value": 100, "inclusive": true },
+          "integerOnly": false
         }
       },
       "effective": "Period",
@@ -5758,6 +6093,10 @@
         "dimension": {
           "m": 3,
           "s": -1
+        },
+        "valueDomain": {
+          "minimum": { "value": 0, "inclusive": true },
+          "integerOnly": false
         }
       },
       "effective": "dateTime",
@@ -5878,7 +6217,12 @@
         "code": "{score}",
         "unit": "score",
         "example": 8,
-        "dimension": {}
+        "dimension": {},
+        "valueDomain": {
+          "minimum": { "value": 0, "inclusive": true },
+          "maximum": { "value": 27, "inclusive": true },
+          "integerOnly": true
+        }
       },
       "effective": "dateTime",
       "generation": {
@@ -5916,6 +6260,10 @@
         "dimension": {
           "m": 2,
           "s": -3
+        },
+        "valueDomain": {
+          "minimum": { "value": 0, "inclusive": true },
+          "integerOnly": false
         }
       },
       "effective": "Period",
@@ -5954,6 +6302,10 @@
           "g": 1,
           "m": 2,
           "s": -3
+        },
+        "valueDomain": {
+          "minimum": { "value": 0, "inclusive": true },
+          "integerOnly": false
         }
       },
       "effective": "dateTime",
@@ -5990,6 +6342,10 @@
         "example": 160,
         "dimension": {
           "s": 1
+        },
+        "valueDomain": {
+          "minimum": { "value": 0, "inclusive": true },
+          "integerOnly": false
         }
       },
       "effective": "dateTime",
@@ -6218,6 +6574,10 @@
         "example": 92,
         "dimension": {
           "s": 1
+        },
+        "valueDomain": {
+          "minimum": { "value": 0, "inclusive": true },
+          "integerOnly": false
         }
       },
       "effective": "dateTime",
@@ -6254,6 +6614,10 @@
         "example": 390,
         "dimension": {
           "s": 1
+        },
+        "valueDomain": {
+          "minimum": { "value": 0, "inclusive": true },
+          "integerOnly": false
         }
       },
       "effective": "dateTime",
@@ -6289,6 +6653,10 @@
         "example": 96,
         "dimension": {
           "s": 1
+        },
+        "valueDomain": {
+          "minimum": { "value": 0, "inclusive": true },
+          "integerOnly": false
         }
       },
       "method": {
@@ -6332,6 +6700,10 @@
         "example": 16,
         "dimension": {
           "s": -1
+        },
+        "valueDomain": {
+          "minimum": { "value": 0, "inclusive": true },
+          "integerOnly": false
         }
       },
       "effective": "dateTime",
@@ -6367,6 +6739,10 @@
         "example": 15,
         "dimension": {
           "s": -1
+        },
+        "valueDomain": {
+          "minimum": { "value": 0, "inclusive": true },
+          "integerOnly": false
         }
       },
       "methodChoice": [
@@ -6419,6 +6795,10 @@
         "example": 58,
         "dimension": {
           "s": -1
+        },
+        "valueDomain": {
+          "minimum": { "value": 0, "inclusive": true },
+          "integerOnly": false
         }
       },
       "effective": "dateTime",
@@ -6456,6 +6836,10 @@
         "example": 58,
         "dimension": {
           "s": -1
+        },
+        "valueDomain": {
+          "minimum": { "value": 0, "inclusive": true },
+          "integerOnly": false
         }
       },
       "method": {
@@ -6497,6 +6881,10 @@
         "example": 245,
         "dimension": {
           "s": 1
+        },
+        "valueDomain": {
+          "minimum": { "value": 0, "inclusive": true },
+          "integerOnly": false
         }
       },
       "effective": "dateTime",
@@ -6534,6 +6922,10 @@
         "example": 1.15,
         "dimension": {
           "m": 1
+        },
+        "valueDomain": {
+          "minimum": { "value": 0, "inclusive": true },
+          "integerOnly": false
         }
       },
       "effective": "dateTime",
@@ -6571,6 +6963,10 @@
         "example": 8.4,
         "dimension": {
           "m": 1
+        },
+        "valueDomain": {
+          "minimum": { "value": 0, "inclusive": true },
+          "integerOnly": false
         }
       },
       "effective": "dateTime",
@@ -6659,6 +7055,10 @@
         "example": 540,
         "dimension": {
           "m": 1
+        },
+        "valueDomain": {
+          "minimum": { "value": 0, "inclusive": true },
+          "integerOnly": false
         }
       },
       "method": {
@@ -6698,6 +7098,10 @@
         "example": 33.2,
         "dimension": {
           "K": 1
+        },
+        "valueDomain": {
+          "minimum": { "value": -273.15, "inclusive": true },
+          "integerOnly": false
         }
       },
       "effective": "dateTime",
@@ -6774,6 +7178,10 @@
         "example": 22,
         "dimension": {
           "s": 1
+        },
+        "valueDomain": {
+          "minimum": { "value": 0, "inclusive": true },
+          "integerOnly": false
         }
       },
       "method": {
@@ -6812,6 +7220,10 @@
         "example": 7.5,
         "dimension": {
           "s": 1
+        },
+        "valueDomain": {
+          "minimum": { "value": 0, "inclusive": true },
+          "integerOnly": false
         }
       },
       "effective": "Period",
@@ -6851,6 +7263,10 @@
         "example": 54,
         "dimension": {
           "s": -1
+        },
+        "valueDomain": {
+          "minimum": { "value": 0, "inclusive": true },
+          "integerOnly": false
         }
       },
       "methodChoice": [
@@ -6932,6 +7348,10 @@
         "example": 4.2,
         "dimension": {
           "s": -1
+        },
+        "valueDomain": {
+          "minimum": { "value": 0, "inclusive": true },
+          "integerOnly": false
         }
       },
       "method": {
@@ -6973,6 +7393,10 @@
         "dimension": {
           "m": 1,
           "s": -1
+        },
+        "valueDomain": {
+          "minimum": { "value": 0, "inclusive": true },
+          "integerOnly": false
         }
       },
       "effective": "dateTime",
@@ -7010,6 +7434,10 @@
         "dimension": {
           "m": 1,
           "s": -1
+        },
+        "valueDomain": {
+          "minimum": { "value": 0, "inclusive": true },
+          "integerOnly": false
         }
       },
       "effective": "dateTime",
@@ -7047,6 +7475,10 @@
         "dimension": {
           "m": 1,
           "s": -1
+        },
+        "valueDomain": {
+          "minimum": { "value": 0, "inclusive": true },
+          "integerOnly": false
         }
       },
       "effective": "dateTime",
@@ -7499,6 +7931,10 @@
         "example": 112,
         "dimension": {
           "s": -1
+        },
+        "valueDomain": {
+          "minimum": { "value": 0, "inclusive": true },
+          "integerOnly": false
         }
       },
       "effective": "dateTime",
@@ -7536,7 +7972,7 @@
         "dimension": {},
         "valueDomain": {
           "minimum": { "value": 0, "inclusive": true },
-          "integerOnly": true
+          "integerOnly": false
         },
         "unitMustSupport": true
       },
@@ -7589,7 +8025,7 @@
         "dimension": {},
         "valueDomain": {
           "minimum": { "value": 0, "inclusive": true },
-          "integerOnly": true
+          "integerOnly": false
         }
       },
       "effective": "Period",
@@ -9048,6 +9484,10 @@
         "example": 47,
         "dimension": {
           "s": 1
+        },
+        "valueDomain": {
+          "minimum": { "value": 0, "inclusive": true },
+          "integerOnly": false
         }
       },
       "effective": "Period",
@@ -9085,6 +9525,10 @@
         "example": 120,
         "dimension": {
           "s": 1
+        },
+        "valueDomain": {
+          "minimum": { "value": 0, "inclusive": true },
+          "integerOnly": false
         }
       },
       "effective": "Period",
@@ -9125,6 +9569,10 @@
           "g": 1,
           "m": 2,
           "s": -2
+        },
+        "valueDomain": {
+          "minimum": { "value": 0, "inclusive": true },
+          "integerOnly": false
         }
       },
       "effective": "Period",
@@ -9197,7 +9645,11 @@
         "code": "{uvindex}",
         "unit": "UV index",
         "example": 6,
-        "dimension": {}
+        "dimension": {},
+        "valueDomain": {
+          "minimum": { "value": 0, "inclusive": true },
+          "integerOnly": false
+        }
       },
       "effective": "Period",
       "generation": {
@@ -9273,6 +9725,10 @@
           "g": -1,
           "m": 3,
           "s": -1
+        },
+        "valueDomain": {
+          "minimum": { "value": 0, "inclusive": true },
+          "integerOnly": false
         }
       },
       "effective": "dateTime",
@@ -9309,6 +9765,10 @@
         "example": 84,
         "dimension": {
           "m": 1
+        },
+        "valueDomain": {
+          "minimum": { "value": 0, "inclusive": true },
+          "integerOnly": false
         }
       },
       "effective": "dateTime",
@@ -9424,6 +9884,10 @@
         "example": 98,
         "dimension": {
           "s": -1
+        },
+        "valueDomain": {
+          "minimum": { "value": 0, "inclusive": true },
+          "integerOnly": false
         }
       },
       "method": {
@@ -9466,6 +9930,10 @@
         "dimension": {
           "m": 1,
           "s": -1
+        },
+        "valueDomain": {
+          "minimum": { "value": 0, "inclusive": true },
+          "integerOnly": false
         }
       },
       "effective": "dateTime",
@@ -9618,6 +10086,10 @@
         "example": 72,
         "dimension": {
           "m": 1
+        },
+        "valueDomain": {
+          "minimum": { "value": 0, "inclusive": true },
+          "integerOnly": false
         }
       },
       "effective": "dateTime",
@@ -9655,6 +10127,10 @@
         "example": 24.5,
         "dimension": {
           "K": 1
+        },
+        "valueDomain": {
+          "minimum": { "value": -273.15, "inclusive": true },
+          "integerOnly": false
         }
       },
       "effective": "dateTime",
@@ -9691,7 +10167,7 @@
         "dimension": {},
         "valueDomain": {
           "minimum": { "value": 0, "inclusive": true },
-          "integerOnly": true
+          "integerOnly": false
         }
       },
       "effective": "Period",
@@ -9759,73 +10235,116 @@
       }
     },
     {
-      "id": "withings-atrial-fibrillation-notification-ecg",
-      "profile": "withings-atrial-fibrillation-notification-ecg",
+      "id": "withings-ecg-classification",
+      "profile": "withings-ecg-classification",
       "standardProfile": null,
-      "title": "Withings Atrial Fibrillation Notification (ECG)",
-      "description": "Withings meastype 130: a screening notification from the vendor's proprietary electrocardiogram algorithm. It is emitted as a notification and never as a rhythm finding, exactly as the HealthKit irregular-heart-rhythm notification is: the recording itself remains the rhythm evidence. The adapter admits an Observation only for the vendor's positive screening classification; Withings publishes no encoding for the numeric measure.value, so no negative result, no inconclusive result, and no diagnosis is asserted. The code is deliberately taken from the providers code system so it cannot be interpreted as an atrial-fibrillation finding.",
+      "title": "Withings ECG Classification",
+      "description": "The result of the Withings algorithm that checks an electrocardiogram for atrial fibrillation, as Withings measure type 130 reports it. The Withings reference names type 130 the atrial fibrillation result. It is read as an electrocardiogram result, because the Heart v2 service documents the same values for its electrocardiogram recordings. Withings delivers the result without the recording, so the Observation stands alone. The value is the exact Withings result, and the method names the Withings algorithm: it is not the HealthKit ECG classification and not a diagnosis.",
       "code": {
         "system": "https://grovealliance.org/fhir/withings/CodeSystem/withings-measurement",
-        "code": "withings-atrial-fibrillation-notification-ecg",
-        "display": "Withings atrial fibrillation notification (ECG)",
-        "definition": "A Withings screening notification stating that the vendor's electrocardiogram algorithm flagged signs of atrial fibrillation in the recording taken at the Observation effective instant."
+        "code": "withings-ecg-classification",
+        "display": "Withings ECG classification",
+        "definition": "The result the Withings electrocardiogram algorithm gave for the recording taken at the Observation effective instant."
       },
       "valueKind": "codeableConcept",
       "owner": "withings",
       "quantity": null,
-      "valueSet": "https://grovealliance.org/fhir/withings/ValueSet/withings-atrial-fibrillation-notification-ecg",
-      "resultCodeSystem": "https://grovealliance.org/fhir/withings/CodeSystem/withings-atrial-fibrillation-notification-ecg",
+      "valueSet": "https://grovealliance.org/fhir/withings/ValueSet/withings-ecg-classification",
+      "resultCodeSystem": "https://grovealliance.org/fhir/withings/CodeSystem/withings-ecg-classification",
       "allowedValues": [
-        "signs-detected"
+        "0",
+        "1",
+        "2",
+        "3",
+        "4",
+        "5",
+        "6",
+        "7",
+        "8",
+        "9",
+        "10",
+        "11",
+        "12",
+        "13"
       ],
       "resultCodes": [
         {
-          "code": "signs-detected",
-          "display": "Signs Detected",
-          "definition": "The vendor's electrocardiogram screening algorithm flagged signs of atrial fibrillation in this recording. Nothing beyond the notification is asserted."
-        }
-      ],
-      "effective": "dateTime",
-      "generation": {
-        "emit": true
-      },
-      "coverage": {
-        "healthkit": "unmodeled",
-        "health-connect": "unmodeled",
-        "sensorkit": "unmodeled",
-        "google-health-api": "unmodeled",
-        "oura": "unmodeled",
-        "withings": "platform-exclusive",
-        "questionnaire": "platform-exclusive"
-      }
-    },
-    {
-      "id": "withings-atrial-fibrillation-notification-ppg",
-      "profile": "withings-atrial-fibrillation-notification-ppg",
-      "standardProfile": null,
-      "title": "Withings Atrial Fibrillation Notification (PPG)",
-      "description": "Withings meastype 139: a screening notification from the vendor's proprietary photoplethysmography algorithm, kept separate from the electrocardiogram notification because it screens a different signal. It is emitted as a notification and never as a rhythm finding. The adapter admits an Observation only for the vendor's positive screening classification; Withings publishes no encoding for the numeric measure.value, so no negative result, no inconclusive result, and no diagnosis is asserted. The code is deliberately taken from the providers code system so it cannot be interpreted as an atrial-fibrillation finding.",
-      "code": {
-        "system": "https://grovealliance.org/fhir/withings/CodeSystem/withings-measurement",
-        "code": "withings-atrial-fibrillation-notification-ppg",
-        "display": "Withings atrial fibrillation notification (PPG)",
-        "definition": "A Withings screening notification stating that the vendor's photoplethysmography algorithm flagged signs of atrial fibrillation in the reading taken at the Observation effective instant."
-      },
-      "valueKind": "codeableConcept",
-      "owner": "withings",
-      "quantity": null,
-      "valueSet": "https://grovealliance.org/fhir/withings/ValueSet/withings-atrial-fibrillation-notification-ppg",
-      "resultCodeSystem": "https://grovealliance.org/fhir/withings/CodeSystem/withings-atrial-fibrillation-notification-ppg",
-      "allowedValues": [
-        "signs-detected"
-      ],
-      "resultCodes": [
+          "code": "0",
+          "display": "Negative",
+          "definition": "The Withings atrial fibrillation result 0, which Withings documents as Negative. It concerns atrial fibrillation, not the recording as a whole."
+        },
         {
-          "code": "signs-detected",
-          "display": "Signs Detected",
-          "definition": "The vendor's photoplethysmography screening algorithm flagged signs of atrial fibrillation in this reading. Nothing beyond the notification is asserted."
+          "code": "1",
+          "display": "Positive",
+          "definition": "The Withings atrial fibrillation result 1, which Withings documents as Positive. It concerns atrial fibrillation, not the recording as a whole."
+        },
+        {
+          "code": "2",
+          "display": "Inconclusive",
+          "definition": "The Withings atrial fibrillation result 2, which Withings documents as Inconclusive."
+        },
+        {
+          "code": "3",
+          "display": "No signal",
+          "definition": "The Withings atrial fibrillation result 3, which Withings documents as No signal."
+        },
+        {
+          "code": "4",
+          "display": "Other",
+          "definition": "The Withings atrial fibrillation result 4, which Withings documents as Other. Withings documents no further meaning."
+        },
+        {
+          "code": "5",
+          "display": "Noise",
+          "definition": "The Withings atrial fibrillation result 5, which Withings documents as Noise."
+        },
+        {
+          "code": "6",
+          "display": "Low Heart Rate",
+          "definition": "The Withings atrial fibrillation result 6, which Withings documents as Low Heart Rate."
+        },
+        {
+          "code": "7",
+          "display": "High Heart Rate",
+          "definition": "The Withings atrial fibrillation result 7, which Withings documents as High Heart Rate."
+        },
+        {
+          "code": "8",
+          "display": "Inconclusive US",
+          "definition": "The Withings atrial fibrillation result 8, which Withings documents as Inconclusive US. Withings documents no further meaning."
+        },
+        {
+          "code": "9",
+          "display": "Negative normal HR",
+          "definition": "The Withings atrial fibrillation result 9, which Withings documents as Negative normal HR."
+        },
+        {
+          "code": "10",
+          "display": "Negative high HR",
+          "definition": "The Withings atrial fibrillation result 10, which Withings documents as Negative high HR."
+        },
+        {
+          "code": "11",
+          "display": "Positive normal HR",
+          "definition": "The Withings atrial fibrillation result 11, which Withings documents as Positive normal HR."
+        },
+        {
+          "code": "12",
+          "display": "Positive high HR",
+          "definition": "The Withings atrial fibrillation result 12, which Withings documents as Positive high HR."
+        },
+        {
+          "code": "13",
+          "display": "No Diagnosis",
+          "definition": "The Withings atrial fibrillation result 13, which Withings documents as No Diagnosis. No result was calculated; it does not mean that nothing was found."
         }
       ],
+      "resultCopyright": "Withings originates the values and their names, which are used here only to identify source results for interoperability. The MIT license applies to Grove-authored definitions; it does not grant rights in that material.",
+      "method": {
+        "system": "https://grovealliance.org/fhir/withings/CodeSystem/withings-algorithm",
+        "code": "ecg-atrial-fibrillation",
+        "display": "Withings ECG atrial fibrillation algorithm"
+      },
       "effective": "dateTime",
       "generation": {
         "emit": true
@@ -9897,6 +10416,10 @@
         "dimension": {
           "m": 1,
           "s": -1
+        },
+        "valueDomain": {
+          "minimum": { "value": 0, "inclusive": true },
+          "integerOnly": false
         }
       },
       "effective": "dateTime",
@@ -9934,6 +10457,10 @@
         "example": 45,
         "dimension": {
           "s": 1
+        },
+        "valueDomain": {
+          "minimum": { "value": 0, "inclusive": true },
+          "integerOnly": false
         }
       },
       "effective": "dateTime",
@@ -10044,6 +10571,10 @@
             "example": 2700,
             "dimension": {
               "s": 1
+            },
+            "valueDomain": {
+              "minimum": { "value": 0, "inclusive": true },
+              "integerOnly": false
             }
           }
         },
@@ -10059,6 +10590,10 @@
             "example": 8400,
             "dimension": {
               "m": 1
+            },
+            "valueDomain": {
+              "minimum": { "value": 0, "inclusive": true },
+              "integerOnly": false
             }
           }
         },
@@ -10076,6 +10611,10 @@
               "g": 1,
               "m": 2,
               "s": -2
+            },
+            "valueDomain": {
+              "minimum": { "value": 0, "inclusive": true },
+              "integerOnly": false
             }
           }
         },
@@ -10091,6 +10630,10 @@
             "example": 142,
             "dimension": {
               "s": -1
+            },
+            "valueDomain": {
+              "minimum": { "value": 0, "inclusive": true },
+              "integerOnly": false
             }
           }
         },
@@ -10106,6 +10649,10 @@
             "example": 171,
             "dimension": {
               "s": -1
+            },
+            "valueDomain": {
+              "minimum": { "value": 0, "inclusive": true },
+              "integerOnly": false
             }
           }
         },
@@ -10121,6 +10668,10 @@
             "example": 96,
             "dimension": {
               "s": -1
+            },
+            "valueDomain": {
+              "minimum": { "value": 0, "inclusive": true },
+              "integerOnly": false
             }
           }
         },
@@ -10134,7 +10685,11 @@
             "code": "{steps}",
             "unit": "{steps}",
             "example": 6120,
-            "dimension": {}
+            "dimension": {},
+            "valueDomain": {
+              "minimum": { "value": 0, "inclusive": true },
+              "integerOnly": false
+            }
           }
         },
         {
@@ -10149,6 +10704,10 @@
             "example": 145,
             "dimension": {
               "m": 1
+            },
+            "valueDomain": {
+              "minimum": { "value": 0, "inclusive": true },
+              "integerOnly": false
             }
           }
         },
@@ -10162,7 +10721,11 @@
             "code": "{flights}",
             "unit": "{flights}",
             "example": 8,
-            "dimension": {}
+            "dimension": {},
+            "valueDomain": {
+              "minimum": { "value": 0, "inclusive": true },
+              "integerOnly": false
+            }
           }
         },
         {
@@ -10178,6 +10741,10 @@
             "dimension": {
               "m": 1,
               "s": -1
+            },
+            "valueDomain": {
+              "minimum": { "value": 0, "inclusive": true },
+              "integerOnly": false
             }
           }
         },
@@ -10191,7 +10758,11 @@
             "code": "{strokes}",
             "unit": "{strokes}",
             "example": 480,
-            "dimension": {}
+            "dimension": {},
+            "valueDomain": {
+              "minimum": { "value": 0, "inclusive": true },
+              "integerOnly": false
+            }
           }
         },
         {
@@ -10204,7 +10775,11 @@
             "code": "{laps}",
             "unit": "{laps}",
             "example": 24,
-            "dimension": {}
+            "dimension": {},
+            "valueDomain": {
+              "minimum": { "value": 0, "inclusive": true },
+              "integerOnly": false
+            }
           }
         }
       ],
@@ -10230,12 +10805,12 @@
       "profile": "healthkit-workout-effort-score",
       "standardProfile": null,
       "title": "Workout Effort Score",
-      "description": "Apple's 1-10 workout effort rating over the associated workout's exact effective Period, covering both the user-entered WorkoutEffortScore and the system-computed EstimatedWorkoutEffortScore; the rating method (user-entered versus estimated) is a required adapter distinction. The value is normalized to the UCUM annotation {score}.",
+      "description": "Apple's workout effort rating over the associated workout's exact effective Period, covering both the user-entered WorkoutEffortScore and the system-computed EstimatedWorkoutEffortScore; the rating method (user-entered versus estimated) is a required adapter distinction. The value is normalized to the UCUM annotation {score}.",
       "code": {
         "system": "https://grovealliance.org/fhir/healthkit/CodeSystem/healthkit-measurement",
         "code": "workout-effort-score",
         "display": "Workout effort score",
-        "definition": "An Apple-proprietary 1-10 rating of perceived or estimated workout effort for the exact associated workout Period."
+        "definition": "An Apple-proprietary rating of perceived or estimated workout effort for the exact associated workout Period."
       },
       "valueKind": "quantity",
       "owner": "healthkit",
@@ -10244,7 +10819,11 @@
         "code": "{score}",
         "unit": "score",
         "example": 7,
-        "dimension": {}
+        "dimension": {},
+        "valueDomain": {
+          "minimum": { "value": 0, "inclusive": true },
+          "integerOnly": false
+        }
       },
       "effective": "Period",
       "generation": {
@@ -10335,7 +10914,11 @@
             "code": "{count}",
             "unit": "repetitions",
             "example": 12,
-            "dimension": {}
+            "dimension": {},
+            "valueDomain": {
+              "minimum": { "value": 0, "inclusive": true },
+              "integerOnly": false
+            }
           }
         },
         {
@@ -10350,6 +10933,10 @@
             "example": 20,
             "dimension": {
               "g": 1
+            },
+            "valueDomain": {
+              "minimum": { "value": 0, "inclusive": true },
+              "integerOnly": false
             }
           }
         },
@@ -10363,7 +10950,11 @@
             "code": "{count}",
             "unit": "set index",
             "example": 3,
-            "dimension": {}
+            "dimension": {},
+            "valueDomain": {
+              "minimum": { "value": 0, "inclusive": true },
+              "integerOnly": false
+            }
           }
         },
         {
@@ -10376,7 +10967,11 @@
             "code": "{score}",
             "unit": "RPE 0-10",
             "example": 7,
-            "dimension": {}
+            "dimension": {},
+            "valueDomain": {
+              "minimum": { "value": 0, "inclusive": true },
+              "integerOnly": false
+            }
           }
         },
         {
@@ -10391,6 +10986,10 @@
             "example": 25,
             "dimension": {
               "m": 1
+            },
+            "valueDomain": {
+              "minimum": { "value": 0, "inclusive": true },
+              "integerOnly": false
             }
           }
         }

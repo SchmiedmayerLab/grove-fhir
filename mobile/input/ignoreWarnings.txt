@@ -118,7 +118,6 @@ WARNING: Observation/GroveMobileDietaryVitaminEExample: Observation: Best Practi
 WARNING: Observation/GroveMobileDietaryVitaminKExample: Observation: Best Practice Recommendation: In general, all observations should have a performer
 WARNING: Observation/GroveMobileDietaryZincExample: Observation: Best Practice Recommendation: In general, all observations should have a performer
 WARNING: Observation/GroveMobileDistanceExample: Observation: Best Practice Recommendation: In general, all observations should have a performer
-WARNING: Observation/GroveMobileElectrodermalActivityExample: Observation: Best Practice Recommendation: In general, all observations should have a performer
 WARNING: Observation/GroveMobileExchangeHeartRateExample: Observation: Best Practice Recommendation: In general, all observations should have a performer
 WARNING: Observation/GroveMobileExchangeSecondHeartRateExample: Observation: Best Practice Recommendation: In general, all observations should have a performer
 WARNING: Observation/GroveMobileFlightsClimbedExample: Observation: Best Practice Recommendation: In general, all observations should have a performer

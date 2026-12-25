@@ -96,7 +96,7 @@ class FixtureValidatorLaneTests(unittest.TestCase):
         for corpus in manifest["negativeCorpora"]:
             with self.subTest(corpus=corpus):
                 profile = json.loads((ROOT / corpus).read_text(encoding="utf-8"))["profile"]
-                self.assertIn(profile, available)
+                self.assertLessEqual(set(profile if isinstance(profile, list) else [profile]), available)
 
     def test_a_negative_case_must_fail_for_exactly_its_declared_reason(self) -> None:
         case = {
@@ -152,6 +152,15 @@ class FixtureValidatorLaneTests(unittest.TestCase):
         lane.reject_negative_case(fixed, {"issue": [other]})
         with self.assertRaisesRegex(lane.ProducerValidationError, "did not reject"):
             lane.reject_negative_case({**fixed, "expectedFixed": "HKWorkoutTypeIdentifier"}, {"issue": [other]})
+        minimum = {"path": Path("negative-pressure.json"), "expectedMinimum": "0"}
+        below = {
+            "severity": "error",
+            "code": "invalid",
+            "details": {"text": "decimal value is less than permitted minimum value of DecimalType[0]"},
+        }
+        lane.reject_negative_case(minimum, {"issue": [below]})
+        with self.assertRaisesRegex(lane.ProducerValidationError, "did not reject"):
+            lane.reject_negative_case({**minimum, "expectedMinimum": "1"}, {"issue": [below]})
 
 
 class FixtureValidatorLaneToolingTests(unittest.TestCase):

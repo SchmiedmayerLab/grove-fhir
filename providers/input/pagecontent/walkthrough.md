@@ -69,7 +69,8 @@ The source-type extension carries `withings/getmeas:9+10`, keeping the exact sou
 
 ### Fail-closed cases
 
-- `deviceid`, `attrib`, `category`, `created`, and `modified` are not consumed source elements; they are omitted rather than copied into FHIR metadata.
+- `attrib` and `category` decide only whether the group is converted: a group with `attrib` `1` may belong to other users as well, a group with `category` `2` is a goal, and neither has an output.
+- `deviceid`, `created`, and `modified` are not consumed source elements; like `attrib` and `category`, they are omitted rather than copied into FHIR metadata.
 - an unpaired type 9 or type 10 emits no normalized Observation at all.
 - a type 11 heart rate in the same group would be its own `getmeas:11` source record and heart-rate output, never a third panel component.
 - an `unmodeled` group member never yields a normalized Observation; type 155 is not unmodeled, but is emitted separately under the Withings-owned vascular-age semantic profile and the Withings provider envelope.

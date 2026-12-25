@@ -7,7 +7,9 @@
 from __future__ import annotations
 
 import json
+import re
 import unittest
+from decimal import ROUND_HALF_EVEN, Context, Decimal
 from pathlib import Path
 
 
@@ -190,7 +192,7 @@ class ProviderCatalogTests(unittest.TestCase):
             *(f"getmeas:{code}" for code in (
                 1, 4, 5, 6, 8, 9, 10, 11, 54, 71, 73, 76, 77, 88, 91,
                 123, 130, 135, 136, 137, 138, 139, 155, 167, 168, 169,
-                170, 174, 175, 196,
+                170, 174, 175, 196, 229,
             )),
             "getactivity:steps",
             "getactivity:distance",
@@ -241,6 +243,85 @@ class ProviderCatalogTests(unittest.TestCase):
             mappings["heartRateVariability.standardDeviationMilliseconds"],
             ["heart-rate-variability-sdnn"],
         )
+
+    def test_scaling_vectors_follow_the_rounded_decimal_shift(self) -> None:
+        def plain(value: Decimal) -> str:
+            return format(value.normalize(), "f")
+
+        vectors = [
+            vector
+            for provider in self.catalog["providers"]
+            for source_type in provider["sourceTypes"]
+            for element in source_type["elements"]
+            for vector in element.get("scalingVectors", [])
+        ]
+        self.assertTrue(vectors)
+        shifted = {vector["source"]: Decimal(vector["source"]).scaleb(-3) for vector in vectors}
+        for vector in vectors:
+            with self.subTest(source=vector["source"]):
+                self.assertEqual(plain(Decimal(repr(float(vector["source"])))), vector["source"])
+                self.assertEqual(plain(Decimal(repr(float(shifted[vector["source"]])))), vector["value"])
+        # The vectors tell the rule apart from the shift alone and from 15 significant digits.
+        fifteen = Context(prec=15, rounding=ROUND_HALF_EVEN)
+        self.assertEqual(
+            {v["source"] for v in vectors if plain(shifted[v["source"]]) != v["value"]},
+            {"36468.826548000005", "36695.622733000004", "37239.933576999996"},
+        )
+        self.assertEqual(
+            {v["source"] for v in vectors if plain(fifteen.plus(shifted[v["source"]])) != v["value"]},
+            {"36695.622733000004", "37239.933576999996", "36287.38960080283"},
+        )
+
+    def test_workout_activities_map_to_the_shared_vocabulary_and_the_page(self) -> None:
+        workout = next(row for row in self.measurements["measurements"] if row["id"] == "workout")
+        mappings = {
+            provider["id"]: element["activityMapping"]
+            for provider in self.catalog["providers"]
+            for source_type in provider["sourceTypes"]
+            for element in source_type["elements"]
+            if "activityMapping" in element
+        }
+        self.assertEqual(set(mappings), {"google-health-api", "withings"})
+        page = (ROOT / "providers/input/pagecontent/mapping.md").read_text(encoding="utf-8")
+        table: dict[str, dict[str, str]] = {"google-health-api": {}, "withings": {}}
+        for code, withings, google in re.findall(r"^\| `([a-z-]+)` \| (`\d.*?|none) \| (`[A-Z].*?) \|$", page, re.M):
+            table["withings"].update(dict.fromkeys(re.findall(r"`(\d+)`", withings), code))
+            table["google-health-api"].update(dict.fromkeys(re.findall(r"`([A-Z0-9_]+)`", google), code))
+        self.assertEqual(table, mappings)
+        oura = next(provider for provider in self.catalog["providers"] if provider["id"] == "oura")
+        workouts = next(row for row in oura["sourceTypes"] if row["token"] == "workout")
+        self.assertEqual(workouts["elements"][0]["activityPath"], "activity")
+        self.assertIn("Every Oura workout carries the shared code `other` as its only coding", page)
+        excluded = {
+            provider["id"]: element["activityExclusions"]
+            for provider in self.catalog["providers"]
+            for source_type in provider["sourceTypes"]
+            for element in source_type["elements"]
+            if "activityExclusions" in element
+        }
+        self.assertEqual(excluded, {"google-health-api": ["EXERCISE_TYPE_UNSPECIFIED"], "withings": ["128"]})
+        self.assertIn("| no output | `128` No activity | `EXERCISE_TYPE_UNSPECIFIED` |", page)
+        types = {
+            provider["id"]: element["activityTypes"]
+            for provider in self.catalog["providers"]
+            for source_type in provider["sourceTypes"]
+            for element in source_type["elements"]
+            if "activityTypes" in element
+        }
+        self.assertEqual({provider: len(values) for provider, values in types.items()}, {"google-health-api": 374, "withings": 158})
+        for provider, values in excluded.items():
+            self.assertFalse(set(values) & set(types[provider]))
+            self.assertLessEqual(set(mappings[provider]), set(types[provider]))
+        for code, display in re.findall(r"`(\d+)` ([^,|`]+?)(?=, `| \|)", page):
+            if code != "128":
+                self.assertEqual(types["withings"][code], display)
+        shared = set(workout["allowedValues"]) - {"other"}
+        self.assertEqual(set(mappings["google-health-api"].values()), shared)
+        self.assertEqual(set(mappings["withings"].values()), shared - {"american-football"})
+        # These types stay listed and map to other.
+        for provider, codes in {"google-health-api": {"ARCHERY", "FENCING", "HEMA", "KYUDO"}, "withings": {"22", "31", "501", "578"}}.items():
+            self.assertLessEqual(codes, set(types[provider]))
+            self.assertFalse(codes & set(mappings[provider]))
 
     def test_every_source_element_has_one_definitive_status(self) -> None:
         statuses = set(self.catalog["statusVocabulary"])
@@ -382,6 +463,31 @@ class ProviderCatalogTests(unittest.TestCase):
         self.assertEqual(google["daily-respiratory-rate"]["status"], "supported")
 
         withings = {row["token"]: row for row in providers["withings"]["sourceTypes"]}
+        exclusions = providers["withings"]["rowExclusions"]
+        self.assertEqual(
+            [(row["sourceField"], row["values"], row["services"]) for row in exclusions],
+            [("attrib", [1], ["getmeas", "getworkouts"]), ("category", [2], ["getmeas"])],
+        )
+        services = {token.partition(":")[0] for token in withings}
+        self.assertLessEqual({service for row in exclusions for service in row["services"]}, services)
+        diagnostics = json.loads((ROOT / "catalog/exchange-protocol.json").read_text(encoding="utf-8"))["producerDiagnostics"]
+        self.assertLessEqual({row["diagnostic"] for row in exclusions}, {row["code"] for row in diagnostics})
+        self.assertEqual(
+            {
+                name: [(row["sourceField"], row["values"], row.get("appliesTo")) for row in provider["captureModes"]]
+                for name, provider in providers.items()
+            },
+            {
+                "google-health-api": [("dataSource.recordingMethod", ["MANUAL"], None)],
+                "oura": [("source", ["manual"], ["workout"])],
+                "withings": [("attrib", [2, 4], ["getmeas", "getworkouts"])],
+            },
+        )
+        for provider in providers.values():
+            tokens = {row["token"].partition(":")[0] for row in provider["sourceTypes"]}
+            for row in provider["captureModes"]:
+                self.assertLessEqual(set(row.get("appliesTo", [])), tokens)
+                self.assertEqual((row["recordingMethod"]["code"], row["recordingMethod"]["display"]), ("manual-entry", "Manual entry"))
         grouped = providers["withings"]["groupedMappings"]
         self.assertEqual(len(grouped), 1)
         self.assertEqual(grouped[0]["token"], "getmeas:9+10")
@@ -397,13 +503,17 @@ class ProviderCatalogTests(unittest.TestCase):
             withings["getmeas:10"]["elements"][0]["groupedMapping"],
             "getmeas:9+10",
         )
-        # The electrocardiogram intervals and the two atrial-fibrillation screening notifications
-        # are carried under provider-scoped profiles that name exactly what they are; only the body
-        # segment masses stay refused, because their consumed shape loses the segment.
-        for code in (130, 135, 136, 137, 138, 139):
+        # The electrocardiogram intervals and classification are carried under provider-scoped
+        # profiles that name exactly what they are. The body segment masses stay refused, because
+        # their consumed shape loses the segment.
+        for code in (130, 135, 136, 137, 138):
             row = withings[f"getmeas:{code}"]
             self.assertEqual(row["status"], "platform-exclusive")
             self.assertTrue(row["profiles"])
+        self.assertEqual(withings["getmeas:139"]["status"], "deferred")
+        classification = next(row for row in self.measurements["measurements"] if row["id"] == "withings-ecg-classification")
+        self.assertEqual(classification["allowedValues"], [str(value) for value in range(14)])
+        self.assertEqual([row["code"] for row in classification["resultCodes"]], classification["allowedValues"])
         for code in (174, 175):
             self.assertEqual(
                 withings[f"getmeas:{code}"]["status"],

@@ -106,7 +106,7 @@ class MeasurementCatalogTests(unittest.TestCase):
         )
         self.assertEqual(
             identifiers,
-            {"active-energy", "apple-exercise-time", "apple-move-time", "apple-stand-hour", "apple-stand-time", "atrial-fibrillation-burden", "audiogram-panel", "basal-body-temperature", "basal-energy", "basal-metabolic-rate", "bladder-incontinence", "bleeding-after-menopause", "bleeding-after-pregnancy", "bleeding-during-pregnancy", "blood-alcohol-content", "blood-glucose-unspecified-specimen", "blood-pressure", "biological-sex", "blood-type", "body-fat-mass", "body-fat-percentage", "body-height", "body-temperature", "body-water-mass", "body-weight", "bone-mass", "cervical-mucus-quality", "contraceptive-use", "date-of-birth", "corrected-qt-interval", "cycling-cadence", "cycling-functional-threshold-power", "deep-sleep-duration", "dietary-biotin", "dietary-caffeine", "dietary-calcium", "dietary-carbohydrates", "dietary-chloride", "dietary-cholesterol", "dietary-chromium", "dietary-copper", "dietary-energy", "dietary-energy-from-fat", "dietary-fat-monounsaturated", "dietary-fat-polyunsaturated", "dietary-fat-saturated", "dietary-fat-total", "dietary-fat-trans", "dietary-fat-unsaturated", "dietary-fiber", "dietary-folate", "dietary-folic-acid", "dietary-iodine", "dietary-iron", "dietary-magnesium", "dietary-manganese", "dietary-molybdenum", "dietary-niacin", "dietary-pantothenic-acid", "dietary-phosphorus", "dietary-potassium", "dietary-protein", "dietary-riboflavin", "dietary-selenium", "dietary-sodium", "dietary-sugar", "dietary-thiamin", "dietary-vitamin-a", "dietary-vitamin-b12", "dietary-vitamin-b6", "dietary-vitamin-c", "dietary-vitamin-d", "dietary-vitamin-e", "dietary-vitamin-k", "dietary-zinc", "distance", "electrodermal-activity", "elevation-gained", "environmental-audio-exposure", "environmental-audio-exposure-notification", "environmental-sound-reduction", "extracellular-water-mass", "flights-climbed", "fitzpatrick-skin-type", "fluid-intake", "food-correlation", "forced-expiratory-volume-1", "forced-vital-capacity", "gad7-assessment", "handwashing-session", "headphone-audio-exposure", "headphone-audio-exposure-notification", "heart-rate", "heart-rate-recovery-one-minute", "heart-rate-variability-rmssd", "heart-rate-variability-sdnn", "high-heart-rate-notification", "hypertension-notification", "infrequent-menstrual-cycles", "inhaler-usage", "insulin-delivery", "intermenstrual-bleeding", "intracellular-water-mass", "irregular-heart-rhythm-notification", "irregular-menstrual-cycles", "lactation-status", "lean-body-mass", "light-sleep-duration", "low-cardio-fitness-notification", "low-heart-rate-notification", "menopausal-state", "menstruation-flow", "menstruation-period", "mindfulness-session", "muscle-mass", "number-of-alcoholic-beverages", "number-of-times-fallen", "oura-cardiovascular-age", "oura-readiness-score", "ovulation-test-result", "oxygen-saturation", "oxygen-saturation-daily-average", "peak-expiratory-flow-rate", "peripheral-perfusion-index", "persistent-intermenstrual-bleeding", "phq9-assessment", "physical-effort", "power", "pr-interval", "pregnancy-status", "pregnancy-test-result", "progesterone-test-result", "prolonged-menstrual-periods", "qrs-duration", "qt-interval", "rem-sleep-duration", "respiratory-rate", "respiratory-rate-average", "resting-heart-rate", "resting-heart-rate-daily-average", "running-ground-contact-time", "running-stride-length", "running-vertical-oscillation", "sexual-activity", "six-minute-walk-test-distance", "skin-temperature", "sleep-apnea-notification", "sleep-awake-duration", "sleep-duration", "sleep-heart-rate", "sleep-stage", "sleeping-breathing-disturbances", "speed", "stair-ascent-speed", "stair-descent-speed", "state-of-mind", "step-cadence", "step-count", "swimming-stroke-count", "symptom-abdominal-cramps", "symptom-acne", "symptom-appetite-changes", "symptom-bloating", "symptom-breast-pain", "symptom-chest-tightness-or-pain", "symptom-chills", "symptom-constipation", "symptom-coughing", "symptom-diarrhea", "symptom-dizziness", "symptom-dry-skin", "symptom-fainting", "symptom-fatigue", "symptom-fever", "symptom-generalized-body-ache", "symptom-hair-loss", "symptom-headache", "symptom-heartburn", "symptom-hot-flashes", "symptom-loss-of-smell", "symptom-loss-of-taste", "symptom-lower-back-pain", "symptom-memory-lapse", "symptom-mood-changes", "symptom-nausea", "symptom-night-sweats", "symptom-pelvic-pain", "symptom-rapid-pounding-or-fluttering-heartbeat", "symptom-runny-nose", "symptom-shortness-of-breath", "symptom-sinus-congestion", "symptom-skipped-heartbeat", "symptom-sleep-changes", "symptom-sore-throat", "symptom-vomiting", "symptom-wheezing", "time-in-daylight", "toothbrushing-session", "total-energy", "underwater-depth", "uv-exposure", "vaginal-dryness", "vo2-max", "waist-circumference", "walking-asymmetry", "walking-double-support", "walking-heart-rate-average", "walking-speed", "walking-steadiness", "walking-steadiness-notification", "walking-step-length", "water-temperature", "wheelchair-push-count", "wheelchair-use", "withings-atrial-fibrillation-notification-ecg", "withings-atrial-fibrillation-notification-ppg", "withings-nerve-health-score", "withings-pulse-wave-velocity", "withings-vascular-age", "withings-visceral-fat-index", "workout", "workout-effort-score", "workout-segment"},
+            {"active-energy", "apple-exercise-time", "apple-move-time", "apple-stand-hour", "apple-stand-time", "atrial-fibrillation-burden", "audiogram-panel", "basal-body-temperature", "basal-energy", "basal-metabolic-rate", "bladder-incontinence", "bleeding-after-menopause", "bleeding-after-pregnancy", "bleeding-during-pregnancy", "blood-alcohol-content", "blood-glucose-unspecified-specimen", "blood-pressure", "biological-sex", "blood-type", "body-fat-mass", "body-fat-percentage", "body-height", "body-temperature", "body-water-mass", "body-weight", "bone-mass", "cervical-mucus-quality", "contraceptive-use", "date-of-birth", "corrected-qt-interval", "cycling-cadence", "cycling-functional-threshold-power", "deep-sleep-duration", "dietary-biotin", "dietary-caffeine", "dietary-calcium", "dietary-carbohydrates", "dietary-chloride", "dietary-cholesterol", "dietary-chromium", "dietary-copper", "dietary-energy", "dietary-energy-from-fat", "dietary-fat-monounsaturated", "dietary-fat-polyunsaturated", "dietary-fat-saturated", "dietary-fat-total", "dietary-fat-trans", "dietary-fat-unsaturated", "dietary-fiber", "dietary-folate", "dietary-folic-acid", "dietary-iodine", "dietary-iron", "dietary-magnesium", "dietary-manganese", "dietary-molybdenum", "dietary-niacin", "dietary-pantothenic-acid", "dietary-phosphorus", "dietary-potassium", "dietary-protein", "dietary-riboflavin", "dietary-selenium", "dietary-sodium", "dietary-sugar", "dietary-thiamin", "dietary-vitamin-a", "dietary-vitamin-b12", "dietary-vitamin-b6", "dietary-vitamin-c", "dietary-vitamin-d", "dietary-vitamin-e", "dietary-vitamin-k", "dietary-zinc", "distance", "electrodermal-activity", "elevation-gained", "environmental-audio-exposure", "environmental-audio-exposure-notification", "environmental-sound-reduction", "extracellular-water-mass", "flights-climbed", "fitzpatrick-skin-type", "fluid-intake", "food-correlation", "forced-expiratory-volume-1", "forced-vital-capacity", "gad7-assessment", "handwashing-session", "headphone-audio-exposure", "headphone-audio-exposure-notification", "heart-rate", "heart-rate-recovery-one-minute", "heart-rate-variability-rmssd", "heart-rate-variability-sdnn", "high-heart-rate-notification", "hypertension-notification", "infrequent-menstrual-cycles", "inhaler-usage", "insulin-delivery", "intermenstrual-bleeding", "intracellular-water-mass", "irregular-heart-rhythm-notification", "irregular-menstrual-cycles", "lactation-status", "lean-body-mass", "light-sleep-duration", "low-cardio-fitness-notification", "low-heart-rate-notification", "menopausal-state", "menstruation-flow", "menstruation-period", "mindfulness-session", "muscle-mass", "number-of-alcoholic-beverages", "number-of-times-fallen", "oura-cardiovascular-age", "oura-readiness-score", "ovulation-test-result", "oxygen-saturation", "oxygen-saturation-daily-average", "peak-expiratory-flow-rate", "peripheral-perfusion-index", "persistent-intermenstrual-bleeding", "phq9-assessment", "physical-effort", "power", "pr-interval", "pregnancy-status", "pregnancy-test-result", "progesterone-test-result", "prolonged-menstrual-periods", "qrs-duration", "qt-interval", "rem-sleep-duration", "respiratory-rate", "respiratory-rate-average", "resting-heart-rate", "resting-heart-rate-daily-average", "running-ground-contact-time", "running-stride-length", "running-vertical-oscillation", "sexual-activity", "six-minute-walk-test-distance", "skin-temperature", "sleep-apnea-notification", "sleep-awake-duration", "sleep-duration", "sleep-heart-rate", "sleep-stage", "sleeping-breathing-disturbances", "speed", "stair-ascent-speed", "stair-descent-speed", "state-of-mind", "step-cadence", "step-count", "swimming-stroke-count", "symptom-abdominal-cramps", "symptom-acne", "symptom-appetite-changes", "symptom-bloating", "symptom-breast-pain", "symptom-chest-tightness-or-pain", "symptom-chills", "symptom-constipation", "symptom-coughing", "symptom-diarrhea", "symptom-dizziness", "symptom-dry-skin", "symptom-fainting", "symptom-fatigue", "symptom-fever", "symptom-generalized-body-ache", "symptom-hair-loss", "symptom-headache", "symptom-heartburn", "symptom-hot-flashes", "symptom-loss-of-smell", "symptom-loss-of-taste", "symptom-lower-back-pain", "symptom-memory-lapse", "symptom-mood-changes", "symptom-nausea", "symptom-night-sweats", "symptom-pelvic-pain", "symptom-rapid-pounding-or-fluttering-heartbeat", "symptom-runny-nose", "symptom-shortness-of-breath", "symptom-sinus-congestion", "symptom-skipped-heartbeat", "symptom-sleep-changes", "symptom-sore-throat", "symptom-vomiting", "symptom-wheezing", "time-in-daylight", "toothbrushing-session", "total-energy", "underwater-depth", "uv-exposure", "vaginal-dryness", "vo2-max", "waist-circumference", "walking-asymmetry", "walking-double-support", "walking-heart-rate-average", "walking-speed", "walking-steadiness", "walking-steadiness-notification", "walking-step-length", "water-temperature", "wheelchair-push-count", "wheelchair-use", "withings-ecg-classification", "withings-nerve-health-score", "withings-pulse-wave-velocity", "withings-vascular-age", "withings-visceral-fat-index", "workout", "workout-effort-score", "workout-segment"},
         )
 
     def test_resting_heart_rate_is_a_point_vital_sign_with_specific_and_r4_codes(self) -> None:
@@ -340,16 +340,6 @@ class MeasurementCatalogTests(unittest.TestCase):
         catalog = json.loads(
             (ROOT / "catalog/measurement-catalog.json").read_text(encoding="utf-8")
         )
-        integer_totals = {
-            "flights-climbed",
-            "inhaler-usage",
-            "number-of-alcoholic-beverages",
-            "number-of-times-fallen",
-            "step-count",
-            "swimming-stroke-count",
-            "wheelchair-push-count",
-        }
-        actual_integer_totals: set[str] = set()
         for measurement in catalog["measurements"]:
             quantity = measurement.get("quantity")
             if not isinstance(quantity, dict):
@@ -365,16 +355,6 @@ class MeasurementCatalogTests(unittest.TestCase):
                     },
                     measurement["id"],
                 )
-            if measurement["id"] in integer_totals:
-                self.assertEqual(
-                    domain,
-                    {
-                        "minimum": {"value": 0, "inclusive": True},
-                        "integerOnly": True,
-                    },
-                    measurement["id"],
-                )
-                actual_integer_totals.add(measurement["id"])
             if domain is None:
                 continue
             minimum = domain.get("minimum")
@@ -390,7 +370,53 @@ class MeasurementCatalogTests(unittest.TestCase):
                 assertion(value, maximum["value"], measurement["id"])
             if domain["integerOnly"]:
                 self.assertEqual(value, int(value), measurement["id"])
-        self.assertEqual(actual_integer_totals, integer_totals)
+        # Health Connect and HealthKit store counts as decimals, so only questionnaire scores are whole.
+        self.assertEqual(
+            {
+                row["id"] for row in catalog["measurements"]
+                if ((row.get("quantity") or {}).get("valueDomain") or {}).get("integerOnly")
+            },
+            {"gad7-assessment", "phq9-assessment"},
+        )
+        measurements = {row["id"]: row for row in catalog["measurements"]}
+        quantities = {
+            row["id"]: row["quantity"] for row in measurements.values() if row.get("quantity")
+        } | {
+            f"{row['id']}/{component['id']}": component["quantity"]
+            for row in measurements.values()
+            for component in row.get("components") or []
+            if component.get("quantity")
+        }
+        # These can be negative, or the vendor documents no scale for them.
+        self.assertEqual(
+            {
+                name.split("/")[0]
+                for name, quantity in quantities.items() if "valueDomain" not in quantity
+            },
+            {
+                "audiogram-panel", "elevation-gained", "environmental-audio-exposure", "environmental-sound-reduction",
+                "headphone-audio-exposure", "heart-rate-recovery-one-minute", "underwater-depth",
+                "oura-readiness-score", "withings-nerve-health-score", "withings-visceral-fat-index",
+            },
+        )
+        temperatures = {name for name, quantity in quantities.items() if quantity["code"] == "Cel"}
+        for name in sorted(temperatures):
+            bound = quantities[name].get("valueDomain", {}).get("minimum", {}).get("value")
+            self.assertEqual(bound, -273.15, name)
+        for name, low, high, whole in (
+            ("gad7-assessment", 0, 21, True),
+            ("phq9-assessment", 0, 27, True),
+            ("oura-cardiovascular-age", 18, 100, False),
+        ):
+            self.assertEqual(
+                quantities[name]["valueDomain"],
+                {
+                    "minimum": {"value": low, "inclusive": True},
+                    "maximum": {"value": high, "inclusive": True},
+                    "integerOnly": whole,
+                },
+                name,
+            )
         state_of_mind = next(
             item for item in catalog["measurements"] if item["id"] == "state-of-mind"
         )

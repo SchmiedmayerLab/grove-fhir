@@ -12,7 +12,8 @@ The generic [Grove Mobile Observation](StructureDefinition-grove-mobile-observat
 
 ### Shared measurement contract
 
-Every profile in this table has at least two independently supported source adapters in the Grove FHIR contracts.
+A shared profile needs at least two independent device sources whose adapters support it; a questionnaire does not count as one.
+A common code, such as a LOINC code, is not enough to share a measurement.
 A meaning implemented by only one source stays in that adapter guide.
 Accordingly, HealthKit BMI claims the authoritative R4 BMI profile directly alongside the HealthKit adapter profile, while specimen-specific glucose profiles are defined in Health Connect, whose source record supplies the required specimen evidence.
 
@@ -94,10 +95,17 @@ The identifier values below are illustrative placeholders, not conformant HMAC v
 }
 ```
 
-Quantity profiles fix the UCUM system and code and, when source semantics define an unambiguous allowed range or integer constraint, publish that constraint in the measurement catalog.
-All UCUM-percent results admit the inclusive interval 0 through 100; discrete event totals such as steps, wheelchair pushes, flights, puffs, drinks, falls, and swimming strokes are non-negative integers; HealthKit state-of-mind valence admits the inclusive interval -1 through 1.
-Zero is a valid boundary value in each applicable contract.
+Quantity profiles fix the UCUM system and code and, when source semantics define an unambiguous allowed range or whole-number constraint, publish that constraint in the measurement catalog.
+A quantity that cannot be negative admits 0 and every larger value; this also applies to components such as systolic pressure and the workout statistics.
+Temperatures admit values from -273.15 Cel, and UCUM-percent results values from 0 through 100.
+Totals such as steps, wheelchair pushes, flights, puffs, drinks, falls, and swimming strokes are not limited to whole numbers, because source platforms store them as decimals.
+A score admits the values of its scale: GAD-7 whole numbers from 0 through 21, PHQ-9 whole numbers from 0 through 27, Oura cardiovascular age 18 through 100, and HealthKit state-of-mind valence -1 through 1.
+Sound levels, sound reduction, heart rate recovery and elevation gained can be negative, underwater depth has no documented limit, and some vendor scores have no documented scale, so they state no range.
 These are source-representation rules, not invented physiologic plausibility ranges.
+
+A producer emits no output for a source value outside the range and reports `mobile-input.value-outside-domain`.
+It never clamps the value, changes its sign or guesses another unit.
+A receiver refuses such a value and does not correct it.
 
 ### Identity and deduplication
 
@@ -252,7 +260,7 @@ Use the effective datatype fixed by the selected profile.
 For Mobile scalar or aggregate `effectiveDateTime` and `effectivePeriod` endpoints, apply the selected adapter's time contract.
 HealthKit, Health Connect and adapters without an explicit source-precision override round the exact instant to the nearest millisecond with ties to even before FHIR serialization.
 Connected-provider outputs from Google Health, Oura and Withings preserve the exact source instant and its supplied fractional seconds without millisecond rounding.
-Insignificant trailing zeros may be normalized without changing the instant.
+Their fraction digits are written as the source states them, including trailing zeros.
 The machine-readable rules and adapter overrides are in `catalog/measurement-catalog.json#effectiveCanonicalization`.
 Every `effectiveDateTime` and `effectivePeriod` bound states a time of day and an offset: the numeric UTC offset the source supplies, otherwise UTC, never an invented one; a calendar date alone is invalid.
 This rule does not apply to Sensor or ECG `SampledData`, whose exact Decimal timing contract is defined by the Sensor guide.

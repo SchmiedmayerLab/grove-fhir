@@ -246,8 +246,7 @@
           "coding": [
             {
               "code": "8867-4",
-              "system": "http://loinc.org",
-              "display": "Heart rate"
+              "system": "http://loinc.org"
             }
           ]
         },

@@ -402,11 +402,98 @@ Description: "The complete closed provider-qualified source-type inventory for t
 '''
 
 
+# The guide, the terminology name and title, and the noun of each provider's workout types.
+WORKOUT_TYPES = {
+    "google-health-api": ("GoogleHealthExerciseType", "Google Health Exercise Type", "exercise type", "exercise types", "Google LLC"),
+    "withings": ("WithingsWorkoutCategory", "Withings Workout Category", "workout category", "workout categories", "Withings"),
+}
+
+
+def workout_invariant(provider_id: str) -> str:
+    """Refuse every workout value the activity table of one provider does not admit.
+
+    The table is one string, "|498=running|456=other|128=-|": a listed type with its shared
+    activity, and an excluded value with "-". A coded type must form a pair of the table with the
+    shared activity, and a type kept as text must not be in the table.
+    """
+    systems = {
+        provider["id"]: element["activityCodeSystem"]
+        for provider in catalog("providers-adapter.json")["providers"]
+        for source in provider["sourceTypes"]
+        for element in source["elements"] if "activityTypes" in element
+    }
+    provider = next(row for row in catalog("providers-adapter.json")["providers"] if row["id"] == provider_id)
+    element = next(
+        element for source in provider["sourceTypes"] for element in source["elements"] if "activityTypes" in element
+    )
+    table = "|" + "".join(
+        f'{code}={element["activityMapping"].get(code, "other")}|' for code in element["activityTypes"]
+    ) + "".join(f"{code}=-|" for code in element["activityExclusions"])
+    value = "%resource.value.ofType(CodeableConcept)"
+
+    def coding(system: str) -> str:
+        return f"{value}.coding.where(system = '{system}')"
+
+    own = coding(systems[provider_id])
+    shared = coding("https://grovealliance.org/fhir/mobile/CodeSystem/grove-workout-activity")
+    foreign = " and ".join(f"{coding(system)}.empty()" for key, system in systems.items() if key != provider_id)
+    _, title, noun, _, _ = WORKOUT_TYPES[provider_id]
+    owner = provider["measurementOwner"]
+    return f'''Invariant: {owner}-workout-1
+Description: "A workout carries one {title} coding and the shared activity the adapter catalog maps it to. An unlisted {noun} has the shared activity other and its exact value in the text. No other output carries a provider's workout type."
+Severity: #error
+Expression: "{foreign} and iif(code.coding.where(system = 'https://grovealliance.org/fhir/mobile/CodeSystem/grove-mobile-measurement' and code = 'workout').exists(), {shared}.count() = 1 and {own}.count() <= 1 and iif({own}.exists(), true, {shared}.code = 'other' and {value}.text.exists()) and '{table}'.contains(iif({own}.exists(), '|' & {own}.code & '=' & {shared}.code & '|', '|' & {value}.text.replace('=', ' ') & '=')) = {own}.exists(), {own}.empty())"
+'''
+
+
+WORKOUT_COPYRIGHT = {
+    "google-health-api": (
+        " Google licenses its API reference under CC BY 4.0. "
+        "Names of brands and studios belong to their owners."
+    ),
+}
+
+
+def workout_types(provider_id: str) -> str:
+    provider = next(row for row in catalog("providers-adapter.json")["providers"] if row["id"] == provider_id)
+    element = next(
+        element for source in provider["sourceTypes"] for element in source["elements"] if "activityTypes" in element
+    )
+    name, title, noun, plural, owner = WORKOUT_TYPES[provider_id]
+    terminology_id = element["activityCodeSystem"].rsplit("/", 1)[-1]
+    excluded = human_list(element["activityExclusions"])
+    concepts = "\n".join(
+        f'* #{code} "{fsh_text(display)}" "The {provider["title"]} {noun} {code}. '
+        f'Grove maps it to {element["activityMapping"].get(code, "other")}."'
+        for code, display in element["activityTypes"].items()
+    )
+    return HEADER + f'''CodeSystem: {name}CS
+Id: {terminology_id}
+Title: "{title}"
+Description: "The {plural} {provider["title"]} documents, retained as the exact source activity beside the shared Grove workout-activity coding. {excluded} is not a code, because it states no activity and has no output."
+* ^experimental = false
+* ^caseSensitive = true
+* ^content = #complete
+* ^copyright = "{title} identifiers and type names originate from {owner} and are used here only to identify source API concepts for interoperability. The MIT license applies to Grove-authored definitions; it does not grant rights in that material.{WORKOUT_COPYRIGHT.get(provider_id, "")}"
+{concepts}
+
+ValueSet: {name}VS
+Id: {terminology_id}
+Title: "{title}"
+Description: "The {plural} {provider["title"]} documents that state an activity."
+* ^experimental = false
+* include codes from system {name}CS
+
+{workout_invariant(provider_id)}'''
+
+
 OUTPUTS = {
     ROOT / "healthkit/input/fsh/generated-source-types.fsh": healthkit,
     ROOT / "sensorkit/input/fsh/generated-source-types.fsh": sensorkit,
     ROOT / "health-connect/input/fsh/generated-source-types.fsh": health_connect,
     ROOT / "providers/input/fsh/generated-source-types.fsh": providers,
+    ROOT / "google-health/input/fsh/generated-workout-types.fsh": lambda: workout_types("google-health-api"),
+    ROOT / "withings/input/fsh/generated-workout-types.fsh": lambda: workout_types("withings"),
 }
 
 

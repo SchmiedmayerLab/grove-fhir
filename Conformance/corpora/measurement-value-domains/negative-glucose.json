@@ -1,0 +1,76 @@
+{
+  "resourceType": "Observation",
+  "id": "negative-glucose",
+  "meta": {
+    "profile": [
+      "https://grovealliance.org/fhir/health-connect/StructureDefinition/health-connect-whole-blood-glucose"
+    ]
+  },
+  "code": {
+    "coding": [
+      {
+        "code": "2339-0",
+        "system": "http://loinc.org",
+        "display": "Glucose [Mass/volume] in Blood"
+      }
+    ]
+  },
+  "extension": [
+    {
+      "url": "https://grovealliance.org/fhir/health-connect/StructureDefinition/health-connect-record-type",
+      "valueCode": "BloodGlucoseRecord"
+    }
+  ],
+  "identifier": [
+    {
+      "type": {
+        "coding": [
+          {
+            "system": "https://grovealliance.org/fhir/mobile/CodeSystem/grove-identifier-role",
+            "code": "source-record"
+          }
+        ]
+      },
+      "system": "https://study.example.org/fhir/NamingSystem/grove-source-record-v0/test-key/1",
+      "value": "v0:test-key:1:7lzhOmmKmafAWGACCH0NQSIFrryjPDGysIFmrg1_s8o"
+    },
+    {
+      "type": {
+        "coding": [
+          {
+            "system": "https://grovealliance.org/fhir/mobile/CodeSystem/grove-identifier-role",
+            "code": "source-output"
+          }
+        ]
+      },
+      "system": "https://study.example.org/fhir/NamingSystem/grove-source-output-v0/test-key/1",
+      "value": "v0:test-key:1:fHSbttO2vnRwctsGiMr8ecXvWQOj5SdMWrTa--ZPLI4"
+    }
+  ],
+  "valueQuantity": {
+    "system": "http://unitsofmeasure.org",
+    "code": "mg/dL",
+    "value": -5,
+    "unit": "mg/dL"
+  },
+  "status": "final",
+  "category": [
+    {
+      "coding": [
+        {
+          "code": "laboratory",
+          "system": "http://terminology.hl7.org/CodeSystem/observation-category",
+          "display": "Laboratory"
+        }
+      ]
+    }
+  ],
+  "subject": {
+    "reference": "Patient/participant-001"
+  },
+  "effectiveDateTime": "2026-08-20T07:20:00-07:00",
+  "issued": "2026-08-20T14:20:01Z",
+  "specimen": {
+    "reference": "Specimen/HealthConnectWholeBloodGlucoseSpecimenExample"
+  }
+}

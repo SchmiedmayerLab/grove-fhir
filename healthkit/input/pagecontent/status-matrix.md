@@ -181,7 +181,7 @@ This table is the normative support inventory for all 221 Apple HealthKit source
 | `HKQuantityTypeIdentifierDistanceSwimming` | Swimming Distance | `supported` | distance | grove-mobile-distance; healthkit-observation | — |
 | `HKQuantityTypeIdentifierDistanceWalkingRunning` | Distance Walking/Running | `supported` | distance | grove-mobile-distance; healthkit-observation | — |
 | `HKQuantityTypeIdentifierDistanceWheelchair` | Wheelchair Distance | `supported` | distance | grove-mobile-distance; healthkit-observation | — |
-| `HKQuantityTypeIdentifierElectrodermalActivity` | Electrodermal Activity | `supported` | electrodermal-activity | grove-mobile-electrodermal-activity; healthkit-observation | — |
+| `HKQuantityTypeIdentifierElectrodermalActivity` | Electrodermal Activity | `supported` | electrodermal-activity | healthkit-electrodermal-activity | — |
 | `HKQuantityTypeIdentifierEnvironmentalAudioExposure` | Environmental Audio Exposure | `supported` | environmental-audio-exposure | healthkit-environmental-audio-exposure | — |
 | `HKQuantityTypeIdentifierEnvironmentalSoundReduction` | Environmental Sound Reduction | `supported` | environmental-sound-reduction | healthkit-environmental-sound-reduction | — |
 | `HKQuantityTypeIdentifierEstimatedWorkoutEffortScore` | Estimated Workout Effort | `supported` | workout-effort-score | healthkit-workout-effort-score | — |
