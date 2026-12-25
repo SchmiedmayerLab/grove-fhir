@@ -1,0 +1,111 @@
+{
+  "schemaVersion": 0,
+  "purpose": "One record with its application, host and recording Devices, changed in one place per case, so that the graph breaks one rule of the Mobile exchange Bundle: which Device a reference names, whether a literal reference resolves, whether a Device is referenced, how many source Identifiers an output carries, which profile the source marker of an adapter requires, and which source type fits the claimed measurement. The conforming neighbours in this directory are validated as resources. The opaque identities are published test vectors and are not recomputed for the changed content; Tests/test_mobile_graph_rules.py recomputes them and applies the producer check to the same files.",
+  "profile": "https://grovealliance.org/fhir/mobile/StructureDefinition/grove-mobile-exchange-bundle",
+  "control": "control.json",
+  "cases": [
+    {
+      "path": "recording-device-is-application.json",
+      "expectedInvariant": "grove-exchange-recording-device-1"
+    },
+    {
+      "path": "recording-device-is-host.json",
+      "expectedInvariant": "grove-exchange-recording-device-1"
+    },
+    {
+      "path": "assembler-is-host.json",
+      "expectedInvariant": "grove-exchange-application-device-1"
+    },
+    {
+      "path": "gateway-is-host.json",
+      "expectedInvariant": "grove-exchange-application-device-1"
+    },
+    {
+      "path": "device-missing.json",
+      "expectedInvariant": "grove-exchange-reference-resolution-1"
+    },
+    {
+      "path": "device-relative.json",
+      "expectedInvariant": "grove-exchange-reference-resolution-1"
+    },
+    {
+      "path": "device-external.json",
+      "expectedInvariant": "grove-exchange-reference-resolution-1"
+    },
+    {
+      "path": "recording-device-unused.json",
+      "expectedInvariant": "grove-exchange-device-connected-1"
+    },
+    {
+      "path": "second-source-identifier.json",
+      "expectedInvariant": "grove-active-source-identifier-1"
+    },
+    {
+      "path": "healthkit-other-source-type.json",
+      "expectedInvariant": "healthkit-source-type-1",
+      "alsoRejected": [
+        "Unable to find a profile match for urn:uuid:a9b76bbc-f523-5ef4-9919-813ec70553e5"
+      ]
+    },
+    {
+      "path": "withings-blood-pressure-member.json",
+      "expectedInvariant": "withings-source-type-1",
+      "alsoRejected": [
+        "Unable to find a profile match for urn:uuid:a9b76bbc-f523-5ef4-9919-813ec70553e5"
+      ]
+    },
+    {
+      "path": "oura-unsupported-measurement.json",
+      "expectedInvariant": "oura-source-type-1",
+      "alsoRejected": [
+        "Unable to find a profile match for urn:uuid:a9b76bbc-f523-5ef4-9919-813ec70553e5"
+      ]
+    },
+    {
+      "path": "google-health-other-source-type.json",
+      "expectedInvariant": "google-health-source-type-1",
+      "alsoRejected": [
+        "Unable to find a profile match for urn:uuid:a9b76bbc-f523-5ef4-9919-813ec70553e5"
+      ]
+    },
+    {
+      "path": "withings-other-source-type.json",
+      "expectedInvariant": "withings-source-type-1",
+      "alsoRejected": [
+        "Unable to find a profile match for urn:uuid:a9b76bbc-f523-5ef4-9919-813ec70553e5"
+      ]
+    },
+    {
+      "path": "second-sync-identifier.json",
+      "expectedInvariant": "grove-active-source-identifier-1"
+    },
+    {
+      "path": "healthkit-marker-without-profile.json",
+      "expectedInvariant": "grove-active-adapter-marker-1"
+    },
+    {
+      "path": "health-connect-marker-without-profile.json",
+      "expectedInvariant": "grove-active-adapter-marker-1"
+    },
+    {
+      "path": "sensorkit-marker-without-profile.json",
+      "expectedInvariant": "grove-active-adapter-marker-1"
+    },
+    {
+      "path": "provider-marker-without-profile.json",
+      "expectedInvariant": "grove-active-adapter-marker-1"
+    },
+    {
+      "path": "provider-source-type-without-profile.json",
+      "expectedInvariant": "grove-active-adapter-marker-1"
+    },
+    {
+      "path": "healthkit-document-without-profile.json",
+      "expectedInvariant": "grove-active-adapter-marker-1"
+    },
+    {
+      "path": "provider-document-without-profile.json",
+      "expectedInvariant": "grove-active-adapter-marker-1"
+    }
+  ]
+}

@@ -43,6 +43,10 @@
     {
       "path": "foreign-component-data-absent-reason.json",
       "expectedBinding": "http://hl7.org/fhir/ValueSet/data-absent-reason"
+    },
+    {
+      "path": "focus-device.json",
+      "expectedInvariant": "grove-mobile-focus-1"
     }
   ]
 }

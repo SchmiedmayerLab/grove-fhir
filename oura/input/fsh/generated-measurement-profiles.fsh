@@ -99,3 +99,8 @@ Description: "A conformant Oura Readiness Score instance."
 * effectivePeriod.start = "2026-08-19T00:00:00-07:00"
 * effectivePeriod.end = "2026-08-20T00:00:00-07:00"
 * valueQuantity = 78 '{score}' "score"
+
+Invariant: oura-source-type-1
+Description: "The Oura source type and one claimed semantic profile are a pair the adapter catalog admits."
+Severity: #error
+Expression: "meta.profile.exists((%resource.extension('https://grovealliance.org/fhir/providers/StructureDefinition/provider-source-type').value & ' ' & replace('https://grovealliance.org/fhir/', '')) in ('oura/daily_activity mobile/StructureDefinition/grove-mobile-active-energy' | 'oura/sleep mobile/StructureDefinition/grove-mobile-deep-sleep-duration' | 'oura/daily_activity mobile/StructureDefinition/grove-mobile-distance' | 'oura/sleep mobile/StructureDefinition/grove-mobile-light-sleep-duration' | 'oura/daily_spo2 mobile/StructureDefinition/grove-mobile-oxygen-saturation-daily-average' | 'oura/sleep mobile/StructureDefinition/grove-mobile-rem-sleep-duration' | 'oura/sleep mobile/StructureDefinition/grove-mobile-respiratory-rate-average' | 'oura/sleep mobile/StructureDefinition/grove-mobile-sleep-awake-duration' | 'oura/sleep mobile/StructureDefinition/grove-mobile-sleep-duration' | 'oura/sleep mobile/StructureDefinition/grove-mobile-sleep-heart-rate' | 'oura/daily_activity mobile/StructureDefinition/grove-mobile-step-count' | 'oura/vO2_max mobile/StructureDefinition/grove-mobile-vo2-max' | 'oura/workout mobile/StructureDefinition/grove-mobile-workout' | 'oura/daily_cardiovascular_age oura/StructureDefinition/oura-cardiovascular-age' | 'oura/daily_readiness oura/StructureDefinition/oura-readiness-score'))"

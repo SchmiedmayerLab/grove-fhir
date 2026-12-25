@@ -64,6 +64,12 @@ python3 Scripts/validate-fixtures.py \
   --package sensor=sensor/output/package.tgz \
   --package clinical-records=clinical-records/output/package.tgz \
   --package healthkit=healthkit/output/package.tgz \
+  --package health-connect=health-connect/output/package.tgz \
+  --package sensorkit=sensorkit/output/package.tgz \
+  --package providers=providers/output/package.tgz \
+  --package withings=withings/output/package.tgz \
+  --package oura=oura/output/package.tgz \
+  --package google-health=google-health/output/package.tgz \
   --package study=study/output/package.tgz
 ```
 
@@ -77,6 +83,11 @@ The lane requires the control to pass and each case to fail for exactly the inva
 `Conformance/corpora/healthkit-ecg-symptoms` is its fifth: a HealthKit ECG with a present symptoms status whose symptom samples could not be read, stated as exactly one `hasMember` entry with only the `data-absent-reason` extension, code `unknown`; the lane requires the Validator to accept that control and to reject, through `healthkit-ecg-symptom-state-1`, the reason on a `none` status, beside a symptom member, on a member that also identifies a symptom, as a second data-absent member, with a `display`, and with any other code.
 `study/fixtures/structural/questionnaire-task` is its sixth: a completed questionnaire occurrence Task whose cases each break the Grove Study Questionnaire Task profile, or the Grove Study Task profile it derives from, for one named reason, including a pending status, a result link that disagrees with the status, a reversed or date-only performance window, and unpinned canonicals.
 `study/fixtures/structural/task` is its seventh: an assigned welcome occurrence Task that claims only the Grove Study Task profile, whose cases break that profile with an output on a ready Task, a missing participant, and a Period input without an end that is not the performance window.
+`Conformance/corpora/healthkit-application-device` is its eighth: a HealthKit Application Device whose cases each drop the `system` or `value` of one Identifier: the `device-snapshot` slice inherited from Mobile, the Apple bundle identifier slice HealthKit adds, or an untyped Identifier outside the slices. The lane requires the Validator to reject each case for exactly the missing member; a slice case also declares the same requirement on the unsliced element.
+`Conformance/corpora/healthkit-state-of-mind` is its ninth: a State of Mind Observation with a valence of -0.75; the lane requires the Validator to accept that control and the values -1, 0 and 1, and to reject -1.01 and 1.01 through `healthkit-state-of-mind-value-domain-1`, and a source type other than `HKDataTypeStateOfMind`.
+`Conformance/corpora/healthkit-workout-effort-score` is its tenth: a Workout Effort Score, for which the lane requires the Validator to accept either of its two source types and to reject the source type of another measurement.
+`Conformance/corpora/mobile-exchange-graph` is its eleventh: one record with its application, host and recording Devices, whose cases name a Device in the wrong role, name a Device the Bundle does not carry, carry a Device nothing references, add a second source or sync Identifier, or carry the source marker of an adapter without a profile of that adapter, on an Observation for each adapter and on a recording document, or pair a source type with a measurement the adapter catalog does not admit for it. The lane also requires the Validator to accept the conforming neighbours: a logical recording Device, no recording Device, a HealthKit record with a source Identifier and with a sync Identifier beside it, a Withings record and blood pressure, and a provider recording document.
+`Conformance/corpora/mobile-retraction-graph` is its twelfth: one retraction whose cases name the host as assembler, name an assembler the Bundle does not carry, and carry a Device nothing references.
 
 ## Positive and negative corpus
 

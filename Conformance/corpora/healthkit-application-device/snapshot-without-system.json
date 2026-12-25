@@ -1,0 +1,70 @@
+{
+  "resourceType": "Device",
+  "id": "snapshot-without-system",
+  "meta": {
+    "profile": [
+      "https://grovealliance.org/fhir/healthkit/StructureDefinition/healthkit-application-device"
+    ]
+  },
+  "identifier": [
+    {
+      "type": {
+        "coding": [
+          {
+            "system": "https://grovealliance.org/fhir/mobile/CodeSystem/grove-identifier-role",
+            "code": "device-snapshot"
+          }
+        ]
+      },
+      "value": "v0:test-key:1:OKD7MHwL4JGF9Y-_i_qJGKK36zobAOlJrBNAAakQcro"
+    },
+    {
+      "type": {
+        "coding": [
+          {
+            "system": "https://grovealliance.org/fhir/healthkit/CodeSystem/healthkit-identifier-type",
+            "code": "apple-bundle-id"
+          }
+        ]
+      },
+      "system": "https://grovealliance.org/fhir/healthkit/NamingSystem/apple-bundle-id",
+      "value": "org.grovealliance.example"
+    }
+  ],
+  "status": "active",
+  "deviceName": [
+    {
+      "name": "Grove Study",
+      "type": "user-friendly-name"
+    }
+  ],
+  "version": [
+    {
+      "type": {
+        "coding": [
+          {
+            "system": "urn:iso:std:iso:11073:10101",
+            "code": "531975",
+            "display": "MDC_ID_PROD_SPEC_SW"
+          }
+        ]
+      },
+      "value": "1.4.0"
+    },
+    {
+      "type": {
+        "coding": [
+          {
+            "system": "https://grovealliance.org/fhir/mobile/CodeSystem/grove-application-version-type",
+            "code": "build",
+            "display": "Build"
+          }
+        ]
+      },
+      "value": "140"
+    }
+  ],
+  "parent": {
+    "reference": "Device/HealthKitHostDeviceExample"
+  }
+}

@@ -1,0 +1,83 @@
+{
+  "resourceType": "Observation",
+  "id": "other-source-type",
+  "meta": {
+    "profile": [
+      "https://grovealliance.org/fhir/healthkit/StructureDefinition/healthkit-state-of-mind"
+    ]
+  },
+  "extension": [
+    {
+      "url": "https://grovealliance.org/fhir/healthkit/StructureDefinition/healthkit-source-type",
+      "valueCode": "HKQuantityTypeIdentifierHeartRate"
+    }
+  ],
+  "identifier": [
+    {
+      "type": {
+        "coding": [
+          {
+            "system": "https://grovealliance.org/fhir/mobile/CodeSystem/grove-identifier-role",
+            "code": "source-record"
+          }
+        ]
+      },
+      "system": "https://study.example.org/fhir/NamingSystem/grove-source-record-v0/test-key/1",
+      "value": "v0:test-key:1:7lzhOmmKmafAWGACCH0NQSIFrryjPDGysIFmrg1_s8o"
+    },
+    {
+      "type": {
+        "coding": [
+          {
+            "system": "https://grovealliance.org/fhir/mobile/CodeSystem/grove-identifier-role",
+            "code": "source-output"
+          }
+        ]
+      },
+      "system": "https://study.example.org/fhir/NamingSystem/grove-source-output-v0/test-key/1",
+      "value": "v0:test-key:1:fHSbttO2vnRwctsGiMr8ecXvWQOj5SdMWrTa--ZPLI4"
+    }
+  ],
+  "status": "final",
+  "code": {
+    "coding": [
+      {
+        "system": "https://grovealliance.org/fhir/healthkit/CodeSystem/healthkit-measurement",
+        "code": "state-of-mind"
+      }
+    ]
+  },
+  "subject": {
+    "reference": "Patient/HealthKitPatientExample"
+  },
+  "effectivePeriod": {
+    "start": "2026-08-19T00:00:00-07:00",
+    "end": "2026-08-20T00:00:00-07:00"
+  },
+  "valueQuantity": {
+    "value": -0.75,
+    "unit": "valence",
+    "system": "http://unitsofmeasure.org",
+    "code": "1"
+  },
+  "component": [
+    {
+      "code": {
+        "coding": [
+          {
+            "system": "https://grovealliance.org/fhir/healthkit/CodeSystem/healthkit-measurement",
+            "code": "kind"
+          }
+        ]
+      },
+      "valueCodeableConcept": {
+        "coding": [
+          {
+            "system": "https://grovealliance.org/fhir/healthkit/CodeSystem/healthkit-state-of-mind-kind",
+            "code": "daily-mood"
+          }
+        ]
+      }
+    }
+  ]
+}

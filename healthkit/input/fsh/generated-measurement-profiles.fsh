@@ -764,6 +764,7 @@ Parent: HealthKitObservation
 Id: healthkit-apple-exercise-time
 Title: "Apple Exercise Time"
 Description: "Minutes credited to the Apple Watch Exercise ring during an exact effective Period, normalized to UCUM minutes. The crediting threshold is an Apple-proprietary brisk-activity heuristic, so this is not generic exercise duration and is never mapped to LOINC 55411-3."
+* extension[healthKitSourceType].valueCode = #HKQuantityTypeIdentifierAppleExerciseTime (exactly)
 * code = HealthKitMeasurementCS#apple-exercise-time
 * code from HealthKitMeasurementVS (required)
 * effective[x] only Period
@@ -781,6 +782,7 @@ Parent: HealthKitObservation
 Id: healthkit-apple-move-time
 Title: "Apple Move Time"
 Description: "Minutes credited to the Apple Watch Move ring in its time-based mode during an exact effective Period, normalized to UCUM minutes. It is Apple-proprietary ring credit, distinct from both apple-exercise-time and any energy measurement."
+* extension[healthKitSourceType].valueCode = #HKQuantityTypeIdentifierAppleMoveTime (exactly)
 * code = HealthKitMeasurementCS#apple-move-time
 * code from HealthKitMeasurementVS (required)
 * effective[x] only Period
@@ -798,6 +800,7 @@ Parent: HealthKitObservation
 Id: healthkit-apple-stand-hour
 Title: "Apple Stand Hour"
 Description: "HKCategoryTypeIdentifierAppleStandHour: per-hour classification of whether the user stood (or, for wheelchair users, rolled) and moved for at least one minute, as tracked by the Apple Watch Stand ring. Coded result over the exact hour Period."
+* extension[healthKitSourceType].valueCode = #HKCategoryTypeIdentifierAppleStandHour (exactly)
 * code = HealthKitMeasurementCS#apple-stand-hour
 * code from HealthKitMeasurementVS (required)
 * effective[x] only Period
@@ -811,6 +814,7 @@ Parent: HealthKitObservation
 Id: healthkit-apple-stand-time
 Title: "Apple Stand Time"
 Description: "Minutes the user was standing and moving, as credited by the Apple Watch Stand algorithm, during an exact effective Period and normalized to UCUM minutes."
+* extension[healthKitSourceType].valueCode = #HKQuantityTypeIdentifierAppleStandTime (exactly)
 * code = HealthKitMeasurementCS#apple-stand-time
 * code from HealthKitMeasurementVS (required)
 * effective[x] only Period
@@ -833,6 +837,7 @@ Parent: HealthKitObservation
 Id: healthkit-atrial-fibrillation-burden
 Title: "Atrial Fibrillation Burden"
 Description: "The estimated percentage of analyzed time showing atrial fibrillation over a multi-day estimation window, normalized to UCUM percent. It is a source-supplied windowed estimate whose exact analysis window is carried by effectivePeriod; the Withings AFib classification scalars remain intentionally unsupported and never join it."
+* extension[healthKitSourceType].valueCode = #HKQuantityTypeIdentifierAtrialFibrillationBurden (exactly)
 * obeys healthkit-atrial-fibrillation-burden-value-domain-1
 * code = HealthKitMeasurementCS#atrial-fibrillation-burden
 * code from HealthKitMeasurementVS (required)
@@ -855,6 +860,7 @@ Parent: HealthKitObservation
 Id: healthkit-audiogram-panel
 Title: "Audiogram Panel"
 Description: "HKAudiogramSample: an air conduction hearing test preserving its complete source interval and each ear/frequency sensitivity test. Known frequencies use the declared LOINC components; other frequencies use an explicit text-only component code and their exact frequency in HealthKit Audiogram Sensitivity Test, never a neighbouring frequency code. Each sensitivity test retains its available masking state. Every emitted component carries its source test details, including available masking and clamping bounds; no unmeasured frequency or absent ear is invented."
+* extension[healthKitSourceType].valueCode = #HKDataTypeIdentifierAudiogram (exactly)
 * obeys healthkit-audiogram-panel-1
 * code = $loinc#89015-2
 * effective[x] only dateTime or Period
@@ -1024,6 +1030,7 @@ Parent: HealthKitObservation
 Id: healthkit-biological-sex
 Title: "Grove HealthKit Biological Sex"
 Description: "Biological sex as a coded Observation using LOINC 46098-0 'Sex'. LOINC 76689-9 'Sex assigned at birth' is not used because the HealthKit characteristic states only sex and does not assert birth-assignment provenance. The value uses a Grove code with the exact HKBiologicalSex token retained as secondary coding; HKBiologicalSex.notSet produces no Observation."
+* extension[healthKitSourceType].valueCode = #HKCharacteristicTypeIdentifierBiologicalSex (exactly)
 * code = $loinc#46098-0
 * effective[x] only dateTime
 * value[x] only CodeableConcept
@@ -1035,6 +1042,7 @@ Parent: HealthKitObservation
 Id: healthkit-bladder-incontinence
 Title: "Bladder Incontinence"
 Description: "HKCategoryTypeIdentifierBladderIncontinence: records bladder incontinence as a symptom using HKCategoryValueSeverity (unspecified, notPresent, mild, moderate, severe)."
+* extension[healthKitSourceType].valueCode = #HKCategoryTypeIdentifierBladderIncontinence (exactly)
 * code = HealthKitMeasurementCS#bladder-incontinence
 * code from HealthKitMeasurementVS (required)
 * effective[x] only dateTime
@@ -1047,6 +1055,7 @@ Parent: HealthKitObservation
 Id: healthkit-bleeding-after-menopause
 Title: "Bleeding After Menopause"
 Description: "Bleeding logged after menopause, with the exact HKCategoryValueVaginalBleeding amount at the source instant, like bleeding after pregnancy and bleeding during pregnancy. This measurement is distinct from menstrual flow and intermenstrual bleeding."
+* extension[healthKitSourceType].valueCode = #HKCategoryTypeIdentifierBleedingAfterMenopause (exactly)
 * code = HealthKitMeasurementCS#bleeding-after-menopause
 * code from HealthKitMeasurementVS (required)
 * effective[x] only dateTime
@@ -1059,6 +1068,7 @@ Parent: HealthKitObservation
 Id: healthkit-bleeding-after-pregnancy
 Title: "Bleeding After Pregnancy"
 Description: "HKCategoryTypeIdentifierBleedingAfterPregnancy: records postpartum bleeding (lochia) using HKCategoryValueVaginalBleeding (unspecified, light, medium, heavy, none). Coded amount result at a point in time."
+* extension[healthKitSourceType].valueCode = #HKCategoryTypeIdentifierBleedingAfterPregnancy (exactly)
 * code = HealthKitMeasurementCS#bleeding-after-pregnancy
 * code from HealthKitMeasurementVS (required)
 * effective[x] only dateTime
@@ -1071,6 +1081,7 @@ Parent: HealthKitObservation
 Id: healthkit-bleeding-during-pregnancy
 Title: "Bleeding During Pregnancy"
 Description: "HKCategoryTypeIdentifierBleedingDuringPregnancy: records bleeding during pregnancy as a symptom using HKCategoryValueVaginalBleeding (verified cases: unspecified, light, medium, heavy, none). Coded amount result at a point in time."
+* extension[healthKitSourceType].valueCode = #HKCategoryTypeIdentifierBleedingDuringPregnancy (exactly)
 * code = HealthKitMeasurementCS#bleeding-during-pregnancy
 * code from HealthKitMeasurementVS (required)
 * effective[x] only dateTime
@@ -1088,6 +1099,7 @@ Parent: HealthKitObservation
 Id: healthkit-blood-alcohol-content
 Title: "Blood Alcohol Content"
 Description: "Blood alcohol content as the mass-percent concentration figure a breathalyzer or user reports, represented as a UCUM percent scalar. It is not converted into a laboratory ethanol mass concentration."
+* extension[healthKitSourceType].valueCode = #HKQuantityTypeIdentifierBloodAlcoholContent (exactly)
 * obeys healthkit-blood-alcohol-content-value-domain-1
 * code = HealthKitMeasurementCS#blood-alcohol-content
 * code from HealthKitMeasurementVS (required)
@@ -1107,6 +1119,7 @@ Parent: HealthKitObservation
 Id: healthkit-blood-type
 Title: "Grove HealthKit Blood Type"
 Description: "ABO and Rh group as a coded Observation using LOINC 882-1 'ABO and Rh group [Type] in Blood'. The value uses a Grove ABO/Rh code with the exact HKBloodType token retained as secondary coding."
+* extension[healthKitSourceType].valueCode = #HKCharacteristicTypeIdentifierBloodType (exactly)
 * code = $loinc#882-1
 * effective[x] only dateTime
 * value[x] only CodeableConcept
@@ -1118,6 +1131,7 @@ Parent: HealthKitObservation
 Id: healthkit-contraceptive-use
 Title: "Contraceptive Use"
 Description: "HKCategoryTypeIdentifierContraceptive: records use of a contraceptive method over the sample interval. Coded result under LOINC 8659-5 Birth control method - Reported (Type/Nom, ACTIVE) with a Grove method value set absorbing HKCategoryValueContraceptive."
+* extension[healthKitSourceType].valueCode = #HKCategoryTypeIdentifierContraceptive (exactly)
 * code = $loinc#8659-5
 * effective[x] only Period
 * effectivePeriod.end 1..1 MS
@@ -1130,6 +1144,7 @@ Parent: HealthKitObservation
 Id: healthkit-cycling-functional-threshold-power
 Title: "Cycling Functional Threshold Power"
 Description: "The estimated maximum cycling power output the subject can sustain for about an hour, as derived by the source, normalized to UCUM watts. It is a derived capacity estimate, distinct from the shared instantaneous power measurement."
+* extension[healthKitSourceType].valueCode = #HKQuantityTypeIdentifierCyclingFunctionalThresholdPower (exactly)
 * code = HealthKitMeasurementCS#cycling-functional-threshold-power
 * code from HealthKitMeasurementVS (required)
 * effective[x] only dateTime
@@ -1146,6 +1161,7 @@ Parent: HealthKitObservation
 Id: healthkit-date-of-birth
 Title: "Grove HealthKit Date of Birth"
 Description: "Date of birth as an Observation using LOINC 21112-8 'Birth date'. A date of birth identifies a person across systems, so the adapter withholds it unless the deployment authorizes disclosure; a deployment that already knows its participant's demographics from enrollment should prefer that authoritative record over this assertion."
+* extension[healthKitSourceType].valueCode = #HKCharacteristicTypeIdentifierDateOfBirth (exactly)
 * code = $loinc#21112-8
 * effective[x] only dateTime
 * value[x] only dateTime
@@ -1156,6 +1172,7 @@ Parent: HealthKitObservation
 Id: healthkit-environmental-audio-exposure
 Title: "Environmental Audio Exposure"
 Description: "The A-weighted equivalent continuous sound pressure level of environmental sound over an exact effective Period, normalized to UCUM decibels sound pressure level per the pinned Grove decibel convention. Only HealthKit evidences this concept."
+* extension[healthKitSourceType].valueCode = #HKQuantityTypeIdentifierEnvironmentalAudioExposure (exactly)
 * code = HealthKitMeasurementCS#environmental-audio-exposure
 * code from HealthKitMeasurementVS (required)
 * effective[x] only Period
@@ -1173,6 +1190,7 @@ Parent: HealthKitObservation
 Id: healthkit-environmental-audio-exposure-notification
 Title: "Environmental Audio Exposure Notification"
 Description: "HKCategoryTypeIdentifierAudioExposureEvent: raised when environmental sound reaches the momentary limit. The environmental audio exposure quantity remains the measurement surface."
+* extension[healthKitSourceType].valueCode = #HKCategoryTypeIdentifierAudioExposureEvent (exactly)
 * code = HealthKitMeasurementCS#environmental-audio-exposure-notification
 * code from HealthKitMeasurementVS (required)
 * effective[x] only Period
@@ -1186,6 +1204,7 @@ Parent: HealthKitObservation
 Id: healthkit-environmental-sound-reduction
 Title: "Environmental Sound Reduction"
 Description: "The reduction in equivalent continuous sound pressure level provided by noise-reducing headphones over an exact effective Period, expressed in UCUM decibels sound pressure level per the pinned Grove decibel convention. The value is a level difference, not an absolute exposure level."
+* extension[healthKitSourceType].valueCode = #HKQuantityTypeIdentifierEnvironmentalSoundReduction (exactly)
 * code = HealthKitMeasurementCS#environmental-sound-reduction
 * code from HealthKitMeasurementVS (required)
 * effective[x] only Period
@@ -1203,6 +1222,7 @@ Parent: HealthKitObservation
 Id: healthkit-fitzpatrick-skin-type
 Title: "Grove HealthKit Fitzpatrick Skin Type"
 Description: "Fitzpatrick sun-reactive skin type as a coded Observation using LOINC 66555-4 'Skin type [Fitzpatrick Classification Scale]'. The scale materially conditions UV-exposure interpretation, which is why it is modelled rather than left to the deployment. HKFitzpatrickSkinType.notSet produces no Observation."
+* extension[healthKitSourceType].valueCode = #HKCharacteristicTypeIdentifierFitzpatrickSkinType (exactly)
 * code = $loinc#66555-4
 * effective[x] only dateTime
 * value[x] only CodeableConcept
@@ -1214,6 +1234,7 @@ Parent: HealthKitObservation
 Id: healthkit-food-correlation
 Title: "Food Correlation"
 Description: "One eating occasion, whose members are the nutrient Observations recorded for it. The nutrients are independently meaningful and are already modelled one by one, so the occasion groups them rather than restating them as components."
+* extension[healthKitSourceType].valueCode = #HKCorrelationTypeIdentifierFood (exactly)
 * code = HealthKitMeasurementCS#food-correlation
 * code from HealthKitMeasurementVS (required)
 * effective[x] only Period
@@ -1227,6 +1248,7 @@ Parent: HealthKitObservation
 Id: healthkit-forced-expiratory-volume-1
 Title: "Forced Expiratory Volume in 1 Second"
 Description: "The volume of air forcibly exhaled during the first second of a forced exhalation, captured as a point spirometry result and normalized to UCUM litres. Only HealthKit evidences this concept, so it lands in the HealthKit adapter guide."
+* extension[healthKitSourceType].valueCode = #HKQuantityTypeIdentifierForcedExpiratoryVolume1 (exactly)
 * code = $loinc#20150-9
 * effective[x] only dateTime
 * value[x] only Quantity
@@ -1242,6 +1264,7 @@ Parent: HealthKitObservation
 Id: healthkit-forced-vital-capacity
 Title: "Forced Vital Capacity"
 Description: "The volume of air forcibly exhaled after the deepest possible breath, captured as a point spirometry result and normalized to UCUM litres. Only HealthKit evidences this concept, so it lands in the HealthKit adapter guide."
+* extension[healthKitSourceType].valueCode = #HKQuantityTypeIdentifierForcedVitalCapacity (exactly)
 * code = $loinc#19868-9
 * effective[x] only dateTime
 * value[x] only Quantity
@@ -1257,6 +1280,7 @@ Parent: HealthKitObservation
 Id: healthkit-gad7-assessment
 Title: "Grove HealthKit GAD-7 Score"
 Description: "A HealthKit GAD-7 assessment represented by its 0-21 total score using LOINC 70274-6 'Generalized anxiety disorder 7 item (GAD-7) total score [Reported.PHQ]'. The seven item answers are retained as components using the standard LOINC GAD-7 item and answer codes under panel 69737-5. HealthKit's risk classification is redundant with the score bands and is retained as a Grove interpretation coding rather than a second result value."
+* extension[healthKitSourceType].valueCode = #HKScoredAssessmentTypeIdentifierGAD7 (exactly)
 * code = $loinc#70274-6
 * effective[x] only dateTime
 * value[x] only Quantity
@@ -1272,6 +1296,7 @@ Parent: HealthKitObservation
 Id: healthkit-handwashing-session
 Title: "Handwashing Session"
 Description: "HKCategoryTypeIdentifierHandwashingEvent: an interval sample (notApplicable value) recorded automatically by Apple Watch Series 4+ or written by apps; the sample duration is the handwashing duration. Emitted as a duration quantity over the exact Period."
+* extension[healthKitSourceType].valueCode = #HKCategoryTypeIdentifierHandwashingEvent (exactly)
 * code = HealthKitMeasurementCS#handwashing-session
 * code from HealthKitMeasurementVS (required)
 * effective[x] only Period
@@ -1289,6 +1314,7 @@ Parent: HealthKitObservation
 Id: healthkit-headphone-audio-exposure
 Title: "Headphone Audio Exposure"
 Description: "The A-weighted equivalent continuous sound pressure level delivered through headphones over an exact effective Period, normalized to UCUM decibels sound pressure level per the pinned Grove decibel convention. Only HealthKit evidences this concept."
+* extension[healthKitSourceType].valueCode = #HKQuantityTypeIdentifierHeadphoneAudioExposure (exactly)
 * code = HealthKitMeasurementCS#headphone-audio-exposure
 * code from HealthKitMeasurementVS (required)
 * effective[x] only Period
@@ -1306,6 +1332,7 @@ Parent: HealthKitObservation
 Id: healthkit-headphone-audio-exposure-notification
 Title: "Headphone Audio Exposure Notification"
 Description: "HKCategoryTypeIdentifierHeadphoneAudioExposureEvent: raised when headphone exposure reaches the seven-day limit. The headphone audio exposure quantity remains the measurement surface."
+* extension[healthKitSourceType].valueCode = #HKCategoryTypeIdentifierHeadphoneAudioExposureEvent (exactly)
 * code = HealthKitMeasurementCS#headphone-audio-exposure-notification
 * code from HealthKitMeasurementVS (required)
 * effective[x] only Period
@@ -1319,6 +1346,7 @@ Parent: HealthKitObservation
 Id: healthkit-heart-rate-recovery-one-minute
 Title: "Heart Rate Recovery (One Minute)"
 Description: "The reduction in heart rate from workout peak to exactly one minute after exercise ends, normalized to UCUM beats per minute. The one-minute protocol is part of the meaning, so the value is not a heart rate and never joins the shared heart-rate measurement."
+* extension[healthKitSourceType].valueCode = #HKQuantityTypeIdentifierHeartRateRecoveryOneMinute (exactly)
 * code = HealthKitMeasurementCS#heart-rate-recovery-one-minute
 * code from HealthKitMeasurementVS (required)
 * effective[x] only dateTime
@@ -1335,6 +1363,7 @@ Parent: HealthKitObservation
 Id: healthkit-high-heart-rate-notification
 Title: "High Heart Rate Notification"
 Description: "HKCategoryTypeIdentifierHighHeartRateEvent: an Apple Watch notification raised against a user-configurable threshold. This is the notification, not a rhythm finding; the heart-rate quantities remain the measurement surface, and the threshold that raised it is carried as a component so the notification can be interpreted at all."
+* extension[healthKitSourceType].valueCode = #HKCategoryTypeIdentifierHighHeartRateEvent (exactly)
 * code = HealthKitMeasurementCS#high-heart-rate-notification
 * code from HealthKitMeasurementVS (required)
 * effective[x] only Period
@@ -1357,6 +1386,7 @@ Parent: HealthKitObservation
 Id: healthkit-hypertension-notification
 Title: "Hypertension Notification"
 Description: "HKCategoryTypeIdentifierHypertensionEvent: a proprietary screening notification. Blood pressure remains the measurement surface; this records only that the notification was raised, and never asserts a hypertension diagnosis."
+* extension[healthKitSourceType].valueCode = #HKCategoryTypeIdentifierHypertensionEvent (exactly)
 * code = HealthKitMeasurementCS#hypertension-notification
 * code from HealthKitMeasurementVS (required)
 * effective[x] only Period
@@ -1370,6 +1400,7 @@ Parent: HealthKitObservation
 Id: healthkit-infrequent-menstrual-cycles
 Title: "Infrequent Menstrual Cycles"
 Description: "HKCategoryTypeIdentifierInfrequentMenstrualCycles: a deviation derived from the wearer's own logged cycle records over the stated Period."
+* extension[healthKitSourceType].valueCode = #HKCategoryTypeIdentifierInfrequentMenstrualCycles (exactly)
 * code = HealthKitMeasurementCS#infrequent-menstrual-cycles
 * code from HealthKitMeasurementVS (required)
 * effective[x] only Period
@@ -1388,6 +1419,7 @@ Parent: HealthKitObservation
 Id: healthkit-inhaler-usage
 Title: "Inhaler Usage"
 Description: "The number of inhaler puffs taken during an exact effective Period. The count is a device-usage total, not a medication-administration record, and only HealthKit evidences it."
+* extension[healthKitSourceType].valueCode = #HKQuantityTypeIdentifierInhalerUsage (exactly)
 * obeys healthkit-inhaler-usage-value-domain-1
 * code = HealthKitMeasurementCS#inhaler-usage
 * code from HealthKitMeasurementVS (required)
@@ -1407,6 +1439,7 @@ Parent: HealthKitObservation
 Id: healthkit-insulin-delivery
 Title: "Insulin Delivery"
 Description: "The quantity of insulin delivered during the exact effective Period, normalized to UCUM international units. A required delivery-reason component distinguishes basal from bolus delivery; a sample without HKMetadataKeyInsulinDeliveryReason fails closed."
+* extension[healthKitSourceType].valueCode = #HKQuantityTypeIdentifierInsulinDelivery (exactly)
 * code = HealthKitMeasurementCS#insulin-delivery
 * code from HealthKitMeasurementVS (required)
 * effective[x] only Period
@@ -1433,6 +1466,7 @@ Parent: HealthKitObservation
 Id: healthkit-irregular-heart-rhythm-notification
 Title: "Irregular Heart Rhythm Notification"
 Description: "HKCategoryTypeIdentifierIrregularHeartRhythmEvent: an FDA-cleared screening notification from a proprietary algorithm. It is emitted as a notification and never as a rhythm finding: the electrocardiogram and the atrial-fibrillation burden percentage remain the rhythm evidence, and this Observation links to them through derivedFrom."
+* extension[healthKitSourceType].valueCode = #HKCategoryTypeIdentifierIrregularHeartRhythmEvent (exactly)
 * code = HealthKitMeasurementCS#irregular-heart-rhythm-notification
 * code from HealthKitMeasurementVS (required)
 * effective[x] only Period
@@ -1446,6 +1480,7 @@ Parent: HealthKitObservation
 Id: healthkit-irregular-menstrual-cycles
 Title: "Irregular Menstrual Cycles"
 Description: "HKCategoryTypeIdentifierIrregularMenstrualCycles: a deviation derived from the wearer's own logged cycle records over the stated Period. This is a finding, not a device notification: nothing was sensed, and the pattern is computed from data the participant entered."
+* extension[healthKitSourceType].valueCode = #HKCategoryTypeIdentifierIrregularMenstrualCycles (exactly)
 * code = HealthKitMeasurementCS#irregular-menstrual-cycles
 * code from HealthKitMeasurementVS (required)
 * effective[x] only Period
@@ -1459,6 +1494,7 @@ Parent: HealthKitObservation
 Id: healthkit-lactation-status
 Title: "Lactation Status"
 Description: "HKCategoryTypeIdentifierLactation: an interval flag (notApplicable value) asserting lactation over the sample period. Emitted as a coded Observation under LOINC 63895-7 Breastfeeding status (Find/Nom, ACTIVE) with the fixed Grove result lactating over the exact effective Period."
+* extension[healthKitSourceType].valueCode = #HKCategoryTypeIdentifierLactation (exactly)
 * code = $loinc#63895-7
 * effective[x] only Period
 * effectivePeriod.end 1..1 MS
@@ -1471,6 +1507,7 @@ Parent: HealthKitObservation
 Id: healthkit-low-cardio-fitness-notification
 Title: "Low Cardio Fitness Notification"
 Description: "HKCategoryTypeIdentifierLowCardioFitnessEvent: raised when the VO2 max estimate falls below a threshold. The threshold is carried as a component."
+* extension[healthKitSourceType].valueCode = #HKCategoryTypeIdentifierLowCardioFitnessEvent (exactly)
 * code = HealthKitMeasurementCS#low-cardio-fitness-notification
 * code from HealthKitMeasurementVS (required)
 * effective[x] only Period
@@ -1493,6 +1530,7 @@ Parent: HealthKitObservation
 Id: healthkit-low-heart-rate-notification
 Title: "Low Heart Rate Notification"
 Description: "HKCategoryTypeIdentifierLowHeartRateEvent: an Apple Watch notification raised against a user-configurable threshold. The threshold is carried as a component; the heart-rate quantities remain the measurement surface."
+* extension[healthKitSourceType].valueCode = #HKCategoryTypeIdentifierLowHeartRateEvent (exactly)
 * code = HealthKitMeasurementCS#low-heart-rate-notification
 * code from HealthKitMeasurementVS (required)
 * effective[x] only Period
@@ -1515,6 +1553,7 @@ Parent: HealthKitObservation
 Id: healthkit-menopausal-state
 Title: "Menopausal State"
 Description: "The exact HKCategoryValueMenopausalState recorded at the source instant. The source sample establishes no continuous interval of that state and does not imply when it began or ended."
+* extension[healthKitSourceType].valueCode = #HKCategoryTypeIdentifierMenopausalState (exactly)
 * code = HealthKitMeasurementCS#menopausal-state
 * code from HealthKitMeasurementVS (required)
 * effective[x] only dateTime
@@ -1532,6 +1571,7 @@ Parent: HealthKitObservation
 Id: healthkit-number-of-alcoholic-beverages
 Title: "Number of Alcoholic Beverages"
 Description: "The count of standard alcoholic drinks consumed during the exact effective Period, using the annotated dimensionless UCUM unit {drinks}. Counting semantics follow the source's standard-drink definition and are not converted to ethanol mass."
+* extension[healthKitSourceType].valueCode = #HKQuantityTypeIdentifierNumberOfAlcoholicBeverages (exactly)
 * obeys healthkit-number-of-alcoholic-beverages-value-domain-1
 * code = HealthKitMeasurementCS#number-of-alcoholic-beverages
 * code from HealthKitMeasurementVS (required)
@@ -1556,6 +1596,7 @@ Parent: HealthKitObservation
 Id: healthkit-number-of-times-fallen
 Title: "Number of Times Fallen"
 Description: "The number of falls recorded during an exact effective Period, normalized to the UCUM annotation {falls}. This is a device or user-recorded interval count, not a clinical falls-history assessment."
+* extension[healthKitSourceType].valueCode = #HKQuantityTypeIdentifierNumberOfTimesFallen (exactly)
 * obeys healthkit-number-of-times-fallen-value-domain-1
 * code = HealthKitMeasurementCS#number-of-times-fallen
 * code from HealthKitMeasurementVS (required)
@@ -1575,6 +1616,7 @@ Parent: HealthKitObservation
 Id: healthkit-peak-expiratory-flow-rate
 Title: "Peak Expiratory Flow Rate"
 Description: "The maximum expiratory gas flow generated during a forceful exhalation, captured as a point result and normalized to UCUM litres per minute. The method-agnostic LOINC concept is chosen because HealthKit does not constrain the measuring device."
+* extension[healthKitSourceType].valueCode = #HKQuantityTypeIdentifierPeakExpiratoryFlowRate (exactly)
 * code = $loinc#33452-4
 * effective[x] only dateTime
 * value[x] only Quantity
@@ -1595,6 +1637,7 @@ Parent: HealthKitObservation
 Id: healthkit-peripheral-perfusion-index
 Title: "Peripheral Perfusion Index"
 Description: "The pulse-oximetry perfusion index — the ratio of pulsatile to non-pulsatile blood flow at the sensor site — normalized to UCUM percent. Only HealthKit evidences it, so it stays in the HealthKit adapter guide."
+* extension[healthKitSourceType].valueCode = #HKQuantityTypeIdentifierPeripheralPerfusionIndex (exactly)
 * obeys healthkit-peripheral-perfusion-index-value-domain-1
 * code = $loinc#61006-3
 * effective[x] only dateTime
@@ -1613,6 +1656,7 @@ Parent: HealthKitObservation
 Id: healthkit-persistent-intermenstrual-bleeding
 Title: "Persistent Intermenstrual Bleeding"
 Description: "HKCategoryTypeIdentifierPersistentIntermenstrualBleeding: a deviation derived from the wearer's own logged cycle records over the stated Period. No verified SNOMED concept is bound; the adapter code system carries the meaning rather than approximating a clinical concept."
+* extension[healthKitSourceType].valueCode = #HKCategoryTypeIdentifierPersistentIntermenstrualBleeding (exactly)
 * code = HealthKitMeasurementCS#persistent-intermenstrual-bleeding
 * code from HealthKitMeasurementVS (required)
 * effective[x] only Period
@@ -1626,6 +1670,7 @@ Parent: HealthKitObservation
 Id: healthkit-phq9-assessment
 Title: "Grove HealthKit PHQ-9 Score"
 Description: "A HealthKit PHQ-9 assessment represented by its 0-27 total score using LOINC 44261-6 'Patient Health Questionnaire 9 item (PHQ-9) total score [Reported]'. Item answers are retained as components under LOINC panel 44249-1 with the standard answer codes; preferNotToAnswer maps to dataAbsentReason asked-declined. HealthKit's risk classification is retained as a Grove interpretation coding rather than a second result value."
+* extension[healthKitSourceType].valueCode = #HKScoredAssessmentTypeIdentifierPHQ9 (exactly)
 * code = $loinc#44261-6
 * effective[x] only dateTime
 * value[x] only Quantity
@@ -1641,6 +1686,7 @@ Parent: HealthKitObservation
 Id: healthkit-physical-effort
 Title: "Physical Effort"
 Description: "The estimated intensity of physical exertion over an exact effective Period, normalized to UCUM kilocalories per kilogram per hour as sourced from Apple's physicalEffort samples. It is an energy-normalized intensity rate, deliberately not converted to the oxygen-based UCUM [MET]."
+* extension[healthKitSourceType].valueCode = #HKQuantityTypeIdentifierPhysicalEffort (exactly)
 * code = HealthKitMeasurementCS#physical-effort
 * code from HealthKitMeasurementVS (required)
 * effective[x] only Period
@@ -1658,6 +1704,7 @@ Parent: HealthKitObservation
 Id: healthkit-pregnancy-status
 Title: "Pregnancy Status"
 Description: "HKCategoryTypeIdentifierPregnancy: an interval flag (notApplicable value) asserting pregnancy over the sample period. Emitted as a coded Observation under LOINC 82810-3 Pregnancy status (Find/Nom, ACTIVE) with the fixed Grove result pregnant over the exact effective Period."
+* extension[healthKitSourceType].valueCode = #HKCategoryTypeIdentifierPregnancy (exactly)
 * code = $loinc#82810-3
 * effective[x] only Period
 * effectivePeriod.end 1..1 MS
@@ -1670,6 +1717,7 @@ Parent: HealthKitObservation
 Id: healthkit-pregnancy-test-result
 Title: "Pregnancy Test Result"
 Description: "HKCategoryTypeIdentifierPregnancyTestResult: the result of a home urine hCG pregnancy test. Apple documentation states these tests check for hCG in a urine sample, so LOINC 2106-3 (Choriogonadotropin [Presence] in Urine, PrThr/Ord, ACTIVE) is semantically exact."
+* extension[healthKitSourceType].valueCode = #HKCategoryTypeIdentifierPregnancyTestResult (exactly)
 * code = $loinc#2106-3
 * effective[x] only dateTime
 * value[x] only CodeableConcept
@@ -1681,6 +1729,7 @@ Parent: HealthKitObservation
 Id: healthkit-progesterone-test-result
 Title: "Progesterone Test Result"
 Description: "HKCategoryTypeIdentifierProgesteroneTestResult: the result of a home urine test for pregnanediol-3-glucuronide (PdG) confirming ovulation, per Apple documentation. Qualitative positive/negative/indeterminate result."
+* extension[healthKitSourceType].valueCode = #HKCategoryTypeIdentifierProgesteroneTestResult (exactly)
 * code = HealthKitMeasurementCS#progesterone-test-result
 * code from HealthKitMeasurementVS (required)
 * effective[x] only dateTime
@@ -1693,6 +1742,7 @@ Parent: HealthKitObservation
 Id: healthkit-prolonged-menstrual-periods
 Title: "Prolonged Menstrual Periods"
 Description: "HKCategoryTypeIdentifierProlongedMenstrualPeriods: a deviation derived from the wearer's own logged cycle records over the stated Period. No verified SNOMED concept is bound; the adapter code system carries the meaning rather than approximating a clinical concept."
+* extension[healthKitSourceType].valueCode = #HKCategoryTypeIdentifierProlongedMenstrualPeriods (exactly)
 * code = HealthKitMeasurementCS#prolonged-menstrual-periods
 * code from HealthKitMeasurementVS (required)
 * effective[x] only Period
@@ -1706,6 +1756,7 @@ Parent: HealthKitObservation
 Id: healthkit-running-ground-contact-time
 Title: "Running Ground Contact Time"
 Description: "The time the foot is in contact with the ground per running stride, normalized to UCUM milliseconds. A per-sample running dynamics metric recorded during workouts."
+* extension[healthKitSourceType].valueCode = #HKQuantityTypeIdentifierRunningGroundContactTime (exactly)
 * code = HealthKitMeasurementCS#running-ground-contact-time
 * code from HealthKitMeasurementVS (required)
 * effective[x] only dateTime
@@ -1722,6 +1773,7 @@ Parent: HealthKitObservation
 Id: healthkit-running-stride-length
 Title: "Running Stride Length"
 Description: "The distance covered by one running stride, normalized to UCUM metres. A per-sample running dynamics metric recorded during workouts."
+* extension[healthKitSourceType].valueCode = #HKQuantityTypeIdentifierRunningStrideLength (exactly)
 * code = HealthKitMeasurementCS#running-stride-length
 * code from HealthKitMeasurementVS (required)
 * effective[x] only dateTime
@@ -1738,6 +1790,7 @@ Parent: HealthKitObservation
 Id: healthkit-running-vertical-oscillation
 Title: "Running Vertical Oscillation"
 Description: "The vertical bounce of the torso per running stride, normalized to UCUM centimetres. A per-sample running dynamics metric recorded during workouts."
+* extension[healthKitSourceType].valueCode = #HKQuantityTypeIdentifierRunningVerticalOscillation (exactly)
 * code = HealthKitMeasurementCS#running-vertical-oscillation
 * code from HealthKitMeasurementVS (required)
 * effective[x] only dateTime
@@ -1754,6 +1807,7 @@ Parent: HealthKitObservation
 Id: healthkit-six-minute-walk-test-distance
 Title: "Six-Minute Walk Test Distance"
 Description: "The distance walked (or estimated walkable) in six minutes, using LOINC Six minute walk test and normalized to UCUM metres. Apple's samples are predominantly rolling-window mobility estimates rather than administered tests, so effectivePeriod carries the exact measurement window."
+* extension[healthKitSourceType].valueCode = #HKQuantityTypeIdentifierSixMinuteWalkTestDistance (exactly)
 * code = $loinc#64098-7
 * effective[x] only Period
 * effectivePeriod.end 1..1 MS
@@ -1772,6 +1826,7 @@ Parent: HealthKitObservation
 Id: healthkit-sleep-apnea-notification
 Title: "Sleep Apnea Notification"
 Description: "HKCategoryTypeIdentifierSleepApneaEvent: a proprietary screening notification. The sleeping breathing disturbances quantity remains the measurement surface; this records that the notification was raised."
+* extension[healthKitSourceType].valueCode = #HKCategoryTypeIdentifierSleepApneaEvent (exactly)
 * code = HealthKitMeasurementCS#sleep-apnea-notification
 * code from HealthKitMeasurementVS (required)
 * effective[x] only Period
@@ -1785,6 +1840,7 @@ Parent: HealthKitObservation
 Id: healthkit-sleeping-breathing-disturbances
 Title: "Sleeping Breathing Disturbances"
 Description: "A nightly windowed aggregate of accelerometry-detected breathing disturbances during sleep, expressed as disturbance events per hour of sleep over the night's effective Period. It is a proprietary screening metric and is deliberately not coded as a clinical respiratory disturbance or apnea-hypopnea index."
+* extension[healthKitSourceType].valueCode = #HKQuantityTypeIdentifierAppleSleepingBreathingDisturbances (exactly)
 * code = HealthKitMeasurementCS#sleeping-breathing-disturbances
 * code from HealthKitMeasurementVS (required)
 * effective[x] only Period
@@ -1804,6 +1860,7 @@ Parent: HealthKitObservation
 Id: healthkit-stair-ascent-speed
 Title: "Stair Ascent Speed"
 Description: "The vertical speed at which the subject climbs stairs, recorded passively by HealthKit and normalized to UCUM metres per second. It is distinct from the shared exercise speed measurement because the stair-climbing binding is part of the concept."
+* extension[healthKitSourceType].valueCode = #HKQuantityTypeIdentifierStairAscentSpeed (exactly)
 * code = $loinc#112431-2
 * effective[x] only dateTime
 * value[x] only Quantity
@@ -1819,6 +1876,7 @@ Parent: HealthKitObservation
 Id: healthkit-stair-descent-speed
 Title: "Stair Descent Speed"
 Description: "The vertical speed at which the subject descends stairs, recorded passively by HealthKit and normalized to UCUM metres per second. It is distinct from the shared exercise speed measurement because the stair-descent binding is part of the concept."
+* extension[healthKitSourceType].valueCode = #HKQuantityTypeIdentifierStairDescentSpeed (exactly)
 * code = $loinc#112430-4
 * effective[x] only dateTime
 * value[x] only Quantity
@@ -1831,7 +1889,7 @@ Description: "The vertical speed at which the subject descends stairs, recorded 
 
 Invariant: healthkit-state-of-mind-value-domain-1
 Description: "A populated State of Mind value is >= -1, <= 1."
-Expression: "value.empty() or (value.ofType(Quantity).value >= -1 and value.ofType(Quantity).value <= 1)"
+Expression: "value.empty() or (value.ofType(Quantity).value >= (-1) and value.ofType(Quantity).value <= 1)"
 Severity: #error
 
 Profile: HealthkitStateOfMind
@@ -1839,6 +1897,7 @@ Parent: HealthKitObservation
 Id: healthkit-state-of-mind
 Title: "State of Mind"
 Description: "HKStateOfMind: a self-reported reflection on how the participant felt. Valence is the one numeric axis and carries the Observation value, reported on HealthKit's closed −1.0 to 1.0 scale; the reflection's kind, its classification, and its labels and associations are coded components. Every axis is the participant's own report, not a measurement."
+* extension[healthKitSourceType].valueCode = #HKDataTypeStateOfMind (exactly)
 * obeys healthkit-state-of-mind-value-domain-1
 * code = HealthKitMeasurementCS#state-of-mind
 * code from HealthKitMeasurementVS (required)
@@ -1885,6 +1944,7 @@ Parent: HealthKitObservation
 Id: healthkit-swimming-stroke-count
 Title: "Swimming Stroke Count"
 Description: "The number of swimming strokes recorded during an exact effective Period, normalized to the UCUM annotation {strokes}."
+* extension[healthKitSourceType].valueCode = #HKQuantityTypeIdentifierSwimmingStrokeCount (exactly)
 * obeys healthkit-swimming-stroke-count-value-domain-1
 * code = HealthKitMeasurementCS#swimming-stroke-count
 * code from HealthKitMeasurementVS (required)
@@ -1904,6 +1964,7 @@ Parent: HealthKitObservation
 Id: healthkit-symptom-abdominal-cramps
 Title: "Symptom: Abdominal Cramps"
 Description: "User-logged abdominal cramps with an ordinal severity grade from the shared Grove symptom-severity value set."
+* extension[healthKitSourceType].valueCode = #HKCategoryTypeIdentifierAbdominalCramps (exactly)
 * code = HealthKitMeasurementCS#symptom-abdominal-cramps
 * code from HealthKitMeasurementVS (required)
 * effective[x] only Period
@@ -1917,6 +1978,7 @@ Parent: HealthKitObservation
 Id: healthkit-symptom-acne
 Title: "Symptom: Acne"
 Description: "User-logged acne with an ordinal severity grade from the shared Grove symptom-severity value set."
+* extension[healthKitSourceType].valueCode = #HKCategoryTypeIdentifierAcne (exactly)
 * code = HealthKitMeasurementCS#symptom-acne
 * code from HealthKitMeasurementVS (required)
 * effective[x] only Period
@@ -1930,6 +1992,7 @@ Parent: HealthKitObservation
 Id: healthkit-symptom-appetite-changes
 Title: "Symptom: Appetite Changes"
 Description: "User-logged change in appetite. Uses its own Grove appetite-change value set, not the severity set: HealthKit types this with HKCategoryValueAppetiteChanges (direction of change), not HKCategoryValueSeverity."
+* extension[healthKitSourceType].valueCode = #HKCategoryTypeIdentifierAppetiteChanges (exactly)
 * code = HealthKitMeasurementCS#symptom-appetite-changes
 * code from HealthKitMeasurementVS (required)
 * effective[x] only Period
@@ -1943,6 +2006,7 @@ Parent: HealthKitObservation
 Id: healthkit-symptom-bloating
 Title: "Symptom: Bloating"
 Description: "User-logged abdominal bloating with an ordinal severity grade from the shared Grove symptom-severity value set."
+* extension[healthKitSourceType].valueCode = #HKCategoryTypeIdentifierBloating (exactly)
 * code = HealthKitMeasurementCS#symptom-bloating
 * code from HealthKitMeasurementVS (required)
 * effective[x] only Period
@@ -1956,6 +2020,7 @@ Parent: HealthKitObservation
 Id: healthkit-symptom-breast-pain
 Title: "Symptom: Breast Pain"
 Description: "User-logged breast pain with an ordinal severity grade from the shared Grove symptom-severity value set."
+* extension[healthKitSourceType].valueCode = #HKCategoryTypeIdentifierBreastPain (exactly)
 * code = HealthKitMeasurementCS#symptom-breast-pain
 * code from HealthKitMeasurementVS (required)
 * effective[x] only Period
@@ -1969,6 +2034,7 @@ Parent: HealthKitObservation
 Id: healthkit-symptom-chest-tightness-or-pain
 Title: "Symptom: Chest Tightness or Pain"
 Description: "User-logged chest tightness or pain with an ordinal severity grade from the shared Grove symptom-severity value set."
+* extension[healthKitSourceType].valueCode = #HKCategoryTypeIdentifierChestTightnessOrPain (exactly)
 * code = HealthKitMeasurementCS#symptom-chest-tightness-or-pain
 * code from HealthKitMeasurementVS (required)
 * effective[x] only Period
@@ -1982,6 +2048,7 @@ Parent: HealthKitObservation
 Id: healthkit-symptom-chills
 Title: "Symptom: Chills"
 Description: "User-logged chills with an ordinal severity grade from the shared Grove symptom-severity value set."
+* extension[healthKitSourceType].valueCode = #HKCategoryTypeIdentifierChills (exactly)
 * code = HealthKitMeasurementCS#symptom-chills
 * code from HealthKitMeasurementVS (required)
 * effective[x] only Period
@@ -1995,6 +2062,7 @@ Parent: HealthKitObservation
 Id: healthkit-symptom-constipation
 Title: "Symptom: Constipation"
 Description: "User-logged constipation with an ordinal severity grade from the shared Grove symptom-severity value set."
+* extension[healthKitSourceType].valueCode = #HKCategoryTypeIdentifierConstipation (exactly)
 * code = HealthKitMeasurementCS#symptom-constipation
 * code from HealthKitMeasurementVS (required)
 * effective[x] only Period
@@ -2008,6 +2076,7 @@ Parent: HealthKitObservation
 Id: healthkit-symptom-coughing
 Title: "Symptom: Coughing"
 Description: "User-logged coughing with an ordinal severity grade from the shared Grove symptom-severity value set."
+* extension[healthKitSourceType].valueCode = #HKCategoryTypeIdentifierCoughing (exactly)
 * code = HealthKitMeasurementCS#symptom-coughing
 * code from HealthKitMeasurementVS (required)
 * effective[x] only Period
@@ -2021,6 +2090,7 @@ Parent: HealthKitObservation
 Id: healthkit-symptom-diarrhea
 Title: "Symptom: Diarrhea"
 Description: "User-logged diarrhea with an ordinal severity grade from the shared Grove symptom-severity value set."
+* extension[healthKitSourceType].valueCode = #HKCategoryTypeIdentifierDiarrhea (exactly)
 * code = HealthKitMeasurementCS#symptom-diarrhea
 * code from HealthKitMeasurementVS (required)
 * effective[x] only Period
@@ -2034,6 +2104,7 @@ Parent: HealthKitObservation
 Id: healthkit-symptom-dizziness
 Title: "Symptom: Dizziness"
 Description: "User-logged dizziness with an ordinal severity grade from the shared Grove symptom-severity value set."
+* extension[healthKitSourceType].valueCode = #HKCategoryTypeIdentifierDizziness (exactly)
 * code = HealthKitMeasurementCS#symptom-dizziness
 * code from HealthKitMeasurementVS (required)
 * effective[x] only Period
@@ -2047,6 +2118,7 @@ Parent: HealthKitObservation
 Id: healthkit-symptom-dry-skin
 Title: "Symptom: Dry Skin"
 Description: "User-logged dry skin with an ordinal severity grade from the shared Grove symptom-severity value set."
+* extension[healthKitSourceType].valueCode = #HKCategoryTypeIdentifierDrySkin (exactly)
 * code = HealthKitMeasurementCS#symptom-dry-skin
 * code from HealthKitMeasurementVS (required)
 * effective[x] only Period
@@ -2060,6 +2132,7 @@ Parent: HealthKitObservation
 Id: healthkit-symptom-fainting
 Title: "Symptom: Fainting"
 Description: "User-logged fainting (syncope) with an ordinal severity grade from the shared Grove symptom-severity value set."
+* extension[healthKitSourceType].valueCode = #HKCategoryTypeIdentifierFainting (exactly)
 * code = HealthKitMeasurementCS#symptom-fainting
 * code from HealthKitMeasurementVS (required)
 * effective[x] only Period
@@ -2073,6 +2146,7 @@ Parent: HealthKitObservation
 Id: healthkit-symptom-fatigue
 Title: "Symptom: Fatigue"
 Description: "User-logged fatigue with an ordinal severity grade from the shared Grove symptom-severity value set."
+* extension[healthKitSourceType].valueCode = #HKCategoryTypeIdentifierFatigue (exactly)
 * code = HealthKitMeasurementCS#symptom-fatigue
 * code from HealthKitMeasurementVS (required)
 * effective[x] only Period
@@ -2086,6 +2160,7 @@ Parent: HealthKitObservation
 Id: healthkit-symptom-fever
 Title: "Symptom: Fever"
 Description: "User-logged fever with an ordinal severity grade from the shared Grove symptom-severity value set. This is symptom self-report, not a body-temperature quantity; measured temperature stays a separate measurement."
+* extension[healthKitSourceType].valueCode = #HKCategoryTypeIdentifierFever (exactly)
 * code = HealthKitMeasurementCS#symptom-fever
 * code from HealthKitMeasurementVS (required)
 * effective[x] only Period
@@ -2099,6 +2174,7 @@ Parent: HealthKitObservation
 Id: healthkit-symptom-generalized-body-ache
 Title: "Symptom: Generalized Body Ache"
 Description: "User-logged generalized body ache with an ordinal severity grade from the shared Grove symptom-severity value set."
+* extension[healthKitSourceType].valueCode = #HKCategoryTypeIdentifierGeneralizedBodyAche (exactly)
 * code = HealthKitMeasurementCS#symptom-generalized-body-ache
 * code from HealthKitMeasurementVS (required)
 * effective[x] only Period
@@ -2112,6 +2188,7 @@ Parent: HealthKitObservation
 Id: healthkit-symptom-hair-loss
 Title: "Symptom: Hair Loss"
 Description: "User-logged hair loss with an ordinal severity grade from the shared Grove symptom-severity value set."
+* extension[healthKitSourceType].valueCode = #HKCategoryTypeIdentifierHairLoss (exactly)
 * code = HealthKitMeasurementCS#symptom-hair-loss
 * code from HealthKitMeasurementVS (required)
 * effective[x] only Period
@@ -2125,6 +2202,7 @@ Parent: HealthKitObservation
 Id: healthkit-symptom-headache
 Title: "Symptom: Headache"
 Description: "User-logged headache with an ordinal severity grade from the shared Grove symptom-severity value set."
+* extension[healthKitSourceType].valueCode = #HKCategoryTypeIdentifierHeadache (exactly)
 * code = HealthKitMeasurementCS#symptom-headache
 * code from HealthKitMeasurementVS (required)
 * effective[x] only Period
@@ -2138,6 +2216,7 @@ Parent: HealthKitObservation
 Id: healthkit-symptom-heartburn
 Title: "Symptom: Heartburn"
 Description: "User-logged heartburn with an ordinal severity grade from the shared Grove symptom-severity value set."
+* extension[healthKitSourceType].valueCode = #HKCategoryTypeIdentifierHeartburn (exactly)
 * code = HealthKitMeasurementCS#symptom-heartburn
 * code from HealthKitMeasurementVS (required)
 * effective[x] only Period
@@ -2151,6 +2230,7 @@ Parent: HealthKitObservation
 Id: healthkit-symptom-hot-flashes
 Title: "Symptom: Hot Flashes"
 Description: "User-logged hot flashes with an ordinal severity grade from the shared Grove symptom-severity value set."
+* extension[healthKitSourceType].valueCode = #HKCategoryTypeIdentifierHotFlashes (exactly)
 * code = HealthKitMeasurementCS#symptom-hot-flashes
 * code from HealthKitMeasurementVS (required)
 * effective[x] only Period
@@ -2164,6 +2244,7 @@ Parent: HealthKitObservation
 Id: healthkit-symptom-loss-of-smell
 Title: "Symptom: Loss of Smell"
 Description: "User-logged loss of smell with an ordinal severity grade from the shared Grove symptom-severity value set."
+* extension[healthKitSourceType].valueCode = #HKCategoryTypeIdentifierLossOfSmell (exactly)
 * code = HealthKitMeasurementCS#symptom-loss-of-smell
 * code from HealthKitMeasurementVS (required)
 * effective[x] only Period
@@ -2177,6 +2258,7 @@ Parent: HealthKitObservation
 Id: healthkit-symptom-loss-of-taste
 Title: "Symptom: Loss of Taste"
 Description: "User-logged loss of taste with an ordinal severity grade from the shared Grove symptom-severity value set."
+* extension[healthKitSourceType].valueCode = #HKCategoryTypeIdentifierLossOfTaste (exactly)
 * code = HealthKitMeasurementCS#symptom-loss-of-taste
 * code from HealthKitMeasurementVS (required)
 * effective[x] only Period
@@ -2190,6 +2272,7 @@ Parent: HealthKitObservation
 Id: healthkit-symptom-lower-back-pain
 Title: "Symptom: Lower Back Pain"
 Description: "User-logged lower back pain with an ordinal severity grade from the shared Grove symptom-severity value set."
+* extension[healthKitSourceType].valueCode = #HKCategoryTypeIdentifierLowerBackPain (exactly)
 * code = HealthKitMeasurementCS#symptom-lower-back-pain
 * code from HealthKitMeasurementVS (required)
 * effective[x] only Period
@@ -2203,6 +2286,7 @@ Parent: HealthKitObservation
 Id: healthkit-symptom-memory-lapse
 Title: "Symptom: Memory Lapse"
 Description: "User-logged memory lapse with an ordinal severity grade from the shared Grove symptom-severity value set."
+* extension[healthKitSourceType].valueCode = #HKCategoryTypeIdentifierMemoryLapse (exactly)
 * code = HealthKitMeasurementCS#symptom-memory-lapse
 * code from HealthKitMeasurementVS (required)
 * effective[x] only Period
@@ -2216,6 +2300,7 @@ Parent: HealthKitObservation
 Id: healthkit-symptom-mood-changes
 Title: "Symptom: Mood Changes"
 Description: "User-logged mood changes recorded as presence only. HealthKit types this with HKCategoryValuePresence, so it binds the two-code presence subset of the Grove symptom value set, not the severity grades."
+* extension[healthKitSourceType].valueCode = #HKCategoryTypeIdentifierMoodChanges (exactly)
 * code = HealthKitMeasurementCS#symptom-mood-changes
 * code from HealthKitMeasurementVS (required)
 * effective[x] only Period
@@ -2229,6 +2314,7 @@ Parent: HealthKitObservation
 Id: healthkit-symptom-nausea
 Title: "Symptom: Nausea"
 Description: "User-logged nausea with an ordinal severity grade from the shared Grove symptom-severity value set. Coded with exact LOINC 81660-3 Nausea [Presence], the one generic, non-instrument LOINC symptom code found for this family."
+* extension[healthKitSourceType].valueCode = #HKCategoryTypeIdentifierNausea (exactly)
 * code = $loinc#81660-3
 * effective[x] only Period
 * effectivePeriod.end 1..1 MS
@@ -2241,6 +2327,7 @@ Parent: HealthKitObservation
 Id: healthkit-symptom-night-sweats
 Title: "Symptom: Night Sweats"
 Description: "User-logged night sweats with an ordinal severity grade from the shared Grove symptom-severity value set."
+* extension[healthKitSourceType].valueCode = #HKCategoryTypeIdentifierNightSweats (exactly)
 * code = HealthKitMeasurementCS#symptom-night-sweats
 * code from HealthKitMeasurementVS (required)
 * effective[x] only Period
@@ -2254,6 +2341,7 @@ Parent: HealthKitObservation
 Id: healthkit-symptom-pelvic-pain
 Title: "Symptom: Pelvic Pain"
 Description: "User-logged pelvic pain with an ordinal severity grade from the shared Grove symptom-severity value set."
+* extension[healthKitSourceType].valueCode = #HKCategoryTypeIdentifierPelvicPain (exactly)
 * code = HealthKitMeasurementCS#symptom-pelvic-pain
 * code from HealthKitMeasurementVS (required)
 * effective[x] only Period
@@ -2267,6 +2355,7 @@ Parent: HealthKitObservation
 Id: healthkit-symptom-rapid-pounding-or-fluttering-heartbeat
 Title: "Symptom: Rapid, Pounding, or Fluttering Heartbeat"
 Description: "User-logged palpitations (rapid, pounding, or fluttering heartbeat) with an ordinal severity grade from the shared Grove symptom-severity value set."
+* extension[healthKitSourceType].valueCode = #HKCategoryTypeIdentifierRapidPoundingOrFlutteringHeartbeat (exactly)
 * code = HealthKitMeasurementCS#symptom-rapid-pounding-or-fluttering-heartbeat
 * code from HealthKitMeasurementVS (required)
 * effective[x] only Period
@@ -2280,6 +2369,7 @@ Parent: HealthKitObservation
 Id: healthkit-symptom-runny-nose
 Title: "Symptom: Runny Nose"
 Description: "User-logged runny nose with an ordinal severity grade from the shared Grove symptom-severity value set."
+* extension[healthKitSourceType].valueCode = #HKCategoryTypeIdentifierRunnyNose (exactly)
 * code = HealthKitMeasurementCS#symptom-runny-nose
 * code from HealthKitMeasurementVS (required)
 * effective[x] only Period
@@ -2293,6 +2383,7 @@ Parent: HealthKitObservation
 Id: healthkit-symptom-shortness-of-breath
 Title: "Symptom: Shortness of Breath"
 Description: "User-logged shortness of breath with an ordinal severity grade from the shared Grove symptom-severity value set."
+* extension[healthKitSourceType].valueCode = #HKCategoryTypeIdentifierShortnessOfBreath (exactly)
 * code = HealthKitMeasurementCS#symptom-shortness-of-breath
 * code from HealthKitMeasurementVS (required)
 * effective[x] only Period
@@ -2306,6 +2397,7 @@ Parent: HealthKitObservation
 Id: healthkit-symptom-sinus-congestion
 Title: "Symptom: Sinus Congestion"
 Description: "User-logged sinus congestion with an ordinal severity grade from the shared Grove symptom-severity value set."
+* extension[healthKitSourceType].valueCode = #HKCategoryTypeIdentifierSinusCongestion (exactly)
 * code = HealthKitMeasurementCS#symptom-sinus-congestion
 * code from HealthKitMeasurementVS (required)
 * effective[x] only Period
@@ -2319,6 +2411,7 @@ Parent: HealthKitObservation
 Id: healthkit-symptom-skipped-heartbeat
 Title: "Symptom: Skipped Heartbeat"
 Description: "User-logged skipped heartbeat with an ordinal severity grade from the shared Grove symptom-severity value set."
+* extension[healthKitSourceType].valueCode = #HKCategoryTypeIdentifierSkippedHeartbeat (exactly)
 * code = HealthKitMeasurementCS#symptom-skipped-heartbeat
 * code from HealthKitMeasurementVS (required)
 * effective[x] only Period
@@ -2332,6 +2425,7 @@ Parent: HealthKitObservation
 Id: healthkit-symptom-sleep-changes
 Title: "Symptom: Sleep Changes"
 Description: "User-logged sleep changes recorded as presence only. HealthKit types this with HKCategoryValuePresence, so it binds the two-code presence subset of the Grove symptom value set, not the severity grades."
+* extension[healthKitSourceType].valueCode = #HKCategoryTypeIdentifierSleepChanges (exactly)
 * code = HealthKitMeasurementCS#symptom-sleep-changes
 * code from HealthKitMeasurementVS (required)
 * effective[x] only Period
@@ -2345,6 +2439,7 @@ Parent: HealthKitObservation
 Id: healthkit-symptom-sore-throat
 Title: "Symptom: Sore Throat"
 Description: "User-logged sore throat with an ordinal severity grade from the shared Grove symptom-severity value set."
+* extension[healthKitSourceType].valueCode = #HKCategoryTypeIdentifierSoreThroat (exactly)
 * code = HealthKitMeasurementCS#symptom-sore-throat
 * code from HealthKitMeasurementVS (required)
 * effective[x] only Period
@@ -2358,6 +2453,7 @@ Parent: HealthKitObservation
 Id: healthkit-symptom-vomiting
 Title: "Symptom: Vomiting"
 Description: "User-logged vomiting with an ordinal severity grade from the shared Grove symptom-severity value set."
+* extension[healthKitSourceType].valueCode = #HKCategoryTypeIdentifierVomiting (exactly)
 * code = HealthKitMeasurementCS#symptom-vomiting
 * code from HealthKitMeasurementVS (required)
 * effective[x] only Period
@@ -2371,6 +2467,7 @@ Parent: HealthKitObservation
 Id: healthkit-symptom-wheezing
 Title: "Symptom: Wheezing"
 Description: "User-logged wheezing with an ordinal severity grade from the shared Grove symptom-severity value set."
+* extension[healthKitSourceType].valueCode = #HKCategoryTypeIdentifierWheezing (exactly)
 * code = HealthKitMeasurementCS#symptom-wheezing
 * code from HealthKitMeasurementVS (required)
 * effective[x] only Period
@@ -2384,6 +2481,7 @@ Parent: HealthKitObservation
 Id: healthkit-time-in-daylight
 Title: "Time in Daylight"
 Description: "The total time the user spent in daylight during an exact effective Period, normalized to UCUM minutes. Only HealthKit evidences this concept."
+* extension[healthKitSourceType].valueCode = #HKQuantityTypeIdentifierTimeInDaylight (exactly)
 * code = HealthKitMeasurementCS#time-in-daylight
 * code from HealthKitMeasurementVS (required)
 * effective[x] only Period
@@ -2401,6 +2499,7 @@ Parent: HealthKitObservation
 Id: healthkit-toothbrushing-session
 Title: "Toothbrushing Session"
 Description: "HKCategoryTypeIdentifierToothbrushingEvent: an interval sample (notApplicable value) whose start/end dates carry the toothbrushing duration. Emitted as a duration quantity over the exact Period."
+* extension[healthKitSourceType].valueCode = #HKCategoryTypeIdentifierToothbrushingEvent (exactly)
 * code = HealthKitMeasurementCS#toothbrushing-session
 * code from HealthKitMeasurementVS (required)
 * effective[x] only Period
@@ -2418,6 +2517,7 @@ Parent: HealthKitObservation
 Id: healthkit-underwater-depth
 Title: "Underwater Depth"
 Description: "A HealthKit-exclusive measurement of the wearer's depth below the water surface during a submersion, normalized to UCUM metres. It is an environmental position reading exclusive to Apple Watch Ultra submersions."
+* extension[healthKitSourceType].valueCode = #HKQuantityTypeIdentifierUnderwaterDepth (exactly)
 * code = HealthKitMeasurementCS#underwater-depth
 * code from HealthKitMeasurementVS (required)
 * effective[x] only dateTime
@@ -2434,6 +2534,7 @@ Parent: HealthKitObservation
 Id: healthkit-uv-exposure
 Title: "UV Exposure"
 Description: "The dimensionless Global Solar UV Index the user was exposed to during an exact effective Period. Only HealthKit evidences this concept, and values are typically app-contributed rather than sensor-derived."
+* extension[healthKitSourceType].valueCode = #HKQuantityTypeIdentifierUVExposure (exactly)
 * code = HealthKitMeasurementCS#uv-exposure
 * code from HealthKitMeasurementVS (required)
 * effective[x] only Period
@@ -2451,6 +2552,7 @@ Parent: HealthKitObservation
 Id: healthkit-vaginal-dryness
 Title: "Vaginal Dryness"
 Description: "HKCategoryTypeIdentifierVaginalDryness: records vaginal dryness as a symptom using HKCategoryValueSeverity (verified cases: unspecified, notPresent, mild, moderate, severe)."
+* extension[healthKitSourceType].valueCode = #HKCategoryTypeIdentifierVaginalDryness (exactly)
 * code = HealthKitMeasurementCS#vaginal-dryness
 * code from HealthKitMeasurementVS (required)
 * effective[x] only dateTime
@@ -2463,6 +2565,7 @@ Parent: HealthKitObservation
 Id: healthkit-waist-circumference
 Title: "Waist Circumference"
 Description: "A HealthKit-exclusive waist circumference normalized to UCUM centimetres. The selected LOINC code asserts the umbilicus site and tape-measure method that HealthKit does not itself state; the profile documents that caveat rather than inventing a Grove code."
+* extension[healthKitSourceType].valueCode = #HKQuantityTypeIdentifierWaistCircumference (exactly)
 * code = $loinc#8280-0
 * effective[x] only dateTime
 * value[x] only Quantity
@@ -2483,6 +2586,7 @@ Parent: HealthKitObservation
 Id: healthkit-walking-asymmetry
 Title: "Walking Asymmetry"
 Description: "The percentage of walking time in which the step timing of one foot differs from the other, recorded passively by HealthKit and normalized to UCUM percent. Higher values indicate a less even gait."
+* extension[healthKitSourceType].valueCode = #HKQuantityTypeIdentifierWalkingAsymmetryPercentage (exactly)
 * obeys healthkit-walking-asymmetry-value-domain-1
 * code = $loinc#112432-0
 * effective[x] only dateTime
@@ -2506,6 +2610,7 @@ Parent: HealthKitObservation
 Id: healthkit-walking-double-support
 Title: "Walking Double Support"
 Description: "The percentage of walking time in which both feet are in contact with the ground, recorded passively by HealthKit and normalized to UCUM percent."
+* extension[healthKitSourceType].valueCode = #HKQuantityTypeIdentifierWalkingDoubleSupportPercentage (exactly)
 * obeys healthkit-walking-double-support-value-domain-1
 * code = $loinc#112434-6
 * effective[x] only dateTime
@@ -2524,6 +2629,7 @@ Parent: HealthKitObservation
 Id: healthkit-walking-heart-rate-average
 Title: "Walking Heart Rate Average"
 Description: "The average heart rate during walking activity over a daily window, normalized to UCUM beats per minute. This is a HealthKit-specific source-supplied aggregate whose exact daily window is carried by effectivePeriod."
+* extension[healthKitSourceType].valueCode = #HKQuantityTypeIdentifierWalkingHeartRateAverage (exactly)
 * code = HealthKitMeasurementCS#walking-heart-rate-average
 * code from HealthKitMeasurementVS (required)
 * effective[x] only Period
@@ -2543,6 +2649,7 @@ Parent: HealthKitObservation
 Id: healthkit-walking-speed
 Title: "Walking Speed"
 Description: "The instantaneous-to-short-bout walking speed HealthKit records passively as a mobility metric, normalized to UCUM metres per second. It is distinct from the shared exercise speed measurement: the walking binding is part of the concept, and it is a gait-health signal rather than a workout series."
+* extension[healthKitSourceType].valueCode = #HKQuantityTypeIdentifierWalkingSpeed (exactly)
 * code = HealthKitMeasurementCS#walking-speed
 * code from HealthKitMeasurementVS (required)
 * effective[x] only dateTime
@@ -2564,6 +2671,7 @@ Parent: HealthKitObservation
 Id: healthkit-walking-steadiness
 Title: "Walking Steadiness"
 Description: "Apple's windowed walking-steadiness score, a rolling multi-day percentage summarizing gait stability, normalized to UCUM percent over the exact aggregation Period. It is represented as a source-supplied aggregate with an exact effectivePeriod, not as a point measurement."
+* extension[healthKitSourceType].valueCode = #HKQuantityTypeIdentifierAppleWalkingSteadiness (exactly)
 * obeys healthkit-walking-steadiness-value-domain-1
 * code = HealthKitMeasurementCS#walking-steadiness
 * code from HealthKitMeasurementVS (required)
@@ -2586,6 +2694,7 @@ Parent: HealthKitObservation
 Id: healthkit-walking-steadiness-notification
 Title: "Walking Steadiness Notification"
 Description: "HKCategoryTypeIdentifierAppleWalkingSteadinessEvent: raised when the walking steadiness classification is low or very low, distinguishing a first occurrence from a repeat. The walking steadiness percentage remains the measurement surface."
+* extension[healthKitSourceType].valueCode = #HKCategoryTypeIdentifierAppleWalkingSteadinessEvent (exactly)
 * code = HealthKitMeasurementCS#walking-steadiness-notification
 * code from HealthKitMeasurementVS (required)
 * effective[x] only Period
@@ -2607,6 +2716,7 @@ Parent: HealthKitObservation
 Id: healthkit-walking-step-length
 Title: "Walking Step Length"
 Description: "The average length of a single step during ordinary walking, recorded passively by HealthKit and normalized to UCUM centimetres."
+* extension[healthKitSourceType].valueCode = #HKQuantityTypeIdentifierWalkingStepLength (exactly)
 * code = HealthKitMeasurementCS#walking-step-length
 * code from HealthKitMeasurementVS (required)
 * effective[x] only dateTime
@@ -2623,6 +2733,7 @@ Parent: HealthKitObservation
 Id: healthkit-water-temperature
 Title: "Water Temperature"
 Description: "A HealthKit-exclusive environmental measurement of the water temperature surrounding the wearer during a water activity, normalized to UCUM degrees Celsius. It is an environmental context reading, not a body measurement, and is never mapped to any body-temperature concept."
+* extension[healthKitSourceType].valueCode = #HKQuantityTypeIdentifierWaterTemperature (exactly)
 * code = HealthKitMeasurementCS#water-temperature
 * code from HealthKitMeasurementVS (required)
 * effective[x] only dateTime
@@ -2639,6 +2750,7 @@ Parent: HealthKitObservation
 Id: healthkit-wheelchair-use
 Title: "Grove HealthKit Wheelchair Use"
 Description: "Wheelchair-use status as a coded Observation. No context-free ACTIVE LOINC exists: 89411-3 'Does the patient use a wheelchair/scooter' is Deprecated, and its ACTIVE successor 95738-1 'Does the patient use a wheelchair/scooter during assessment period [CMS Assessment]' is bound to a CMS assessment-period context and method, which the HealthKit characteristic does not carry — adopting it would fabricate an assessment context. Observation.code is therefore Grove-coded. The status materially changes interpretation of HK distanceWheelchair and pushCount data, which is why platform-exclusive support is defensible rather than intentionally-unsupported."
+* extension[healthKitSourceType].valueCode = #HKCharacteristicTypeIdentifierWheelchairUse (exactly)
 * code = HealthKitMeasurementCS#wheelchair-use
 * code from HealthKitMeasurementVS (required)
 * effective[x] only dateTime
@@ -2646,11 +2758,17 @@ Description: "Wheelchair-use status as a coded Observation. No context-free ACTI
 * valueCodeableConcept 1..1 MS
 * valueCodeableConcept from HealthkitWheelchairUseVS (required)
 
+Invariant: healthkit-workout-effort-score-source-type-1
+Description: "The source type is one the adapter catalog admits for Workout Effort Score."
+Severity: #error
+Expression: "$this = 'HKQuantityTypeIdentifierEstimatedWorkoutEffortScore' or $this = 'HKQuantityTypeIdentifierWorkoutEffortScore'"
+
 Profile: HealthkitWorkoutEffortScore
 Parent: HealthKitObservation
 Id: healthkit-workout-effort-score
 Title: "Workout Effort Score"
 Description: "Apple's 1-10 workout effort rating over the associated workout's exact effective Period, covering both the user-entered WorkoutEffortScore and the system-computed EstimatedWorkoutEffortScore; the rating method (user-entered versus estimated) is a required adapter distinction. The value is normalized to the UCUM annotation {score}."
+* extension[healthKitSourceType].value[x] obeys healthkit-workout-effort-score-source-type-1
 * code = HealthKitMeasurementCS#workout-effort-score
 * code from HealthKitMeasurementVS (required)
 * effective[x] only Period
@@ -4570,3 +4688,8 @@ Description: "A conformant Workout Effort Score instance."
 * effectivePeriod.start = "2026-08-19T00:00:00-07:00"
 * effectivePeriod.end = "2026-08-20T00:00:00-07:00"
 * valueQuantity = 7 '{score}' "score"
+
+Invariant: healthkit-source-type-1
+Description: "The HealthKit source type and one claimed semantic profile are a pair the adapter catalog admits."
+Severity: #error
+Expression: "meta.profile.exists($this = 'https://grovealliance.org/fhir/healthkit/StructureDefinition/healthkit-observation') implies meta.profile.exists((%resource.extension('https://grovealliance.org/fhir/healthkit/StructureDefinition/healthkit-source-type').value & ' ' & replace('https://grovealliance.org/fhir/', '')) in ('HKQuantityTypeIdentifierBodyMassIndex http://hl7.org/fhir/StructureDefinition/bmi' | 'HKQuantityTypeIdentifierActiveEnergyBurned mobile/StructureDefinition/grove-mobile-active-energy' | 'HKQuantityTypeIdentifierBasalBodyTemperature mobile/StructureDefinition/grove-mobile-basal-body-temperature' | 'HKQuantityTypeIdentifierBasalEnergyBurned mobile/StructureDefinition/grove-mobile-basal-energy' | 'HKQuantityTypeIdentifierBloodGlucose mobile/StructureDefinition/grove-mobile-blood-glucose-unspecified-specimen' | 'HKCorrelationTypeIdentifierBloodPressure mobile/StructureDefinition/grove-mobile-blood-pressure' | 'HKQuantityTypeIdentifierBodyFatPercentage mobile/StructureDefinition/grove-mobile-body-fat-percentage' | 'HKQuantityTypeIdentifierHeight mobile/StructureDefinition/grove-mobile-body-height' | 'HKQuantityTypeIdentifierBodyTemperature mobile/StructureDefinition/grove-mobile-body-temperature' | 'HKQuantityTypeIdentifierBodyMass mobile/StructureDefinition/grove-mobile-body-weight' | 'HKCategoryTypeIdentifierCervicalMucusQuality mobile/StructureDefinition/grove-mobile-cervical-mucus-quality' | 'HKQuantityTypeIdentifierCyclingCadence mobile/StructureDefinition/grove-mobile-cycling-cadence' | 'HKQuantityTypeIdentifierDietaryBiotin mobile/StructureDefinition/grove-mobile-dietary-biotin' | 'HKQuantityTypeIdentifierDietaryCaffeine mobile/StructureDefinition/grove-mobile-dietary-caffeine' | 'HKQuantityTypeIdentifierDietaryCalcium mobile/StructureDefinition/grove-mobile-dietary-calcium' | 'HKQuantityTypeIdentifierDietaryCarbohydrates mobile/StructureDefinition/grove-mobile-dietary-carbohydrates' | 'HKQuantityTypeIdentifierDietaryChloride mobile/StructureDefinition/grove-mobile-dietary-chloride' | 'HKQuantityTypeIdentifierDietaryCholesterol mobile/StructureDefinition/grove-mobile-dietary-cholesterol' | 'HKQuantityTypeIdentifierDietaryChromium mobile/StructureDefinition/grove-mobile-dietary-chromium' | 'HKQuantityTypeIdentifierDietaryCopper mobile/StructureDefinition/grove-mobile-dietary-copper' | 'HKQuantityTypeIdentifierDietaryEnergyConsumed mobile/StructureDefinition/grove-mobile-dietary-energy' | 'HKQuantityTypeIdentifierDietaryFatMonounsaturated mobile/StructureDefinition/grove-mobile-dietary-fat-monounsaturated' | 'HKQuantityTypeIdentifierDietaryFatPolyunsaturated mobile/StructureDefinition/grove-mobile-dietary-fat-polyunsaturated' | 'HKQuantityTypeIdentifierDietaryFatSaturated mobile/StructureDefinition/grove-mobile-dietary-fat-saturated' | 'HKQuantityTypeIdentifierDietaryFatTotal mobile/StructureDefinition/grove-mobile-dietary-fat-total' | 'HKQuantityTypeIdentifierDietaryFiber mobile/StructureDefinition/grove-mobile-dietary-fiber' | 'HKQuantityTypeIdentifierDietaryFolate mobile/StructureDefinition/grove-mobile-dietary-folate' | 'HKQuantityTypeIdentifierDietaryIodine mobile/StructureDefinition/grove-mobile-dietary-iodine' | 'HKQuantityTypeIdentifierDietaryIron mobile/StructureDefinition/grove-mobile-dietary-iron' | 'HKQuantityTypeIdentifierDietaryMagnesium mobile/StructureDefinition/grove-mobile-dietary-magnesium' | 'HKQuantityTypeIdentifierDietaryManganese mobile/StructureDefinition/grove-mobile-dietary-manganese' | 'HKQuantityTypeIdentifierDietaryMolybdenum mobile/StructureDefinition/grove-mobile-dietary-molybdenum' | 'HKQuantityTypeIdentifierDietaryNiacin mobile/StructureDefinition/grove-mobile-dietary-niacin' | 'HKQuantityTypeIdentifierDietaryPantothenicAcid mobile/StructureDefinition/grove-mobile-dietary-pantothenic-acid' | 'HKQuantityTypeIdentifierDietaryPhosphorus mobile/StructureDefinition/grove-mobile-dietary-phosphorus' | 'HKQuantityTypeIdentifierDietaryPotassium mobile/StructureDefinition/grove-mobile-dietary-potassium' | 'HKQuantityTypeIdentifierDietaryProtein mobile/StructureDefinition/grove-mobile-dietary-protein' | 'HKQuantityTypeIdentifierDietaryRiboflavin mobile/StructureDefinition/grove-mobile-dietary-riboflavin' | 'HKQuantityTypeIdentifierDietarySelenium mobile/StructureDefinition/grove-mobile-dietary-selenium' | 'HKQuantityTypeIdentifierDietarySodium mobile/StructureDefinition/grove-mobile-dietary-sodium' | 'HKQuantityTypeIdentifierDietarySugar mobile/StructureDefinition/grove-mobile-dietary-sugar' | 'HKQuantityTypeIdentifierDietaryThiamin mobile/StructureDefinition/grove-mobile-dietary-thiamin' | 'HKQuantityTypeIdentifierDietaryVitaminA mobile/StructureDefinition/grove-mobile-dietary-vitamin-a' | 'HKQuantityTypeIdentifierDietaryVitaminB12 mobile/StructureDefinition/grove-mobile-dietary-vitamin-b12' | 'HKQuantityTypeIdentifierDietaryVitaminB6 mobile/StructureDefinition/grove-mobile-dietary-vitamin-b6' | 'HKQuantityTypeIdentifierDietaryVitaminC mobile/StructureDefinition/grove-mobile-dietary-vitamin-c' | 'HKQuantityTypeIdentifierDietaryVitaminD mobile/StructureDefinition/grove-mobile-dietary-vitamin-d' | 'HKQuantityTypeIdentifierDietaryVitaminE mobile/StructureDefinition/grove-mobile-dietary-vitamin-e' | 'HKQuantityTypeIdentifierDietaryVitaminK mobile/StructureDefinition/grove-mobile-dietary-vitamin-k' | 'HKQuantityTypeIdentifierDietaryZinc mobile/StructureDefinition/grove-mobile-dietary-zinc' | 'HKQuantityTypeIdentifierDistanceCrossCountrySkiing mobile/StructureDefinition/grove-mobile-distance' | 'HKQuantityTypeIdentifierDistanceCycling mobile/StructureDefinition/grove-mobile-distance' | 'HKQuantityTypeIdentifierDistanceDownhillSnowSports mobile/StructureDefinition/grove-mobile-distance' | 'HKQuantityTypeIdentifierDistancePaddleSports mobile/StructureDefinition/grove-mobile-distance' | 'HKQuantityTypeIdentifierDistanceRowing mobile/StructureDefinition/grove-mobile-distance' | 'HKQuantityTypeIdentifierDistanceSkatingSports mobile/StructureDefinition/grove-mobile-distance' | 'HKQuantityTypeIdentifierDistanceSwimming mobile/StructureDefinition/grove-mobile-distance' | 'HKQuantityTypeIdentifierDistanceWalkingRunning mobile/StructureDefinition/grove-mobile-distance' | 'HKQuantityTypeIdentifierDistanceWheelchair mobile/StructureDefinition/grove-mobile-distance' | 'HKQuantityTypeIdentifierElectrodermalActivity mobile/StructureDefinition/grove-mobile-electrodermal-activity' | 'HKQuantityTypeIdentifierFlightsClimbed mobile/StructureDefinition/grove-mobile-flights-climbed' | 'HKQuantityTypeIdentifierDietaryWater mobile/StructureDefinition/grove-mobile-fluid-intake' | 'HKQuantityTypeIdentifierHeartRate mobile/StructureDefinition/grove-mobile-heart-rate' | 'HKQuantityTypeIdentifierHeartRateVariabilityRMSSD mobile/StructureDefinition/grove-mobile-heart-rate-variability-rmssd' | 'HKQuantityTypeIdentifierHeartRateVariabilitySDNN mobile/StructureDefinition/grove-mobile-heart-rate-variability-sdnn' | 'HKCategoryTypeIdentifierIntermenstrualBleeding mobile/StructureDefinition/grove-mobile-intermenstrual-bleeding' | 'HKQuantityTypeIdentifierLeanBodyMass mobile/StructureDefinition/grove-mobile-lean-body-mass' | 'HKCategoryTypeIdentifierMenstrualFlow mobile/StructureDefinition/grove-mobile-menstruation-flow' | 'HKCategoryTypeIdentifierMindfulSession mobile/StructureDefinition/grove-mobile-mindfulness-session' | 'HKCategoryTypeIdentifierOvulationTestResult mobile/StructureDefinition/grove-mobile-ovulation-test-result' | 'HKQuantityTypeIdentifierOxygenSaturation mobile/StructureDefinition/grove-mobile-oxygen-saturation' | 'HKQuantityTypeIdentifierCyclingPower mobile/StructureDefinition/grove-mobile-power' | 'HKQuantityTypeIdentifierRunningPower mobile/StructureDefinition/grove-mobile-power' | 'HKQuantityTypeIdentifierRespiratoryRate mobile/StructureDefinition/grove-mobile-respiratory-rate' | 'HKQuantityTypeIdentifierRestingHeartRate mobile/StructureDefinition/grove-mobile-resting-heart-rate' | 'HKCategoryTypeIdentifierSexualActivity mobile/StructureDefinition/grove-mobile-sexual-activity' | 'HKQuantityTypeIdentifierAppleSleepingWristTemperature mobile/StructureDefinition/grove-mobile-skin-temperature' | 'HKCategoryTypeIdentifierSleepAnalysis mobile/StructureDefinition/grove-mobile-sleep-stage' | 'HKQuantityTypeIdentifierCrossCountrySkiingSpeed mobile/StructureDefinition/grove-mobile-speed' | 'HKQuantityTypeIdentifierCyclingSpeed mobile/StructureDefinition/grove-mobile-speed' | 'HKQuantityTypeIdentifierPaddleSportsSpeed mobile/StructureDefinition/grove-mobile-speed' | 'HKQuantityTypeIdentifierRowingSpeed mobile/StructureDefinition/grove-mobile-speed' | 'HKQuantityTypeIdentifierRunningSpeed mobile/StructureDefinition/grove-mobile-speed' | 'HKQuantityTypeIdentifierStepCount mobile/StructureDefinition/grove-mobile-step-count' | 'HKQuantityTypeIdentifierVO2Max mobile/StructureDefinition/grove-mobile-vo2-max' | 'HKQuantityTypeIdentifierPushCount mobile/StructureDefinition/grove-mobile-wheelchair-push-count' | 'HKWorkoutTypeIdentifier mobile/StructureDefinition/grove-mobile-workout' | 'HKWorkoutTypeIdentifier mobile/StructureDefinition/grove-mobile-workout-segment' | 'HKDataTypeIdentifierElectrocardiogram sensor/StructureDefinition/grove-sensor-ecg-observation'))"

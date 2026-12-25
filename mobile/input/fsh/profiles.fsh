@@ -111,6 +111,36 @@ Description: "A Mobile exchange Bundle uses addressable Bundle entries and does 
 Expression: "entry.resource.ofType(DomainResource).contained.empty()"
 Severity: #error
 
+Invariant: grove-exchange-reference-resolution-1
+Description: "Every literal reference in an exchange Bundle is the fullUrl of an entry of the same Bundle."
+Expression: "entry.resource.descendants().where($this is Reference).reference.exclude(entry.fullUrl).empty()"
+Severity: #error
+
+Invariant: grove-exchange-device-connected-1
+Description: "Every Device entry is named by a literal reference in the same Bundle."
+Expression: "entry.where(resource is Device).fullUrl.exclude(entry.resource.descendants().where($this is Reference).reference).empty()"
+Severity: #error
+
+Invariant: grove-exchange-recording-device-1
+Description: "A Device entry that Observation.device names is a Grove Recording Device."
+Expression: "entry.resource.ofType(Observation).device.reference.intersect(entry.where(resource is Device and resource.meta.profile.where($this = 'https://grovealliance.org/fhir/mobile/StructureDefinition/grove-recording-device').empty()).fullUrl).empty()"
+Severity: #error
+
+Invariant: grove-exchange-application-device-1
+Description: "A Device entry that an assembler agent or a gateway-device extension names is an application Device."
+Expression: "entry.resource.ofType(Provenance).agent.where(type.coding.where(system = 'http://terminology.hl7.org/CodeSystem/provenance-participant-type' and code = 'assembler').exists()).who.reference.intersect(entry.where(resource is Device and resource.meta.profile.where($this = 'https://grovealliance.org/fhir/mobile/StructureDefinition/grove-application-device' or $this = 'https://grovealliance.org/fhir/healthkit/StructureDefinition/healthkit-application-device').empty()).fullUrl).empty() and entry.resource.ofType(DomainResource).extension('http://hl7.org/fhir/StructureDefinition/observation-gatewayDevice').value.ofType(Reference).reference.intersect(entry.where(resource is Device and resource.meta.profile.where($this = 'https://grovealliance.org/fhir/mobile/StructureDefinition/grove-application-device' or $this = 'https://grovealliance.org/fhir/healthkit/StructureDefinition/healthkit-application-device').empty()).fullUrl).empty()"
+Severity: #error
+
+Invariant: grove-active-source-identifier-1
+Description: "Every active output carries at most one source Identifier besides its Grove identities, and at most one readable HealthKit sync Identifier."
+Expression: "entry.resource.where($this is Observation or $this is DocumentReference or $this is Specimen or $this is VisionPrescription or $this is MedicationAdministration or $this is MedicationStatement).all(identifier.where(type.coding.where(system = 'https://grovealliance.org/fhir/mobile/CodeSystem/grove-identifier-role' or (system = 'https://grovealliance.org/fhir/healthkit/CodeSystem/healthkit-identifier-type' and code = 'healthkit-sync-id')).empty()).count() <= 1 and identifier.where(type.coding.where(system = 'https://grovealliance.org/fhir/healthkit/CodeSystem/healthkit-identifier-type' and code = 'healthkit-sync-id').exists()).count() <= 1)"
+Severity: #error
+
+Invariant: grove-active-adapter-marker-1
+Description: "An active output that carries the source marker of an adapter directly declares a profile of that adapter."
+Expression: "entry.resource.where($this is Observation or $this is DocumentReference or $this is Specimen or $this is VisionPrescription or $this is MedicationAdministration or $this is MedicationStatement).all((extension('https://grovealliance.org/fhir/healthkit/StructureDefinition/healthkit-source-type').exists() implies meta.profile.where(startsWith('https://grovealliance.org/fhir/healthkit/StructureDefinition/')).exists()) and (extension('https://grovealliance.org/fhir/health-connect/StructureDefinition/health-connect-record-type').exists() implies meta.profile.where(startsWith('https://grovealliance.org/fhir/health-connect/StructureDefinition/')).exists()) and (extension('https://grovealliance.org/fhir/sensorkit/StructureDefinition/sensorkit-source-type').exists() implies meta.profile.where(startsWith('https://grovealliance.org/fhir/sensorkit/StructureDefinition/')).exists()) and ((extension('https://grovealliance.org/fhir/providers/StructureDefinition/provider-source-type').exists() or extension('https://grovealliance.org/fhir/providers/StructureDefinition/provider').exists()) implies meta.profile.where($this = 'https://grovealliance.org/fhir/withings/StructureDefinition/withings-observation' or $this = 'https://grovealliance.org/fhir/oura/StructureDefinition/oura-observation' or $this = 'https://grovealliance.org/fhir/google-health/StructureDefinition/google-health-observation' or $this = 'https://grovealliance.org/fhir/providers/StructureDefinition/providers-recording-document').exists()))"
+Severity: #error
+
 Invariant: grove-active-output-profile-1
 Description: "Every active output directly declares at least one profile; the producer conformance gate applies the exact catalog mode."
 Expression: "entry.resource.where($this is Observation or $this is DocumentReference or $this is Specimen or $this is VisionPrescription or $this is MedicationAdministration or $this is MedicationStatement).all(meta.profile.exists())"
@@ -186,11 +216,19 @@ Description: "A source-record target is the retraction's only target, states no 
 Expression: "target.where(extension('https://grovealliance.org/fhir/mobile/StructureDefinition/grove-retraction-target-role').where(value = 'source-record').exists()).exists() implies (target.count() = 1 and target.type.empty() and target.identifier.type.coding.where(system = 'https://grovealliance.org/fhir/mobile/CodeSystem/grove-identifier-role' and code = 'source-record').count() = 1 and target.identifier.system = entity.what.identifier.system and target.identifier.value = entity.what.identifier.value)"
 Severity: #error
 
+Invariant: grove-mobile-focus-1
+Description: "Every Observation.focus is a logical Reference of type Location; an exchange Bundle carries no Location entry."
+Expression: "focus.all(type = 'Location' and reference.empty())"
+Severity: #error
+
 Invariant: grove-writer-version-requires-identity-1
 Description: "A writer record version never appears without the typed writer-record identity it versions; an identity may stand alone when the source supplies no revision number."
 Expression: "extension('https://grovealliance.org/fhir/mobile/StructureDefinition/grove-writer-record-version').exists() implies identifier.where(type.coding.where(system = 'https://grovealliance.org/fhir/mobile/CodeSystem/grove-identifier-role' and code = 'writer-record').exists()).exists()"
 Severity: #error
 
+// Insert after the rules of every identifier slice. SUSHI copies the members of a slice from the unsliced
+// members and leaves a slice rule that repeats them out of the differential, and the published slice then
+// falls back to the optional members of the Identifier datatype.
 RuleSet: CompleteIdentifierPairs
 * identifier.system 1..1 MS
 * identifier.value 1..1 MS
@@ -213,9 +251,9 @@ RuleSet: GroveOutputIdentitySlices
 * insert GroveOpaqueIdentifier(identifier[writerRecord], writer-record)
 
 RuleSet: GroveMobileObservationRules
-* obeys grove-mobile-result-1 and grove-identifier-token-1 and grove-identifier-role-coding-1 and grove-patient-reference-shape-1 and grove-mobile-effective-1 and grove-mobile-code-system-1 and grove-mobile-body-site-1 and grove-mobile-method-1
-* insert CompleteIdentifierPairs
+* obeys grove-mobile-result-1 and grove-identifier-token-1 and grove-identifier-role-coding-1 and grove-patient-reference-shape-1 and grove-mobile-effective-1 and grove-mobile-code-system-1 and grove-mobile-body-site-1 and grove-mobile-method-1 and grove-mobile-focus-1
 * insert GroveOutputIdentitySlices
+* insert CompleteIdentifierPairs
 * identifier 2..* MS
 * identifier ^short = "Typed, deployment-scoped opaque source-record and exact output identifiers"
 * extension contains GroveWriterRecordVersion named writerRecordVersion 0..1 MS
@@ -244,28 +282,8 @@ RuleSet: GroveMobileObservationRules
 * method MS
 * device MS
 * device only Reference(Device)
+* focus only Reference(Location)
 * hasMember MS
-* derivedFrom MS
-* extension contains
-    GroveRecordingMethod named recordingMethod 0..1 MS and
-    $gatewayDevice named gatewayDevice 0..1 MS and
-    $researchStudy named researchStudy 0..* MS
-* extension[gatewayDevice].valueReference only Reference(GroveApplicationDevice)
-* extension[researchStudy].valueReference only Reference(ResearchStudy)
-
-RuleSet: GroveMobilePointObservationContextRules
-* obeys grove-identifier-token-1 and grove-identifier-role-coding-1
-* insert CompleteIdentifierPairs
-* insert GroveOutputIdentitySlices
-* identifier 2..* MS
-* identifier ^short = "Typed, deployment-scoped opaque source-record and exact output identifiers"
-* subject 1..1 MS
-* subject only Reference(Patient)
-* effectiveDateTime 1..1 MS
-* effectiveDateTime.extension contains $timezone named timezone 0..1 MS
-* issued MS
-* device MS
-* device only Reference(Device)
 * derivedFrom MS
 * extension contains
     GroveRecordingMethod named recordingMethod 0..1 MS and
@@ -290,7 +308,7 @@ Parent: Bundle
 Id: grove-mobile-exchange-bundle
 Title: "Grove Mobile Exchange Bundle"
 Description: "One upload of one or more active records of one subject. A record is one immutable source-record revision, every output derived from it, and exactly one conversion Provenance targeting those outputs, keyed by its record version. Shared nodes, such as the Patient and the application, host, and recording Devices, are content-addressed and appear once however many records reference them. The Bundle is a container: packing records into Bundles, or repacking them, changes no record. Entry UUID URNs are deterministic formatting of typed entry keys; Resource.id is not source identity."
-* obeys grove-exchange-full-url-1 and grove-exchange-entry-identity-1 and grove-active-bundle-provenance-1 and grove-exchange-target-distinct-1 and grove-exchange-output-target-1 and grove-record-version-entry-key-1 and grove-context-snapshot-entry-key-1 and grove-active-entry-resource-type-1 and grove-exchange-contained-resource-1 and grove-active-output-profile-1 and grove-active-document-profile-1 and grove-active-device-profile-1 and grove-active-questionnaire-response-profile-1 and grove-active-provenance-profile-1 and grove-active-adapter-output-profile-1
+* obeys grove-exchange-full-url-1 and grove-exchange-entry-identity-1 and grove-active-bundle-provenance-1 and grove-exchange-target-distinct-1 and grove-exchange-output-target-1 and grove-record-version-entry-key-1 and grove-context-snapshot-entry-key-1 and grove-active-entry-resource-type-1 and grove-exchange-contained-resource-1 and grove-active-output-profile-1 and grove-active-document-profile-1 and grove-active-device-profile-1 and grove-active-questionnaire-response-profile-1 and grove-active-provenance-profile-1 and grove-active-adapter-output-profile-1 and grove-active-source-identifier-1 and grove-active-adapter-marker-1 and grove-exchange-reference-resolution-1 and grove-exchange-device-connected-1 and grove-exchange-recording-device-1 and grove-exchange-application-device-1
 * identifier 0..1
 * identifier ^short = "Optional untyped transport id; it names no record and enters no identity"
 * identifier.type 0..0
@@ -310,7 +328,6 @@ Parent: Device
 Id: grove-recording-device
 Title: "Grove Recording Device"
 Description: "An immutable content snapshot of the physical device that acquired a measurement, carrying every device fact the source exposes. The device-snapshot identifier is its content key: the same content gives the same key in every Bundle, and changed firmware, software, or other facts give a new snapshot instead of mutating one shared Device. Only the optional recording-device identifier, minted from a governed stable per-unit token, proves a physical unit; equal snapshots never do. Observation.device references this profile whenever the source names a recording device, with or without a per-unit token."
-* insert CompleteIdentifierPairs
 * obeys grove-identifier-token-1 and grove-identifier-role-coding-1
 * identifier 1..* MS
 * identifier ^slicing.discriminator.type = #pattern
@@ -324,6 +341,7 @@ Description: "An immutable content snapshot of the physical device that acquired
 * identifier[localIdentifier].system 1..1 MS
 * identifier[localIdentifier].value 1..1 MS
 * identifier[localIdentifier] ^short = "The clear host-local identifier the source states for this device, under a deployment-owned system; it is no Grove identity"
+* insert CompleteIdentifierPairs
 * identifier ^short = "The device-snapshot content key, an optional recording-device unit key, an optional clear host-local identifier, and any other clear source identifier"
 * status MS
 * type MS
@@ -366,7 +384,6 @@ Parent: Device
 Id: grove-application-device
 Title: "Grove Application Device"
 Description: "An immutable content snapshot of the software application that saved, routed, or converted a mobile record. The application is distinct from the physical recording device and from its host hardware. Its device-snapshot identifier is its content key, so changed release or build facts, or a changed host it names as parent, give a new snapshot rather than mutating a shared Device."
-* insert CompleteIdentifierPairs
 * obeys grove-identifier-token-1 and grove-identifier-role-coding-1
 * identifier 1..* MS
 * identifier ^slicing.discriminator.type = #pattern
@@ -374,6 +391,7 @@ Description: "An immutable content snapshot of the software application that sav
 * identifier ^slicing.rules = #open
 * identifier contains applicationSnapshot 1..1 MS
 * insert GroveOpaqueIdentifier(identifier[applicationSnapshot], device-snapshot)
+* insert CompleteIdentifierPairs
 * deviceName 1..* MS
 * deviceName ^slicing.discriminator.type = #value
 * deviceName ^slicing.discriminator.path = "type"
@@ -399,7 +417,6 @@ Parent: Device
 Id: grove-host-device
 Title: "Grove Host Device Snapshot"
 Description: "An immutable content snapshot of the host hardware and operating system on which a Grove application converted a record. Its device-snapshot identifier is its content key, so a changed operating-system version or build gives a new snapshot. It is not the physical recording Device unless the source explicitly establishes that identity."
-* insert CompleteIdentifierPairs
 * obeys grove-identifier-token-1 and grove-identifier-role-coding-1
 * identifier 1..* MS
 * identifier ^slicing.discriminator.type = #pattern
@@ -407,6 +424,7 @@ Description: "An immutable content snapshot of the host hardware and operating s
 * identifier ^slicing.rules = #open
 * identifier contains snapshot 1..1 MS
 * insert GroveOpaqueIdentifier(identifier[snapshot], device-snapshot)
+* insert CompleteIdentifierPairs
 * status MS
 * manufacturer MS
 * modelNumber MS
@@ -517,7 +535,7 @@ Parent: Bundle
 Id: grove-mobile-retraction-bundle
 Title: "Grove Mobile Retraction Bundle"
 Description: "One upload of one or more retraction records of one subject: one retraction Provenance per retracted source record, each keyed by its record-retraction key, plus the shared application Device that assembled them and its host. It never mixes with active records and never copies or mutilates the prior clinical outputs."
-* obeys grove-exchange-full-url-1 and grove-exchange-entry-identity-1 and grove-retraction-bundle-provenance-1 and grove-exchange-contained-resource-1 and grove-retraction-direct-profile-1
+* obeys grove-exchange-full-url-1 and grove-exchange-entry-identity-1 and grove-retraction-bundle-provenance-1 and grove-exchange-contained-resource-1 and grove-retraction-direct-profile-1 and grove-exchange-reference-resolution-1 and grove-exchange-device-connected-1 and grove-exchange-application-device-1
 * identifier 0..1
 * identifier ^short = "Optional untyped transport id; it names no record and enters no identity"
 * identifier.type 0..0

@@ -56,6 +56,29 @@ RENDERER_SPEC.loader.exec_module(RENDERER_MODULE)
 
 
 class MeasurementProfileProjectionTests(unittest.TestCase):
+    def test_invariants_parenthesize_negative_operands(self) -> None:
+        """The FHIR Validator 7.0.6 evaluates `x >= -1 and y` as `x >= 0 and y`."""
+        unary_minus = re.compile(r"(?:^|[<>=~+*/&|(,-]|\b(?:and|or|xor|implies|div|mod|in|contains))\s*-")
+        expressions = [
+            (path.relative_to(ROOT).as_posix(), expression)
+            for path in sorted(ROOT.glob("*/input/fsh/*.fsh"))
+            for expression in re.findall(r'^Expression: "(.*)"$', path.read_text(encoding="utf-8"), re.M)
+        ]
+        self.assertTrue(expressions)
+        for source, expression in expressions:
+            with self.subTest(source=source, expression=expression):
+                without_literals = re.sub(r"'(?:\\.|[^'\\])*'|\(-[\d.]+\)", "0", expression)
+                self.assertNotRegex(without_literals, unary_minus)
+        self.assertRegex("x - -1 > 0 and y", unary_minus)
+
+    def test_a_fhirpath_number_is_decimal_and_parenthesized_when_negative(self) -> None:
+        for value, expected in ((0, "0"), (250.0, "250.0"), (-1, "(-1)"), (-0.0, "(-0.0)"), (-0.75, "(-0.75)")):
+            with self.subTest(value=value):
+                self.assertEqual(RENDERER_MODULE.fhirpath_number(value), expected)
+        for value in (-1e-05, 1e30, float("nan"), float("inf"), True):
+            with self.subTest(value=value), self.assertRaises(SystemExit):
+                RENDERER_MODULE.fhirpath_number(value)
+
     def projected_example_identities(self) -> tuple[dict, list[dict]]:
         """Recompute generated-example projections in memory from their catalogs."""
         contract = RENDERER_MODULE.example_contract(ROOT)

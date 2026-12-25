@@ -196,6 +196,21 @@
       "emittedBy": "conformance-kit"
     },
     {
+      "code": "mobile-exchange.device-role",
+      "reason": "A Device entry named by Observation.device claims the Grove Recording Device profile, and one named by an assembler agent or the gateway-device extension claims an application Device profile.",
+      "emittedBy": "conformance-kit"
+    },
+    {
+      "code": "mobile-output.source-identifier-cap",
+      "reason": "An active output carries at most one governed source Identifier and at most one writer-assigned readable Identifier besides its Grove identities.",
+      "emittedBy": "conformance-kit"
+    },
+    {
+      "code": "mobile-output.source-type-profile",
+      "reason": "The source type an adapter Observation states is one its adapter catalog admits for the claimed semantic profile.",
+      "emittedBy": "conformance-kit"
+    },
+    {
       "code": "mobile-exchange.reference-declared-type",
       "reason": "When Reference.type is present it must equal the referenced entry's actual resourceType token.",
       "emittedBy": "conformance-kit"
