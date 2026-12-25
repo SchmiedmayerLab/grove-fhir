@@ -206,6 +206,12 @@ class ReceiverLifecycleTests(unittest.TestCase):
             " other than outputs of a neverProfiles profile, such as a clinical record's attachment documents",
             "",
         )
+        # The terminology evidence was added after these wire fixtures were pinned.
+        binding = protocol["entryIdentity"].pop("identifierTypeBinding")
+        self.assertEqual(binding["r4Element"], "Extension.value[x].type")
+        self.assertEqual(set(binding["noApplicableMember"]), {
+            "source-output", "device-snapshot", "context-snapshot", "record-version",
+        })
         rules = json.dumps(protocol, sort_keys=True, separators=(",", ":")).encode()
         self.assertEqual(hashlib.sha256(rules).hexdigest(), "e8c50f1b72ece2b0940b24e83d8b0fb12fbadbeb5ebcff916ab362389be107da")
         for name, digest in {

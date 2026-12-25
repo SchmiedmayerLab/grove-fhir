@@ -459,9 +459,32 @@
     "entryIdentity": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["selection", "resourceIdentifierPriority", "provenanceKey", "contextSnapshotRoles", "fullUrl"],
+      "required": ["selection", "resourceIdentifierPriority", "provenanceKey", "contextSnapshotRoles", "fullUrl", "identifierTypeBinding"],
       "properties": {
         "selection": { "$ref": "#/$defs/nonempty" },
+        "identifierTypeBinding": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["r4Element", "strength", "valueSet", "corePackageSHA256", "codingSystem", "noApplicableMember"],
+          "properties": {
+            "r4Element": { "const": "Extension.value[x].type" },
+            "strength": { "const": "extensible" },
+            "valueSet": { "const": "http://hl7.org/fhir/ValueSet/identifier-type|4.0.1" },
+            "corePackageSHA256": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+            "codingSystem": { "const": "https://grovealliance.org/fhir/mobile/CodeSystem/grove-identifier-role" },
+            "noApplicableMember": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["source-output", "device-snapshot", "context-snapshot", "record-version"],
+              "properties": {
+                "source-output": { "$ref": "#/$defs/nonempty" },
+                "device-snapshot": { "$ref": "#/$defs/nonempty" },
+                "context-snapshot": { "$ref": "#/$defs/nonempty" },
+                "record-version": { "$ref": "#/$defs/nonempty" }
+              }
+            }
+          }
+        },
         "resourceIdentifierPriority": {
           "type": "array",
           "minItems": 1,

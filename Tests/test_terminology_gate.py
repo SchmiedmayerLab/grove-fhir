@@ -6,8 +6,11 @@
 # SPDX-License-Identifier: MIT
 #
 
+import copy
+import hashlib
 import importlib.util
 import json
+import runpy
 import subprocess
 import sys
 import tempfile
@@ -90,6 +93,66 @@ class UcumExpressionTests(unittest.TestCase):
                 self.table.parse(bad)
 
 
+class DeviceVersionTests(unittest.TestCase):
+    def test_reviewed_device_version_contract(self) -> None:
+        raw = (ROOT / "catalog/terminology/iso-11073-10101-concepts.json").read_bytes()
+        # Replay both published expansions with --mdc-stdin before updating the pin.
+        self.assertEqual(hashlib.sha256(raw).hexdigest(),
+                         "2ddb572d993061833442dbab75e61cc5ea9ef71555768429c71f6dd8265e493a")
+        catalog = json.loads(raw)
+        profiles = catalog["deviceVersion"]["profiles"]
+        self.assertEqual(len(profiles), 3)
+        fsh = (ROOT / "mobile/input/fsh/profiles.fsh").read_text()
+        for profile in profiles.values():
+            for name, code in profile["slices"].items():
+                self.assertIn(f"* version[{name}].type = $mdc#{code}\n", fsh)
+
+    def test_expansion_replay_requires_both_complete_and_unambiguous_sources(self) -> None:
+        check = runpy.run_path(str(GATE))["check_device_versions"]
+        catalog = json.loads((ROOT / "catalog/terminology/iso-11073-10101-concepts.json").read_text())
+        source = catalog["deviceVersion"]["source"]
+        system = catalog["system"]
+        members = [{"system": system, "code": code, "display": catalog["concepts"][code]["display"]}
+                   for code in ("531974", "531975", "531976")]
+        entries = [{"resource": {
+            "resourceType": "ValueSet", "status": "active", "version": "2.0.1", "url": source["valueSet"],
+            "expansion": {
+                "identifier": identifier, "offset": 0, "total": len(members), "contains": copy.deepcopy(members),
+                "parameter": [
+                    {"name": "used-codesystem", "valueUri": system + "|2024-12-05"},
+                    {"name": "displayLanguage", "valueCode": "en"},
+                ],
+            },
+        }} for identifier in source["expansionIdentifiers"]]
+
+        def replay(items):
+            raw = json.dumps({"resourceType": "Bundle", "type": "collection", "entry": items}).encode()
+            source["sha256"] = hashlib.sha256(raw).hexdigest()
+            check(catalog, raw)
+
+        with self.assertRaisesRegex(ValueError, "digest"):
+            check(catalog, b"{}")
+        replay(entries)
+        for invalid in (entries[:1], [entries[0]] * 2, entries + entries[:1]):
+            with self.assertRaisesRegex(ValueError, "identifier"):
+                replay(invalid)
+        for change in (
+            lambda e: e["parameter"].append(e["parameter"][0]),
+            lambda e: e["parameter"][0].update(valueUri=system + "|20250520"),
+            lambda e: e["parameter"][1].update(valueCode="de"),
+            lambda e: e["contains"][0].update(display="different"),
+            lambda e: e["contains"][0].update(code="531975"),
+            lambda e: e["contains"][0].update(version="other"),
+        ):
+            invalid = copy.deepcopy(entries)
+            change(invalid[1]["resource"]["expansion"])
+            with self.assertRaises(ValueError):
+                replay(invalid)
+        catalog["concepts"]["531974"]["display"] = "different"
+        with self.assertRaisesRegex(ValueError, "projection"):
+            check(catalog)
+
+
 class TerminologyGateTests(unittest.TestCase):
     def run_gate(self, root: Path) -> tuple[int, str]:
         result = subprocess.run(
@@ -102,7 +165,7 @@ class TerminologyGateTests(unittest.TestCase):
     def write_fixture(self, directory: Path, measurement: dict) -> Path:
         terminology = directory / "catalog/terminology"
         terminology.mkdir(parents=True)
-        for name in ("ucum-units.json", "loinc-concepts.json", "ucum-annotations.json"):
+        for name in ("ucum-units.json", "loinc-concepts.json", "ucum-annotations.json", "iso-11073-10101-concepts.json"):
             (terminology / name).write_text(
                 (ROOT / "catalog/terminology" / name).read_text(encoding="utf-8")
             )
