@@ -697,7 +697,7 @@ def source_type_invariant(owner_key: str, admitted: dict[str, set[str]]) -> str:
         for token in sorted(tokens)
     )
     expression = (
-        f"meta.profile.exists((%resource.extension('{url}').value & ' ' & replace('{base}', '')) in ({pairs}))"
+        f"meta.profile.exists((%resource.extension('{url}').value.ofType(code) & ' ' & replace('{base}', '')) in ({pairs}))"
     )
     if owner_key == "healthkit":
         # The electrocardiogram's average heart rate claims another adapter profile.
