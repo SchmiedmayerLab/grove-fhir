@@ -506,6 +506,12 @@ def main(argv: Sequence[str] | None = None) -> int:
             invalid_directory = temporary_path / "invalid"
             invalid_directory.mkdir()
             allow_example_urls = True
+            for case in manifest["warnings"]:
+                # A warning must not refuse the resource; the Validator runs at the error level here.
+                resource = apply_mutation(load_json(resolve_corpus_file(CORPUS, case["base"], f"Questionnaire case {case['id']} base")), case["mutation"])
+                path = invalid_directory / f"{case['id']}.json"
+                write_json(path, resource)
+                resources.append((path, True, None))
             for case in manifest["invalid"]:
                 if case.get("fhirValidator") is False:
                     continue

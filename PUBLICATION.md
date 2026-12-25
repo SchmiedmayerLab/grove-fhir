@@ -61,7 +61,7 @@ The collector requires a clean source tree, validates every input before copying
 - source revision, release/FHIR versions, pinned toolchain, observed runtime versions, lane, and raw QA metadata; and
 - `SHA256SUMS` over every evidence artifact.
 
-The machine-contract archive contains every JSON catalog and catalog schema (including every instance and schema listed by `normativeCatalogs` plus local terminology evidence), every Mobile exchange/semantic corpus index and base resource, and every Questionnaire structural/paired-validation index and base resource.
+The machine-contract archive contains every JSON catalog and catalog schema (including every instance and schema listed by `normativeCatalogs` plus local terminology evidence), every Mobile exchange/semantic corpus index and base resource, every Questionnaire structural and paired-validation index and base resource, and the shared Questionnaire translation cases.
 Archive paths are sorted; tar ownership, modes, and timestamps and the gzip timestamp are fixed.
 The embedded index binds every entry's path, byte size, and SHA-256 digest to the release version and source revision.
 This is the complete language-neutral contract input for producer CI, not a selection of representative files.

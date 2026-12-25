@@ -169,6 +169,16 @@
       "schemaVersion": 0
     },
     {
+      "path": "catalog/questionnaire-authoring.json",
+      "schema": "catalog/schemas/questionnaire-authoring.schema.json",
+      "schemaVersion": 0
+    },
+    {
+      "path": "catalog/questionnaire-translatable-texts.json",
+      "schema": "catalog/schemas/questionnaire-translatable-texts.schema.json",
+      "schemaVersion": 0
+    },
+    {
       "path": "catalog/package-graph.json",
       "schema": "catalog/schemas/package-graph.schema.json",
       "schemaVersion": 0

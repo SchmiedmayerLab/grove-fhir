@@ -125,6 +125,11 @@ class ReleaseEvidenceTests(unittest.TestCase):
                 "Conformance/corpora/mobile-exchange/exchange-bundle.json",
                 "Conformance/corpora/mobile-exchange/retraction-bundle.json",
                 "Conformance/corpora/mobile-semantics/corpus.json",
+                "catalog/questionnaire-authoring.json",
+                "catalog/schemas/questionnaire-authoring.schema.json",
+                "catalog/questionnaire-translatable-texts.json",
+                "catalog/schemas/questionnaire-translatable-texts.schema.json",
+                "questionnaire/fixtures/translation/cases.json",
             }.issubset(relative)
         )
         self.assertEqual(

@@ -61,6 +61,174 @@
         "detailsContains": "Constraint failed: qg-enable-1: 'An item does not combine core enableWhen rules with an enableWhenExpression.' (defined in https://grovealliance.org/fhir/questionnaire/StructureDefinition/grove-questionnaire)"
       }
     ],
+    "questionnaire-condition-answer-type": [
+      {
+        "messageId": "https://grovealliance.org/fhir/questionnaire/StructureDefinition/grove-questionnaire#qg-enable-condition-1",
+        "code": "invariant",
+        "expression": "Questionnaire",
+        "detailsContains": "Constraint failed: qg-enable-condition-1: 'The answer of an enableWhen condition fits the question's type, or is a boolean for exists; it is no boolean, string, or Coding for an order operator; a Coding has a code; a Quantity has a value, no comparator, and no unit code without a system; and a date exists.' (defined in https://grovealliance.org/fhir/questionnaire/StructureDefinition/grove-questionnaire)"
+      }
+    ],
+    "questionnaire-condition-number-type": [
+      {
+        "messageId": "https://grovealliance.org/fhir/questionnaire/StructureDefinition/grove-questionnaire#qg-enable-condition-1",
+        "code": "invariant",
+        "expression": "Questionnaire",
+        "detailsContains": "Constraint failed: qg-enable-condition-1: 'The answer of an enableWhen condition fits the question's type, or is a boolean for exists; it is no boolean, string, or Coding for an order operator; a Coding has a code; a Quantity has a value, no comparator, and no unit code without a system; and a date exists.' (defined in https://grovealliance.org/fhir/questionnaire/StructureDefinition/grove-questionnaire)"
+      }
+    ],
+    "questionnaire-condition-date-type": [
+      {
+        "messageId": "https://grovealliance.org/fhir/questionnaire/StructureDefinition/grove-questionnaire#qg-enable-condition-1",
+        "code": "invariant",
+        "expression": "Questionnaire",
+        "detailsContains": "Constraint failed: qg-enable-condition-1: 'The answer of an enableWhen condition fits the question's type, or is a boolean for exists; it is no boolean, string, or Coding for an order operator; a Coding has a code; a Quantity has a value, no comparator, and no unit code without a system; and a date exists.' (defined in https://grovealliance.org/fhir/questionnaire/StructureDefinition/grove-questionnaire)"
+      }
+    ],
+    "questionnaire-condition-open-choice-type": [
+      {
+        "messageId": "https://grovealliance.org/fhir/questionnaire/StructureDefinition/grove-questionnaire#qg-enable-condition-1",
+        "code": "invariant",
+        "expression": "Questionnaire",
+        "detailsContains": "Constraint failed: qg-enable-condition-1: 'The answer of an enableWhen condition fits the question's type, or is a boolean for exists; it is no boolean, string, or Coding for an order operator; a Coding has a code; a Quantity has a value, no comparator, and no unit code without a system; and a date exists.' (defined in https://grovealliance.org/fhir/questionnaire/StructureDefinition/grove-questionnaire)"
+      }
+    ],
+    "questionnaire-condition-url-type": [
+      {
+        "messageId": "https://grovealliance.org/fhir/questionnaire/StructureDefinition/grove-questionnaire#qg-enable-condition-1",
+        "code": "invariant",
+        "expression": "Questionnaire",
+        "detailsContains": "Constraint failed: qg-enable-condition-1: 'The answer of an enableWhen condition fits the question's type, or is a boolean for exists; it is no boolean, string, or Coding for an order operator; a Coding has a code; a Quantity has a value, no comparator, and no unit code without a system; and a date exists.' (defined in https://grovealliance.org/fhir/questionnaire/StructureDefinition/grove-questionnaire)"
+      }
+    ],
+    "questionnaire-condition-exists-without-boolean": [
+      {
+        "messageId": "http://hl7.org/fhir/StructureDefinition/Questionnaire#que-7",
+        "code": "invariant",
+        "expression": "Questionnaire.item[1].enableWhen[0]",
+        "detailsContains": "Constraint failed: que-7: 'If the operator is 'exists', the value must be a boolean'"
+      },
+      {
+        "messageId": "https://grovealliance.org/fhir/questionnaire/StructureDefinition/grove-questionnaire#qg-enable-condition-1",
+        "code": "invariant",
+        "expression": "Questionnaire",
+        "detailsContains": "Constraint failed: qg-enable-condition-1: 'The answer of an enableWhen condition fits the question's type, or is a boolean for exists; it is no boolean, string, or Coding for an order operator; a Coding has a code; a Quantity has a value, no comparator, and no unit code without a system; and a date exists.' (defined in https://grovealliance.org/fhir/questionnaire/StructureDefinition/grove-questionnaire)"
+      }
+    ],
+    "questionnaire-condition-order-of-strings": [
+      {
+        "messageId": "https://grovealliance.org/fhir/questionnaire/StructureDefinition/grove-questionnaire#qg-enable-condition-1",
+        "code": "invariant",
+        "expression": "Questionnaire",
+        "detailsContains": "Constraint failed: qg-enable-condition-1: 'The answer of an enableWhen condition fits the question's type, or is a boolean for exists; it is no boolean, string, or Coding for an order operator; a Coding has a code; a Quantity has a value, no comparator, and no unit code without a system; and a date exists.' (defined in https://grovealliance.org/fhir/questionnaire/StructureDefinition/grove-questionnaire)"
+      }
+    ],
+    "questionnaire-condition-coding-without-code": [
+      {
+        "messageId": "https://grovealliance.org/fhir/questionnaire/StructureDefinition/grove-questionnaire#qg-enable-condition-1",
+        "code": "invariant",
+        "expression": "Questionnaire",
+        "detailsContains": "Constraint failed: qg-enable-condition-1: 'The answer of an enableWhen condition fits the question's type, or is a boolean for exists; it is no boolean, string, or Coding for an order operator; a Coding has a code; a Quantity has a value, no comparator, and no unit code without a system; and a date exists.' (defined in https://grovealliance.org/fhir/questionnaire/StructureDefinition/grove-questionnaire)"
+      }
+    ],
+    "questionnaire-condition-quantity-without-value": [
+      {
+        "messageId": "https://grovealliance.org/fhir/questionnaire/StructureDefinition/grove-questionnaire#qg-enable-condition-1",
+        "code": "invariant",
+        "expression": "Questionnaire",
+        "detailsContains": "Constraint failed: qg-enable-condition-1: 'The answer of an enableWhen condition fits the question's type, or is a boolean for exists; it is no boolean, string, or Coding for an order operator; a Coding has a code; a Quantity has a value, no comparator, and no unit code without a system; and a date exists.' (defined in https://grovealliance.org/fhir/questionnaire/StructureDefinition/grove-questionnaire)"
+      }
+    ],
+    "questionnaire-condition-quantity-comparator": [
+      {
+        "messageId": "https://grovealliance.org/fhir/questionnaire/StructureDefinition/grove-questionnaire#qg-enable-condition-1",
+        "code": "invariant",
+        "expression": "Questionnaire",
+        "detailsContains": "Constraint failed: qg-enable-condition-1: 'The answer of an enableWhen condition fits the question's type, or is a boolean for exists; it is no boolean, string, or Coding for an order operator; a Coding has a code; a Quantity has a value, no comparator, and no unit code without a system; and a date exists.' (defined in https://grovealliance.org/fhir/questionnaire/StructureDefinition/grove-questionnaire)"
+      }
+    ],
+    "questionnaire-condition-unit-code-without-system": [
+      {
+        "messageId": "http://hl7.org/fhir/StructureDefinition/Quantity#qty-3",
+        "code": "invariant",
+        "expression": "Questionnaire.item[1].enableWhen[0].answer.ofType(Quantity)",
+        "detailsContains": "Constraint failed: qty-3: 'If a code for the unit is present, the system SHALL also be present'"
+      },
+      {
+        "messageId": "https://grovealliance.org/fhir/questionnaire/StructureDefinition/grove-questionnaire#qg-enable-condition-1",
+        "code": "invariant",
+        "expression": "Questionnaire",
+        "detailsContains": "Constraint failed: qg-enable-condition-1: 'The answer of an enableWhen condition fits the question's type, or is a boolean for exists; it is no boolean, string, or Coding for an order operator; a Coding has a code; a Quantity has a value, no comparator, and no unit code without a system; and a date exists.' (defined in https://grovealliance.org/fhir/questionnaire/StructureDefinition/grove-questionnaire)"
+      }
+    ],
+    "questionnaire-condition-date-that-does-not-exist": [
+      {
+        "messageId": "Type_Specific_Checks_DT_Date_Valid",
+        "code": "invalid",
+        "expression": "Questionnaire.item[1].enableWhen[0].answer.ofType(date)",
+        "detailsContains": "Not a valid date format: '2026-02-29'"
+      },
+      {
+        "messageId": "https://grovealliance.org/fhir/questionnaire/StructureDefinition/grove-questionnaire#qg-enable-condition-1",
+        "code": "invariant",
+        "expression": "Questionnaire",
+        "detailsContains": "Constraint failed: qg-enable-condition-1: 'The answer of an enableWhen condition fits the question's type, or is a boolean for exists; it is no boolean, string, or Coding for an order operator; a Coding has a code; a Quantity has a value, no comparator, and no unit code without a system; and a date exists.' (defined in https://grovealliance.org/fhir/questionnaire/StructureDefinition/grove-questionnaire)"
+      }
+    ],
+    "questionnaire-condition-integer-beside-string-options": [
+      {
+        "messageId": "https://grovealliance.org/fhir/questionnaire/StructureDefinition/grove-questionnaire#qg-enable-condition-1",
+        "code": "invariant",
+        "expression": "Questionnaire",
+        "detailsContains": "Constraint failed: qg-enable-condition-1: 'The answer of an enableWhen condition fits the question's type, or is a boolean for exists; it is no boolean, string, or Coding for an order operator; a Coding has a code; a Quantity has a value, no comparator, and no unit code without a system; and a date exists.' (defined in https://grovealliance.org/fhir/questionnaire/StructureDefinition/grove-questionnaire)"
+      }
+    ],
+    "questionnaire-condition-coding-beside-string-options": [
+      {
+        "messageId": "https://grovealliance.org/fhir/questionnaire/StructureDefinition/grove-questionnaire#qg-enable-condition-1",
+        "code": "invariant",
+        "expression": "Questionnaire",
+        "detailsContains": "Constraint failed: qg-enable-condition-1: 'The answer of an enableWhen condition fits the question's type, or is a boolean for exists; it is no boolean, string, or Coding for an order operator; a Coding has a code; a Quantity has a value, no comparator, and no unit code without a system; and a date exists.' (defined in https://grovealliance.org/fhir/questionnaire/StructureDefinition/grove-questionnaire)"
+      }
+    ],
+    "questionnaire-condition-order-of-booleans": [
+      {
+        "messageId": "https://grovealliance.org/fhir/questionnaire/StructureDefinition/grove-questionnaire#qg-enable-condition-1",
+        "code": "invariant",
+        "expression": "Questionnaire",
+        "detailsContains": "Constraint failed: qg-enable-condition-1: 'The answer of an enableWhen condition fits the question's type, or is a boolean for exists; it is no boolean, string, or Coding for an order operator; a Coding has a code; a Quantity has a value, no comparator, and no unit code without a system; and a date exists.' (defined in https://grovealliance.org/fhir/questionnaire/StructureDefinition/grove-questionnaire)"
+      }
+    ],
+    "questionnaire-condition-order-of-codings": [
+      {
+        "messageId": "https://grovealliance.org/fhir/questionnaire/StructureDefinition/grove-questionnaire#qg-enable-condition-1",
+        "code": "invariant",
+        "expression": "Questionnaire",
+        "detailsContains": "Constraint failed: qg-enable-condition-1: 'The answer of an enableWhen condition fits the question's type, or is a boolean for exists; it is no boolean, string, or Coding for an order operator; a Coding has a code; a Quantity has a value, no comparator, and no unit code without a system; and a date exists.' (defined in https://grovealliance.org/fhir/questionnaire/StructureDefinition/grove-questionnaire)"
+      }
+    ],
+    "questionnaire-condition-time-type": [
+      {
+        "messageId": "https://grovealliance.org/fhir/questionnaire/StructureDefinition/grove-questionnaire#qg-enable-condition-1",
+        "code": "invariant",
+        "expression": "Questionnaire",
+        "detailsContains": "Constraint failed: qg-enable-condition-1: 'The answer of an enableWhen condition fits the question's type, or is a boolean for exists; it is no boolean, string, or Coding for an order operator; a Coding has a code; a Quantity has a value, no comparator, and no unit code without a system; and a date exists.' (defined in https://grovealliance.org/fhir/questionnaire/StructureDefinition/grove-questionnaire)"
+      }
+    ],
+    "questionnaire-condition-date-time-that-does-not-exist": [
+      {
+        "messageId": "Type_Specific_Checks_DT_DateTime_Valid",
+        "code": "invalid",
+        "expression": "Questionnaire.item[1].enableWhen[0].answer.ofType(dateTime)",
+        "detailsContains": "Not a valid date/time format: '2026-04-31T09:00:00Z'"
+      },
+      {
+        "messageId": "https://grovealliance.org/fhir/questionnaire/StructureDefinition/grove-questionnaire#qg-enable-condition-1",
+        "code": "invariant",
+        "expression": "Questionnaire",
+        "detailsContains": "Constraint failed: qg-enable-condition-1: 'The answer of an enableWhen condition fits the question's type, or is a boolean for exists; it is no boolean, string, or Coding for an order operator; a Coding has a code; a Quantity has a value, no comparator, and no unit code without a system; and a date exists.' (defined in https://grovealliance.org/fhir/questionnaire/StructureDefinition/grove-questionnaire)"
+      }
+    ],
     "questionnaire-variable-name-missing": [
       {
         "messageId": "http://hl7.org/fhir/StructureDefinition/variable#var-1",
@@ -303,6 +471,103 @@
         "code": "structure",
         "expression": "QuestionnaireResponse",
         "detailsContains": "QuestionnaireResponse.language: minimum required = 1, but only found 0"
+      }
+    ],
+    "questionnaire-regex-placement": [
+      {
+        "messageId": "https://grovealliance.org/fhir/questionnaire/StructureDefinition/grove-questionnaire#qg-regex-1",
+        "code": "invariant",
+        "expression": "Questionnaire",
+        "detailsContains": "Constraint failed: qg-regex-1: 'A regex pattern is used only on string, text, url, or open-choice items.' (defined in https://grovealliance.org/fhir/questionnaire/StructureDefinition/grove-questionnaire)"
+      }
+    ],
+    "questionnaire-slider-step-placement": [
+      {
+        "messageId": "Profile_EXT_Not_Here",
+        "code": "structure",
+        "expression": "Questionnaire.item[0]",
+        "detailsContains": "The extension http://hl7.org/fhir/StructureDefinition/questionnaire-sliderStepValue v5.4.0 is not allowed to be used at this point"
+      },
+      {
+        "messageId": "https://grovealliance.org/fhir/questionnaire/StructureDefinition/grove-questionnaire#qg-presentation-1",
+        "code": "invariant",
+        "expression": "Questionnaire",
+        "detailsContains": "Constraint failed: qg-presentation-1: 'A slider step is used only on integer items, a choice orientation only on boolean, choice, or open-choice items, and an open label only on open-choice items.' (defined in https://grovealliance.org/fhir/questionnaire/StructureDefinition/grove-questionnaire)"
+      }
+    ],
+    "questionnaire-open-label-placement": [
+      {
+        "messageId": "Profile_EXT_Not_Here",
+        "code": "structure",
+        "expression": "Questionnaire.item[0]",
+        "detailsContains": "The extension http://hl7.org/fhir/uv/sdc/StructureDefinition/sdc-questionnaire-openLabel"
+      },
+      {
+        "messageId": "https://grovealliance.org/fhir/questionnaire/StructureDefinition/grove-questionnaire#qg-presentation-1",
+        "code": "invariant",
+        "expression": "Questionnaire",
+        "detailsContains": "Constraint failed: qg-presentation-1: 'A slider step is used only on integer items, a choice orientation only on boolean, choice, or open-choice items, and an open label only on open-choice items.' (defined in https://grovealliance.org/fhir/questionnaire/StructureDefinition/grove-questionnaire)"
+      }
+    ],
+    "questionnaire-weight-in-contained-value-set": [
+      {
+        "code": "structure",
+        "expression": "Questionnaire.contained[0]/*ValueSet/contact-times*/.compose.include[0].concept[0]",
+        "detailsContains": "The extension http://hl7.org/fhir/StructureDefinition/itemWeight v5.4.0 is not allowed to be used at this point"
+      },
+      {
+        "messageId": "https://grovealliance.org/fhir/questionnaire/StructureDefinition/grove-questionnaire#qg-weight-1",
+        "code": "invariant",
+        "expression": "Questionnaire",
+        "detailsContains": "Constraint failed: qg-weight-1: 'An item weight is placed only on an inline answer option or its Coding, never in a contained ValueSet.' (defined in https://grovealliance.org/fhir/questionnaire/StructureDefinition/grove-questionnaire)"
+      }
+    ],
+    "questionnaire-choice-orientation-placement": [
+      {
+        "messageId": "https://grovealliance.org/fhir/questionnaire/StructureDefinition/grove-questionnaire#qg-presentation-1",
+        "code": "invariant",
+        "expression": "Questionnaire",
+        "detailsContains": "Constraint failed: qg-presentation-1: 'A slider step is used only on integer items, a choice orientation only on boolean, choice, or open-choice items, and an open label only on open-choice items.' (defined in https://grovealliance.org/fhir/questionnaire/StructureDefinition/grove-questionnaire)"
+      }
+    ],
+    "questionnaire-quantity-bound-comparator": [
+      {
+        "messageId": "https://grovealliance.org/fhir/questionnaire/StructureDefinition/grove-questionnaire#qg-quantity-comparator-1",
+        "code": "invariant",
+        "expression": "Questionnaire",
+        "detailsContains": "Constraint failed: qg-quantity-comparator-1: 'A Quantity bound states its value without a comparator.' (defined in https://grovealliance.org/fhir/questionnaire/StructureDefinition/grove-questionnaire)"
+      }
+    ],
+    "questionnaire-contained-value-set-ambiguous": [
+      {
+        "messageId": "https://grovealliance.org/fhir/questionnaire/StructureDefinition/grove-questionnaire#qg-contained-value-set-1",
+        "code": "invariant",
+        "expression": "Questionnaire",
+        "detailsContains": "Constraint failed: qg-contained-value-set-1: 'A contained ValueSet without a version is the only contained ValueSet with its url, and no two contained ValueSets share a url and version.' (defined in https://grovealliance.org/fhir/questionnaire/StructureDefinition/grove-questionnaire)"
+      }
+    ],
+    "questionnaire-hidden-required-without-value": [
+      {
+        "messageId": "https://grovealliance.org/fhir/questionnaire/StructureDefinition/grove-questionnaire#qg-hidden-required-1",
+        "code": "invariant",
+        "expression": "Questionnaire",
+        "detailsContains": "Constraint failed: qg-hidden-required-1: 'A required question that is hidden during capture, or lies beneath such an item, carries an initial value, an initial expression, or a calculated expression.' (defined in https://grovealliance.org/fhir/questionnaire/StructureDefinition/grove-questionnaire)"
+      }
+    ],
+    "questionnaire-hidden-group-with-required-child": [
+      {
+        "messageId": "https://grovealliance.org/fhir/questionnaire/StructureDefinition/grove-questionnaire#qg-hidden-required-1",
+        "code": "invariant",
+        "expression": "Questionnaire",
+        "detailsContains": "Constraint failed: qg-hidden-required-1: 'A required question that is hidden during capture, or lies beneath such an item, carries an initial value, an initial expression, or a calculated expression.' (defined in https://grovealliance.org/fhir/questionnaire/StructureDefinition/grove-questionnaire)"
+      }
+    ],
+    "questionnaire-contained-value-sets-without-versions": [
+      {
+        "messageId": "https://grovealliance.org/fhir/questionnaire/StructureDefinition/grove-questionnaire#qg-contained-value-set-1",
+        "code": "invariant",
+        "expression": "Questionnaire",
+        "detailsContains": "Constraint failed: qg-contained-value-set-1: 'A contained ValueSet without a version is the only contained ValueSet with its url, and no two contained ValueSets share a url and version.' (defined in https://grovealliance.org/fhir/questionnaire/StructureDefinition/grove-questionnaire)"
       }
     ]
   }

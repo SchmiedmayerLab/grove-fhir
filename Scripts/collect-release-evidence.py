@@ -42,6 +42,7 @@ NORMATIVE_CORPUS_ROOTS = (
     "Conformance/corpora/mobile-exchange",
     "Conformance/corpora/mobile-semantics",
     "questionnaire/fixtures/pairs",
+    "questionnaire/fixtures/translation",
     "questionnaire/fixtures/validator",
     "study/fixtures",
 )

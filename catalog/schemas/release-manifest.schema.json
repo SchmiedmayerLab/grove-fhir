@@ -83,8 +83,8 @@
     },
     "normativeCatalogs": {
       "type": "array",
-      "minItems": 10,
-      "maxItems": 10,
+      "minItems": 12,
+      "maxItems": 12,
       "uniqueItems": true,
       "items": {
         "type": "object",
@@ -98,6 +98,8 @@
         "oneOf": [
           {"const": {"path": "catalog/exchange-protocol.json", "schema": "catalog/schemas/exchange-protocol.schema.json", "schemaVersion": 0}},
           {"const": {"path": "catalog/measurement-catalog.json", "schema": "catalog/schemas/measurement-catalog.schema.json", "schemaVersion": 0}},
+          {"const": {"path": "catalog/questionnaire-authoring.json", "schema": "catalog/schemas/questionnaire-authoring.schema.json", "schemaVersion": 0}},
+          {"const": {"path": "catalog/questionnaire-translatable-texts.json", "schema": "catalog/schemas/questionnaire-translatable-texts.schema.json", "schemaVersion": 0}},
           {"const": {"path": "catalog/package-graph.json", "schema": "catalog/schemas/package-graph.schema.json", "schemaVersion": 0}},
           {"const": {"path": "catalog/format-registry.json", "schema": "catalog/schemas/catalog-contracts.schema.json", "schemaVersion": 0}},
           {"const": {"path": "catalog/health-connect-adapter.json", "schema": "catalog/schemas/catalog-contracts.schema.json", "schemaVersion": 0}},

@@ -28,7 +28,13 @@ A response can then be checked against the same terminology content that the res
 Every other language lives in the same resource, in the standard [`translation` extension](https://hl7.org/fhir/extensions/StructureDefinition-translation.html): `lang` names the language and `content` holds the translated string.
 This is the mechanism [FHIR language support](https://hl7.org/fhir/R4/languages.html) defines for any string, and the one [SDC rendering](https://hl7.org/fhir/uv/sdc/STU4/rendering.html#language) points form fillers to.
 
-Translate the strings a filler renders: `title`, `description`, `item.text`, `item.prefix`, `answerOption.valueCoding.display`, the `display` of a contained ValueSet concept, and the values of the short-text, `entryFormat`, and open-label extensions.
+Translate every string a participant sees: `title`, `description`, `item.text` with its `rendering-markdown` equivalent, `item.prefix`, the answer option displays and string values with their `questionnaire-optionPrefix`, the concept displays of a contained ValueSet an item names in `answerValueSet` (from its expansion, nested levels included, when it has one, otherwise from its compose), the unit displays of `questionnaire-unit`, `questionnaire-unitOption`, and a contained `questionnaire-unitValueSet`, the `human` message of a `targetConstraint`, the title of an `itemMedia` attachment, the label of a `questionnaire-supportHyperlink`, and the values of the short-text, `entryFormat`, and open-label extensions.
+`purpose`, `useContext`, item codes and observation-extraction categories are not shown to participants and need no translation.
+The release lists these texts as data in `catalog/questionnaire-translatable-texts.json`, and `questionnaire/fixtures/translation/cases.json` holds the shared cases that every implementation checks.
+The texts of an item marked `questionnaire-hidden`, and of everything beneath it, are not listed, because a participant never sees them.
+The display of a coding from UCUM (`http://unitsofmeasure.org`) is its code, which is the same in every language, so it is not listed.
+`qg-ucum-display-1` warns about a UCUM code with another display.
+A language is offered when at least one listed string has a translation with content into it, and complete when every listed string with content has one; tags compare without regard to case.
 A translation never repeats the base language, and one string carries at most one translation per language; `qg-translation-1` checks both.
 A `valueString` answer option is data, not display.
 Its base value is what a response stores; a translation attached to it only changes what the participant reads.
@@ -64,7 +70,12 @@ Reference questions and reference-valued answer options are outside this exchang
 
 For a small fixed list, place allowed values in `answerOption`.
 For a maintained code set, use `answerValueSet`.
-A `choice` answer is a `Coding`; an `open-choice` answer is either a listed `Coding` or free `string`.
+Scoring weights are supported only on inline answer options: `itemWeight` sits on the `answerOption` or its `valueCoding`.
+`qg-weight-1` refuses an item weight in a contained ValueSet, so an option from `answerValueSet` carries no weight.
+A canonical names exactly one contained ValueSet: a contained ValueSet without a version is the only one with its url, and `qg-contained-value-set-1` refuses two that share a url and version.
+A `choice` question takes the types its `answerOption` values use, and a `Coding` when it has an `answerValueSet` or no options.
+An `open-choice` question also takes a free `string`.
+Answers and `enableWhen` conditions follow the same rule: a `choice` question with the options `valueInteger` 1 and 2 takes `valueInteger` 2 as an answer and `answerInteger` 2 in a condition, and an `open-choice` question with coded options takes one of its Codings or a text such as `Teal`.
 Preserve system and code, not only display.
 
 When `repeats=true` on a question, the corresponding response item may contain multiple answers of the question's declared type.
@@ -81,7 +92,7 @@ Put each extension only on the item types for which it is defined:
 | `minLength`, `maxLength` | string, text, url, open-choice; minimum cannot exceed maximum |
 | `minValue`, `maxValue` | integer, decimal, date, dateTime, time; bound datatype matches item datatype |
 | `maxDecimalPlaces` | decimal only; non-negative |
-| SDC `minQuantity`, `maxQuantity` | quantity only; bounds use the same non-empty UCUM system and code, and minimum is no greater than maximum |
+| SDC `minQuantity`, `maxQuantity` | quantity only; bounds use the same non-empty UCUM system and code and no comparator, and minimum is no greater than maximum |
 | `questionnaire-unit` | fixed computable unit for integer or decimal |
 | `questionnaire-unitOption`, `questionnaire-unitValueSet` | selectable units for quantity; use inline options or one ValueSet, not both |
 | `questionnaire-minOccurs` | required, repeating question or group (`required=true` and `repeats=true`); counts answers for a question and occurrences for a group |
@@ -89,6 +100,8 @@ Put each extension only on the item types for which it is defined:
 | `mimeType`, `maxSize` | attachment only; positive maximum size |
 
 The Questionnaire profile enforces relationships evaluable from that resource alone.
+The release states these limits as data in `catalog/questionnaire-authoring.json`, together with every named extension slice of the two profiles with its location, cardinality, and value types, the item and answer types, the `enableWhen` operators, the `observationExtract` values, and every profile invariant.
+The catalog is rendered from this guide's FSH and pinned packages.
 The Grove paired validator additionally checks datatype-specific comparisons, exact UCUM system-and-code identity, variable scope, and other pair-level rules.
 Bounds in different units require a UCUM-capable validation service; the paired validator does not convert them.
 
@@ -146,6 +159,28 @@ A form filler must not silently ignore an expression that can change enablement,
 ### Hidden items and presentation extensions
 
 The inherited `questionnaire-hidden` extension is Must Support. `hidden=true` means the item is not shown to the respondent; it may still carry populated or calculated data and remains part of the instrument's behavior and validation.
+A required question that is hidden during capture, by `questionnaire-hidden` or by a `questionnaire-usageMode` of `display` or `display-non-empty`, or that lies beneath such an item, carries an `initial` value, an `initialExpression`, or a `calculatedExpression`, because no participant can answer it; `qg-hidden-required-1` checks this.
 
-Keyboard hints, item controls, media placement, and similar renderer extensions may be used as optional presentation metadata.
-They must not change the meaning or allowed answers. `rendering-styleSensitive` states that styling is necessary to interpret the content; that cannot be processed safely by this contract and a conforming filler rejects such an instrument before administration.
+The profile names the presentation extensions a form filler may honor, without Must Support:
+
+| Extension | Location | Presentation |
+|---|---|---|
+| SDC `entryMode` | Questionnaire | whether earlier answers can be revisited |
+| `questionnaire-itemControl` | item | the control, such as `slider`, `drop-down` or `help` |
+| `questionnaire-sliderStepValue` | integer item | the step of a slider |
+| `questionnaire-choiceOrientation` | boolean, choice, or open-choice item | horizontal or vertical options |
+| SDC `keyboard` | item | the keyboard for text entry |
+| SDC `itemMedia` | item | an image or other media shown with the item |
+| SDC `openLabel` | open-choice item | the label of the free-text entry |
+| SDC `shortText` | item | a short title for constrained displays |
+| `questionnaire-supportHyperlink` | item | a labeled link to further information |
+| `questionnaire-usageMode` | item | whether the item is shown during capture |
+| `entryFormat` | item | placeholder text for an answer |
+| `questionnaire-optionPrefix` | item.answerOption | a prefix such as `A.` shown before an option |
+| `rendering-markdown` | item.text | a Markdown equivalent of the text |
+
+They must not change the meaning or allowed answers; `qg-presentation-1` keeps a slider step, a choice orientation, and an open label on the item types they are defined for.
+The profile also names `regex` on string, text, url, and open-choice items (`qg-regex-1`), a pattern a form filler may check a text answer against during entry, the free text of an open-choice item included.
+FHIR does not fix the pattern dialect, so the pattern is not part of the exchanged constraints, and a response is not refused for an answer that does not match it.
+The pinned extensions package marks `regex` as retired in favor of `targetConstraint`; the profile keeps `regex` because a `targetConstraint` needs a FHIRPath engine on the participant's device.
+`rendering-styleSensitive` states that styling is necessary to interpret the content; that cannot be processed safely by this contract and a conforming filler rejects such an instrument before administration.
