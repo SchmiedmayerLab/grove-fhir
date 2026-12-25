@@ -16,6 +16,7 @@ import subprocess
 import tarfile
 import tempfile
 import unittest
+from unittest.mock import patch
 from pathlib import Path
 
 
@@ -96,6 +97,18 @@ class ReleaseEvidenceTests(unittest.TestCase):
             },
         }
         return evidence, package_digests
+
+    def test_source_evidence_rejects_any_dirty_checkout(self) -> None:
+        for dirty in (" M Gemfile.lock", " M catalog/release-manifest.json", "?? extra.json"):
+            with self.subTest(dirty=dirty), tempfile.TemporaryDirectory() as directory:
+                output = Path(directory) / "evidence"
+                with (patch.object(EVIDENCE, "git_head", return_value=self.revision),
+                      patch.object(EVIDENCE, "git_status", return_value=dirty + "\n"),
+                      patch("sys.argv", [str(SCRIPT), "--source-revision", self.revision,
+                                         "--lane", "offline-structural", "--output", str(output)])):
+                    with self.assertRaisesRegex(EVIDENCE.EvidenceError, "clean source tree"):
+                        EVIDENCE.main()
+                self.assertFalse(output.exists())
 
     def test_contract_archive_covers_every_declared_catalog_schema_and_corpus(self) -> None:
         paths = EVIDENCE.normative_contract_paths(ROOT, self.manifest)
@@ -552,6 +565,23 @@ printf '%s\n' "$@"
                 )
                 self.assertEqual(result.returncode, 0, result.stderr)
                 self.assertEqual(result.stdout.splitlines(), expected)
+
+    def test_source_builds_freeze_the_same_locked_ruby_toolchain_before_bootstrap(self) -> None:
+        gate = self.build_workflow.split("\n  release-gate:\n", maxsplit=1)[1].split("\n  guides:\n", maxsplit=1)[0]
+        verify = self.workflow.split("\n  verify:\n", maxsplit=1)[1].split("\n  publish:\n", maxsplit=1)[0]
+        lock = (ROOT / "Gemfile.lock").read_text(encoding="utf-8")
+        version = re.search(r"(?m)^BUNDLED WITH\n  (\S+)$", lock).group(1)
+        ruby_versions = []
+        for lane in (gate, verify):
+            prefix, steps = lane.split("\n    steps:\n", maxsplit=1)
+            self.assertIn('BUNDLE_FROZEN: "true"', prefix)
+            ruby_setup = steps.split("uses: ruby/setup-ruby@", maxsplit=1)[1].split("\n      - ", maxsplit=1)[0]
+            self.assertIn(f'bundler: "{version}"', ruby_setup)
+            ruby_versions.append(re.search(r'ruby-version: "(\d+\.\d+\.\d+)"', ruby_setup).group(1))
+            online = steps.split("Bootstrap the checksum-pinned dependency closure online", maxsplit=1)[1]
+            online = online.split("Replay the verified closure", maxsplit=1)[0]
+            self.assertIn('test -z "$(git status --porcelain=v1 --untracked-files=all)"', online)
+        self.assertEqual(ruby_versions[0], ruby_versions[1])
 
     def test_release_gate_replays_the_release_build(self) -> None:
         # The gate on every pull request and the release itself must run the same build, or a

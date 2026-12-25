@@ -347,6 +347,8 @@ jobs:
     if: github.event_name != 'pull_request' || github.event.pull_request.draft == false
     runs-on: ubuntu-latest
     timeout-minutes: 60
+    env:
+      BUNDLE_FROZEN: "true"
     steps:
       - uses: actions/checkout@v7
         with:
@@ -366,9 +368,9 @@ jobs:
           java-version: "25"
       - uses: ruby/setup-ruby@v1
         with:
-          ruby-version: "ruby"
+          ruby-version: "4.0.10"
           bundler-cache: false
-          bundler: latest
+          bundler: "4.0.23"
       - uses: actions/cache@v6
         with:
           path: |
@@ -385,6 +387,8 @@ jobs:
           bundle config set --local bin "$GITHUB_WORKSPACE/.build/bin"
           bundle install --jobs 4 --retry 3
           ./Scripts/download-fhir-tools.sh "$GITHUB_WORKSPACE/.build/fhir-tools"
+          git status --short --untracked-files=all
+          test -z "$(git status --porcelain=v1 --untracked-files=all)"
       - name: Replay the verified closure and build in the offline lane
         # Below the job's 60 minutes: a hung build then fails this step, rather than cancelling the
         # job, so the upload below still collects the per-guide logs.
@@ -402,6 +406,27 @@ jobs:
             GROVE_TIMEZONE_EXTENSION_PACKAGE="$GITHUB_WORKSPACE/.build/fhir-tools/$timezone_extension" \
             python3 -B -m unittest Tests.test_timezone_catalog
           npm run pages:build:parallel
+      - name: Collect checksum-bound source-build evidence
+        env:
+          SOURCE_REVISION: ${{ github.event.pull_request.head.sha || github.sha }}
+        run: |
+          python3 Scripts/collect-release-evidence.py --output .build/release-gate-evidence \
+            --source-revision "$SOURCE_REVISION" --lane offline-structural
+          version=$(python3 -c 'import json; print(json.load(open("catalog/release-manifest.json"))["releaseVersion"])')
+          mkdir .build/source-evidence-review
+          archive="grove-fhir-source-evidence-$version.tar.gz"
+          python3 Scripts/archive-source-evidence.py --evidence .build/release-gate-evidence \
+            --output ".build/source-evidence-review/$archive"
+          (cd .build/source-evidence-review && sha256sum "$archive" > SHA256SUMS)
+      - name: Retain exact public source evidence for review
+        uses: actions/upload-artifact@v7
+        with:
+          name: grove-fhir-source-evidence-${{ github.event.pull_request.head.sha || github.sha }}
+          path: .build/source-evidence-review/
+          if-no-files-found: error
+          include-hidden-files: true
+          compression-level: 0
+          retention-days: 14
       # The QA ledger is what the gate reads; without it a failure names a count and nothing else.
       - name: Upload the QA ledgers
         if: failure()
