@@ -9,7 +9,7 @@
     "mobile/input/fsh/terminology.fsh",
     "mobile/input/fsh/profiles.fsh"
   ],
-  "groundTruthDigest": "sha256:466111ee9e3d463878641c1a959f39344ad800ed67cc7510ab16ebd792100a36",
+  "groundTruthDigest": "sha256:11e3aa2989c9c4a4d2b3a73c7e706ac4238f4da03077507790c898144092af55",
   "valueDomainReview": {
     "status": "approved",
     "preparedOn": "2026-12-24",
@@ -5659,6 +5659,16 @@
       "change": "Rewrote the condition of the grove-active-adapter-marker-1 Bundle invariant from extension('...') to extension.where(url = '...'), the selection FHIR defines for that function; no terminology changes.",
       "measurementImpact": "None. The change is confined to that Bundle invariant; no measurement code, binding, or per-measurement digest changes.",
       "review": "Pending pull-request review of the exchange graph rules."
+    },
+    {
+      "from": "sha256:466111ee9e3d463878641c1a959f39344ad800ed67cc7510ab16ebd792100a36",
+      "to": "sha256:11e3aa2989c9c4a4d2b3a73c7e706ac4238f4da03077507790c898144092af55",
+      "baseCommit": "6c3a7bc",
+      "change": "Stated LOINC 2.83 as the edition of the pinned concepts and corrected PROPERTY or SCALE_TYP of 16 of them from the release: 10160-0, 103217-6, 112432-0, 11369-6, 11450-4, 11502-2, 34109-9, 47519-4, 48765-2, 48768-6, 63895-7, 82810-3, 8659-5, 8716-3, 882-1, 96502-0. The review note of wheelchair-push-count reads the property part LP6839-7 of 96502-0 as Num; LOINC names it NRat.",
+      "measurementImpact": "None. No measurement code or binding and no per-measurement digest changes.",
+      "verification": "LOINC 2.83 release archive, read on 2026-12-26.",
+      "status": "pending-owner-approval",
+      "review": "Pending approval by the repository owner."
     }
   ]
 }
