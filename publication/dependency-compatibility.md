@@ -20,7 +20,7 @@ GROVE_TX_OFFLINE=1 npm run pages:build:parallel
 
 The update command requires Node/npm, Ruby/Bundler, Python, and an authenticated GitHub CLI. It refreshes npm and Ruby dependencies, the official Publisher and Validator releases, the selected stable FHIR base template, and the history template. It also synchronizes declared external FHIR package versions, extension aliases, diagnostic version references, the package graph, and the bootstrap package closure. All changes stay local for review. It verifies existing package checksums instead of silently accepting changed bytes under an already recorded version.
 
-Dependabot already groups npm, Bundler, and GitHub Actions updates monthly. CI follows Node LTS, stable Python and Ruby, and the Java 25 LTS line, with current patches selected by the setup actions. Tool versions need not be changed in schema definitions or dependency-version assertions in tests.
+Dependabot already groups npm, Bundler, and GitHub Actions updates monthly. CI follows Node LTS, stable Python, Ruby 4.0, and the Java 25 LTS line, with current patches selected by the setup actions. Tool versions need not be changed in schema definitions or dependency-version assertions in tests.
 
 FHIR R4 remains the guide's interoperability target. Review the generated semantic diff when changing FHIR package dependencies: tool maintenance must not silently change the published contract. The update command does not accept a new semantic baseline or publish a release.
 
