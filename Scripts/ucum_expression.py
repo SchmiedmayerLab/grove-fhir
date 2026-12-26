@@ -10,13 +10,15 @@
 
 Validates a UCUM code against the pinned atom table derived from a
 version-pinned ucum-essence.xml and computes its dimension vector over the
-seven UCUM base units. Special (scale/function) units are admitted only as a
-whole expression, and prefixes attach only to metric atoms, so the checks a
-terminology server would perform online hold offline and deterministically.
+seven UCUM base units. Special (scale/function) units are admitted only alone,
+although UCUM also lets a number scale them, and prefixes attach only to metric
+atoms, so the checks a terminology server would perform online hold offline and
+deterministically.
 """
 
 from __future__ import annotations
 
+import re
 from dataclasses import dataclass, field
 
 
@@ -43,44 +45,11 @@ def _merge(target: dict[str, int], source: dict[str, int], power: int) -> None:
             target.pop(base, None)
 
 
-def _split_top_level(expression: str) -> list[tuple[str, int]]:
-    """Split a term into (component, sign) pairs at top-level '.' and '/'."""
-    components: list[tuple[str, int]] = []
-    depth = 0
-    current = ""
-    sign = 1
-    for character in expression:
-        if character in "([{":
-            depth += 1
-        elif character in ")]}":
-            depth -= 1
-            if depth < 0:
-                raise UcumError(f"unbalanced brackets in {expression!r}")
-        if depth == 0 and character in "./":
-            components.append((current, sign))
-            sign = 1 if character == "." else -1
-            current = ""
-        else:
-            current += character
-    if depth != 0:
-        raise UcumError(f"unbalanced brackets in {expression!r}")
-    components.append((current, sign))
-    return components
-
-
-def _trailing_exponent(component: str) -> tuple[str, int]:
-    """Split a trailing top-level exponent off one component."""
-    index = len(component)
-    while index > 0 and component[index - 1].isdigit():
-        index -= 1
-    if index == len(component):
-        return component, 1
-    if index > 0 and component[index - 1] in "+-":
-        index -= 1
-    head = component[:index]
-    if not head or head.endswith(("[", "{")):
-        return component, 1
-    return head, int(component[index:])
+# A unit symbol with its exponent, or a number. Brackets keep operators inside a symbol, as in [m/s2/Hz^(1/2)].
+_SYMBOL = re.compile(r"(?:\[[^\]]*\]|[^.()/{\[])+")
+_NUMBER = re.compile(r"[0-9]+")
+# Printable ASCII without braces.
+_ANNOTATION = re.compile(r"\{([!-z|~]*)\}")
 
 
 class UcumTable:
@@ -108,60 +77,76 @@ class UcumTable:
         raise UcumError(f"unknown UCUM atom {token!r}")
 
     def parse(self, expression: str) -> ParsedUnit:
-        if not expression or expression != expression.strip():
-            raise UcumError(f"malformed UCUM code {expression!r}")
+        """Read an expression by the UCUM grammar, once from left to right.
+
+        A solidus without a left side stands only at the start of the expression,
+        and a number is positive and takes neither an exponent nor an annotation.
+        """
         result = ParsedUnit()
-        self._parse_term(expression, 1, result)
-        if result.special_atom is not None:
-            sole = expression == result.special_atom or (
-                expression.endswith(result.special_atom)
-                and expression[: -len(result.special_atom)] in self._prefix_codes
-            )
-            if not sole:
-                raise UcumError(
-                    f"special unit {result.special_atom!r} is only admitted "
-                    "as a whole expression"
-                )
+        position = 0
+        sign = 1
+        powers = [1]
+        combined = expression.startswith("/")
+        needs_component = True
+        if combined:
+            position, sign = 1, -1
+        while position < len(expression):
+            character = expression[position]
+            if needs_component:
+                if character == "(":
+                    powers.append(powers[-1] * sign)
+                    position, sign = position + 1, 1
+                    continue
+                position = self._component(expression, position, powers[-1] * sign, result)
+                needs_component = False
+                continue
+            if character in "./":
+                sign = 1 if character == "." else -1
+                needs_component = combined = True
+            elif character == ")" and len(powers) > 1:
+                powers.pop()
+            else:
+                raise UcumError(f"unexpected {character!r} in {expression!r}")
+            position += 1
+        if needs_component or len(powers) > 1:
+            raise UcumError(f"incomplete UCUM code {expression!r}")
+        if combined and result.special_atom is not None:
+            raise UcumError(f"special unit {result.special_atom!r} cannot be combined")
         return result
 
-    def _parse_term(self, term: str, power: int, result: ParsedUnit) -> None:
-        for index, (component, sign) in enumerate(_split_top_level(term)):
-            component = component.strip()
-            if not component:
-                # UCUM admits a leading solidus: "/min" is one per minute.
-                if index == 0 and term.startswith("/"):
-                    continue
-                raise UcumError(f"empty component in {term!r}")
-            self._parse_component(component, sign * power, result)
+    def _component(self, expression: str, position: int, power: int, result: ParsedUnit) -> int:
+        """Read a number, a unit or an annotation, and return the position after it."""
+        symbol = _SYMBOL.match(expression, position)
+        end = symbol.end() if symbol else position
+        annotation = _ANNOTATION.match(expression, end)
+        if annotation:
+            result.annotations.append(annotation.group(1))
+        if symbol is None:
+            if annotation is None:
+                raise UcumError(f"expected a unit at position {position} of {expression!r}")
+        elif _NUMBER.fullmatch(symbol.group()):
+            if annotation or not symbol.group().strip("0"):
+                raise UcumError(f"{expression!r} has a number that is zero or has an annotation")
+        else:
+            self._unit(symbol.group(), power, result)
+        return annotation.end() if annotation else end
 
-    def _parse_component(self, component: str, power: int, result: ParsedUnit) -> None:
-        if component.startswith("{") and component.endswith("}"):
-            result.annotations.append(component[1:-1])
-            return
-        if component.startswith("(") and component.endswith(")"):
-            self._parse_term(component[1:-1], power, result)
-            return
-        head, exponent = _trailing_exponent(component)
-        if head.endswith("}"):
-            open_brace = head.rfind("{")
-            if open_brace < 0:
-                raise UcumError(f"unbalanced annotation in {component!r}")
-            result.annotations.append(head[open_brace + 1 : -1])
-            head = head[:open_brace]
-            if not head:
-                return
-        if head.isdigit():
-            return
+    def _unit(self, symbol: str, power: int, result: ParsedUnit) -> None:
+        head = symbol.rstrip("0123456789")
+        if head != symbol and head.endswith(("+", "-")):
+            head = head[:-1]
+        try:
+            exponent = int(symbol[len(head):]) if head != symbol else None
+        except ValueError:
+            raise UcumError(f"the exponent of {head!r} has too many digits") from None
         atom_code, unit, _prefix = self._atom(head)
         if unit.get("isSpecial"):
-            if result.special_atom is not None or exponent != 1 or power != 1:
-                raise UcumError(
-                    f"special unit {atom_code!r} cannot be combined or raised"
-                )
+            if exponent is not None:
+                raise UcumError(f"special unit {atom_code!r} cannot be raised")
             result.special_atom = atom_code
         if unit.get("isArbitrary"):
             result.arbitrary_atoms.append(atom_code)
-        _merge(result.dimension, unit.get("dimension", {}), exponent * power)
+        _merge(result.dimension, unit.get("dimension", {}), (1 if exponent is None else exponent) * power)
 
 
 def dimension_of(pinned: dict, expression: str) -> dict[str, int]:

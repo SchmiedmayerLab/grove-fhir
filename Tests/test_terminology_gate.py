@@ -85,9 +85,32 @@ class UcumExpressionTests(unittest.TestCase):
         self.assertEqual(parsed.annotations, ["steps"])
 
     def test_malformed_codes_are_rejected(self) -> None:
-        for bad in ("", " kg", "kg//s", "xyz", "k{ann}", "(kg", "kg)"):
-            with self.assertRaises(UcumError, msg=repr(bad)):
+        for bad in (
+            "", " kg", "kg ", "k g", "m. s", "kg//s", "xyz", "k{ann}", "(kg", "kg)", "mg(dL)", "/", "()", ".mg", "mg.",
+            "(/min)", "m.(/s)", "//min", "(m)2", "0", "00", "m/0", "+5", "10-3", "2m", "\u0661", "m\u0662",
+            "10{count}", "10{count}/min", "{count}2", "m{total}2", "m.{x}2", "{a}{b}", "m{a}{b}", "{a}m",
+            "{a{b}}", "{a b}", "{st\u00e9ps}", "{steps", "steps}", "[degF", "m+", "m2+", "kkg", "k%",
+        ):
+            with self.subTest(bad), self.assertRaises(UcumError):
                 self.table.parse(bad)
+
+    @unittest.skipUnless(sys.get_int_max_str_digits(), "Python converts numbers of any length")
+    def test_an_exponent_python_does_not_convert_is_rejected(self) -> None:
+        with self.assertRaises(UcumError):
+            self.table.parse("m" + "1" * (sys.get_int_max_str_digits() + 1))
+
+    def test_the_forms_of_the_grammar_are_admitted(self) -> None:
+        cases = {
+            "1": {}, "100/min": {"s": -1}, "10*-3": {}, "10^6/L": {"m": -3}, "s-1": {"s": -1}, "m+2": {"m": 2}, "m0": {},
+            "kg/(m.s2)": {"g": 1, "m": -1, "s": -2}, "/(10*3.uL)": {"m": -3}, "kg/(m/s)": {"g": 1, "m": -1, "s": 1},
+            "((m))": {"m": 1}, "mg{total}/d": {"g": 1, "s": -1}, "{a.b/c(}": {}, "[in_i'H2O]": {"g": 1, "m": -1, "s": -2},
+            "Cel{oral}": {"K": 1}, "(Cel)": {"K": 1},
+        }
+        for code, dimension in cases.items():
+            with self.subTest(code):
+                self.assertEqual(self.table.parse(code).dimension, dimension)
+        self.assertEqual(self.table.parse("mg{total}/{x}").annotations, ["total", "x"])
+        self.assertEqual(self.table.parse("(" * 5000 + "m" + ")" * 5000).dimension, {"m": 1})
 
 
 class TerminologyGateTests(unittest.TestCase):
