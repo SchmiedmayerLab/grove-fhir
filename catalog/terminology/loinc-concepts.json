@@ -1,9 +1,9 @@
 {
   "schemaVersion": 0,
   "copyright": "This material contains content from LOINC (http://loinc.org). LOINC is copyright © 1995-2026, Regenstrief Institute, Inc. and the Logical Observation Identifiers Names and Codes (LOINC) Committee and is available at no cost under the license at http://loinc.org/license. LOINC® is a registered United States trademark of Regenstrief Institute, Inc.",
-  "loincVersion": "2.82",
-  "loincVersionReason": "Ratified against LOINC 2.82 (released February 2026, https://www.regenstrief.org/article/loinc-version-2-82-concept-release/); every row verified against LOINC 2.82 content on public FHIR terminology servers. The audiogram rows were verified on tx.fhir.org r4 and r4.ontoserver.csiro.au on 2026-08-26; the deprecated panel 100653-5 was rejected in favour of the active 89015-2 during that check.",
-  "ratification": "ratified",
+  "loincVersion": "2.83",
+  "loincVersionReason": "Every entry of concepts states the name, PROPERTY, SCALE_TYP and STATUS of the LOINC 2.83 release, read from its LoincTable/Loinc.csv on 2026-12-26. The edition before was LOINC 2.82; no name or status of the 96 concepts pinned under it changed.",
+  "ratification": "The 66 concepts whose verification is absent or dated 2026-08-21 were ratified with their names and statuses against LOINC 2.82: terminology panel, two independent verifications (tx.fhir.org r4 and r4.ontoserver.csiro.au, both serving LOINC 2.82), 2026-08-21; standing-reviewer confirmation via pull-request review. The verification of every other concept names its source and date. mobile/input/data/terminology-reviews.json records in groundTruthRemints the review of the concepts added on 2026-08-26, and of the LOINC 2.83 edition with its corrected properties and added concepts.",
   "propertyDimensions": {
     "-": null,
     "EngRat": null,
@@ -64,8 +64,8 @@
     },
     "10160-0": {
       "display": "History of Medication use Narrative",
-      "property": "Find",
-      "scale": "Ord",
+      "property": "Hx",
+      "scale": "Nar",
       "status": "ACTIVE",
       "verification": "terminology sweep, web-verified 2026-08-21 (clinical-medication-record)"
     },
@@ -99,7 +99,7 @@
     "103217-6": {
       "display": "Mean respiratory rate",
       "property": "NRat",
-      "scale": "Qn",
+      "scale": "-",
       "status": "ACTIVE",
       "verification": "terminology sweep, web-verified 2026-08-21 (respiratory-rate-average)"
     },
@@ -127,7 +127,7 @@
     "112432-0": {
       "display": "Walking asymmetry",
       "property": "Prctl",
-      "scale": "Qn",
+      "scale": "Ord",
       "status": "ACTIVE",
       "verification": "terminology sweep, web-verified 2026-08-21 (walking-asymmetry)"
     },
@@ -140,22 +140,22 @@
     },
     "11369-6": {
       "display": "History of Immunization note",
-      "property": "Find",
-      "scale": "Ord",
+      "property": "Hx",
+      "scale": "Doc",
       "status": "ACTIVE",
       "verification": "terminology sweep, web-verified 2026-08-21 (clinical-immunization-record)"
     },
     "11450-4": {
       "display": "Problem list - Reported",
       "property": "Find",
-      "scale": "Ord",
+      "scale": "Nom",
       "status": "ACTIVE",
       "verification": "terminology sweep, web-verified 2026-08-21 (clinical-condition-record)"
     },
     "11502-2": {
       "display": "Laboratory report",
       "property": "Find",
-      "scale": "Ord",
+      "scale": "Doc",
       "status": "ACTIVE",
       "verification": "terminology sweep, web-verified 2026-08-21 (clinical-lab-result-record)"
     },
@@ -233,7 +233,7 @@
     "34109-9": {
       "display": "Note",
       "property": "Find",
-      "scale": "Ord",
+      "scale": "Doc",
       "status": "ACTIVE",
       "verification": "terminology sweep, web-verified 2026-08-21 (clinical-note-record)"
     },
@@ -257,6 +257,76 @@
       "status": "ACTIVE",
       "verification": "terminology sweep, web-verified 2026-08-21 (body-fat-percentage)"
     },
+    "44249-1": {
+      "display": "PHQ-9 quick depression assessment panel [Reported.PHQ]",
+      "property": "-",
+      "scale": "-",
+      "status": "ACTIVE",
+      "verification": "LOINC 2.83 release, read 2026-12-26: panel (phq9-assessment)"
+    },
+    "44250-9": {
+      "display": "Little interest or pleasure in doing things in last 2 weeks",
+      "property": "Find",
+      "scale": "Ord",
+      "status": "ACTIVE",
+      "verification": "LOINC 2.83 release, read 2026-12-26: member 1 of 44249-1, answer list LL358-3 (phq9-assessment)"
+    },
+    "44251-7": {
+      "display": "Poor appetite or overeating in last 2 weeks [Reported.PHQ]",
+      "property": "Find",
+      "scale": "Ord",
+      "status": "ACTIVE",
+      "verification": "LOINC 2.83 release, read 2026-12-26: member 5 of 44249-1, answer list LL358-3 (phq9-assessment)"
+    },
+    "44252-5": {
+      "display": "Trouble concentrating on things, such as reading the newspaper or watching television in last 2 weeks [Reported.PHQ]",
+      "property": "Find",
+      "scale": "Ord",
+      "status": "ACTIVE",
+      "verification": "LOINC 2.83 release, read 2026-12-26: member 7 of 44249-1, answer list LL358-3 (phq9-assessment)"
+    },
+    "44253-3": {
+      "display": "Moving or speaking so slowly that other people could have noticed. Or the opposite - being so fidgety or restless that you have been moving around a lot more than usual in last 2 weeks [Reported.PHQ]",
+      "property": "Find",
+      "scale": "Ord",
+      "status": "ACTIVE",
+      "verification": "LOINC 2.83 release, read 2026-12-26: member 8 of 44249-1, answer list LL358-3 (phq9-assessment)"
+    },
+    "44254-1": {
+      "display": "Feeling tired or having little energy in last 2 weeks [Reported.PHQ]",
+      "property": "Find",
+      "scale": "Ord",
+      "status": "ACTIVE",
+      "verification": "LOINC 2.83 release, read 2026-12-26: member 4 of 44249-1, answer list LL358-3 (phq9-assessment)"
+    },
+    "44255-8": {
+      "display": "Feeling down, depressed, or hopeless in last 2 weeks",
+      "property": "Find",
+      "scale": "Ord",
+      "status": "ACTIVE",
+      "verification": "LOINC 2.83 release, read 2026-12-26: member 2 of 44249-1, answer list LL358-3 (phq9-assessment)"
+    },
+    "44258-2": {
+      "display": "Feeling bad about yourself - or that you are a failure or have let yourself or your family down in last 2 weeks [Reported.PHQ]",
+      "property": "Find",
+      "scale": "Ord",
+      "status": "ACTIVE",
+      "verification": "LOINC 2.83 release, read 2026-12-26: member 6 of 44249-1, answer list LL358-3 (phq9-assessment)"
+    },
+    "44259-0": {
+      "display": "Trouble falling or staying asleep, or sleeping too much in last 2 weeks [Reported.PHQ]",
+      "property": "Find",
+      "scale": "Ord",
+      "status": "ACTIVE",
+      "verification": "LOINC 2.83 release, read 2026-12-26: member 3 of 44249-1, answer list LL358-3 (phq9-assessment)"
+    },
+    "44260-8": {
+      "display": "Thoughts that you would be better off dead, or of hurting yourself in some way in last 2 weeks [Reported.PHQ]",
+      "property": "Find",
+      "scale": "Ord",
+      "status": "ACTIVE",
+      "verification": "LOINC 2.83 release, read 2026-12-26: member 9 of 44249-1, answer list LL358-3 (phq9-assessment)"
+    },
     "44261-6": {
       "display": "Patient Health Questionnaire 9 item (PHQ-9) total score [Reported]",
       "property": "Score",
@@ -274,21 +344,21 @@
     "47519-4": {
       "display": "History of Procedures Document",
       "property": "Find",
-      "scale": "Ord",
+      "scale": "Doc",
       "status": "ACTIVE",
       "verification": "terminology sweep, web-verified 2026-08-21 (clinical-procedure-record)"
     },
     "48765-2": {
       "display": "Allergies and adverse reactions Document",
       "property": "Find",
-      "scale": "Ord",
+      "scale": "Doc",
       "status": "ACTIVE",
       "verification": "terminology sweep, web-verified 2026-08-21 (clinical-allergy-record)"
     },
     "48768-6": {
       "display": "Payment sources Document",
       "property": "Find",
-      "scale": "Ord",
+      "scale": "Doc",
       "status": "ACTIVE",
       "verification": "terminology sweep, web-verified 2026-08-21 (clinical-coverage-record)"
     },
@@ -309,7 +379,7 @@
     "63895-7": {
       "display": "Breastfeeding status",
       "property": "Find",
-      "scale": "Ord",
+      "scale": "Nom",
       "status": "ACTIVE",
       "verification": "terminology sweep, web-verified 2026-08-21 (lactation-status)"
     },
@@ -326,6 +396,69 @@
       "scale": "Nom",
       "status": "ACTIVE",
       "verification": "characteristic sweep, verified 2026-08-26 on tx.fhir.org r4 and r4.ontoserver.csiro.au, both serving LOINC 2.82 (fitzpatrick-skin-type)"
+    },
+    "68509-9": {
+      "display": "Not able to stop or control worrying in the last 2 weeks",
+      "property": "Find",
+      "scale": "Ord",
+      "status": "ACTIVE",
+      "verification": "LOINC 2.83 release, read 2026-12-26: member 2 of 69737-5, answer list LL358-3 (gad7-assessment)"
+    },
+    "69689-8": {
+      "display": "Becoming easily annoyed or irritable in last 4 weeks [Reported.PHQ]",
+      "property": "Find",
+      "scale": "Ord",
+      "status": "ACTIVE",
+      "verification": "LOINC 2.83 release, read 2026-12-26: member 6 of 69737-5, answer list LL358-3 (gad7-assessment)"
+    },
+    "69722-7": {
+      "display": "How difficult have these made it for you to do your work, take care of things at home, or get along with other people [Reported.PHQ]",
+      "property": "Find",
+      "scale": "Ord",
+      "status": "ACTIVE",
+      "verification": "LOINC 2.83 release, read 2026-12-26: member 10 of 44249-1, answer list LL359-1 (phq9-assessment)"
+    },
+    "69725-0": {
+      "display": "Feeling nervous, anxious or on edge in last 2 weeks",
+      "property": "Find",
+      "scale": "Ord",
+      "status": "ACTIVE",
+      "verification": "LOINC 2.83 release, read 2026-12-26: member 1 of 69737-5, answer list LL358-3 (gad7-assessment)"
+    },
+    "69733-4": {
+      "display": "Worrying too much about different things in last 2 weeks [Reported.PHQ]",
+      "property": "Find",
+      "scale": "Ord",
+      "status": "ACTIVE",
+      "verification": "LOINC 2.83 release, read 2026-12-26: member 3 of 69737-5, answer list LL358-3 (gad7-assessment)"
+    },
+    "69734-2": {
+      "display": "Trouble relaxing in last 2 weeks [Reported.PHQ]",
+      "property": "Find",
+      "scale": "Ord",
+      "status": "ACTIVE",
+      "verification": "LOINC 2.83 release, read 2026-12-26: member 4 of 69737-5, answer list LL358-3 (gad7-assessment)"
+    },
+    "69735-9": {
+      "display": "Being so restless that it is hard to sit still in last 2 weeks [Reported.PHQ]",
+      "property": "Find",
+      "scale": "Ord",
+      "status": "ACTIVE",
+      "verification": "LOINC 2.83 release, read 2026-12-26: member 5 of 69737-5, answer list LL358-3 (gad7-assessment)"
+    },
+    "69736-7": {
+      "display": "Feeling afraid as if something awful might happen in last 2 weeks [Reported.PHQ]",
+      "property": "Find",
+      "scale": "Ord",
+      "status": "ACTIVE",
+      "verification": "LOINC 2.83 release, read 2026-12-26: member 7 of 69737-5, answer list LL358-3 (gad7-assessment)"
+    },
+    "69737-5": {
+      "display": "Generalized anxiety disorder 7 item (GAD-7)",
+      "property": "-",
+      "scale": "-",
+      "status": "ACTIVE",
+      "verification": "LOINC 2.83 release, read 2026-12-26: panel (gad7-assessment)"
     },
     "70274-6": {
       "display": "Generalized anxiety disorder 7 item (GAD-7) total score [Reported.PHQ]",
@@ -365,7 +498,7 @@
     "82810-3": {
       "display": "Pregnancy status",
       "property": "Find",
-      "scale": "Ord",
+      "scale": "Nom",
       "status": "ACTIVE",
       "verification": "terminology sweep, web-verified 2026-08-21 (pregnancy-status)"
     },
@@ -430,21 +563,21 @@
     "8659-5": {
       "display": "Birth control method - Reported",
       "property": "Type",
-      "scale": "Ord",
+      "scale": "Nom",
       "status": "ACTIVE",
       "verification": "terminology sweep, web-verified 2026-08-21 (contraceptive-use)"
     },
     "8716-3": {
       "display": "Vital signs note",
       "property": "Find",
-      "scale": "Ord",
+      "scale": "Doc",
       "status": "ACTIVE",
       "verification": "terminology sweep, web-verified 2026-08-21 (clinical-vital-sign-record)"
     },
     "882-1": {
       "display": "ABO and Rh group [Type] in Blood",
       "property": "Type",
-      "scale": "Ord",
+      "scale": "Nom",
       "status": "ACTIVE",
       "verification": "terminology sweep, web-verified 2026-08-21 (blood-type)"
     },
@@ -699,7 +832,7 @@
     },
     "96502-0": {
       "display": "Number of wheelchair pushes per time period",
-      "property": "Num",
+      "property": "NRat",
       "scale": "Qn",
       "status": "ACTIVE",
       "verification": "terminology sweep, web-verified 2026-08-21 (wheelchair-push-count)"
@@ -711,8 +844,74 @@
       "status": "ACTIVE"
     }
   },
-  "ratifiedBy": "terminology panel, two independent verifications (tx.fhir.org r4 and r4.ontoserver.csiro.au, both serving LOINC 2.82), 2026-08-21; standing-reviewer confirmation via pull-request review",
   "propertyExceptions": {
-    "103209-3": "LOINC 2.82 assigns PROPERTY NRat to this percent-valued mean (verified via NLM Clinical Tables 2026-08-21); the dimension cross-check is waived for this code with that citation."
-  }
+    "103209-3": "LOINC 2.82 assigns PROPERTY NRat to this percent-valued mean (verified via NLM Clinical Tables 2026-08-21); the dimension cross-check is waived for this code with that citation.",
+    "96502-0": "LOINC 2.83 assigns PROPERTY NRat to this number per time period. The measurement states the count within its exact effective Period, so its unit is an annotation without a time dimension, and the dimension cross-check is waived for this code."
+  },
+  "answers": {
+    "LA6568-5": {
+      "display": "Not at all",
+      "answerList": "LL358-3",
+      "verification": "LOINC 2.83 release, read 2026-12-26"
+    },
+    "LA6569-3": {
+      "display": "Several days",
+      "answerList": "LL358-3",
+      "verification": "LOINC 2.83 release, read 2026-12-26"
+    },
+    "LA6570-1": {
+      "display": "More than half the days",
+      "answerList": "LL358-3",
+      "verification": "LOINC 2.83 release, read 2026-12-26"
+    },
+    "LA6571-9": {
+      "display": "Nearly every day",
+      "answerList": "LL358-3",
+      "verification": "LOINC 2.83 release, read 2026-12-26"
+    },
+    "LA6572-7": {
+      "display": "Not difficult at all",
+      "answerList": "LL359-1",
+      "verification": "LOINC 2.83 release, read 2026-12-26"
+    },
+    "LA6573-5": {
+      "display": "Somewhat difficult",
+      "answerList": "LL359-1",
+      "verification": "LOINC 2.83 release, read 2026-12-26"
+    },
+    "LA6574-3": {
+      "display": "Extremely difficult",
+      "answerList": "LL359-1",
+      "verification": "LOINC 2.83 release, read 2026-12-26"
+    },
+    "LA6575-0": {
+      "display": "Very difficult",
+      "answerList": "LL359-1",
+      "verification": "LOINC 2.83 release, read 2026-12-26"
+    }
+  },
+  "externalCopyright": [
+    {
+      "notice": "Copyright © Pfizer Inc. All rights reserved. Developed by Drs. Robert L. Spitzer, Janet B.W. Williams, Kurt Kroenke and colleagues, with an educational grant from Pfizer Inc. No permission required to reproduce, translate, display or distribute.",
+      "codes": [
+        "44249-1",
+        "44251-7",
+        "44252-5",
+        "44253-3",
+        "44254-1",
+        "44258-2",
+        "44259-0",
+        "44260-8",
+        "44261-6",
+        "69689-8",
+        "69722-7",
+        "69733-4",
+        "69734-2",
+        "69735-9",
+        "69736-7",
+        "69737-5",
+        "70274-6"
+      ]
+    }
+  ]
 }

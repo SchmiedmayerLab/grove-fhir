@@ -1511,6 +1511,17 @@ def main() -> int:
             f"{expected_ground_truth}); re-review and re-mint"
         )
         return 2
+    # The records before the first status predate the field. Every later one states its status.
+    remints = review_file.get("groundTruthRemints", [])
+    remints = remints[next((index for index, remint in enumerate(remints) if "status" in remint), len(remints)) :]
+    for remint in remints:
+        if remint.get("status") not in REVIEW_STATUSES:
+            print(f"{remint['to']}: no known status of a ground truth change ({remint.get('status')!r}); generation refused")
+            return 2
+    waiting = [remint["to"] for remint in remints if remint["status"] != "approved"]
+    if arguments.require_approval and waiting:
+        print(f"{len(waiting)} ground truth changes wait for the owner's approval: {', '.join(waiting)}")
+        return 2
     measurements = catalog["measurements"]
     by_id = {measurement["id"]: measurement for measurement in measurements}
 

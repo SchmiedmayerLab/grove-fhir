@@ -445,6 +445,8 @@ class MeasurementProfileProjectionTests(unittest.TestCase):
             reviews = json.loads(path.read_text(encoding="utf-8"))
             for entry in reviews["entries"].values():
                 entry["status"] = "approved"
+            for remint in reviews["groundTruthRemints"]:
+                remint.pop("status", None)
             path.write_text(json.dumps(reviews, indent=2), encoding="utf-8")
             self.assertEqual(self.run_renderer(root)[0], 0)
             self.assertEqual(self.run_renderer(root, "--check", "--require-approval")[0], 0)
@@ -457,6 +459,35 @@ class MeasurementProfileProjectionTests(unittest.TestCase):
             reviews["entries"]["heart-rate"]["status"] = "drafted"
             path.write_text(json.dumps(reviews, indent=2), encoding="utf-8")
             self.assertEqual(self.run_renderer(root, "--check")[0], 2)
+
+    def test_a_pending_ground_truth_change_generates_but_refuses_a_release(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            root = self.make_fixture(Path(directory))
+            path = root / "mobile/input/data/terminology-reviews.json"
+            reviews = json.loads(path.read_text(encoding="utf-8"))
+            for entry in reviews["entries"].values():
+                entry["status"] = "approved"
+            for remint in reviews["groundTruthRemints"]:
+                remint.pop("status", None)
+            reviews["groundTruthRemints"][-1]["status"] = "pending-owner-approval"
+            path.write_text(json.dumps(reviews, indent=2), encoding="utf-8")
+            self.assertEqual(self.run_renderer(root)[0], 0)
+            self.assertEqual(self.run_renderer(root, "--check")[0], 0)
+            code, output = self.run_renderer(root, "--check", "--require-approval")
+            self.assertEqual(code, 2, output)
+            self.assertIn("1 ground truth changes wait for the owner's approval", output)
+            reviews["groundTruthRemints"][-1]["status"] = "approved"
+            path.write_text(json.dumps(reviews, indent=2), encoding="utf-8")
+            self.assertEqual(self.run_renderer(root, "--check", "--require-approval")[0], 0)
+            reviews["groundTruthRemints"][-2]["status"] = "approved"
+            for status in ("drafted", None):
+                reviews["groundTruthRemints"][-1].pop("status", None)
+                if status:
+                    reviews["groundTruthRemints"][-1]["status"] = status
+                path.write_text(json.dumps(reviews, indent=2), encoding="utf-8")
+                code, output = self.run_renderer(root, "--check")
+                self.assertEqual(code, 2, output)
+                self.assertIn("no known status of a ground truth change", output)
 
     def test_no_pending_review_entry_reads_as_approved(self) -> None:
         entries = json.loads(
