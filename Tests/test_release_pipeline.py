@@ -483,7 +483,7 @@ class ReleaseWorkflowTests(unittest.TestCase):
             ],
         )
         self.assertTrue(all(re.search(r"@v[0-9]+$", ref) for ref in action_references))
-        self.assertIn('node-version: "lts/*"', self.workflow)
+        self.assertIn('node-version: "^26.15.1"', self.workflow)
         self.assertNotIn("runs-on: ubuntu-latest", self.workflow)
 
     def test_artifact_boundary_uses_reviewed_major_tags_in_separate_jobs(self) -> None:
