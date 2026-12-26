@@ -1215,6 +1215,15 @@ def validate_questionnaire(
                 "warning",
             )
         )
+    for path in conditions_without_shared_type(all_items):
+        issues.append(
+            Issue(
+                "qg-enable-condition-type-1",
+                path,
+                "The question takes answers of a type that has no order to the condition",
+                "warning",
+            )
+        )
     for refusal in refused_conditions(all_items):
         issues.append(
             Issue(
@@ -1548,6 +1557,21 @@ def conditions_without_shared_unit(all_items: list[tuple[dict[str, Any], str]]) 
         and not refusal_reasons(condition.get("operator"), expected, question_types(question))
         and (other_units(question) != "optionsOnly" or listed_units(question) != {coded_unit(expected.value)})
     ]
+
+
+def conditions_without_shared_type(all_items: list[tuple[dict[str, Any], str]]) -> list[str]:
+    """The paths of accepted order conditions whose question also takes an answer of a type without an order to theirs."""
+    paths = []
+    for path, _, condition, expected, question in stated_conditions(all_items):
+        types = question_types(question) if question else None
+        if types is None or condition.get("operator") not in ORDER_OPERATORS:
+            continue
+        if refusal_reasons(condition.get("operator"), expected, types):
+            continue
+        shared = NUMERIC_VALUE_KEYS if expected.key in NUMERIC_VALUE_KEYS else {expected.key}
+        if types.values - shared:
+            paths.append(path)
+    return paths
 
 
 QuestionSource = Callable[[str], "tuple[list[TypedAnswerValue], bool | None, QuestionTypes | None] | None"]
