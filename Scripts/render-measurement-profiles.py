@@ -1410,6 +1410,8 @@ def render_mobile_code_allowlist(measurements: list[dict]) -> str:
 
 # A pending entry has a current digest and no approval; a release build refuses it.
 REVIEW_STATUSES = {"approved", "pending-owner-approval"}
+# The ground truth records up to this digest predate the status field. Every later one states its status.
+LAST_REMINT_WITHOUT_STATUS = "sha256:466111ee9e3d463878641c1a959f39344ad800ed67cc7510ab16ebd792100a36"
 
 
 def render_code_set(
@@ -1511,14 +1513,16 @@ def main() -> int:
             f"{expected_ground_truth}); re-review and re-mint"
         )
         return 2
-    # The records before the first status predate the field. Every later one states its status.
     remints = review_file.get("groundTruthRemints", [])
-    remints = remints[next((index for index, remint in enumerate(remints) if "status" in remint), len(remints)) :]
-    for remint in remints:
-        if remint.get("status") not in REVIEW_STATUSES:
+    if not remints or remints[-1]["to"] != expected_ground_truth:
+        print(f"the last ground truth change does not lead to {expected_ground_truth}; generation refused")
+        return 2
+    without_status = [remint["to"] for remint in remints].index(LAST_REMINT_WITHOUT_STATUS)
+    for index, remint in enumerate(remints):
+        if remint.get("status") not in REVIEW_STATUSES and ("status" in remint or index > without_status):
             print(f"{remint['to']}: no known status of a ground truth change ({remint.get('status')!r}); generation refused")
             return 2
-    waiting = [remint["to"] for remint in remints if remint["status"] != "approved"]
+    waiting = [remint["to"] for remint in remints if remint.get("status") == "pending-owner-approval"]
     if arguments.require_approval and waiting:
         print(f"{len(waiting)} ground truth changes wait for the owner's approval: {', '.join(waiting)}")
         return 2
