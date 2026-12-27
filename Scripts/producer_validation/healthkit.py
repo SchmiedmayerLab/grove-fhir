@@ -19,6 +19,7 @@ from .context import (
     HMAC_IDENTITY, SAMPLED_DATA_SEQUENCE,
 )
 from .diagnostics import ProducerValidationError, contract_failure
+from .healthkit_metadata import TIMEZONE_EXTENSION
 from .identity import identifier_role, typed_resource_identifiers
 from .io import read_json
 from .payloads import parse_fhir_instant
@@ -105,7 +106,6 @@ def _extension_count(value: Any, url: str) -> int:
     return 0
 
 
-TIMEZONE_EXTENSION = "http://hl7.org/fhir/StructureDefinition/timezone"
 CDA_DOCUMENT_CLASS = "HKCDADocumentSample"
 
 

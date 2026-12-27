@@ -23,6 +23,8 @@ from .references import extensions_with_url
 
 # The runtime key that HKMetadataKeyTimeZone holds, as the mapping's runtime key table records it.
 TIME_ZONE_KEY = "HKTimeZone"
+TIMEZONE_EXTENSION = "http://hl7.org/fhir/StructureDefinition/timezone"
+HEALTHKIT_PROFILES = "https://grovealliance.org/fhir/healthkit/StructureDefinition/"
 _EPOCH = datetime(1970, 1, 1, tzinfo=timezone.utc)
 
 
@@ -42,7 +44,7 @@ def validate_healthkit_metadata(resource: dict[str, Any], label: str) -> None:
     profiles = resource.get("meta", {}).get("profile", [])
     if resource.get("resourceType") not in contract["resourceTypes"] or not any(
         isinstance(profile, str)
-        and profile.startswith("https://grovealliance.org/fhir/healthkit/StructureDefinition/")
+        and profile.startswith(HEALTHKIT_PROFILES)
         for profile in profiles
     ):
         fail("requires a HealthKit output profile")
@@ -131,24 +133,61 @@ def validate_healthkit_clinical_time_zones(
             document = resources_by_full_url.get(target.get("reference"))
             if document is None or HEALTHKIT_CLINICAL_RECORD_PROFILE not in _profiles(document):
                 continue
-            for endpoint in ("_start", "_end"):
-                for extension in (period.get(endpoint) or {}).get("extension", []):
-                    if extension["valueCode"] not in _known_zones():
-                        raise ProducerValidationError(
-                            f"{label} HealthKit source document time must name a known IANA time zone"
-                        )
-            stated = _metadata_value(document, catalog["metadataExtension"]["url"], TIME_ZONE_KEY)
-            if stated is None:
-                continue
-            if period.get("_start") or period.get("_end"):
-                reason = "must not repeat the time zone that its source document time states"
-            elif _can_state_zone(stated, period):
-                reason = "must not carry a time zone that its source document time can state"
-            elif any(not period[endpoint].endswith(("Z", "+00:00")) for endpoint in ("start", "end")):
-                reason = "keeps the time zone only beside a source document time in UTC"
-            else:
-                continue
-            raise ProducerValidationError(f"{label} HealthKit clinical record metadata {TIME_ZONE_KEY} {reason}")
+            _validate_time_zone(document, _endpoints(period), f"{label} HealthKit clinical record", "source document time")
+
+
+def validate_healthkit_own_time_zone(resource: dict[str, Any], label: str) -> None:
+    """Hold the time zone of an Observation or recording to its own time, or to metadata where that cannot state it."""
+    catalog = read_json(CATALOG_ROOT / "healthkit-adapter.json")
+    if not any(str(profile).startswith(HEALTHKIT_PROFILES) for profile in _profiles(resource)):
+        return
+    if resource.get("resourceType") == "Observation":
+        time = resource.get("effectivePeriod")
+        endpoints = _endpoints(time) if isinstance(time, dict) else []
+        if "effectiveDateTime" in resource:
+            endpoints = [(resource["effectiveDateTime"], resource.get("_effectiveDateTime"))]
+        name = "effective time"
+    elif resource.get("resourceType") == "DocumentReference" and any(
+        extension.get("valueCode") in catalog["recordingPeriod"]["sourceTypes"]
+        for extension in extensions_with_url(resource, catalog["sourceTypeExtension"]["url"])
+    ):
+        context = resource.get("context")
+        time = context.get("period") if isinstance(context, dict) else None
+        endpoints, name = _endpoints(time) if isinstance(time, dict) else [], "recording period"
+    else:
+        return
+    _validate_time_zone(resource, endpoints, f"{label} HealthKit", name)
+
+
+def _validate_time_zone(
+    resource: dict[str, Any], endpoints: list[tuple[Any, Any]], label: str, time: str
+) -> None:
+    """Admit HKTimeZone in the metadata of `resource` only beside a `time` in UTC that cannot state the zone."""
+    names = [
+        extension.get("valueCode")
+        for _, element in endpoints
+        for extension in extensions_with_url(element if isinstance(element, dict) else {}, TIMEZONE_EXTENSION)
+    ]
+    if any(not isinstance(name, str) or name not in _known_zones() for name in names):
+        raise ProducerValidationError(f"{label} {time} must name a known IANA time zone")
+    stated = _metadata_value(
+        resource, read_json(CATALOG_ROOT / "healthkit-adapter.json")["metadataExtension"]["url"], TIME_ZONE_KEY
+    )
+    if stated is None or not endpoints:
+        return
+    if names:
+        reason = f"must not repeat the time zone that its {time} states"
+    elif _can_state_zone(stated, [instant for instant, _ in endpoints]):
+        reason = f"must not carry a time zone that its {time} can state"
+    elif any(not instant.endswith(("Z", "+00:00")) for instant, _ in endpoints):
+        reason = f"keeps the time zone only beside a {time} in UTC"
+    else:
+        return
+    raise ProducerValidationError(f"{label} metadata {TIME_ZONE_KEY} {reason}")
+
+
+def _endpoints(period: dict[str, Any]) -> list[tuple[Any, Any]]:
+    return [(period[name], period.get(f"_{name}")) for name in ("start", "end") if name in period]
 
 
 @functools.cache  # Listing the names reads the whole time zone database.
@@ -159,16 +198,14 @@ def _known_zones() -> set[str]:
     return known
 
 
-def _can_state_zone(entry: dict[str, Any], period: dict[str, Any]) -> bool:
-    """Whether the zone is a known IANA name that gives both endpoints a FHIR date-time."""
+def _can_state_zone(entry: dict[str, Any], instants: list[Any]) -> bool:
+    """Whether the zone is a known IANA name that gives every instant a FHIR date-time."""
     name = entry.get("valueString")
-    if name not in _known_zones():
+    if not isinstance(name, str) or name not in _known_zones():
         return False
     zone = zoneinfo.ZoneInfo(name)
-    for endpoint in ("start", "end"):
-        milliseconds = round_mobile_epoch_milliseconds(
-            parse_fhir_instant(period[endpoint], f"source document time {endpoint}")
-        )
+    for instant in instants:
+        milliseconds = round_mobile_epoch_milliseconds(parse_fhir_instant(instant, "HealthKit time"))
         try:
             offset = (_EPOCH + timedelta(seconds=math.floor(milliseconds / 1000))).astimezone(zone).utcoffset()
         except OverflowError:

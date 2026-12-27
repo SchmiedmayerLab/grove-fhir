@@ -1,4 +1,4 @@
-"""Where the HKTimeZone of a clinical record belongs, judged over its exchange Bundle."""
+"""Where the HKTimeZone of a HealthKit record belongs: on its time, or in source metadata where that cannot state it."""
 
 # This source file is part of the Grove FHIR open-source project
 #
@@ -122,6 +122,65 @@ class HealthKitClinicalTimeZoneTests(unittest.TestCase):
             self.assertRegex(
                 refusal(bundle({"valueString": "Mars/Olympus"}, DOWNLOAD)) or "", "no IANA time zone database"
             )
+
+
+HEALTHKIT = "https://grovealliance.org/fhir/healthkit/StructureDefinition/"
+
+
+def output(kind: str, metadata: dict[str, Any] | None, start: str, end: str | None = None, zone: str | None = None) -> dict[str, Any]:
+    """An Observation at one instant or over a period, or a recording, reduced to its time and its metadata."""
+    stated = {"extension": [{"url": "http://hl7.org/fhir/StructureDefinition/timezone", "valueCode": zone}]}
+    period = {"start": start, "end": end or start} | ({"_start": stated, "_end": stated} if zone else {})
+    extensions = [] if metadata is None else [{"url": CATALOG["metadataExtension"]["url"], "extension": [{
+        "url": "entry", "extension": [{"url": "key", "valueString": "HKTimeZone"}, {"url": "value", **metadata}],
+    }]}]
+    if kind == "recording":
+        return {
+            "resourceType": "DocumentReference", "meta": {"profile": [HEALTHKIT + "healthkit-recording-document"]},
+            "extension": [*extensions, {"url": CATALOG["sourceTypeExtension"]["url"], "valueCode": "HKWorkoutRouteTypeIdentifier"}],
+            "context": {"period": period},
+        }
+    instant = {"effectiveDateTime": start} | ({"_effectiveDateTime": stated} if zone else {})
+    return {
+        "resourceType": "Observation", "meta": {"profile": [HEALTHKIT + "healthkit-observation"]},
+        "extension": extensions, **(instant if kind == "instant" else {"effectivePeriod": period}),
+    }
+
+
+class HealthKitOwnTimeZoneTests(unittest.TestCase):
+    def check(self, pattern: str | None, *arguments: Any, **options: Any) -> None:
+        for kind in ("instant", "period", "recording"):
+            with self.subTest(kind=kind, arguments=arguments):
+                resource = output(kind, *arguments, **options)
+                if pattern is None:
+                    healthkit_metadata.validate_healthkit_own_time_zone(resource, kind)
+                else:
+                    with self.assertRaisesRegex(ProducerValidationError, pattern):
+                        healthkit_metadata.validate_healthkit_own_time_zone(resource, kind)
+
+    def test_a_readable_zone_is_stated_and_not_repeated(self) -> None:
+        local = "2026-08-18T09:41:07.000-07:00"
+        self.check(None, None, local, zone="America/Los_Angeles")
+        self.check(None, None, DOWNLOAD)
+        self.check("must not repeat", LOS_ANGELES, local, zone="America/Los_Angeles")
+        self.check("can state", LOS_ANGELES, DOWNLOAD)
+        for zone in ("Mars/Olympus", "GMT+0100"):
+            self.check("known IANA", None, DOWNLOAD, zone=zone)
+
+    def test_an_unreadable_zone_keeps_the_record_in_utc(self) -> None:
+        for metadata in ({"valueString": "Mars/Olympus"}, {"valueBoolean": True}):
+            self.check(None, metadata, DOWNLOAD)
+        self.check(None, LOS_ANGELES, "1874-01-01T00:00:00.000Z")
+        self.check("in UTC", {"valueString": "Mars/Olympus"}, "2026-08-18T09:41:07.000-07:00")
+
+    def test_the_exchange_check_applies_the_rule_to_an_observation(self) -> None:
+        candidate = load("mobile-exchange-graph/healthkit-record")
+        observation = next(entry["resource"] for entry in candidate["entry"] if entry["resource"]["resourceType"] == "Observation")
+        observation["effectiveDateTime"] = DOWNLOAD
+        observation["extension"].append(output("instant", {"valueString": "Mars/Olympus"}, DOWNLOAD)["extension"][0])
+        self.assertIsNone(refusal(rekey_records(candidate, subject=SUBJECT)))
+        observation["extension"][-1] = output("instant", LOS_ANGELES, DOWNLOAD)["extension"][0]
+        self.assertRegex(refusal(rekey_records(candidate, subject=SUBJECT)) or "", "can state")
 
 
 if __name__ == "__main__":

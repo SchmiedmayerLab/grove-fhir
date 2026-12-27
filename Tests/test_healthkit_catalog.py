@@ -821,7 +821,6 @@ class HealthKitCatalogTests(unittest.TestCase):
             codes,
             {
                 "mobile-omission.source-offset",
-                "mobile-input.unsupported-source-value",
                 "mobile-omission.recording-method",
                 "mobile-omission.unmodeled-metadata",
             },
@@ -831,9 +830,8 @@ class HealthKitCatalogTests(unittest.TestCase):
             "Use the correlation's `HKMetadataKeyTimeZone` when it carries one, and consult no "
             "object's.",
             "every object that carries one carries the same name, compared character for character",
-            "or two objects carry different names, even a link and its target",
-            "when an object's consulted value is not a valid IANA time-zone name, even when other "
-            "objects carry a valid one.",
+            "when two objects carry different names, even a link and its target",
+            "or when an object's value is not a known IANA time-zone name, even when other objects carry one",
             "When the correlation states `HKMetadataKeyWasUserEntered`, its value decides",
             "Otherwise set `manual-entry` when there is at least one object and every object "
             "states `true`",
