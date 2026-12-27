@@ -129,6 +129,9 @@ Bounds in different units require a UCUM-capable validation service; the paired 
 Use core `enableWhen` for comparisons against another answer.
 Set `enableBehavior` when more than one condition is present.
 Use SDC `enableWhenExpression` only when core `enableWhen` cannot express the rule; an item never carries both.
+An `enableWhenExpression` that yields an empty result, for example because it reads an unanswered question, is not true, and the item is disabled.
+When an `enableWhenExpression` cannot be evaluated, its evaluation fails, or its final result is neither empty nor exactly one `true` or `false`, the enablement of the item is unknown and the [failure handling](conformance.html#failure-handling) applies.
+This does not concern an item that is disabled for another reason, such as a disabled enclosing item; it stays disabled even when its own expression fails.
 
 The profile supports the following expression extensions with `text/fhirpath` and a non-empty expression:
 

@@ -107,7 +107,7 @@ Comparisons normalize a `dateTime` offset to the represented instant but do not 
 Every stated fractional digit counts: two times with the same number of fraction digits are equal only when every digit is.
 Core `enableWhen` and FHIRPath differ here: FHIRPath treats seconds and their fraction as one precision, so `12:00:00` equals `12:00:00.0` in an `enableWhenExpression` and the same comparison is indeterminate in core `enableWhen`.
 A `dateTime` without a time names no instant, so it compares with the calendar day the other value states in its own offset: `2026-12-03T00:30:00+01:00` is after `2026-12-02` and equal to `2026-12-03`, and its order against `2026-12` is indeterminate.
-When two precision ranges overlap without denoting the same value, the comparison is indeterminate; completion fails closed when a condition depends on that comparison.
+When two precision ranges overlap without denoting the same value, the comparison is indeterminate; completion fails closed when the enablement of an item stays unknown because of it.
 The Grove FHIR contracts admit leap-second values only at whole-second precision and reject fractional leap seconds.
 
 For quantities with coded units, equality compares the numeric `value` and the coded unit identity (`system` and `code`).
@@ -144,6 +144,7 @@ An importer and an editor name the item and the reason in their error.
 In a completed or amended response, every enabled item marked `required=true` is present, and every enabled required question has an answer.
 Disabled items are omitted.
 Core `enableWhen` is evaluated against the response; expression-based enablement requires a conforming FHIRPath engine.
+Comparisons inside an `enableWhenExpression` follow FHIRPath instead of the rules on this page, also for repeated and omitted questions, and its final result decides as [Conditions, expressions, and evaluation context](instruments.html#conditions-expressions-and-evaluation-context) states.
 Time-dependent FHIRPath functions (`now()`, `today()`, `timeOfDay()`) are evaluated at an explicit instant in an explicit zone, never at whatever the evaluating device happens to use.
 While a participant answers, that is the current instant in the participant's zone; a stored response is evaluated at `authored`, in the UTC offset `authored` carries.
 Calculated answers are recomputed at `authored` before a completed or amended response is exported, so re-evaluating it later on any device yields the same values and the same enablement.
@@ -159,9 +160,9 @@ A condition of an item beneath an answer that refers to the enclosing question r
 A question or group beneath a question belongs to one of its answers and is disabled while the question has no answer.
 A `display` item beneath a question annotates the question itself, such as help text or slider labels: it is enabled whenever its question is enabled and its own conditions hold, also before the question is answered.
 An answer without a value still counts as an answer here.
-A condition of an item after a repeating group that refers to a question inside the group reads the last repetition.
+A core `enableWhen` condition of an item after a repeating group that refers to a question inside the group reads the last repetition.
 The answers of a disabled question count as absent, also when an earlier occurrence of the question is enabled.
-A condition with `!=` is true when no answer of the question equals the condition's answer, also when the question has no answer; a condition with `=`, `>`, `<`, `>=`, or `<=` is true when at least one answer satisfies it.
+A core `enableWhen` condition with `!=` is true when no answer of the question equals the condition's answer, also when the question has no answer; a condition with `=`, `>`, `<`, `>=`, or `<=` is true when at least one answer satisfies it.
 In an `open-choice` question, free text is not equal to a code, and a code is not equal to free text.
 An integer and a decimal compare by their exact value: the integer `80` equals the decimal `80.0` and is less than `80.5`.
 A condition the guide [refuses](#comparison-semantics) cannot be evaluated, whether or not the question has an answer.
