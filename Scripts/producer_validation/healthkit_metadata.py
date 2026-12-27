@@ -9,6 +9,7 @@ from __future__ import annotations
 
 from datetime import datetime, timedelta, timezone
 from decimal import Decimal, InvalidOperation
+import math
 from typing import Any
 from urllib.parse import urlsplit
 import zoneinfo
@@ -113,7 +114,7 @@ def validate_healthkit_clinical_time_zones(
     resources_by_full_url: dict[str, dict[str, Any]],
     label: str,
 ) -> None:
-    """Admit HKTimeZone in a clinical record's metadata only where its source document time cannot state it.
+    """Hold a clinical record's time zone to its source document time, or to metadata where that cannot state it.
 
     The record's conversion Provenance carries the time, so only a Bundle can be judged. A record without a source
     document time no longer shows its dates; that no Period could state them stays the producer's assertion.
@@ -129,6 +130,12 @@ def validate_healthkit_clinical_time_zones(
             document = resources_by_full_url.get(target.get("reference"))
             if document is None or HEALTHKIT_CLINICAL_RECORD_PROFILE not in _profiles(document):
                 continue
+            for endpoint in ("_start", "_end"):
+                for extension in (period.get(endpoint) or {}).get("extension", []):
+                    if extension["valueCode"] not in _known_zones():
+                        raise ProducerValidationError(
+                            f"{label} HealthKit source document time must name a known IANA time zone"
+                        )
             stated = _metadata_value(document, catalog["metadataExtension"]["url"], TIME_ZONE_KEY)
             if stated is None:
                 continue
@@ -143,19 +150,23 @@ def validate_healthkit_clinical_time_zones(
             raise ProducerValidationError(f"{label} HealthKit clinical record metadata {TIME_ZONE_KEY} {reason}")
 
 
-def _can_state_zone(entry: dict[str, Any], period: dict[str, Any]) -> bool:
-    """Whether the zone is a known IANA name that gives both endpoints a FHIR date-time."""
+def _known_zones() -> set[str]:
     known = zoneinfo.available_timezones()
     if not known:
         raise ProducerValidationError("no IANA time zone database is available to check a time zone")
+    return known
+
+
+def _can_state_zone(entry: dict[str, Any], period: dict[str, Any]) -> bool:
+    """Whether the zone is a known IANA name that gives both endpoints a FHIR date-time."""
     name = entry.get("valueString")
-    if name not in known:
+    if name not in _known_zones():
         return False
     zone = zoneinfo.ZoneInfo(name)
     for endpoint in ("start", "end"):
         milliseconds = parse_fhir_instant(period[endpoint], f"source document time {endpoint}")
         try:
-            offset = (_EPOCH + timedelta(seconds=int(milliseconds // 1000))).astimezone(zone).utcoffset()
+            offset = (_EPOCH + timedelta(seconds=math.floor(milliseconds / 1000))).astimezone(zone).utcoffset()
         except OverflowError:
             return False
         if offset % timedelta(minutes=1) or abs(offset) > timedelta(hours=14):

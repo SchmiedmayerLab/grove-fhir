@@ -721,6 +721,231 @@
       "items": [{"linkId": "smoke", "text": "Do you smoke?", "type": "boolean", "item": [{"linkId": "smoke-amount", "text": "How much per day?", "type": "string"}]}],
       "responseItems": [{"linkId": "smoke", "answer": [{}]}],
       "enabled": {"smoke": true, "smoke-amount": true}
+    },
+    {
+      "id": "free-text-has-no-order-to-an-integer",
+      "items": [
+        {
+          "linkId": "pick",
+          "text": "Pick",
+          "type": "open-choice",
+          "answerOption": [
+            {
+              "valueInteger": 1
+            },
+            {
+              "valueInteger": 2
+            }
+          ]
+        },
+        {
+          "linkId": "target",
+          "text": "Target",
+          "type": "string",
+          "enableWhen": [
+            {
+              "question": "pick",
+              "operator": ">",
+              "answerInteger": 1
+            }
+          ]
+        }
+      ],
+      "responseItems": [
+        {
+          "linkId": "pick",
+          "text": "Pick",
+          "answer": [
+            {
+              "valueString": "many"
+            }
+          ]
+        }
+      ],
+      "enabled": {
+        "pick": true,
+        "target": null
+      }
+    },
+    {
+      "id": "an-integer-option-of-an-open-choice-has-an-order",
+      "items": [
+        {
+          "linkId": "pick",
+          "text": "Pick",
+          "type": "open-choice",
+          "answerOption": [
+            {
+              "valueInteger": 1
+            },
+            {
+              "valueInteger": 2
+            }
+          ]
+        },
+        {
+          "linkId": "target",
+          "text": "Target",
+          "type": "string",
+          "enableWhen": [
+            {
+              "question": "pick",
+              "operator": ">",
+              "answerInteger": 1
+            }
+          ]
+        }
+      ],
+      "responseItems": [
+        {
+          "linkId": "pick",
+          "text": "Pick",
+          "answer": [
+            {
+              "valueInteger": 2
+            }
+          ]
+        }
+      ],
+      "enabled": {
+        "pick": true,
+        "target": true
+      }
+    },
+    {
+      "id": "free-text-is-not-equal-to-an-integer",
+      "items": [
+        {
+          "linkId": "pick",
+          "text": "Pick",
+          "type": "open-choice",
+          "answerOption": [
+            {
+              "valueInteger": 1
+            },
+            {
+              "valueInteger": 2
+            }
+          ]
+        },
+        {
+          "linkId": "target",
+          "text": "Target",
+          "type": "string",
+          "enableWhen": [
+            {
+              "question": "pick",
+              "operator": "=",
+              "answerInteger": 1
+            }
+          ]
+        }
+      ],
+      "responseItems": [
+        {
+          "linkId": "pick",
+          "text": "Pick",
+          "answer": [
+            {
+              "valueString": "many"
+            }
+          ]
+        }
+      ],
+      "enabled": {
+        "pick": true,
+        "target": false
+      }
+    },
+    {
+      "id": "free-text-differs-from-an-integer",
+      "items": [
+        {
+          "linkId": "pick",
+          "text": "Pick",
+          "type": "open-choice",
+          "answerOption": [
+            {
+              "valueInteger": 1
+            },
+            {
+              "valueInteger": 2
+            }
+          ]
+        },
+        {
+          "linkId": "target",
+          "text": "Target",
+          "type": "string",
+          "enableWhen": [
+            {
+              "question": "pick",
+              "operator": "!=",
+              "answerInteger": 1
+            }
+          ]
+        }
+      ],
+      "responseItems": [
+        {
+          "linkId": "pick",
+          "text": "Pick",
+          "answer": [
+            {
+              "valueString": "many"
+            }
+          ]
+        }
+      ],
+      "enabled": {
+        "pick": true,
+        "target": true
+      }
+    },
+    {
+      "id": "a-time-option-has-no-order-to-a-date",
+      "items": [
+        {
+          "linkId": "pick",
+          "text": "Pick",
+          "type": "choice",
+          "answerOption": [
+            {
+              "valueDate": "2026-01-01"
+            },
+            {
+              "valueTime": "08:00:00"
+            }
+          ]
+        },
+        {
+          "linkId": "target",
+          "text": "Target",
+          "type": "string",
+          "enableWhen": [
+            {
+              "question": "pick",
+              "operator": ">=",
+              "answerDate": "2026-01-01"
+            }
+          ]
+        }
+      ],
+      "responseItems": [
+        {
+          "linkId": "pick",
+          "text": "Pick",
+          "answer": [
+            {
+              "valueTime": "08:00:00"
+            }
+          ]
+        }
+      ],
+      "enabled": {
+        "pick": true,
+        "target": null
+      }
     }
   ],
   "refusedConditionCases": [
@@ -2182,7 +2407,8 @@
       "warned": [
         {
           "linkId": "target",
-          "question": "weight"
+          "question": "weight",
+          "rule": "qg-enable-condition-unit-1"
         }
       ]
     },
@@ -2216,7 +2442,8 @@
       "warned": [
         {
           "linkId": "target",
-          "question": "weight"
+          "question": "weight",
+          "rule": "qg-enable-condition-unit-1"
         }
       ]
     },
@@ -2256,7 +2483,8 @@
       "warned": [
         {
           "linkId": "target",
-          "question": "weight"
+          "question": "weight",
+          "rule": "qg-enable-condition-unit-1"
         }
       ]
     },
@@ -2397,7 +2625,8 @@
       "warned": [
         {
           "linkId": "target",
-          "question": "weight"
+          "question": "weight",
+          "rule": "qg-enable-condition-unit-1"
         }
       ]
     },
@@ -2493,7 +2722,8 @@
       "warned": [
         {
           "linkId": "target",
-          "question": "weight"
+          "question": "weight",
+          "rule": "qg-enable-condition-unit-1"
         }
       ]
     },
@@ -2719,7 +2949,8 @@
       "warned": [
         {
           "linkId": "target",
-          "question": "weight"
+          "question": "weight",
+          "rule": "qg-enable-condition-unit-1"
         }
       ]
     },
@@ -2776,6 +3007,431 @@
           ]
         }
       ]
+    },
+    {
+      "id": "order-on-an-open-choice-with-integer-options",
+      "items": [
+        {
+          "linkId": "pick",
+          "text": "Pick",
+          "type": "open-choice",
+          "answerOption": [
+            {
+              "valueInteger": 1
+            },
+            {
+              "valueInteger": 2
+            }
+          ]
+        },
+        {
+          "linkId": "target",
+          "text": "Target",
+          "type": "string",
+          "enableWhen": [
+            {
+              "question": "pick",
+              "operator": ">",
+              "answerInteger": 1
+            }
+          ]
+        }
+      ],
+      "refused": [],
+      "warned": [
+        {
+          "linkId": "target",
+          "question": "pick",
+          "rule": "qg-enable-condition-type-1"
+        }
+      ]
+    },
+    {
+      "id": "order-on-an-open-choice-with-date-options",
+      "items": [
+        {
+          "linkId": "pick",
+          "text": "Pick",
+          "type": "open-choice",
+          "answerOption": [
+            {
+              "valueDate": "2026-01-01"
+            },
+            {
+              "valueDate": "2026-02-01"
+            }
+          ]
+        },
+        {
+          "linkId": "target",
+          "text": "Target",
+          "type": "string",
+          "enableWhen": [
+            {
+              "question": "pick",
+              "operator": "<=",
+              "answerDate": "2026-01-15"
+            }
+          ]
+        }
+      ],
+      "refused": [],
+      "warned": [
+        {
+          "linkId": "target",
+          "question": "pick",
+          "rule": "qg-enable-condition-type-1"
+        }
+      ]
+    },
+    {
+      "id": "order-on-an-open-choice-with-time-options",
+      "items": [
+        {
+          "linkId": "pick",
+          "text": "Pick",
+          "type": "open-choice",
+          "answerOption": [
+            {
+              "valueTime": "08:00:00"
+            },
+            {
+              "valueTime": "20:00:00"
+            }
+          ]
+        },
+        {
+          "linkId": "target",
+          "text": "Target",
+          "type": "string",
+          "enableWhen": [
+            {
+              "question": "pick",
+              "operator": "<",
+              "answerTime": "12:00:00"
+            }
+          ]
+        }
+      ],
+      "refused": [],
+      "warned": [
+        {
+          "linkId": "target",
+          "question": "pick",
+          "rule": "qg-enable-condition-type-1"
+        }
+      ]
+    },
+    {
+      "id": "order-of-a-fractional-leap-second-on-an-open-choice",
+      "items": [
+        {
+          "linkId": "pick",
+          "text": "Pick",
+          "type": "open-choice",
+          "answerOption": [
+            {
+              "valueTime": "08:00:00"
+            },
+            {
+              "valueTime": "20:00:00"
+            }
+          ]
+        },
+        {
+          "linkId": "target",
+          "text": "Target",
+          "type": "string",
+          "enableWhen": [
+            {
+              "question": "pick",
+              "operator": "<",
+              "answerTime": "23:59:60.5"
+            }
+          ]
+        }
+      ],
+      "refused": [
+        {
+          "linkId": "target",
+          "question": "pick",
+          "reasons": [
+            "answer-unreadable"
+          ]
+        }
+      ],
+      "warned": []
+    },
+    {
+      "id": "order-of-a-missing-date-on-an-open-choice",
+      "items": [
+        {
+          "linkId": "pick",
+          "text": "Pick",
+          "type": "open-choice",
+          "answerOption": [
+            {
+              "valueDate": "2026-02-28"
+            },
+            {
+              "valueDate": "2026-03-01"
+            }
+          ]
+        },
+        {
+          "linkId": "target",
+          "text": "Target",
+          "type": "string",
+          "enableWhen": [
+            {
+              "question": "pick",
+              "operator": "<",
+              "answerDate": "2026-02-29"
+            }
+          ]
+        }
+      ],
+      "refused": [
+        {
+          "linkId": "target",
+          "question": "pick",
+          "reasons": [
+            "answer-unreadable"
+          ]
+        }
+      ],
+      "warned": []
+    },
+    {
+      "id": "order-on-date-and-time-options",
+      "items": [
+        {
+          "linkId": "pick",
+          "text": "Pick",
+          "type": "choice",
+          "answerOption": [
+            {
+              "valueDate": "2026-01-01"
+            },
+            {
+              "valueTime": "08:00:00"
+            }
+          ]
+        },
+        {
+          "linkId": "target",
+          "text": "Target",
+          "type": "string",
+          "enableWhen": [
+            {
+              "question": "pick",
+              "operator": ">=",
+              "answerDate": "2026-01-01"
+            }
+          ]
+        }
+      ],
+      "refused": [],
+      "warned": [
+        {
+          "linkId": "target",
+          "question": "pick",
+          "rule": "qg-enable-condition-type-1"
+        }
+      ]
+    },
+    {
+      "id": "order-on-integer-and-string-options",
+      "items": [
+        {
+          "linkId": "pick",
+          "text": "Pick",
+          "type": "choice",
+          "answerOption": [
+            {
+              "valueInteger": 1
+            },
+            {
+              "valueString": "many"
+            }
+          ]
+        },
+        {
+          "linkId": "target",
+          "text": "Target",
+          "type": "string",
+          "enableWhen": [
+            {
+              "question": "pick",
+              "operator": ">",
+              "answerInteger": 0
+            }
+          ]
+        }
+      ],
+      "refused": [],
+      "warned": [
+        {
+          "linkId": "target",
+          "question": "pick",
+          "rule": "qg-enable-condition-type-1"
+        }
+      ]
+    },
+    {
+      "id": "order-on-integer-options",
+      "items": [
+        {
+          "linkId": "pick",
+          "text": "Pick",
+          "type": "choice",
+          "answerOption": [
+            {
+              "valueInteger": 1
+            },
+            {
+              "valueInteger": 2
+            }
+          ]
+        },
+        {
+          "linkId": "target",
+          "text": "Target",
+          "type": "string",
+          "enableWhen": [
+            {
+              "question": "pick",
+              "operator": ">",
+              "answerInteger": 1
+            }
+          ]
+        }
+      ],
+      "refused": []
+    },
+    {
+      "id": "order-on-date-options",
+      "items": [
+        {
+          "linkId": "pick",
+          "text": "Pick",
+          "type": "choice",
+          "answerOption": [
+            {
+              "valueDate": "2026-01-01"
+            },
+            {
+              "valueDate": "2026-02-01"
+            }
+          ]
+        },
+        {
+          "linkId": "target",
+          "text": "Target",
+          "type": "string",
+          "enableWhen": [
+            {
+              "question": "pick",
+              "operator": "<",
+              "answerDate": "2026-01-15"
+            }
+          ]
+        }
+      ],
+      "refused": []
+    },
+    {
+      "id": "equality-on-an-open-choice-with-integer-options",
+      "items": [
+        {
+          "linkId": "pick",
+          "text": "Pick",
+          "type": "open-choice",
+          "answerOption": [
+            {
+              "valueInteger": 1
+            },
+            {
+              "valueInteger": 2
+            }
+          ]
+        },
+        {
+          "linkId": "target",
+          "text": "Target",
+          "type": "string",
+          "enableWhen": [
+            {
+              "question": "pick",
+              "operator": "=",
+              "answerInteger": 1
+            }
+          ]
+        }
+      ],
+      "refused": []
+    },
+    {
+      "id": "inequality-on-an-open-choice-with-integer-options",
+      "items": [
+        {
+          "linkId": "pick",
+          "text": "Pick",
+          "type": "open-choice",
+          "answerOption": [
+            {
+              "valueInteger": 1
+            },
+            {
+              "valueInteger": 2
+            }
+          ]
+        },
+        {
+          "linkId": "target",
+          "text": "Target",
+          "type": "string",
+          "enableWhen": [
+            {
+              "question": "pick",
+              "operator": "!=",
+              "answerInteger": 1
+            }
+          ]
+        }
+      ],
+      "refused": []
+    },
+    {
+      "id": "equality-on-date-and-time-options",
+      "items": [
+        {
+          "linkId": "pick",
+          "text": "Pick",
+          "type": "choice",
+          "answerOption": [
+            {
+              "valueDate": "2026-01-01"
+            },
+            {
+              "valueTime": "08:00:00"
+            }
+          ]
+        },
+        {
+          "linkId": "target",
+          "text": "Target",
+          "type": "string",
+          "enableWhen": [
+            {
+              "question": "pick",
+              "operator": "=",
+              "answerDate": "2026-01-01"
+            }
+          ]
+        }
+      ],
+      "refused": []
     }
   ],
   "choiceAnswerValueSet": {
