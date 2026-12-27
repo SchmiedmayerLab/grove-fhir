@@ -52,6 +52,7 @@ Producer implementations use these files to select profiles, map source data, an
 | [sensorkit-adapter.json](https://grovealliance.org/fhir/catalog/sensorkit-adapter.json) | The exhaustive SensorKit stream inventory, structured and raw output contracts |
 | [providers-adapter.json](https://grovealliance.org/fhir/catalog/providers-adapter.json) | The exhaustive Google Health, Oura, and Withings element inventory |
 | [sensor-catalog.json](https://grovealliance.org/fhir/catalog/sensor-catalog.json) | The source-neutral sensor recording and time-series contract |
+| [timezone-catalog.json](https://grovealliance.org/fhir/catalog/timezone-catalog.json) | The IANA time-zone names, and the zone each link stands for |
 | [profile-claims.json](https://grovealliance.org/fhir/catalog/profile-claims.json) | The exact profile sets a conformant resource must claim, per output kind |
 | [package-graph.json](https://grovealliance.org/fhir/catalog/package-graph.json) | The dependency graph between the eleven guide packages |
 | [exchange-protocol.json](https://grovealliance.org/fhir/catalog/exchange-protocol.json) | The normative identity, record, record-version, lifecycle, entry-key, canonical JSON, and payload contract, including language-independent conformance test vectors |

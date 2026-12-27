@@ -1,0 +1,60 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://grovealliance.org/fhir/catalog/schemas/timezone-catalog.schema.json",
+  "title": "Grove pinned IANA timezone catalog",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["$schema", "schemaVersion", "version", "fhirVersion", "source", "extension", "offsetPolicy", "zones", "links"],
+  "properties": {
+    "$schema": {"const": "https://grovealliance.org/fhir/catalog/schemas/timezone-catalog.schema.json"},
+    "schemaVersion": {"const": 0},
+    "version": {"const": "0.10.0"},
+    "fhirVersion": {"const": "4.0.1"},
+    "source": {
+      "type": "object", "additionalProperties": false,
+      "required": ["ianaEdition", "distributionVersion", "wheel", "wheelURL", "wheelSHA256", "tzdataZiSHA256", "zoneIndexSHA256"],
+      "properties": {
+        "ianaEdition": {"type": "string", "pattern": "^[0-9]{4}[a-z]$"},
+        "distributionVersion": {"type": "string", "pattern": "^[0-9]{4}\\.[0-9]+$"},
+        "wheel": {"type": "string", "pattern": "^tzdata-[0-9.]+-py2\\.py3-none-any\\.whl$"},
+        "wheelURL": {"type": "string", "pattern": "^https://files\\.pythonhosted\\.org/packages/"},
+        "wheelSHA256": {"$ref": "#/$defs/sha256"},
+        "tzdataZiSHA256": {"$ref": "#/$defs/sha256"},
+        "zoneIndexSHA256": {"$ref": "#/$defs/sha256"}
+      }
+    },
+    "extension": {
+      "type": "object", "additionalProperties": false,
+      "required": ["url", "version", "package", "packageSHA256", "resourceSHA256"],
+      "properties": {
+        "url": {"const": "http://hl7.org/fhir/StructureDefinition/timezone"},
+        "version": {"const": "5.4.0"},
+        "package": {"const": "hl7.fhir.uv.extensions.r4#5.4.0"},
+        "packageSHA256": {"$ref": "#/$defs/sha256"},
+        "resourceSHA256": {"$ref": "#/$defs/sha256"}
+      }
+    },
+    "offsetPolicy": {
+      "const": {
+        "nameMatching": "exact-zone-or-link",
+        "instant": "represented-utc-instant",
+        "transitionResolution": "whole-utc-second",
+        "offsetAgreement": "exact-seconds",
+        "offsetRepresentation": "whole-minutes",
+        "nonMinuteOffset": "unrepresentable"
+      }
+    },
+    "zones": {
+      "type": "object", "minProperties": 345, "maxProperties": 345,
+      "propertyNames": {"$ref": "#/$defs/name"}, "additionalProperties": {"$ref": "#/$defs/sha256"}
+    },
+    "links": {
+      "type": "object", "minProperties": 253, "maxProperties": 253,
+      "propertyNames": {"$ref": "#/$defs/name"}, "additionalProperties": {"$ref": "#/$defs/name"}
+    }
+  },
+  "$defs": {
+    "sha256": {"type": "string", "pattern": "^[a-f0-9]{64}$"},
+    "name": {"type": "string", "pattern": "^[A-Za-z0-9_+-]+(?:/[A-Za-z0-9_+-]+)*$"}
+  }
+}

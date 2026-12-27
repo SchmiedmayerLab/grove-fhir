@@ -134,7 +134,7 @@
       "PST": "America/Los_Angeles",
       "CST": "America/Chicago"
     },
-    "rule": "A known IANA name, which is a zone or a link of the IANA time zone database, writes the time with the zone's offset at that instant and names the zone in the standard timezone extension. Any other HKTimeZone that matches offsetPattern completely, or is a key of abbreviations, writes the time with the offset it gives at that instant, for an abbreviation that of the paired IANA zone, carries no timezone extension and remains source metadata. Every other value, and a name that gives an endpoint no FHIR date-time, writes the time in UTC without a timezone extension, remains source metadata and is reported as mobile-omission.source-offset. The same case applies to both endpoints of a Period."
+    "rule": "A known IANA name, which is a zone or a link listed in catalog/timezone-catalog.json, writes the time with the zone's offset at that instant and names the zone in the standard timezone extension. Any other HKTimeZone that matches offsetPattern completely, or is a key of abbreviations, writes the time with the offset it gives at that instant, for an abbreviation that of the paired IANA zone, carries no timezone extension and remains source metadata. Every other value, and a name that gives an endpoint no FHIR date-time, writes the time in UTC without a timezone extension, remains source metadata and is reported as mobile-omission.source-offset. The same case applies to both endpoints of a Period."
   },
   "recordingPeriod": {
     "sourceTypes": [

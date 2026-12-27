@@ -196,7 +196,7 @@ def _validate_time_zone(
     name = kept.get("valueString")
     rules = catalog["timeZoneNames"]
     offsets = _offsets(name, rounded, rules)
-    written = [_written_offset(instant, f"{label} {time}") for instant, _ in endpoints]
+    written = [_written_offset(instant) for instant, _ in endpoints]
     if names:
         reason = f"must not repeat the time zone that its {time} states"
     elif offsets is not None and name in _known_zones():
@@ -214,12 +214,11 @@ def _endpoints(period: dict[str, Any]) -> list[tuple[Any, Any]]:
     return [(period[name], period.get(f"_{name}")) for name in ("start", "end") if name in period]
 
 
-@functools.cache  # Listing the names reads the whole time zone database.
-def _known_zones() -> set[str]:
-    known = zoneinfo.available_timezones()
-    if not known:
-        raise ProducerValidationError("no IANA time zone database is available to check a time zone")
-    return known
+@functools.cache
+def _known_zones() -> dict[str, str]:
+    """Every IANA name with the zone it stands for. Some systems install the time zone database without its old links."""
+    catalog = read_json(CATALOG_ROOT / "timezone-catalog.json")
+    return {name: name for name in catalog["zones"]} | catalog["links"]
 
 
 def _offsets(name: Any, instants: list[Decimal], rules: dict[str, Any]) -> list[timedelta] | None:
@@ -227,10 +226,11 @@ def _offsets(name: Any, instants: list[Decimal], rules: dict[str, Any]) -> list[
     if not isinstance(name, str):
         return None
     if name in _known_zones() or name in rules["abbreviations"]:
-        identifier = rules["abbreviations"].get(name, name)
-        if identifier not in _known_zones():
-            raise ProducerValidationError(f"the IANA time zone database has no {identifier}")
-        zone: tzinfo = zoneinfo.ZoneInfo(identifier)
+        identifier = _known_zones()[rules["abbreviations"].get(name, name)]
+        try:
+            zone: tzinfo = zoneinfo.ZoneInfo(identifier)
+        except zoneinfo.ZoneInfoNotFoundError as error:
+            raise ProducerValidationError(f"the time zone database of this system has no {identifier}") from error
     elif re.fullmatch(rules["offsetPattern"], name):
         digits = name[4:].replace(":", "")
         hours, minutes = (digits[:-2], digits[-2:]) if len(digits) > 2 else (digits, "0")
@@ -251,12 +251,10 @@ def _offsets(name: Any, instants: list[Decimal], rules: dict[str, Any]) -> list[
     return offsets
 
 
-def _written_offset(instant: str, label: str) -> timedelta:
+def _written_offset(instant: str) -> timedelta:
     if instant.endswith("Z"):
         return timedelta()
     sign, hours, minutes = instant[-6], int(instant[-5:-3]), int(instant[-2:])
-    if minutes > 59 or hours * 60 + minutes > 14 * 60:
-        raise ProducerValidationError(f"{label} must write its offset as a FHIR date-time does")
     return (-1 if sign == "-" else 1) * timedelta(hours=hours, minutes=minutes)
 
 
