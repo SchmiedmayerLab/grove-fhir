@@ -40,6 +40,18 @@ Byte-order marks, duplicate object member names, non-finite numeric values, scal
 Validation checks only this strict envelope; it does not reinterpret, sanitize, rewrite, or reserialize the bytes.
 The carrying SensorKit source type supplies the source category and meaning; it does not select a per-stream JSON field schema in this guide, and a generic receiver treats payload members as opaque producer-defined data.
 
+### ECG sessions
+
+An ECG record is one uniform recording: consecutive voltage samples of one session with the same session state, frequency, lead and guidance.
+A session in which none of these changes is one record.
+Where one of them changes, the session is split there and becomes several records, one for each longest run of samples without a change, so every record states only facts that hold for all of its samples.
+No voltage sample is left out, and none is resampled to join two parts.
+
+Each part is a source record of its own: it has its own coordinate in the [acquisition ledger](#durable-source-identity) and therefore its own source-record Identifier, ECG Observation, Recording Document and conversion Provenance.
+The first part starts when the session starts, and every other part starts at its first voltage sample.
+The Recording Document of each part retains the identifier and all states of the whole session, so the session identifier is what the parts have in common.
+No element of the Observation, DocumentReference or Provenance relates one part to another or states how many parts a session has.
+
 ### Structured summaries with native recordings
 
 The document preserves heterogeneous detail omitted from a structured summary.
