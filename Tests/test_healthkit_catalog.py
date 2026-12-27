@@ -970,6 +970,11 @@ class HealthKitCatalogTests(unittest.TestCase):
         self.assertNotIn("residual key", mapping)
         reasons = {row["code"]: row["reason"] for row in self.protocol["producerDiagnostics"]}
         self.assertEqual(
+            reasons["mobile-omission.source-offset"],
+            "The source supplies an instant without a UTC offset or a time-zone name that can be "
+            "stated, so the producer serializes it in UTC and attaches no timezone extension.",
+        )
+        self.assertEqual(
             reasons["mobile-omission.unmodeled-metadata"],
             "The source record, or a part of it, carries metadata that neither an output of its "
             "graph nor the recording Device it references represents, so the producer withholds "

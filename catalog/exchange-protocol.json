@@ -532,7 +532,7 @@
     },
     {
       "code": "mobile-omission.source-offset",
-      "reason": "The source supplies an effective instant without a UTC offset or time-zone name, so the producer serializes it in UTC and attaches no timezone extension.",
+      "reason": "The source supplies an instant without a UTC offset or a time-zone name that can be stated, so the producer serializes it in UTC and attaches no timezone extension.",
       "emittedBy": "client",
       "severity": "warning"
     },
