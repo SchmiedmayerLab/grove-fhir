@@ -130,10 +130,10 @@ An importer, an editor's publication, and a validator SHALL refuse a Questionnai
 - is a date or time that does not exist, such as `2026-02-29`, or has a fractional leap second.
 
 Such a condition never has an outcome, whatever the answers are.
-When only some answers have no order to the condition, the Questionnaire is accepted with the warning `qg-enable-condition-unit-1`.
-This applies to a Quantity condition with `>`, `<`, `>=`, or `<=` unless its unit is the only `questionnaire-unitOption` unit of the question and `sdc-questionnaire-unitOpen` allows no others.
+When only some answers have no order to the condition, the Questionnaire is accepted with a warning.
+The warning `qg-enable-condition-unit-1` applies to a Quantity condition with `>`, `<`, `>=`, or `<=` unless its unit is the only `questionnaire-unitOption` unit of the question and `sdc-questionnaire-unitOpen` allows no others.
 With the condition "more than 70 kg", for example, a participant who answers in g cannot complete the response.
-The warning `qg-enable-condition-type-1` applies to a condition with such an operator on an `open-choice` question, whose free text has no order, and on a `choice` question whose options have several types.
+The warning `qg-enable-condition-type-1` applies to any other accepted condition with such an operator on an `open-choice` question, whose free text has no order, and on a `choice` question whose options have several types.
 An answer type fits when `enableWhenAnswerTypes` in `catalog/questionnaire-authoring.json` lists it for the item type; `exists` takes a boolean on every question.
 For a `choice` or `open-choice` question with `answerOption`, the types of the options take the place of the Coding; a decimal does not fit integer options.
 An importer and an editor name the item and the reason in their error.

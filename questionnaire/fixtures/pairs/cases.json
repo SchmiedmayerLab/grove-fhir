@@ -3123,6 +3123,86 @@
       ]
     },
     {
+      "id": "order-of-a-fractional-leap-second-on-an-open-choice",
+      "items": [
+        {
+          "linkId": "pick",
+          "text": "Pick",
+          "type": "open-choice",
+          "answerOption": [
+            {
+              "valueTime": "08:00:00"
+            },
+            {
+              "valueTime": "20:00:00"
+            }
+          ]
+        },
+        {
+          "linkId": "target",
+          "text": "Target",
+          "type": "string",
+          "enableWhen": [
+            {
+              "question": "pick",
+              "operator": "<",
+              "answerTime": "23:59:60.5"
+            }
+          ]
+        }
+      ],
+      "refused": [
+        {
+          "linkId": "target",
+          "question": "pick",
+          "reasons": [
+            "answer-unreadable"
+          ]
+        }
+      ],
+      "warned": []
+    },
+    {
+      "id": "order-of-a-missing-date-on-an-open-choice",
+      "items": [
+        {
+          "linkId": "pick",
+          "text": "Pick",
+          "type": "open-choice",
+          "answerOption": [
+            {
+              "valueDate": "2026-02-28"
+            },
+            {
+              "valueDate": "2026-03-01"
+            }
+          ]
+        },
+        {
+          "linkId": "target",
+          "text": "Target",
+          "type": "string",
+          "enableWhen": [
+            {
+              "question": "pick",
+              "operator": "<",
+              "answerDate": "2026-02-29"
+            }
+          ]
+        }
+      ],
+      "refused": [
+        {
+          "linkId": "target",
+          "question": "pick",
+          "reasons": [
+            "answer-unreadable"
+          ]
+        }
+      ],
+      "warned": []
+    },
+    {
       "id": "order-on-date-and-time-options",
       "items": [
         {

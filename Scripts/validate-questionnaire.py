@@ -1564,9 +1564,10 @@ def conditions_without_shared_type(all_items: list[tuple[dict[str, Any], str]]) 
     paths = []
     for path, _, condition, expected, question in stated_conditions(all_items):
         types = question_types(question) if question else None
-        if types is None or condition.get("operator") not in ORDER_OPERATORS:
+        operator = condition.get("operator")
+        if types is None or not isinstance(operator, str) or operator not in ORDER_OPERATORS:
             continue
-        if refusal_reasons(condition.get("operator"), expected, types):
+        if refusal_reasons(operator, expected, types):
             continue
         shared = NUMERIC_VALUE_KEYS if expected.key in NUMERIC_VALUE_KEYS else {expected.key}
         if types.values - shared:
