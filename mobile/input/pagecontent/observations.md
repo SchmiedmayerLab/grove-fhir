@@ -265,6 +265,8 @@ The machine-readable rules and adapter overrides are in `catalog/measurement-cat
 Every `effectiveDateTime` and `effectivePeriod` bound states a time of day and an offset: the numeric UTC offset the source supplies, otherwise UTC, never an invented one; a calendar date alone is invalid.
 This rule does not apply to Sensor or ECG `SampledData`, whose exact Decimal timing contract is defined by the Sensor guide.
 When the source also supplies an IANA time-zone name, attach the standard `timezone` extension; the name must agree with the offset at that instant.
+A receiver takes the instant from the offset.
+It accepts a record whose time-zone name gives another offset at that instant, because its time-zone rules can be older than the producer's, and reports a warning that names the zone, the written offset and the edition of its time-zone rules.
 
 `Observation.issued` states when this version of the record became available, and it comes from the source platform's own timestamp for that version.
 A producer whose platform keeps no such timestamp omits the element rather than substituting a clock reading: an unchanged source record must convert to an identical Observation, or a re-read no longer deduplicates against what was already sent.

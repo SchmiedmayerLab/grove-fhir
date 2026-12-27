@@ -74,12 +74,17 @@ class HealthKitClinicalTimeZoneTests(unittest.TestCase):
                     refusal(bundle(metadata, local, zone="America/Los_Angeles")) or "", "must not repeat the time zone"
                 )
 
+    def test_a_stated_zone_is_a_known_iana_name(self) -> None:
+        for zone in ("Mars/Olympus", "GMT+0100", "PST"):
+            with self.subTest(zone=zone):
+                self.assertRegex(refusal(bundle(None, DOWNLOAD, zone=zone)) or "", "known IANA time zone")
+
     def test_a_zone_that_can_be_stated_is_not_left_in_metadata(self) -> None:
         cases = {
             "current": (LOS_ANGELES, DOWNLOAD, None),
             "link": ({"valueString": "US/Pacific"}, DOWNLOAD, None),
             "largest offset": ({"valueString": "Pacific/Kiritimati"}, DOWNLOAD, None),
-            "after standard time began": (LOS_ANGELES, "1883-11-19T00:00:00.000Z", None),
+            "start of standard time": (LOS_ANGELES, "1883-11-18T20:00:00.000Z", None),
             "last statable local time": (LOS_ANGELES, "9999-12-31T23:59:59.000Z", None),
         }
         for name, (metadata, start, end) in cases.items():
@@ -93,7 +98,8 @@ class HealthKitClinicalTimeZoneTests(unittest.TestCase):
             "no text": ({"valueBoolean": True}, DOWNLOAD, None),
             "offset with seconds": (LOS_ANGELES, "1874-01-01T00:00:00.000Z", None),
             "offset with seconds at one endpoint": (LOS_ANGELES, "1883-11-18T00:00:00.000Z", "1883-11-19T00:00:00.000Z"),
-            "local year 10000": ({"valueString": "Asia/Tokyo"}, "9999-12-31T23:59:59.000Z", None),
+            "last millisecond before standard time began": (LOS_ANGELES, "1883-11-18T19:59:59.999Z", None),
+            "local year 10000 at the end": ({"valueString": "Asia/Tokyo"}, "9999-12-31T14:59:59.000Z", "9999-12-31T15:00:00.000Z"),
         }
         for name, (metadata, start, end) in cases.items():
             with self.subTest(name):

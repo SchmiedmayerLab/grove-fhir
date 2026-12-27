@@ -1083,6 +1083,7 @@ class QuestionnaireContractTests(unittest.TestCase):
                 "qg-enable-1",
                 "qg-enable-condition-1",
                 "qg-enable-condition-unit-1",
+                "qg-enable-condition-type-1",
                 "qg-expression-1",
                 "qg-variable-name-1",
                 "qg-initial-1",
@@ -1646,13 +1647,14 @@ class QuestionnaireContractTests(unittest.TestCase):
                     self.assertEqual(conditions[refusal.path], (refusal.link_id, refusal.question))
                 questionnaire = {**load_json(PAIR_FIXTURES / "valid/questionnaire.json"), "item": case["items"]}
                 issues = validator.validate_questionnaire(questionnaire)
-                warned = [conditions[issue.path] for issue in issues if issue.severity == "warning"]
-                self.assertEqual(
-                    [{"linkId": link_id, "question": question} for link_id, question in warned], case.get("warned", [])
-                )
-                expected = {"qg-enable-condition-1"} if case["refused"] else set()
-                expected |= {"qg-enable-condition-unit-1"} if warned else set()
-                self.assertEqual({issue.rule for issue in issues}, expected)
+                warned = [
+                    {"linkId": conditions[issue.path][0], "question": conditions[issue.path][1], "rule": issue.rule}
+                    for issue in issues
+                    if issue.severity == "warning"
+                ]
+                self.assertEqual(warned, case.get("warned", []))
+                errors = {issue.rule for issue in issues if issue.severity == "error"}
+                self.assertEqual(errors, {"qg-enable-condition-1"} if case["refused"] else set())
 
     def test_item_rule_corpus(self) -> None:
         base = load_json(PAIR_FIXTURES / "valid/questionnaire.json")

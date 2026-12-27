@@ -48,7 +48,8 @@ Where one of them changes, the session is split there and becomes several record
 No voltage sample is left out, and none is resampled to join two parts.
 
 Each part is a source record of its own: it has its own coordinate in the [acquisition ledger](#durable-source-identity) and therefore its own source-record Identifier, ECG Observation, Recording Document and conversion Provenance.
-The first part starts when the session starts, and every other part starts at its first voltage sample.
+The Observation of a part covers the time from its first to its last voltage sample.
+The admission rule of the ECG row applies to each part by itself, and a part with a single voltage sample is refused because it has no series.
 The Recording Document of each part retains the identifier and all states of the whole session, so the session identifier is what the parts have in common.
 No element of the Observation, DocumentReference or Provenance relates one part to another or states how many parts a session has.
 
