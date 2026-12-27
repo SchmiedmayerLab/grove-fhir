@@ -130,7 +130,7 @@ class HealthKitMetadataTests(unittest.TestCase):
         validate_healthkit_metadata(resource, "clinical wrapper")
         self.assertEqual(resource, before)
 
-    def test_source_document_time_zone_is_not_repeated_in_metadata(self):
+    def test_time_zone_entries_are_typed_source_metadata_of_a_document(self):
         # A metadata dictionary holds the runtime key, which differs from the SDK constant's name.
         key = runtime_key("HKMetadataKeyTimeZone")
         self.assertEqual(key, "HKTimeZone")
@@ -141,8 +141,8 @@ class HealthKitMetadataTests(unittest.TestCase):
         cda = copy.deepcopy(clinical)
         cda["meta"]["profile"] = ["https://grovealliance.org/fhir/healthkit/StructureDefinition/healthkit-recording-document"]
         cda["extension"].append({"url": "https://grovealliance.org/fhir/healthkit/StructureDefinition/healthkit-source-type", "valueCode": "HKDocumentTypeIdentifierCDA"})
-        with self.assertRaisesRegex(ProducerValidationError, key):
-            validate_healthkit_metadata(clinical, "clinical record")
+        # The record alone doesn't show its source document time, so only its Bundle decides whether the zone belongs there.
+        validate_healthkit_metadata(clinical, "clinical record")
         # The constant's name is not a runtime key, so an entry under it is an ordinary custom key.
         constant_named = copy.deepcopy(clinical)
         constant_named["extension"][0] = record([entry("HKMetadataKeyTimeZone", "valueString", "America/Los_Angeles")])["extension"][0]
