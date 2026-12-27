@@ -831,7 +831,8 @@ class HealthKitCatalogTests(unittest.TestCase):
             "object's.",
             "every object that carries one carries the same name, compared character for character",
             "when two objects carry different names, even a link and its target",
-            "or when an object's value is not a known IANA time-zone name, even when other objects carry one",
+            "or when an object's value is neither a known IANA name nor one that gives an offset",
+            "an object's name never moves there",
             "When the correlation states `HKMetadataKeyWasUserEntered`, its value decides",
             "Otherwise set `manual-entry` when there is at least one object and every object "
             "states `true`",
@@ -846,6 +847,15 @@ class HealthKitCatalogTests(unittest.TestCase):
         # What states the flag is defined once for every sample, so a correlation's 2 defers.
         capture = mapping.split("### Capture mode and performer\n", 1)[1].split("\n### ", 1)[0]
         self.assertIn("any other value, such as 2, states nothing", capture)
+
+    def test_the_guide_names_every_abbreviation_that_gives_an_offset(self) -> None:
+        mapping = (ROOT / "healthkit/input/pagecontent/mapping.md").read_text(encoding="utf-8")
+        self.assertEqual(
+            self.catalog["timeZoneNames"]["abbreviations"], {"PST": "America/Los_Angeles", "CST": "America/Chicago"}
+        )
+        self.assertIn(
+            "`PST` gives the offset of `America/Los_Angeles` and `CST` that of `America/Chicago`", mapping
+        )
 
     def test_withheld_metadata_follows_what_the_outputs_carry(self) -> None:
         mapping = (ROOT / "healthkit/input/pagecontent/mapping.md").read_text(encoding="utf-8")
@@ -971,8 +981,8 @@ class HealthKitCatalogTests(unittest.TestCase):
         reasons = {row["code"]: row["reason"] for row in self.protocol["producerDiagnostics"]}
         self.assertEqual(
             reasons["mobile-omission.source-offset"],
-            "The source supplies an instant without a UTC offset or a time-zone name that can be "
-            "stated, so the producer serializes it in UTC and attaches no timezone extension.",
+            "The source supplies an instant without a UTC offset or a time-zone name that gives "
+            "one, so the producer serializes it in UTC and attaches no timezone extension.",
         )
         self.assertEqual(
             reasons["mobile-omission.unmodeled-metadata"],

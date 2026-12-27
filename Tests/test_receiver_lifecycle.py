@@ -212,11 +212,11 @@ class ReceiverLifecycleTests(unittest.TestCase):
             " other than outputs of a neverProfiles profile, such as a clinical record's attachment documents",
             "",
         )
-        # The source offset rule also covers a source document time and a name that cannot be stated.
+        # The source offset rule also covers a source document time and a name that gives no offset.
         offset_rule = next(rule for rule in diagnostics if rule["code"] == "mobile-omission.source-offset")
-        self.assertIn("an instant without a UTC offset or a time-zone name that can be stated", offset_rule["reason"])
+        self.assertIn("an instant without a UTC offset or a time-zone name that gives one", offset_rule["reason"])
         offset_rule["reason"] = offset_rule["reason"].replace(
-            "an instant without a UTC offset or a time-zone name that can be stated",
+            "an instant without a UTC offset or a time-zone name that gives one",
             "an effective instant without a UTC offset or time-zone name",
         )
         rules = json.dumps(protocol, sort_keys=True, separators=(",", ":")).encode()

@@ -7,10 +7,11 @@
 
 from __future__ import annotations
 
-from datetime import datetime, timedelta, timezone
+from datetime import datetime, timedelta, timezone, tzinfo
 from decimal import Decimal, InvalidOperation
 import functools
 import math
+import re
 from typing import Any
 from urllib.parse import urlsplit
 import zoneinfo
@@ -162,7 +163,7 @@ def validate_healthkit_own_time_zone(resource: dict[str, Any], label: str) -> No
 def _validate_time_zone(
     resource: dict[str, Any], endpoints: list[tuple[Any, Any]], label: str, time: str
 ) -> None:
-    """Admit HKTimeZone in the metadata of `resource` only beside a `time` in UTC that cannot state the zone."""
+    """Hold a `time` to the zone it names, or to the offset that an HKTimeZone kept in the metadata gives."""
     names = [
         extension.get("valueCode")
         for _, element in endpoints
@@ -172,20 +173,23 @@ def _validate_time_zone(
         raise ProducerValidationError(f"{label} {time} must name a known IANA time zone")
     if names and (len(names) != len(endpoints) or len(set(names)) != 1):
         raise ProducerValidationError(f"{label} {time} must name its time zone on every endpoint with the same name")
-    stated = _metadata_value(
-        resource, read_json(CATALOG_ROOT / "healthkit-adapter.json")["metadataExtension"]["url"], TIME_ZONE_KEY
-    )
-    if stated is None or not endpoints:
+    catalog = read_json(CATALOG_ROOT / "healthkit-adapter.json")
+    kept = _metadata_value(resource, catalog["metadataExtension"]["url"], TIME_ZONE_KEY)
+    if kept is None or not endpoints:
         return
     instants = [parse_fhir_instant(instant, f"{label} {time}") for instant, _ in endpoints]
     if HEALTHKIT_ECG_PROFILE not in _profiles(resource):  # Only a waveform states exact instants.
         instants = [round_mobile_epoch_milliseconds(instant) for instant in instants]
+    name = kept.get("valueString")
+    offsets = _offsets(name, instants, catalog["timeZoneNames"])
     if names:
         reason = f"must not repeat the time zone that its {time} states"
-    elif _can_state_zone(stated, instants):
+    elif offsets is not None and name in _known_zones():
         reason = f"must not carry a time zone that its {time} can state"
-    elif any(not instant.endswith(("Z", "+00:00")) for instant, _ in endpoints):
-        reason = f"keeps the time zone only beside a {time} in UTC"
+    elif offsets is None and any(_written_offset(instant) for instant, _ in endpoints):
+        reason = f"gives no offset, so its {time} must be in UTC"
+    elif offsets is not None and offsets != [_written_offset(instant) for instant, _ in endpoints]:
+        reason = f"gives another offset than its {time}"
     else:
         return
     raise ProducerValidationError(f"{label} metadata {TIME_ZONE_KEY} {reason}")
@@ -203,20 +207,35 @@ def _known_zones() -> set[str]:
     return known
 
 
-def _can_state_zone(entry: dict[str, Any], instants: list[Decimal]) -> bool:
-    """Whether the zone is a known IANA name that gives every instant, in epoch milliseconds, a FHIR date-time."""
-    name = entry.get("valueString")
-    if not isinstance(name, str) or name not in _known_zones():
-        return False
-    zone = zoneinfo.ZoneInfo(name)
+def _offsets(name: Any, instants: list[Decimal], rules: dict[str, Any]) -> list[timedelta] | None:
+    """The offset that the name gives at every instant, in epoch milliseconds, or None where a FHIR date-time cannot."""
+    if not isinstance(name, str):
+        return None
+    if name in _known_zones() or name in rules["abbreviations"]:
+        zone: tzinfo = zoneinfo.ZoneInfo(rules["abbreviations"].get(name, name))
+    elif re.fullmatch(rules["offsetPattern"], name):
+        digits = name[4:].replace(":", "")
+        hours, minutes = (digits[:-2], digits[-2:]) if len(digits) > 2 else (digits, "0")
+        zone = timezone((-1 if name[3] == "-" else 1) * timedelta(hours=int(hours), minutes=int(minutes)))
+    else:
+        return None
+    offsets = []
     for instant in instants:
         try:
             offset = (_EPOCH + timedelta(seconds=math.floor(instant / 1000))).astimezone(zone).utcoffset()
         except OverflowError:
-            return False
+            return None
         if offset % timedelta(minutes=1) or abs(offset) > timedelta(hours=14):
-            return False
-    return True
+            return None
+        offsets.append(offset)
+    return offsets
+
+
+def _written_offset(instant: str) -> timedelta:
+    if instant.endswith("Z"):
+        return timedelta()
+    sign, hours, minutes = instant[-6], int(instant[-5:-3]), int(instant[-2:])
+    return (-1 if sign == "-" else 1) * timedelta(hours=hours, minutes=minutes)
 
 
 def _source_document_period(provenance: dict[str, Any], url: str) -> dict[str, Any] | None:

@@ -20,6 +20,22 @@ from Tests.producer_validation_test_support import ROOT, rekey_records
 CATALOG = json.loads((ROOT / "catalog/healthkit-adapter.json").read_text(encoding="utf-8"))
 SUBJECT = ("https://study.example.org/fhir/identifiers/participant", "participant-001")
 DOWNLOAD = "2026-08-18T16:41:07.000Z"
+LOCAL_TIMES = (
+    ("PST", "2026-08-18T09:41:07.000-07:00", None),
+    ("PST", "2026-12-18T08:41:07.000-08:00", None),
+    ("PST", "2026-11-01T01:59:59.999-07:00", "2026-11-01T01:00:00.000-08:00"),
+    ("PST", "2026-03-08T01:59:59.999-08:00", "2026-03-08T03:00:00.000-07:00"),
+    ("CST", "2026-08-18T11:41:07.000-05:00", None),
+    ("CST", "2026-12-18T10:41:07.000-06:00", None),
+    ("GMT-0700", "2026-08-18T09:41:07.000-07:00", "2026-12-18T09:41:07.000-07:00"),
+    ("GMT+0530", "2026-08-18T22:11:07.000+05:30", None),
+    ("GMT-7", "2026-08-18T09:41:07.000-07:00", None),
+    ("UTC-7", "2026-08-18T09:41:07.000-07:00", None),
+    ("UTC+5:30", "2026-08-18T22:11:07.000+05:30", None),
+    ("GMT-03:30", "2026-08-18T13:11:07.000-03:30", None),
+    ("GMT+14:00", "2026-08-19T06:41:07.000+14:00", None),
+    ("UTC+00", DOWNLOAD, None),
+)
 LOS_ANGELES = {"valueString": "America/Los_Angeles"}
 
 
@@ -108,7 +124,13 @@ class HealthKitClinicalTimeZoneTests(unittest.TestCase):
 
     def test_a_kept_zone_stands_beside_utc(self) -> None:
         candidate = bundle({"valueString": "Mars/Olympus"}, "2026-08-18T09:41:07.000-07:00")
-        self.assertRegex(refusal(candidate) or "", "source document time in UTC")
+        self.assertRegex(refusal(candidate) or "", "must be in UTC")
+
+    def test_a_name_that_gives_an_offset_stays_metadata_beside_local_time(self) -> None:
+        for name, start, end in LOCAL_TIMES:
+            with self.subTest(name=name, start=start):
+                self.assertIsNone(refusal(bundle({"valueString": name}, start, end)))
+        self.assertRegex(refusal(bundle({"valueString": "PST"}, DOWNLOAD)) or "", "another offset")
 
     def test_a_record_without_source_document_time_keeps_the_zone(self) -> None:
         # The dates that no Period could state are gone, so the check takes the producer's word for it.
@@ -171,7 +193,42 @@ class HealthKitOwnTimeZoneTests(unittest.TestCase):
         for metadata in ({"valueString": "Mars/Olympus"}, {"valueBoolean": True}):
             self.check(None, metadata, DOWNLOAD)
         self.check(None, LOS_ANGELES, "1874-01-01T00:00:00.000Z")
-        self.check("in UTC", {"valueString": "Mars/Olympus"}, "2026-08-18T09:41:07.000-07:00")
+        self.check("must be in UTC", {"valueString": "Mars/Olympus"}, "2026-08-18T09:41:07.000-07:00")
+
+    def test_a_name_that_gives_an_offset_is_kept_beside_that_offset(self) -> None:
+        for name, start, end in LOCAL_TIMES:
+            self.check(None, {"valueString": name}, start, end)
+        for name, start, end in (
+            ("PST", DOWNLOAD, None),
+            ("PST", "2026-08-18T08:41:07.000-08:00", None),
+            ("PST", "2026-11-01T01:59:59.999-07:00", "2026-11-01T02:00:00.000-07:00"),
+            ("CST", "2026-08-19T00:41:07.000+08:00", None),
+            ("GMT-0700", DOWNLOAD, None),
+            ("GMT-0700", "2026-08-18T23:41:07.000+07:00", None),
+        ):
+            for kind in ("period", "recording"):
+                with self.subTest(kind=kind, name=name, start=start), self.assertRaisesRegex(
+                    ProducerValidationError, "another offset"
+                ):
+                    healthkit_metadata.validate_healthkit_own_time_zone(output(kind, {"valueString": name}, start, end), kind)
+
+    def test_other_names_give_no_offset(self) -> None:
+        # Foundation reads BST as Bangladesh and AST as Alaska, and knows no identifier EDT.
+        names = (
+            "BST", "AST", "IST", "SST", "EDT", "PDT", "pst", "gmt-7", "GMT+530", "GMT+5:3", "GMT+0560", "GMT-07:00:00",
+            "GMT+14:01", "GMT+1401", "GMT+15", "UT-7", "-0700", "GMT\N{MINUS SIGN}7", "GMT-7\n", "GMT-\N{ARABIC-INDIC DIGIT SEVEN}",
+        )
+        for name in names:
+            self.check(None, {"valueString": name}, DOWNLOAD)
+            self.check("must be in UTC", {"valueString": name}, "2026-08-18T17:41:07.000+01:00")
+        # Pacific time had an offset with seconds, and the local time would fall in the year 10000.
+        self.check(None, {"valueString": "PST"}, "1874-01-01T00:00:00.000Z")
+        self.check(None, {"valueString": "GMT+1"}, "9999-12-31T23:30:00.000Z")
+
+    def test_an_iana_name_decides_before_the_offset_names(self) -> None:
+        for name, local in (("EST", "2026-08-18T11:41:07.000-05:00"), ("GMT+0", DOWNLOAD), ("Etc/GMT+7", "2026-08-18T09:41:07.000-07:00")):
+            self.check(None, None, local, zone=name)
+            self.check("can state", {"valueString": name}, local)
 
     def test_every_output_is_judged_at_its_own_time(self) -> None:
         # Los Angeles leaves its offset with seconds at 20:00:00Z, so a session can lack a zone its later segment states.
