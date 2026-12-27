@@ -133,6 +133,23 @@ They compare the complete pair for equality, which detects a retry, and order it
 Only the conformance kit recomputes a record version, and only under the published test key.
 The [receiver-lifecycle corpus](https://github.com/SchmiedmayerLab/grove-fhir/tree/main/Conformance/corpora/receiver-lifecycle) exercises these rules in every arrival order.
 
+### Study exports
+
+A receiver that exports records to a study replaces their identifiers with study export identifiers, defined by `studyExportIdentity` in [`catalog/exchange-protocol.json`](https://grovealliance.org/fhir/catalog/exchange-protocol.json).
+The value is an HMAC-SHA-256 under a random key that belongs to one study, over the kind of identifier, the original identifier's system and value, and the study's identifier.
+Its system is [Grove Study Export Identity](NamingSystem-grove-study-export-identity-v0.html) for every study, because a deployment's own systems carry a participant's key id.
+
+A record keeps its export identifiers in every export of the study, and a correction keeps the identifiers of the record it corrects.
+`Resource.id` and `fullUrl` name one version of the record, so an export with its history holds each version once.
+References inside the study resolve through the same identifiers, and an identifier keeps its Grove role.
+All export identifiers share one system; the rule that a Grove identifier system names one role applies to exchange Bundles only.
+An export names the subject by an identifier the study issued and leaves out the deployment-scoped pseudonym.
+An export leaves out every other identifier of a record, such as the native record identifier, a readable sync identifier, the entry key and the digest of an attachment.
+
+Export identifiers of two studies cannot be linked without both keys.
+Equal values and times can still match between the exports of different studies.
+A record whose source identity key or epoch changes has another export identifier.
+
 ### Vocabulary
 
 Implementations name their public types after these terms, in each platform's casing, and add a term here before introducing a new shared concept; the module or package that holds them follows each platform's own conventions.
@@ -144,6 +161,7 @@ Implementations name their public types after these terms, in each platform's ca
 - **Identifier role**: the Grove role an identifier carries in `Identifier.type` from the `grove-identifier-role` code system.
 - **Opaque identity**: an HMAC-derived business identifier of one closed identity kind in the `v0:` form, minted under deployment-owned systems for one key id and epoch; the scope that mints it holds the key, its systems and its epoch.
 - **Content snapshot**: the opaque identity of a shared node that has no immutable business identifier, minted over the subject, the node role, and a digest of the node's complete canonical content, so the same content has the same identity in every Bundle and changed content a new one.
+- **Study export identity**: the study-specific identifier that an export states in place of a record's own identifiers, derived under that study's key.
 - **Entry key**: the Identifier an entry carries in the `grove-exchange-entry-key` extension and from which its fullUrl derives: an output's typed business identifier, a shared node's content snapshot, or a Provenance's record version or record retraction.
 - **Subject**: the participant, referenced through a deployment-scoped pseudonym or, when the deployment supplies one, a bundled Patient entry whose only identifier without a Grove role is that pseudonym; the word pseudonym is reserved for the subject.
 - **Study enrollment**: one ResearchStudy, its exact-revision PlanDefinition and one ResearchSubject for a known association.

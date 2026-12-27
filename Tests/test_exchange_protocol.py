@@ -887,6 +887,55 @@ class RecordIdentityTests(unittest.TestCase):
                 self.assertEqual(PROTOCOL.key_fingerprint(key, subject), vector["fingerprint"])
                 self.assertEqual(PROTOCOL.recommended_key_id("", key, subject), vector["keyIdSuffix"])
 
+    def test_study_export_contract_matches_the_reference_algorithm(self) -> None:
+        catalog = json.loads((ROOT / "catalog/exchange-protocol.json").read_text(encoding="utf-8"))
+        contract = catalog["studyExportIdentity"]
+        self.assertEqual(contract["domain"], PROTOCOL.STUDY_EXPORT_DOMAIN)
+        self.assertEqual(contract["identifierSystem"], PROTOCOL.STUDY_EXPORT_SYSTEM)
+        self.assertEqual(
+            {entry["kind"]: len(entry["identifiers"]) for entry in contract["kinds"]},
+            PROTOCOL.STUDY_EXPORT_KINDS,
+        )
+        # Every identifier role has a kind of its name, except the content snapshots, which never leave.
+        roles = {entry["identifierRole"] for entry in catalog["opaqueIdentity"]["identityKinds"]}
+        self.assertEqual(roles - set(PROTOCOL.STUDY_EXPORT_KINDS), {"device-snapshot", "context-snapshot"})
+
+    def test_study_export_vectors_are_exact(self) -> None:
+        key = bytes.fromhex(self.vectors["keyHex"])
+        values = {vector["id"]: vector["value"] for vector in self.vectors["studyExports"]}
+        self.assertEqual(len(set(values.values())), len(values))
+        self.assertEqual(values["source-record"], "v0:V6wX8CFxDW77myK_f0j4v2ojOWRVXgIS0RP8906B3Ig")
+        for vector in self.vectors["studyExports"]:
+            with self.subTest(vector=vector["id"]):
+                study = (vector["study"]["system"], vector["study"]["value"])
+                pairs = [(item["system"], item["value"]) for item in vector["identifiers"]]
+                actual = PROTOCOL.study_export_identity(
+                    key=key, kind=vector["kind"], identifiers=pairs, study=study
+                )
+                self.assertEqual(actual, vector["value"])
+                self.assertEqual(PROTOCOL.entry_full_url(PROTOCOL.STUDY_EXPORT_SYSTEM, actual), vector["fullUrl"])
+                other = PROTOCOL.study_export_identity(
+                    key=bytes(range(1, 33)), kind=vector["kind"], identifiers=pairs, study=study
+                )
+                self.assertNotEqual(other, actual)
+
+    def test_study_export_rejects_every_other_input(self) -> None:
+        key = bytes.fromhex(self.vectors["keyHex"])
+        messages = {
+            "unknown-kind": "not admitted", "identifier-count": "requires exactly",
+            "empty-value": "nonempty", "invalid-system": "absolute RFC 3986", "export-system": "cannot derive",
+        }
+        for vector in self.vectors["invalidStudyExports"]:
+            study = (vector["study"]["system"], vector["study"]["value"])
+            pairs = [(item["system"], item["value"]) for item in vector["identifiers"]]
+            with self.subTest(vector=vector["id"]), self.assertRaisesRegex(
+                PROTOCOL.ExchangeProtocolError, messages[vector["expectedError"]]
+            ):
+                PROTOCOL.study_export_identity(key=key, kind=vector["kind"], identifiers=pairs, study=study)
+        study, task = ("https://study.example.org/study", "study"), ("https://study.example.org/task", "task")
+        with self.assertRaisesRegex(PROTOCOL.ExchangeProtocolError, "at least 32"):
+            PROTOCOL.study_export_identity(key=b"short", kind="task", identifiers=[task], study=study)
+
     def test_identity_components_have_the_record_centric_positions(self) -> None:
         expected = {
             "writer-record": (

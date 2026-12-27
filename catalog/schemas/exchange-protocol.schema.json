@@ -23,6 +23,7 @@
     "recordVersion",
     "governedSourceIdentifier",
     "entryIdentity",
+    "studyExportIdentity",
     "lifecycle",
     "referencePolicy",
     "outputModes",
@@ -59,6 +60,7 @@
     "recordVersion": { "$ref": "#/$defs/recordVersion" },
     "governedSourceIdentifier": { "$ref": "#/$defs/governedSourceIdentifier" },
     "entryIdentity": { "$ref": "#/$defs/entryIdentity" },
+    "studyExportIdentity": { "$ref": "#/$defs/studyExportIdentity" },
     "lifecycle": { "$ref": "#/$defs/lifecycle" },
     "referencePolicy": { "$ref": "#/$defs/referencePolicy" },
     "outputModes": {
@@ -483,6 +485,211 @@
         }
       }
     },
+    "studyExportIdentity": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "algorithm",
+        "domain",
+        "purpose",
+        "preimage",
+        "valueForm",
+        "identifierSystem",
+        "keyRequirements",
+        "kinds",
+        "roleRule",
+        "address",
+        "removal",
+        "limits"
+      ],
+      "properties": {
+        "algorithm": {
+          "const": "HMAC-SHA-256"
+        },
+        "domain": {
+          "const": "org.grovealliance.fhir.study-export-identity.v0"
+        },
+        "purpose": {
+          "$ref": "#/$defs/nonempty"
+        },
+        "preimage": {
+          "$ref": "#/$defs/nonempty"
+        },
+        "valueForm": {
+          "$ref": "#/$defs/nonempty"
+        },
+        "identifierSystem": {
+          "const": "https://grovealliance.org/fhir/mobile/NamingSystem/grove-study-export-identity-v0"
+        },
+        "keyRequirements": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "minimumBytes",
+            "managedSecret",
+            "testKeysProhibited",
+            "scope"
+          ],
+          "properties": {
+            "minimumBytes": {
+              "type": "integer",
+              "minimum": 32
+            },
+            "managedSecret": {
+              "const": true
+            },
+            "testKeysProhibited": {
+              "const": true
+            },
+            "scope": {
+              "$ref": "#/$defs/nonempty"
+            }
+          }
+        },
+        "kinds": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "kind",
+              "identifiers"
+            ],
+            "properties": {
+              "kind": {
+                "$ref": "#/$defs/code"
+              },
+              "identifiers": {
+                "type": "array",
+                "minItems": 1,
+                "maxItems": 2,
+                "items": {
+                  "$ref": "#/$defs/code"
+                }
+              }
+            }
+          }
+        },
+        "roleRule": {
+          "$ref": "#/$defs/nonempty"
+        },
+        "address": {
+          "$ref": "#/$defs/nonempty"
+        },
+        "removal": {
+          "$ref": "#/$defs/nonempty"
+        },
+        "limits": {
+          "$ref": "#/$defs/nonempty"
+        }
+      }
+    },
+    "studyExportPair": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "system",
+        "value"
+      ],
+      "properties": {
+        "system": {
+          "$ref": "#/$defs/uri"
+        },
+        "value": {
+          "$ref": "#/$defs/nonempty"
+        }
+      }
+    },
+    "studyExportVector": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "kind",
+        "identifiers",
+        "study",
+        "value",
+        "fullUrl"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/code"
+        },
+        "kind": {
+          "$ref": "#/$defs/code"
+        },
+        "identifiers": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 2,
+          "items": {
+            "$ref": "#/$defs/studyExportPair"
+          }
+        },
+        "study": {
+          "$ref": "#/$defs/studyExportPair"
+        },
+        "value": {
+          "type": "string",
+          "pattern": "^v0:[A-Za-z0-9_-]{43}$"
+        },
+        "fullUrl": {
+          "type": "string",
+          "pattern": "^urn:uuid:[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$"
+        }
+      }
+    },
+    "invalidStudyExportVector": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "kind",
+        "identifiers",
+        "study",
+        "expectedError"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/code"
+        },
+        "kind": {
+          "$ref": "#/$defs/code"
+        },
+        "identifiers": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "system",
+              "value"
+            ],
+            "properties": {
+              "system": {
+                "type": "string"
+              },
+              "value": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "study": {
+          "$ref": "#/$defs/studyExportPair"
+        },
+        "expectedError": {
+          "enum": [
+            "unknown-kind",
+            "identifier-count",
+            "empty-value",
+            "invalid-system",
+            "export-system"
+          ]
+        }
+      }
+    },
     "lifecycle": {
       "type": "object",
       "additionalProperties": false,
@@ -726,7 +933,7 @@
     "testVectors": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["keyHex", "keyId", "epoch", "warning", "identitySystems", "measurementExamples", "identities", "invalidIdentities", "fullUrls", "canonicalJson", "invalidCanonicalJson", "recordContents", "keyFingerprint"],
+      "required": ["keyHex", "keyId", "epoch", "warning", "identitySystems", "measurementExamples", "identities", "invalidIdentities", "fullUrls", "canonicalJson", "invalidCanonicalJson", "recordContents", "studyExports", "invalidStudyExports", "keyFingerprint"],
       "properties": {
         "keyHex": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
         "keyId": { "type": "string", "pattern": "^[A-Za-z0-9._-]+$" },
@@ -738,6 +945,8 @@
           "maxItems": 13,
           "items": { "$ref": "#/$defs/exampleIdentitySystem" }
         },
+        "studyExports": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/studyExportVector" } },
+        "invalidStudyExports": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/invalidStudyExportVector" } },
         "measurementExamples": { "$ref": "#/$defs/measurementExamples" },
         "identities": {
           "type": "array",
@@ -897,7 +1106,7 @@
         "id": { "$ref": "#/$defs/code" },
         "system": { "$ref": "#/$defs/uri" },
         "value": { "$ref": "#/$defs/nonempty" },
-        "fullUrl": { "type": "string", "pattern": "^urn:uuid:[0-9a-f-]{36}$" }
+        "fullUrl": { "type": "string", "pattern": "^urn:uuid:[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$" }
       }
     }
   }

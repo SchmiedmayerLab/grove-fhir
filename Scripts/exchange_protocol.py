@@ -26,6 +26,10 @@ except ModuleNotFoundError:  # Direct execution places Scripts itself on sys.pat
 IDENTITY_DOMAIN = "org.grovealliance.fhir.identity.v0"
 RECORD_CONTENT_DOMAIN = "org.grovealliance.fhir.record-content.v0"
 KEY_FINGERPRINT_DOMAIN = "org.grovealliance.fhir.key-fingerprint.v0"
+STUDY_EXPORT_DOMAIN = "org.grovealliance.fhir.study-export-identity.v0"
+STUDY_EXPORT_SYSTEM = (
+    "https://grovealliance.org/fhir/mobile/NamingSystem/grove-study-export-identity-v0"
+)
 FULL_URL_NAMESPACE = uuid.UUID("43df4575-bff7-5a57-9a80-2472cd2b0623")
 
 TOKEN = re.compile(r"^[A-Za-z0-9._-]+$")
@@ -173,6 +177,23 @@ IDENTITY_KIND_COMPONENT_NAMES = {
 }
 IDENTITY_KIND_COMPONENTS = {
     kind: len(names) for kind, names in IDENTITY_KIND_COMPONENT_NAMES.items()
+}
+
+# The number of source identifiers each study-export kind names.
+STUDY_EXPORT_KINDS = {
+    "source-record": 1,
+    "source-output": 1,
+    "writer-record": 1,
+    "source-artifact": 1,
+    "source-context": 1,
+    "recording-device": 1,
+    "record-version": 1,
+    "record-retraction": 1,
+    "questionnaire-response": 1,
+    "task": 1,
+    "location": 1,
+    "omitted-record": 1,
+    "resource": 2,
 }
 
 # The provider namespace is closed by the Grove FHIR contracts. Provider-scoped inputs deliberately use
@@ -651,3 +672,31 @@ def recommended_key_id(prefix: str, key: bytes, subject: Sequence[str]) -> str:
     if TOKEN.fullmatch(key_id) is None:
         raise ExchangeProtocolError("the key id must be a nonempty ASCII token")
     return key_id
+
+
+def study_export_identity(
+    *, key: bytes, kind: str, identifiers: Sequence[Sequence[str]], study: Sequence[str]
+) -> str:
+    """Derive the value a study export states in place of source identifiers.
+
+    `identifiers` are the (system, value) pairs of studyExportIdentity.kinds, in order, and `study`
+    is the study's own pair. The system of the result is STUDY_EXPORT_SYSTEM.
+    """
+    _require_key(key)
+    count = STUDY_EXPORT_KINDS.get(kind) if isinstance(kind, str) else None
+    if count is None:
+        raise ExchangeProtocolError("the study-export kind is not admitted by the Grove FHIR contracts")
+    if isinstance(identifiers, (str, bytes)) or not isinstance(identifiers, Sequence) or len(identifiers) != count:
+        raise ExchangeProtocolError(f"study-export kind {kind} requires exactly {count} identifiers")
+    fields = [STUDY_EXPORT_DOMAIN, kind]
+    for pair in (*identifiers, study):
+        if isinstance(pair, (str, bytes)) or not isinstance(pair, Sequence) or len(pair) != 2:
+            raise ExchangeProtocolError("a study-export identifier must be a (system, value) pair")
+        system, value = pair
+        require_absolute_uri(system, "a study-export identifier system")
+        if system == STUDY_EXPORT_SYSTEM:
+            raise ExchangeProtocolError("a study-export identifier cannot derive from another one")
+        if not isinstance(value, str) or value == "":
+            raise ExchangeProtocolError("a study-export identifier value must be a nonempty string")
+        fields += [system, value]
+    return "v0:" + base64url_no_padding(hmac.new(key, frame_fields(fields), hashlib.sha256).digest())
