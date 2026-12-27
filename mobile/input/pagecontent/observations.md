@@ -255,8 +255,13 @@ Connected-provider outputs from Google Health, Oura and Withings preserve the ex
 Insignificant trailing zeros may be normalized without changing the instant.
 The machine-readable rules and adapter overrides are in `catalog/measurement-catalog.json#effectiveCanonicalization`.
 Every `effectiveDateTime` and `effectivePeriod` bound states a time of day and an offset: the numeric UTC offset the source supplies, otherwise UTC, never an invented one; a calendar date alone is invalid.
+Compare represented Period endpoints on the UTC timeline using all written fractional digits, including when the endpoints carry different offsets.
+The end must be at or after the start; step-count and wheelchair-push-count profiles require a positive duration.
+Refuse a pair of full dateTime bounds if exact comparison cannot be established, including unsupported leap-second values.
+The producer and exchange conformance checks enforce this chronology in addition to the FHIR Validator.
 This rule does not apply to Sensor or ECG `SampledData`, whose exact Decimal timing contract is defined by the Sensor guide.
-When the source also supplies an IANA time-zone name, attach the standard `timezone` extension; the name must agree with the offset at that instant.
+When the source also supplies an IANA time-zone name, attach the standard `timezone` extension (5.4.0). The name must agree with the represented numeric offset at that exact instant, using the IANA edition pinned in `catalog/timezone-catalog.json`.
+Accept exact Zone and Link names from that edition and preserve the supplied name. Compare the zone's offset at the represented UTC instant, including at daylight-saving transitions. Historical offsets with non-minute seconds cannot be represented by a FHIR numeric offset. Refuse a named-zone combination with that offset.
 
 `Observation.issued` states when this version of the record became available, and it comes from the source platform's own timestamp for that version.
 A producer whose platform keeps no such timestamp omits the element rather than substituting a clock reading: an unchanged source record must convert to an identical Observation, or a re-read no longer deduplicates against what was already sent.

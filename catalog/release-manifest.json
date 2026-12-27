@@ -207,6 +207,11 @@
       "path": "catalog/profile-claims.json",
       "schema": "catalog/schemas/catalog-contracts.schema.json",
       "schemaVersion": 0
+    },
+    {
+      "path": "catalog/timezone-catalog.json",
+      "schema": "catalog/schemas/timezone-catalog.schema.json",
+      "schemaVersion": 0
     }
   ]
 }

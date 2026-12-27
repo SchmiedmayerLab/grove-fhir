@@ -40,6 +40,9 @@ Provider `effectiveDateTime` values and both `effectivePeriod` endpoints retain 
 Preserve each endpoint's supplied numeric UTC offset independently; a session may cross a daylight-saving transition.
 Do not pass source timestamp strings through a floating-point date representation or round them to milliseconds before serialization or collection-window comparison.
 Insignificant trailing zeros may be normalized without changing the instant.
+Compare the represented endpoints at their full written fractional precision on the UTC timeline.
+The end must be at or after the start, with positive duration where the selected profile requires it.
+Refuse a pair of full dateTime bounds if exact comparison cannot be established, including unsupported leap-second values.
 
 A date-only aggregate needs the source's defined day boundary and a source-evidenced time zone before it can become an exact interval.
 A retrieval clock, server time zone or participant's current location does not supply that evidence.

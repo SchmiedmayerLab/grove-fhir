@@ -83,8 +83,8 @@
     },
     "normativeCatalogs": {
       "type": "array",
-      "minItems": 10,
-      "maxItems": 10,
+      "minItems": 11,
+      "maxItems": 11,
       "uniqueItems": true,
       "items": {
         "type": "object",
@@ -105,7 +105,8 @@
           {"const": {"path": "catalog/providers-adapter.json", "schema": "catalog/schemas/catalog-contracts.schema.json", "schemaVersion": 0}},
           {"const": {"path": "catalog/sensor-catalog.json", "schema": "catalog/schemas/catalog-contracts.schema.json", "schemaVersion": 0}},
           {"const": {"path": "catalog/sensorkit-adapter.json", "schema": "catalog/schemas/catalog-contracts.schema.json", "schemaVersion": 0}},
-          {"const": {"path": "catalog/profile-claims.json", "schema": "catalog/schemas/catalog-contracts.schema.json", "schemaVersion": 0}}
+          {"const": {"path": "catalog/profile-claims.json", "schema": "catalog/schemas/catalog-contracts.schema.json", "schemaVersion": 0}},
+          {"const": {"path": "catalog/timezone-catalog.json", "schema": "catalog/schemas/timezone-catalog.schema.json", "schemaVersion": 0}}
         ]
       }
     }

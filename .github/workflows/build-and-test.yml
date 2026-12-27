@@ -397,7 +397,12 @@ jobs:
         run: |
           npm ci --offline
           bundle check
+          # The offline tool replay also checks the generated IANA catalog against both pinned archives.
           ./Scripts/download-fhir-tools.sh --offline "$GITHUB_WORKSPACE/.build/fhir-tools"
+          IFS='|' read -r timezone_wheel _ _ timezone_extension < <(python3 -B Scripts/producer_validation/timezone_catalog.py --bootstrap-pin)
+          GROVE_TZDATA_WHEEL="$GITHUB_WORKSPACE/.build/fhir-tools/$timezone_wheel" \
+            GROVE_TIMEZONE_EXTENSION_PACKAGE="$GITHUB_WORKSPACE/.build/fhir-tools/$timezone_extension" \
+            python3 -B -m unittest Tests.test_timezone_catalog
           npm run pages:build:parallel
       # The QA ledger is what the gate reads; without it a failure names a count and nothing else.
       - name: Upload the QA ledgers

@@ -53,6 +53,7 @@ from .identity import (
 )
 from .healthkit_metadata import validate_healthkit_metadata
 from .io import CanonicalJSONError, canonical_bytes, lossless_tree, read_json
+from .payloads import validate_source_periods
 from .profiles import (
     validate_active_adapter_only_output_profile_claim,
     validate_active_adapter_package_claims, validate_active_document_reference_profile_claim,
@@ -171,6 +172,7 @@ def validate_resource_profile_claims(
     validate_sensorkit_quantity_domains(resource, label)
     validate_sensor_contract(resource, label)
     validate_recording_format(resource, label)
+    validate_source_periods(resource, label)
 
 
 def _extension_identifiers(resource: dict[str, Any], url: str) -> list[Any]:

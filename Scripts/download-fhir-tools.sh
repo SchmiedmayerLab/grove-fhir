@@ -107,6 +107,16 @@ download_and_verify() {
   mv "$temporary_file" "$destination"
 }
 
+verify_timezone_catalog() {
+  local specification timezone_wheel timezone_url timezone_sha256 timezone_extension
+  specification=$(python3 -B "$REPOSITORY_ROOT/Scripts/producer_validation/timezone_catalog.py" --bootstrap-pin)
+  IFS='|' read -r timezone_wheel timezone_url timezone_sha256 timezone_extension <<< "$specification"
+  download_and_verify "$timezone_url" "$TOOLS_DIRECTORY/$timezone_wheel" "$timezone_sha256"
+  python3 -B "$REPOSITORY_ROOT/Scripts/producer_validation/timezone_catalog.py" --check \
+    --wheel "$TOOLS_DIRECTORY/$timezone_wheel" \
+    --extension-package "$TOOLS_DIRECTORY/$timezone_extension"
+}
+
 download_and_verify \
   "https://github.com/HL7/fhir-ig-publisher/releases/download/${PUBLISHER_VERSION}/publisher.jar" \
   "$TOOLS_DIRECTORY/publisher.jar" \
@@ -136,3 +146,6 @@ for package_specification in "${FHIR_PACKAGE_ARCHIVES[@]}"; do
     --cache-root "$FHIR_PACKAGE_CACHE" \
     "$package_archive"
 done
+
+# Both bootstrap modes verify the catalog from the actual pinned public inputs before guide QA.
+verify_timezone_catalog
