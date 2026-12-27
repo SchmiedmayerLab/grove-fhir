@@ -188,6 +188,41 @@ class RenderArtifactAllowlistTests(unittest.TestCase):
         self.assertEqual(status, 1)
         self.assertIn("generated SUSHI projection differs", output)
 
+    def test_generated_check_rejects_an_identifier_slice_without_its_requirements(self) -> None:
+        self.write_generated_output()
+        profile = self.root / "mobile/fsh-generated/resources/StructureDefinition-mini-observation.json"
+        added = {
+            "id": "Observation.identifier:record", "path": "Observation.identifier",
+            "sliceName": "record", "min": 1, "max": "1",
+        }
+        system = {
+            "id": "Observation.identifier:record.system", "path": "Observation.identifier.system", "min": 1,
+        }
+        value = {
+            "id": "Observation.identifier:record.value", "path": "Observation.identifier.value", "min": 1,
+        }
+        inherited = {key: added[key] for key in ("id", "path", "sliceName")}
+        unstated = {key: value[key] for key in ("id", "path")}
+        forbidden = {**inherited, "max": "0"}
+        for elements, accepted in (
+            ([added, system, value], True),
+            ([inherited], True),
+            ([forbidden], True),
+            ([added, value], False),
+            ([added, system, unstated], False),
+        ):
+            with self.subTest(elements=elements):
+                definition = {
+                    "resourceType": "StructureDefinition",
+                    "id": "mini-observation",
+                    "differential": {"element": elements},
+                }
+                profile.write_text(json.dumps(definition), encoding="utf-8")
+                status, output = self.run_renderer("--check-generated", "mobile")
+                self.assertEqual(status, 0 if accepted else 1, output)
+                if not accepted:
+                    self.assertIn("does not require Observation.identifier:record.", output)
+
 
 if __name__ == "__main__":
     unittest.main()

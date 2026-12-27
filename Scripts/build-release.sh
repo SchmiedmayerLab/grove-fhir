@@ -75,6 +75,12 @@ python3 Scripts/validate-fixtures.py \
   --package sensor=sensor/output/package.tgz \
   --package clinical-records=clinical-records/output/package.tgz \
   --package healthkit=healthkit/output/package.tgz \
+  --package health-connect=health-connect/output/package.tgz \
+  --package sensorkit=sensorkit/output/package.tgz \
+  --package providers=providers/output/package.tgz \
+  --package withings=withings/output/package.tgz \
+  --package oura=oura/output/package.tgz \
+  --package google-health=google-health/output/package.tgz \
   --package study=study/output/package.tgz
 python3 Scripts/check-publication.py \
   --site .build/pages \

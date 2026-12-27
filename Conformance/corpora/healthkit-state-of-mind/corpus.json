@@ -1,0 +1,26 @@
+{
+  "schemaVersion": 0,
+  "purpose": "A State of Mind Observation at an unpleasant valence of -0.75. The valence scale is closed from -1 to 1; the official Validator must accept the control and reject a value just outside either bound through healthkit-state-of-mind-value-domain-1 and the minValue or maxValue of the same bound. minimum.json, neutral.json and maximum.json in this directory are validated as conforming resources. other-source-type.json states the source type of another measurement, which the profile fixes.",
+  "profile": "https://grovealliance.org/fhir/healthkit/StructureDefinition/healthkit-state-of-mind",
+  "control": "control.json",
+  "cases": [
+    {
+      "path": "below-minimum.json",
+      "expectedInvariant": "healthkit-state-of-mind-value-domain-1",
+      "alsoRejected": [
+        "decimal value is less than permitted minimum value of DecimalType[-1]"
+      ]
+    },
+    {
+      "path": "above-maximum.json",
+      "expectedInvariant": "healthkit-state-of-mind-value-domain-1",
+      "alsoRejected": [
+        "decimal value is greater than permitted maximum value of DecimalType[1]"
+      ]
+    },
+    {
+      "path": "other-source-type.json",
+      "expectedFixed": "HKDataTypeStateOfMind"
+    }
+  ]
+}

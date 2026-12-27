@@ -35,6 +35,36 @@
       "version": "0.10.0"
     },
     {
+      "alias": "health-connect",
+      "packageId": "org.grovealliance.fhir.health-connect",
+      "version": "0.10.0"
+    },
+    {
+      "alias": "sensorkit",
+      "packageId": "org.grovealliance.fhir.sensorkit",
+      "version": "0.10.0"
+    },
+    {
+      "alias": "providers",
+      "packageId": "org.grovealliance.fhir.providers",
+      "version": "0.10.0"
+    },
+    {
+      "alias": "withings",
+      "packageId": "org.grovealliance.fhir.withings",
+      "version": "0.10.0"
+    },
+    {
+      "alias": "oura",
+      "packageId": "org.grovealliance.fhir.oura",
+      "version": "0.10.0"
+    },
+    {
+      "alias": "google-health",
+      "packageId": "org.grovealliance.fhir.google-health",
+      "version": "0.10.0"
+    },
+    {
       "alias": "study",
       "packageId": "org.grovealliance.fhir.study",
       "version": "0.10.0"
@@ -42,6 +72,18 @@
   ],
   "resources": [
     {"path": "Conformance/corpora/healthkit-metadata/observation.json", "profiles": ["https://grovealliance.org/fhir/healthkit/StructureDefinition/healthkit-insulin-delivery"]},
+    {"path": "Conformance/corpora/mobile-exchange-graph/logical-recording-device.json", "profiles": ["https://grovealliance.org/fhir/mobile/StructureDefinition/grove-mobile-exchange-bundle"]},
+    {"path": "Conformance/corpora/mobile-exchange-graph/no-recording-device.json", "profiles": ["https://grovealliance.org/fhir/mobile/StructureDefinition/grove-mobile-exchange-bundle"]},
+    {"path": "Conformance/corpora/mobile-exchange-graph/healthkit-record.json", "profiles": ["https://grovealliance.org/fhir/mobile/StructureDefinition/grove-mobile-exchange-bundle"]},
+    {"path": "Conformance/corpora/mobile-exchange-graph/healthkit-synced-record.json", "profiles": ["https://grovealliance.org/fhir/mobile/StructureDefinition/grove-mobile-exchange-bundle"]},
+    {"path": "Conformance/corpora/mobile-exchange-graph/withings-record.json", "profiles": ["https://grovealliance.org/fhir/mobile/StructureDefinition/grove-mobile-exchange-bundle"]},
+    {"path": "Conformance/corpora/mobile-exchange-graph/withings-blood-pressure.json", "profiles": ["https://grovealliance.org/fhir/mobile/StructureDefinition/grove-mobile-exchange-bundle"]},
+    {"path": "Conformance/corpora/healthkit-workout-effort-score/estimated.json", "profiles": ["https://grovealliance.org/fhir/healthkit/StructureDefinition/healthkit-workout-effort-score"]},
+    {"path": "Conformance/corpora/mobile-exchange-graph/provider-document.json", "profiles": ["https://grovealliance.org/fhir/mobile/StructureDefinition/grove-mobile-exchange-bundle"]},
+    {"path": "Conformance/corpora/mobile-profile-invariants/focus-location.json", "profiles": ["https://grovealliance.org/fhir/mobile/StructureDefinition/grove-mobile-heart-rate"]},
+    {"path": "Conformance/corpora/healthkit-state-of-mind/minimum.json", "profiles": ["https://grovealliance.org/fhir/healthkit/StructureDefinition/healthkit-state-of-mind"]},
+    {"path": "Conformance/corpora/healthkit-state-of-mind/neutral.json", "profiles": ["https://grovealliance.org/fhir/healthkit/StructureDefinition/healthkit-state-of-mind"]},
+    {"path": "Conformance/corpora/healthkit-state-of-mind/maximum.json", "profiles": ["https://grovealliance.org/fhir/healthkit/StructureDefinition/healthkit-state-of-mind"]},
     {"path": "Conformance/corpora/healthkit-sync-identifier/observation.json", "profiles": ["https://grovealliance.org/fhir/mobile/StructureDefinition/grove-mobile-body-weight", "https://grovealliance.org/fhir/healthkit/StructureDefinition/healthkit-observation"]},
     {"path": "Conformance/corpora/healthkit-sync-identifier/document.json", "profiles": ["https://grovealliance.org/fhir/sensor/StructureDefinition/grove-sensor-recording-document", "https://grovealliance.org/fhir/healthkit/StructureDefinition/healthkit-recording-document"]},
     {"path": "Conformance/corpora/clinical-records/document.json", "profiles": ["https://grovealliance.org/fhir/clinical-records/StructureDefinition/grove-clinical-record-document"]},
@@ -217,7 +259,12 @@
     "Conformance/corpora/healthkit-source-document-time/corpus.json",
     "Conformance/corpora/healthkit-ecg-symptoms/corpus.json",
     "study/fixtures/structural/questionnaire-task/corpus.json",
-    "study/fixtures/structural/task/corpus.json"
+    "study/fixtures/structural/task/corpus.json",
+    "Conformance/corpora/healthkit-application-device/corpus.json",
+    "Conformance/corpora/healthkit-state-of-mind/corpus.json",
+    "Conformance/corpora/healthkit-workout-effort-score/corpus.json",
+    "Conformance/corpora/mobile-exchange-graph/corpus.json",
+    "Conformance/corpora/mobile-retraction-graph/corpus.json"
   ],
   "excluded": [
     {

@@ -36,6 +36,24 @@ Description: "The namespace of a readable sync identifier ends with the healthki
 Expression: "$this.matches('^.+/healthkit-sync-identifier/[A-Za-z0-9.-]+$')"
 Severity: #error
 
+// Insert these two around the identifier slices this guide adds to a Mobile profile. A new slice copies its
+// members from Mobile's unsliced members, which are already complete, so SUSHI would leave the slice's own
+// system and value rules out of the differential. Relaxing the unsliced members first keeps those rules.
+RuleSet: RelaxInheritedIdentifierPairs
+* identifier.system ^min = 0
+* identifier.system ^mustSupport = false
+* identifier.value ^min = 0
+* identifier.value ^mustSupport = false
+
+// The published snapshot of a profile that adds a slice keeps the inherited unsliced members only when the
+// differential contains them. The restored cardinality equals the parent's, so on its own SUSHI would write
+// neither member. The short text differs from the parent's and makes SUSHI write both into the differential.
+RuleSet: RestoreInheritedIdentifierPairs
+* identifier.system 1..1 MS
+* identifier.system ^short = "The namespace of the value, required for every identifier"
+* identifier.value 1..1 MS
+* identifier.value ^short = "The value within its namespace, required for every identifier"
+
 RuleSet: HealthKitSyncIdentifierSlice
 * obeys healthkit-sync-identifier-1
 * identifier contains syncIdentifier 0..1 MS
@@ -101,12 +119,14 @@ Parent: GroveApplicationDevice
 Id: healthkit-application-device
 Title: "HealthKit Application Device"
 Description: "An immutable Grove application snapshot with exactly one typed Apple bundle identifier for either the converting application or a producer-classified HKSourceRevision application. The bundle identifier names an application product, never an installation or host."
+* insert RelaxInheritedIdentifierPairs
 * identifier contains appleBundleId 1..1 MS
 * identifier[appleBundleId].type 1..1 MS
 * identifier[appleBundleId].type = $healthKitIdentifierType#apple-bundle-id
 * identifier[appleBundleId].system 1..1 MS
 * identifier[appleBundleId].system = $appleBundleId (exactly)
 * identifier[appleBundleId].value 1..1 MS
+* insert RestoreInheritedIdentifierPairs
 
 Profile: HealthKitObservation
 Parent: GroveMobileObservation
@@ -114,8 +134,10 @@ Id: healthkit-observation
 Title: "HealthKit Observation"
 Description: "The source identity and allowlisted HealthKit context for an Observation that also conforms to an appropriate clinical or research profile."
 * extension contains HealthKitSourceMetadata named sourceMetadata 0..1 MS
-* obeys healthkit-motion-context-1 and healthkit-sleep-stage-1 and healthkit-writer-record-1
+* obeys healthkit-motion-context-1 and healthkit-sleep-stage-1 and healthkit-writer-record-1 and healthkit-source-type-1
+* insert RelaxInheritedIdentifierPairs
 * insert HealthKitSyncIdentifierSlice
+* insert RestoreInheritedIdentifierPairs
 * issued 0..0
 * extension contains HealthKitSourceType named healthKitSourceType 1..1 MS
 * component ^slicing.discriminator.type = #pattern

@@ -84,6 +84,9 @@ The [HealthKit adapter guide](https://grovealliance.org/fhir/healthkit/) shows h
 
 ### Receiving record versions
 
+A receiver requires a Bundle to claim exactly the Grove Mobile exchange or retraction Bundle profile in `meta.profile`.
+Without the claim, a validator applies the Grove Bundle rules only when it is given the profile explicitly.
+
 A producer converts the same source record again whenever it reads it again, and every conversion that changes a byte of the record is a new version of it.
 A receiver that keeps a current view selects, for each source record, the one current version by the normative rule `lifecycle.active.versionSelection` in [`catalog/exchange-protocol.json`](https://grovealliance.org/fhir/catalog/exchange-protocol.json); this section restates it, and the catalog governs.
 Selection runs within one verified subject and source binding and one complete `source-record` Identifier pair.

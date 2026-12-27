@@ -1,0 +1,44 @@
+{
+  "schemaVersion": 0,
+  "purpose": "A HealthKit Application Device with one Identifier that lacks its system or value. The device-snapshot slice comes from the Mobile parent, the Apple bundle identifier slice is added by the HealthKit profile, and an untyped Identifier matches neither, so the cases cover inherited, added and unsliced requirements. A slice requirement is reported beside the same requirement on the unsliced element, which those cases declare. The official Validator must accept the control and reject every case for exactly the missing member.",
+  "profile": "https://grovealliance.org/fhir/healthkit/StructureDefinition/healthkit-application-device",
+  "control": "control.json",
+  "cases": [
+    {
+      "path": "snapshot-without-system.json",
+      "expectedRequired": "Device.identifier:applicationSnapshot.system",
+      "alsoRejected": [
+        "Device.identifier.system: minimum required = 1, but only found 0"
+      ]
+    },
+    {
+      "path": "snapshot-without-value.json",
+      "expectedRequired": "Device.identifier:applicationSnapshot.value",
+      "alsoRejected": [
+        "Device.identifier.value: minimum required = 1, but only found 0"
+      ]
+    },
+    {
+      "path": "bundle-identifier-without-system.json",
+      "expectedRequired": "Device.identifier:appleBundleId.system",
+      "alsoRejected": [
+        "Device.identifier.system: minimum required = 1, but only found 0"
+      ]
+    },
+    {
+      "path": "bundle-identifier-without-value.json",
+      "expectedRequired": "Device.identifier:appleBundleId.value",
+      "alsoRejected": [
+        "Device.identifier.value: minimum required = 1, but only found 0"
+      ]
+    },
+    {
+      "path": "untyped-without-system.json",
+      "expectedRequired": "Device.identifier.system"
+    },
+    {
+      "path": "untyped-without-value.json",
+      "expectedRequired": "Device.identifier.value"
+    }
+  ]
+}

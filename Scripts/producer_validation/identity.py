@@ -312,12 +312,16 @@ def non_grove_resource_identifiers(
         else:
             pairs.append(complete_identifier(identifier, f"{label}.identifier[{index}]"))
     if len(pairs) > designated["maxPerPrimaryOutput"]:
-        raise ProducerValidationError(
-            f"{label} carries more than one governed source Identifier"
+        raise contract_failure(
+            "mobile-output.source-identifier-cap",
+            "Resource.identifier",
+            f"{label} carries more than one governed source Identifier",
         )
     if len(writer_assigned) > designated["writerAssignedIdentifier"]["maxPerPrimaryOutput"]:
-        raise ProducerValidationError(
-            f"{label} carries more than one readable sync Identifier"
+        raise contract_failure(
+            "mobile-output.source-identifier-cap",
+            "Resource.identifier",
+            f"{label} carries more than one readable sync Identifier",
         )
     for identifier in writer_assigned:
         validate_healthkit_sync_identifier(resource, identifier, pairs, label)

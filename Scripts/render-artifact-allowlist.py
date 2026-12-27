@@ -207,6 +207,32 @@ def validate_authored_allowlist(
             )
 
 
+def check_identifier_slices(source: str, root: Path = ROOT) -> None:
+    """Require each Identifier slice a profile adds to state its system and value in the differential."""
+    for path in sorted((root / source / "fsh-generated/resources").glob("StructureDefinition-*.json")):
+        definition = load_json(path)
+        elements = {
+            element["id"]: element
+            for element in definition.get("differential", {}).get("element", [])
+        }
+        for element_id, element in elements.items():
+            # SUSHI states the maximum of a slice the profile adds or constrains; an inherited slice
+            # without new rules repeats none. A slice with maximum 0 is forbidden and needs no members.
+            if (
+                not {"sliceName", "max"} <= element.keys()
+                or element["max"] == "0"
+                or not element["path"].endswith(".identifier")
+            ):
+                continue
+            for name in ("system", "value"):
+                if elements.get(f"{element_id}.{name}", {}).get("min") != 1:
+                    raise ValueError(
+                        f"{source}: the differential of {definition['id']} does not require "
+                        f"{element_id}.{name}; SUSHI drops a slice rule that repeats the "
+                        "unsliced element"
+                    )
+
+
 def check_generated(
     document: dict[str, Any], sources: list[str], root: Path = ROOT
 ) -> None:
@@ -222,6 +248,7 @@ def check_generated(
                 f"{source}: generated SUSHI projection differs from the artifact allowlist; "
                 "build every guide and run npm run artifacts:refresh"
             )
+        check_identifier_slices(source, root)
 
 
 def render(root: Path = ROOT) -> str:

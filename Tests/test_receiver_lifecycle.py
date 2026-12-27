@@ -174,6 +174,12 @@ class ReceiverLifecycleTests(unittest.TestCase):
         ]
         self.assertEqual(len(attachment_rules), 1)
         diagnostics.remove(attachment_rules[0])
+        # Codes registered for rules the pinned text already stated elsewhere.
+        registered = {
+            "mobile-exchange.device-role", "mobile-output.source-identifier-cap", "mobile-output.source-type-profile",
+        }
+        self.assertEqual({rule["code"] for rule in diagnostics} & registered, registered)
+        diagnostics[:] = [rule for rule in diagnostics if rule["code"] not in registered]
         validation = protocol["governedSourceIdentifier"]["validation"]
         # The never-primary attachment profile is the shared Clinical Records one, which every
         # HealthKit attachment also claims.
@@ -205,6 +211,13 @@ class ReceiverLifecycleTests(unittest.TestCase):
         validation["recordingDocumentRule"] = validation["recordingDocumentRule"].replace(
             " other than outputs of a neverProfiles profile, such as a clinical record's attachment documents",
             "",
+        )
+        # The source offset rule also covers a source document time and a name that gives no local date-time.
+        offset_rule = next(rule for rule in diagnostics if rule["code"] == "mobile-omission.source-offset")
+        self.assertIn("an instant without a UTC offset or a time-zone name that gives it a local date-time", offset_rule["reason"])
+        offset_rule["reason"] = offset_rule["reason"].replace(
+            "an instant without a UTC offset or a time-zone name that gives it a local date-time",
+            "an effective instant without a UTC offset or time-zone name",
         )
         rules = json.dumps(protocol, sort_keys=True, separators=(",", ":")).encode()
         self.assertEqual(hashlib.sha256(rules).hexdigest(), "e8c50f1b72ece2b0940b24e83d8b0fb12fbadbeb5ebcff916ab362389be107da")

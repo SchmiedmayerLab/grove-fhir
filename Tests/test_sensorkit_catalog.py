@@ -257,6 +257,7 @@ class SensorKitCatalogTests(unittest.TestCase):
         ecg = by_token["SRSensor.electrocardiogram"]
         self.assertEqual(ecg["status"], "supported")
         self.assertIn("uniform series", ecg["structured"]["admissionRule"])
+        self.assertIn("each a source record of its own", ecg["structured"]["admissionRule"])
         guidance = ecg["structured"]["nativeR4Mappings"][0]
         self.assertEqual(guidance["r4Element"], "Observation.method")
         self.assertEqual(guidance["allowedCodes"], ["guided", "unguided"])

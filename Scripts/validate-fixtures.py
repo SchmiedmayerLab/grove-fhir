@@ -39,7 +39,7 @@ ROOT = Path(__file__).resolve().parent.parent
 MANIFEST = ROOT / "Conformance/fixture-validator-manifest.json"
 GROVE_CANONICAL_PREFIX = "https://grovealliance.org/fhir/"
 NEGATIVE_CORPUS_KEYS = {"schemaVersion", "purpose", "profile", "control", "cases"}
-NEGATIVE_CASE_EXPECTATIONS = {"expectedInvariant", "expectedBinding", "expectedRequired"}
+NEGATIVE_CASE_EXPECTATIONS = {"expectedInvariant", "expectedBinding", "expectedRequired", "expectedFixed"}
 REQUIRED_BINDING_FAILURE = "a coding from this value set is required"
 REQUIRED_ELEMENT_FAILURE = "minimum required = 1, but only found 0"
 
@@ -182,7 +182,7 @@ def declared_negative_corpora(manifest: dict[str, Any]) -> list[dict[str, Any]]:
             ):
                 raise ProducerValidationError(
                     f"{case_label} must declare path, exactly one of expectedInvariant, "
-                    "expectedBinding or expectedRequired, and at most alsoRejected"
+                    "expectedBinding, expectedRequired or expectedFixed, and at most alsoRejected"
                 )
             also_rejected = case.get("alsoRejected", [])
             expectation = next(iter(set(case) & NEGATIVE_CASE_EXPECTATIONS))
@@ -209,6 +209,8 @@ def expected_rejections(case: dict[str, Any]) -> list[tuple[str, ...]]:
         expected = [(f"Constraint failed: {case['expectedInvariant']}:",)]
     elif "expectedRequired" in case:
         expected = [(f"{case['expectedRequired']}: {REQUIRED_ELEMENT_FAILURE}",)]
+    elif "expectedFixed" in case:
+        expected = [(f"but is fixed to '{case['expectedFixed']}' in the profile",)]
     else:
         expected = [(case["expectedBinding"], REQUIRED_BINDING_FAILURE)]
     expected.extend((fragment,) for fragment in case.get("alsoRejected", []))

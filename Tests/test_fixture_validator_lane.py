@@ -142,6 +142,16 @@ class FixtureValidatorLaneTests(unittest.TestCase):
             lane.reject_negative_case(
                 {**required, "expectedRequired": "Observation.component"}, {"issue": [missing]}
             )
+        fixed = {"path": Path("other-source-type.json"), "expectedFixed": "HKDataTypeStateOfMind"}
+        other = {
+            "severity": "error",
+            "code": "value",
+            "details": {"text": "Value is 'HKQuantityTypeIdentifierHeartRate' but is fixed to "
+                        "'HKDataTypeStateOfMind' in the profile https://grovealliance.org/fhir"},
+        }
+        lane.reject_negative_case(fixed, {"issue": [other]})
+        with self.assertRaisesRegex(lane.ProducerValidationError, "did not reject"):
+            lane.reject_negative_case({**fixed, "expectedFixed": "HKWorkoutTypeIdentifier"}, {"issue": [other]})
 
 
 class FixtureValidatorLaneToolingTests(unittest.TestCase):

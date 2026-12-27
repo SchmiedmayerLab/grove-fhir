@@ -486,7 +486,6 @@ class SensorKitRecordingExampleTests(unittest.TestCase):
                 payload = native_json(self.blocks[document_name])
                 self.assertIsInstance(payload, list)
                 assert isinstance(payload, list)
-                self.assertEqual(len(payload), 2)
                 batches = [batch for batch in payload if isinstance(batch, dict)]
                 self.assertEqual(len(batches), len(payload))
                 self.assertEqual({batch["frequency"] for batch in batches}, {250})
@@ -499,8 +498,10 @@ class SensorKitRecordingExampleTests(unittest.TestCase):
                     {session["identifier"] for session in sessions},
                     {sessions[0]["identifier"]},
                 )
+                # A record's voltages share one session state; a second one would be a record of its own.
                 self.assertEqual(
-                    {session["state"] for session in sessions}, {"begin", "end"}
+                    [(batch["session"]["state"], len(batch["data"])) for batch in batches],
+                    [("begin", 0), ("active", 2), ("active", 2), ("end", 0)],
                 )
                 self.assertEqual(
                     {session["guidance"] for session in sessions}, {guidance}

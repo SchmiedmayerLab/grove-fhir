@@ -172,8 +172,10 @@ def validate_health_connect_source_type(resource: dict[str, Any], label: str) ->
     }
     admitted = {output["measurement"] for output in row["outputs"]}
     if len(claimed) != 1 or not claimed <= admitted:
-        raise ProducerValidationError(
-            f"{label} Health Connect Record type does not admit its claimed measurement"
+        raise contract_failure(
+            "mobile-output.source-type-profile",
+            "Observation.extension",
+            f"{label} Health Connect Record type does not admit its claimed measurement",
         )
     measurement = next(iter(claimed))
 

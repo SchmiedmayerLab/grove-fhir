@@ -7,18 +7,33 @@
 
 from __future__ import annotations
 
+from datetime import datetime, timedelta, timezone, tzinfo
 from decimal import Decimal, InvalidOperation
+import functools
+import math
+import re
 from typing import Any
 from urllib.parse import urlsplit
+import zoneinfo
 
-from .context import CATALOG_ROOT
+from .context import (
+    CATALOG_ROOT,
+    HEALTHKIT_CLINICAL_RECORD_PROFILE,
+    HEALTHKIT_ECG_AVERAGE_HEART_RATE_PROFILE,
+    HEALTHKIT_ECG_PROFILE,
+)
 from .diagnostics import ProducerValidationError
 from .io import read_json
-from .payloads import parse_fhir_instant
+from .payloads import parse_fhir_instant, round_mobile_epoch_milliseconds
 from .references import extensions_with_url
 
 # The runtime key that HKMetadataKeyTimeZone holds, as the mapping's runtime key table records it.
 TIME_ZONE_KEY = "HKTimeZone"
+TIMEZONE_EXTENSION = "http://hl7.org/fhir/StructureDefinition/timezone"
+HEALTHKIT_PROFILES = "https://grovealliance.org/fhir/healthkit/StructureDefinition/"
+_EPOCH = datetime(1970, 1, 1, tzinfo=timezone.utc)
+_FIRST_SECOND = (datetime(1, 1, 1, tzinfo=timezone.utc) - _EPOCH) // timedelta(seconds=1)
+_LAST_SECOND = (datetime(9999, 12, 31, 23, 59, 59, tzinfo=timezone.utc) - _EPOCH) // timedelta(seconds=1)
 
 
 def validate_healthkit_metadata(resource: dict[str, Any], label: str) -> None:
@@ -37,7 +52,7 @@ def validate_healthkit_metadata(resource: dict[str, Any], label: str) -> None:
     profiles = resource.get("meta", {}).get("profile", [])
     if resource.get("resourceType") not in contract["resourceTypes"] or not any(
         isinstance(profile, str)
-        and profile.startswith("https://grovealliance.org/fhir/healthkit/StructureDefinition/")
+        and profile.startswith(HEALTHKIT_PROFILES)
         for profile in profiles
     ):
         fail("requires a HealthKit output profile")
@@ -63,8 +78,6 @@ def validate_healthkit_metadata(resource: dict[str, Any], label: str) -> None:
             fail("keys must be nonempty and unique")
         if key in contract["excludedKeys"]:
             fail(f"must not carry {key}, which the writer-record identity represents")
-        if key == TIME_ZONE_KEY and _is_clinical_record(resource):
-            fail(f"must not carry {TIME_ZONE_KEY} on a clinical record; the source document time carries it")
         try:
             ordered_key = key.encode("utf-8", errors="strict")
         except UnicodeError:
@@ -107,10 +120,163 @@ def validate_healthkit_metadata(resource: dict[str, Any], label: str) -> None:
                 fail("quantity unit must be nonempty")
 
 
-def _is_clinical_record(resource: dict[str, Any]) -> bool:
-    """A clinical record, whose time zone belongs to the source document time."""
+def validate_healthkit_clinical_time_zones(
+    resources: list[dict[str, Any]],
+    resources_by_full_url: dict[str, dict[str, Any]],
+    label: str,
+) -> None:
+    """Hold a clinical record's time zone to its source document time, or to metadata where that cannot state it.
+
+    The record's conversion Provenance carries the time, so only a Bundle can be judged. A record without a source
+    document time no longer shows its dates; that no Period could state them stays the producer's assertion.
+    """
+    catalog = read_json(CATALOG_ROOT / "healthkit-adapter.json")
+    for provenance in resources:
+        if catalog["conversionProvenanceProfile"] not in _profiles(provenance):
+            continue
+        period = _source_document_period(provenance, catalog["sourceDocumentTimeExtension"]["url"])
+        if period is None:
+            continue
+        for target in provenance["target"]:
+            document = resources_by_full_url.get(target.get("reference"))
+            if document is None or HEALTHKIT_CLINICAL_RECORD_PROFILE not in _profiles(document):
+                continue
+            _validate_time_zone(document, _endpoints(period), f"{label} HealthKit clinical record", "source document time")
+
+
+def validate_healthkit_own_time_zone(resource: dict[str, Any], label: str) -> None:
+    """Hold the time zone of an Observation or recording to its own time, or to metadata where that cannot state it."""
+    catalog = read_json(CATALOG_ROOT / "healthkit-adapter.json")
+    if not any(str(profile).startswith(HEALTHKIT_PROFILES) for profile in _profiles(resource)):
+        return
+    if resource.get("resourceType") == "Observation":
+        time = resource.get("effectivePeriod")
+        endpoints = _endpoints(time) if isinstance(time, dict) else []
+        if "effectiveDateTime" in resource:
+            endpoints = [(resource["effectiveDateTime"], resource.get("_effectiveDateTime"))]
+        name = "effective time"
+    elif resource.get("resourceType") == "DocumentReference" and any(
+        extension.get("valueCode") in catalog["recordingPeriod"]["sourceTypes"]
+        for extension in extensions_with_url(resource, catalog["sourceTypeExtension"]["url"])
+    ):
+        context = resource.get("context")
+        time = context.get("period") if isinstance(context, dict) else None
+        endpoints, name = _endpoints(time) if isinstance(time, dict) else [], "recording period"
+    else:
+        return
+    _validate_time_zone(resource, endpoints, f"{label} HealthKit", name)
+
+
+def _validate_time_zone(
+    resource: dict[str, Any], endpoints: list[tuple[Any, Any]], label: str, time: str
+) -> None:
+    """Hold a `time` to the zone it names, or to the offset that an HKTimeZone kept in the metadata gives."""
+    named = [
+        [
+            extension.get("valueCode")
+            for extension in extensions_with_url(element if isinstance(element, dict) else {}, TIMEZONE_EXTENSION)
+        ]
+        for _, element in endpoints
+    ]
+    names = [name for endpoint in named for name in endpoint]
+    if any(not isinstance(name, str) or name not in _known_zones() for name in names):
+        raise ProducerValidationError(f"{label} {time} must name a known IANA time zone")
+    if names and (len(named[0]) != 1 or any(endpoint != named[0] for endpoint in named)):
+        raise ProducerValidationError(f"{label} {time} must name its time zone on every endpoint with the same name")
+    catalog = read_json(CATALOG_ROOT / "healthkit-adapter.json")
+    kept = _metadata_value(resource, catalog["metadataExtension"]["url"], TIME_ZONE_KEY)
+    if kept is None or not endpoints:
+        return
+    instants = [parse_fhir_instant(instant, f"{label} {time}") for instant, _ in endpoints]
+    rounded = instants
+    # An ECG waveform states exact instants, and its average heart rate the same period.
+    ecg = (HEALTHKIT_ECG_PROFILE, HEALTHKIT_ECG_AVERAGE_HEART_RATE_PROFILE)
+    if not any(profile in ecg for profile in _profiles(resource)):
+        rounded = [round_mobile_epoch_milliseconds(instant) for instant in instants]
+    name = kept.get("valueString")
+    rules = catalog["timeZoneNames"]
+    offsets = _offsets(name, rounded, rules)
+    written = [_written_offset(instant) for instant, _ in endpoints]
+    if names:
+        reason = f"must not repeat the time zone that its {time} states"
+    elif offsets is not None and name in _known_zones():
+        reason = f"must not carry a time zone that its {time} can state"
+    elif offsets is None and any(written):
+        reason = f"gives no local time, so its {time} must be in UTC"
+    elif offsets is not None and not written == offsets == _offsets(name, instants, rules):
+        reason = f"gives another offset than its {time}"
+    else:
+        return
+    raise ProducerValidationError(f"{label} metadata {TIME_ZONE_KEY} {reason}")
+
+
+def _endpoints(period: dict[str, Any]) -> list[tuple[Any, Any]]:
+    return [(period[name], period.get(f"_{name}")) for name in ("start", "end") if name in period]
+
+
+@functools.cache
+def _known_zones() -> dict[str, str]:
+    """Every IANA name with the zone it stands for. Some systems install the time zone database without its old links."""
+    catalog = read_json(CATALOG_ROOT / "timezone-catalog.json")
+    return {name: name for name in catalog["zones"]} | catalog["links"]
+
+
+def _offsets(name: Any, instants: list[Decimal], rules: dict[str, Any]) -> list[timedelta] | None:
+    """The offset that the name gives at every instant, in epoch milliseconds, or None where a FHIR date-time cannot."""
+    if not isinstance(name, str):
+        return None
+    if name in _known_zones() or name in rules["abbreviations"]:
+        identifier = _known_zones()[rules["abbreviations"].get(name, name)]
+        try:
+            zone: tzinfo = zoneinfo.ZoneInfo(identifier)
+        except zoneinfo.ZoneInfoNotFoundError as error:
+            raise ProducerValidationError(f"the time zone database of this system has no {identifier}") from error
+    elif re.fullmatch(rules["offsetPattern"], name):
+        digits = name[4:].replace(":", "")
+        hours, minutes = (digits[:-2], digits[-2:]) if len(digits) > 2 else (digits, "0")
+        zone = timezone((-1 if name[3] == "-" else 1) * timedelta(hours=int(hours), minutes=int(minutes)))
+    else:
+        return None
+    offsets = []
+    for instant in instants:
+        seconds = math.floor(instant) // 1000
+        # A local date can lie in a year whose UTC date Python cannot hold; the offset is the same a day further in.
+        inside = min(max(seconds, _FIRST_SECOND + 86400), _LAST_SECOND - 86400)
+        offset = (_EPOCH + timedelta(seconds=inside)).astimezone(zone).utcoffset()
+        if offset % timedelta(minutes=1) or abs(offset) > timedelta(hours=14):
+            return None
+        if not _FIRST_SECOND <= seconds + offset // timedelta(seconds=1) <= _LAST_SECOND:
+            return None
+        offsets.append(offset)
+    return offsets
+
+
+def _written_offset(instant: str) -> timedelta:
+    if instant.endswith("Z"):
+        return timedelta()
+    sign, hours, minutes = instant[-6], int(instant[-5:-3]), int(instant[-2:])
+    return (-1 if sign == "-" else 1) * timedelta(hours=hours, minutes=minutes)
+
+
+def _source_document_period(provenance: dict[str, Any], url: str) -> dict[str, Any] | None:
+    for entity in provenance["entity"]:
+        for extension in extensions_with_url(entity, url):
+            return next(member["valuePeriod"] for member in extension["extension"] if member["url"] == "period")
+    return None
+
+
+def _metadata_value(resource: dict[str, Any], url: str, key: str) -> dict[str, Any] | None:
+    for container in extensions_with_url(resource, url):
+        for entry in container["extension"]:
+            key_child, value = entry["extension"]
+            if key_child["valueString"] == key:
+                return value
+    return None
+
+
+def _profiles(resource: dict[str, Any]) -> list[Any]:
     profiles = resource.get("meta", {}).get("profile", [])
-    return isinstance(profiles, list) and "https://grovealliance.org/fhir/healthkit/StructureDefinition/healthkit-clinical-record-document" in profiles
+    return profiles if isinstance(profiles, list) else []
 
 
 def _nonempty(value: Any) -> bool:
