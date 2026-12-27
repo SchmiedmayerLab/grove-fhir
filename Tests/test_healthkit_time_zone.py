@@ -84,7 +84,6 @@ class HealthKitClinicalTimeZoneTests(unittest.TestCase):
             "current": (LOS_ANGELES, DOWNLOAD, None),
             "link": ({"valueString": "US/Pacific"}, DOWNLOAD, None),
             "largest offset": ({"valueString": "Pacific/Kiritimati"}, DOWNLOAD, None),
-            "rounded to the start of standard time": (LOS_ANGELES, "1883-11-18T19:59:59.9996Z", None),
             "start of standard time": (LOS_ANGELES, "1883-11-18T20:00:00.000Z", None),
             "last statable local time": (LOS_ANGELES, "9999-12-31T23:59:59.000Z", None),
         }
@@ -172,6 +171,39 @@ class HealthKitOwnTimeZoneTests(unittest.TestCase):
             self.check(None, metadata, DOWNLOAD)
         self.check(None, LOS_ANGELES, "1874-01-01T00:00:00.000Z")
         self.check("in UTC", {"valueString": "Mars/Olympus"}, "2026-08-18T09:41:07.000-07:00")
+
+    def test_every_endpoint_is_judged_at_its_exact_instant(self) -> None:
+        # Los Angeles leaves its offset with seconds at 20:00:00Z; an ECG states instants below a millisecond.
+        before, after = "1883-11-18T19:59:59.9996Z", "1883-11-18T20:00:00.0056Z"
+        for kind in ("period", "recording"):
+            with self.subTest(kind):
+                healthkit_metadata.validate_healthkit_own_time_zone(output(kind, LOS_ANGELES, before, after), kind)
+                with self.assertRaisesRegex(ProducerValidationError, "can state"):
+                    healthkit_metadata.validate_healthkit_own_time_zone(output(kind, LOS_ANGELES, after, after), kind)
+
+    def test_a_period_names_one_zone_on_both_endpoints(self) -> None:
+        for kind in ("period", "recording"):
+            for change in ("absent", "different"):
+                resource = output(kind, None, DOWNLOAD, zone="America/Los_Angeles")
+                period = resource["effectivePeriod"] if kind == "period" else resource["context"]["period"]
+                period["_end"] = copy.deepcopy(period["_end"])
+                if change == "absent":
+                    del period["_end"]
+                else:
+                    period["_end"]["extension"][0]["valueCode"] = "America/Vancouver"
+                with self.subTest(kind=kind, change=change), self.assertRaisesRegex(ProducerValidationError, "every endpoint"):
+                    healthkit_metadata.validate_healthkit_own_time_zone(resource, kind)
+
+    def test_a_malformed_time_is_a_validation_error(self) -> None:
+        for value in (147, False, None, "2026-08-18", "0000-01-01T00:00:00Z"):
+            for kind in ("instant", "period", "recording"):
+                resource = output(kind, {"valueString": "Mars/Olympus"}, DOWNLOAD)
+                if kind == "instant":
+                    resource["effectiveDateTime"] = value
+                else:
+                    (resource["effectivePeriod"] if kind == "period" else resource["context"]["period"])["end"] = value
+                with self.subTest(kind=kind, value=value), self.assertRaises(ProducerValidationError):
+                    healthkit_metadata.validate_healthkit_own_time_zone(resource, kind)
 
     def test_the_exchange_check_applies_the_rule_to_an_observation(self) -> None:
         candidate = load("mobile-exchange-graph/healthkit-record")

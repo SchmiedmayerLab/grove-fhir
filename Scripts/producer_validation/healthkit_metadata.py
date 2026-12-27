@@ -18,7 +18,7 @@ import zoneinfo
 from .context import CATALOG_ROOT, HEALTHKIT_CLINICAL_RECORD_PROFILE
 from .diagnostics import ProducerValidationError
 from .io import read_json
-from .payloads import parse_fhir_instant, round_mobile_epoch_milliseconds
+from .payloads import parse_fhir_instant
 from .references import extensions_with_url
 
 # The runtime key that HKMetadataKeyTimeZone holds, as the mapping's runtime key table records it.
@@ -170,14 +170,17 @@ def _validate_time_zone(
     ]
     if any(not isinstance(name, str) or name not in _known_zones() for name in names):
         raise ProducerValidationError(f"{label} {time} must name a known IANA time zone")
+    if names and (len(names) != len(endpoints) or len(set(names)) != 1):
+        raise ProducerValidationError(f"{label} {time} must name its time zone on every endpoint with the same name")
     stated = _metadata_value(
         resource, read_json(CATALOG_ROOT / "healthkit-adapter.json")["metadataExtension"]["url"], TIME_ZONE_KEY
     )
     if stated is None or not endpoints:
         return
+    instants = [parse_fhir_instant(instant, f"{label} {time}") for instant, _ in endpoints]
     if names:
         reason = f"must not repeat the time zone that its {time} states"
-    elif _can_state_zone(stated, [instant for instant, _ in endpoints]):
+    elif _can_state_zone(stated, instants):
         reason = f"must not carry a time zone that its {time} can state"
     elif any(not instant.endswith(("Z", "+00:00")) for instant, _ in endpoints):
         reason = f"keeps the time zone only beside a {time} in UTC"
@@ -198,16 +201,15 @@ def _known_zones() -> set[str]:
     return known
 
 
-def _can_state_zone(entry: dict[str, Any], instants: list[Any]) -> bool:
-    """Whether the zone is a known IANA name that gives every instant a FHIR date-time."""
+def _can_state_zone(entry: dict[str, Any], instants: list[Decimal]) -> bool:
+    """Whether the zone is a known IANA name that gives every instant, in epoch milliseconds, a FHIR date-time."""
     name = entry.get("valueString")
     if not isinstance(name, str) or name not in _known_zones():
         return False
     zone = zoneinfo.ZoneInfo(name)
     for instant in instants:
-        milliseconds = round_mobile_epoch_milliseconds(parse_fhir_instant(instant, "HealthKit time"))
         try:
-            offset = (_EPOCH + timedelta(seconds=math.floor(milliseconds / 1000))).astimezone(zone).utcoffset()
+            offset = (_EPOCH + timedelta(seconds=math.floor(instant / 1000))).astimezone(zone).utcoffset()
         except OverflowError:
             return False
         if offset % timedelta(minutes=1) or abs(offset) > timedelta(hours=14):
