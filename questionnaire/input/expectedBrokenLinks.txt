@@ -16,5 +16,11 @@ http://hl7.org/fhir/uv/sdc/2025Jan/behavior.html#minValue
 http://hl7.org/fhir/uv/sdc/2025Jan/behavior.html#optionExclusive
 http://hl7.org/fhir/uv/sdc/2025Jan/behavior.html#unitOption
 http://hl7.org/fhir/uv/sdc/2025Jan/behavior.html#unitValueSet
+http://hl7.org/fhir/uv/sdc/2025Jan/behavior.html#usageMode
 http://hl7.org/fhir/uv/sdc/2025Jan/behavior.html#variable
+http://hl7.org/fhir/uv/sdc/2025Jan/rendering.html#choiceOrientation
+http://hl7.org/fhir/uv/sdc/2025Jan/rendering.html#entryFormat
 http://hl7.org/fhir/uv/sdc/2025Jan/rendering.html#hidden
+http://hl7.org/fhir/uv/sdc/2025Jan/rendering.html#itemControl
+http://hl7.org/fhir/uv/sdc/2025Jan/rendering.html#optionPrefix
+http://hl7.org/fhir/uv/sdc/2025Jan/rendering.html#sliderStepValue

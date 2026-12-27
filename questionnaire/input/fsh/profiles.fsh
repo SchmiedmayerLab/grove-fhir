@@ -36,6 +36,11 @@ Description: "An item does not combine core enableWhen rules with an enableWhenE
 Severity: #error
 Expression: "repeat(item).where(enableWhen.exists() and extension('http://hl7.org/fhir/uv/sdc/StructureDefinition/sdc-questionnaire-enableWhenExpression').exists()).empty()"
 
+Invariant: qg-enable-condition-1
+Description: "The answer of an enableWhen condition fits the question's type, or is a boolean for exists; it is no boolean, string, or Coding for an order operator; a Coding has a code; a Quantity has a value, no comparator, and no unit code without a system; and a date exists."
+Severity: #error
+Expression: "repeat(item).enableWhen.answer.ofType(Quantity).all(value.exists() and comparator.empty() and (code.empty() or system.exists())) and repeat(item).enableWhen.answer.ofType(Coding).all(code.exists()) and repeat(item).enableWhen.answer.select(ofType(date).toString() | ofType(dateTime).toString()).all(matches('^[0-9]{4}-(02-3|(04|06|09|11)-31).*$').not() and (matches('^[0-9]{4}-02-29.*$').not() or matches('^([0-9]{2}(0[48]|[2468][048]|[13579][26])|([02468][048]|[13579][26])00)-02-29.*$'))) and repeat(item).enableWhen.where(operator = 'exists').all(answer.ofType(boolean).exists()) and repeat(item).enableWhen.where(operator = '>' or operator = '<' or operator = '>=' or operator = '<=').all(answer.ofType(boolean).empty() and answer.ofType(string).empty() and answer.ofType(Coding).empty()) and repeat(item).enableWhen.where(operator != 'exists' and answer.ofType(boolean).empty()).question.intersect(repeat(item).where(type = 'boolean').linkId).empty() and repeat(item).enableWhen.where(operator != 'exists' and answer.ofType(integer).empty() and answer.ofType(decimal).empty()).question.intersect(repeat(item).where(type = 'integer' or type = 'decimal').linkId).empty() and repeat(item).enableWhen.where(operator != 'exists' and answer.ofType(date).empty()).question.intersect(repeat(item).where(type = 'date').linkId).empty() and repeat(item).enableWhen.where(operator != 'exists' and answer.ofType(dateTime).empty()).question.intersect(repeat(item).where(type = 'dateTime').linkId).empty() and repeat(item).enableWhen.where(operator != 'exists' and answer.ofType(time).empty()).question.intersect(repeat(item).where(type = 'time').linkId).empty() and repeat(item).enableWhen.where(operator != 'exists' and answer.ofType(string).empty()).question.intersect(repeat(item).where(type = 'string' or type = 'text').linkId).empty() and repeat(item).enableWhen.where(operator != 'exists' and answer.ofType(Coding).empty() and answer.ofType(string).empty() and answer.ofType(integer).empty() and answer.ofType(date).empty() and answer.ofType(time).empty()).question.intersect(repeat(item).where(type = 'choice' or type = 'open-choice').linkId).empty() and repeat(item).enableWhen.where(operator != 'exists' and answer.ofType(Coding).exists()).question.intersect(repeat(item).where((type = 'choice' or type = 'open-choice') and answerOption.exists() and answerOption.value.ofType(Coding).empty()).linkId).empty() and repeat(item).enableWhen.where(operator != 'exists' and answer.ofType(string).exists()).question.intersect(repeat(item).where(type = 'choice' and answerOption.value.ofType(string).empty()).linkId).empty() and repeat(item).enableWhen.where(operator != 'exists' and answer.ofType(integer).exists()).question.intersect(repeat(item).where((type = 'choice' or type = 'open-choice') and answerOption.value.ofType(integer).empty()).linkId).empty() and repeat(item).enableWhen.where(operator != 'exists' and answer.ofType(date).exists()).question.intersect(repeat(item).where((type = 'choice' or type = 'open-choice') and answerOption.value.ofType(date).empty()).linkId).empty() and repeat(item).enableWhen.where(operator != 'exists' and answer.ofType(time).exists()).question.intersect(repeat(item).where((type = 'choice' or type = 'open-choice') and answerOption.value.ofType(time).empty()).linkId).empty() and repeat(item).enableWhen.where(operator != 'exists' and answer.ofType(Quantity).empty()).question.intersect(repeat(item).where(type = 'quantity').linkId).empty() and repeat(item).enableWhen.where(operator != 'exists').question.intersect(repeat(item).where(type = 'url' or type = 'attachment').linkId).empty()"
+
 Invariant: qg-expression-1
 Description: "Every retained expression is a non-empty FHIRPath expression."
 Severity: #error
@@ -71,6 +76,11 @@ Description: "Quantity bounds are used only on quantity items."
 Severity: #error
 Expression: "repeat(item).where(extension('http://hl7.org/fhir/uv/sdc/StructureDefinition/sdc-questionnaire-minQuantity').exists() or extension('http://hl7.org/fhir/uv/sdc/StructureDefinition/sdc-questionnaire-maxQuantity').exists()).all(type = 'quantity')"
 
+Invariant: qg-quantity-comparator-1
+Description: "A Quantity bound states its value without a comparator."
+Severity: #error
+Expression: "repeat(item).extension.where(url = 'http://hl7.org/fhir/uv/sdc/StructureDefinition/sdc-questionnaire-minQuantity' or url = 'http://hl7.org/fhir/uv/sdc/StructureDefinition/sdc-questionnaire-maxQuantity').value.ofType(Quantity).all(comparator.empty())"
+
 Invariant: qg-unit-1
 Description: "A fixed questionnaire unit is used only for integer or decimal items; selectable units are used only for quantity items and come from either inline options or one ValueSet."
 Severity: #error
@@ -101,6 +111,36 @@ Description: "Every translation names a language other than the base language, a
 Severity: #error
 Expression: "descendants().where(extension('http://hl7.org/fhir/StructureDefinition/translation').exists()).all(extension('http://hl7.org/fhir/StructureDefinition/translation').extension('lang').value.select(lower()).isDistinct() and extension('http://hl7.org/fhir/StructureDefinition/translation').extension('lang').value.all(lower() != %resource.language.lower()))"
 
+Invariant: qg-regex-1
+Description: "A regex pattern is used only on string, text, url, or open-choice items."
+Severity: #error
+Expression: "repeat(item).where(extension('http://hl7.org/fhir/StructureDefinition/regex').exists()).all(type = 'string' or type = 'text' or type = 'url' or type = 'open-choice')"
+
+Invariant: qg-presentation-1
+Description: "A slider step is used only on integer items, a choice orientation only on boolean, choice, or open-choice items, and an open label only on open-choice items."
+Severity: #error
+Expression: "repeat(item).where(extension('http://hl7.org/fhir/StructureDefinition/questionnaire-sliderStepValue').exists()).all(type = 'integer') and repeat(item).where(extension('http://hl7.org/fhir/StructureDefinition/questionnaire-choiceOrientation').exists()).all(type = 'boolean' or type = 'choice' or type = 'open-choice') and repeat(item).where(extension('http://hl7.org/fhir/uv/sdc/StructureDefinition/sdc-questionnaire-openLabel').exists()).all(type = 'open-choice')"
+
+Invariant: qg-weight-1
+Description: "An item weight is placed only on an inline answer option or its Coding, never in a contained ValueSet."
+Severity: #error
+Expression: "contained.ofType(ValueSet).descendants().extension('http://hl7.org/fhir/StructureDefinition/itemWeight').empty()"
+
+Invariant: qg-contained-value-set-1
+Description: "A contained ValueSet without a version is the only contained ValueSet with its url, and no two contained ValueSets share a url and version."
+Severity: #error
+Expression: "contained.ofType(ValueSet).url.where($this in %resource.contained.ofType(ValueSet).where(version.empty()).url).count() = contained.ofType(ValueSet).where(version.empty()).url.count() and contained.ofType(ValueSet).where(version.empty()).url.isDistinct() and contained.ofType(ValueSet).where(version.exists()).select(url & '|' & version).isDistinct()"
+
+Invariant: qg-hidden-required-1
+Description: "A required question that is hidden during capture, or lies beneath such an item, carries an initial value, an initial expression, or a calculated expression."
+Severity: #error
+Expression: "repeat(item).where(extension('http://hl7.org/fhir/StructureDefinition/questionnaire-hidden').value.ofType(boolean) = true or extension('http://hl7.org/fhir/StructureDefinition/questionnaire-usageMode').value.ofType(code).where($this = 'display' or $this = 'display-non-empty').exists()).select($this | repeat(item)).where(required = true and type != 'group').all(initial.exists() or extension('http://hl7.org/fhir/uv/sdc/StructureDefinition/sdc-questionnaire-initialExpression').exists() or extension('http://hl7.org/fhir/uv/sdc/StructureDefinition/sdc-questionnaire-calculatedExpression').exists())"
+
+Invariant: qg-ucum-display-1
+Description: "The display of a UCUM code, also in a contained ValueSet, is the code itself."
+Severity: #warning
+Expression: "descendants().ofType(Coding).where(system = 'http://unitsofmeasure.org' and display != code).empty() and contained.ofType(ValueSet).compose.include.where(system = 'http://unitsofmeasure.org').concept.where(display != code).empty() and contained.ofType(ValueSet).expansion.repeat(contains).where(system = 'http://unitsofmeasure.org' and display != code).empty()"
+
 Invariant: gqr-canonical-1
 Description: "The response names the exact instrument with an absolute url|Semantic-Version canonical; neither component contains a fragment or an extra separator."
 Severity: #error
@@ -121,10 +161,11 @@ Parent: http://hl7.org/fhir/uv/sdc/StructureDefinition/sdc-questionnaire
 Id: grove-questionnaire
 Title: "Grove Questionnaire"
 Description: "A versioned SDC Questionnaire that can be administered and answered without relying on renderer-specific semantics."
-* obeys qg-canonical-1 and qg-version-1 and qg-version-algorithm-1 and qg-item-text-1 and qg-reference-1 and qg-enable-1 and qg-expression-1 and qg-variable-name-1 and qg-initial-1 and qg-length-1 and qg-decimal-1 and qg-value-bounds-1 and qg-quantity-1 and qg-unit-1 and qg-attachment-1 and qg-occurrence-1 and qg-min-max-1 and qg-style-sensitive-1 and qg-translation-1
+* obeys qg-canonical-1 and qg-version-1 and qg-version-algorithm-1 and qg-item-text-1 and qg-reference-1 and qg-enable-1 and qg-enable-condition-1 and qg-expression-1 and qg-variable-name-1 and qg-initial-1 and qg-length-1 and qg-decimal-1 and qg-value-bounds-1 and qg-quantity-1 and qg-quantity-comparator-1 and qg-unit-1 and qg-attachment-1 and qg-occurrence-1 and qg-min-max-1 and qg-style-sensitive-1 and qg-translation-1 and qg-regex-1 and qg-presentation-1 and qg-weight-1 and qg-contained-value-set-1 and qg-hidden-required-1 and qg-ucum-display-1
 * extension contains
     $variable named variable 0..* MS and
-    $targetConstraint named targetConstraint 0..* MS
+    $targetConstraint named targetConstraint 0..* MS and
+    $entryMode named entryMode 0..1
 * extension[versionAlgorithm] 1..1 MS
 * extension[versionAlgorithm].value[x] only Coding
 * extension[versionAlgorithm].valueCoding.system 1..1
@@ -177,11 +218,24 @@ Description: "A versioned SDC Questionnaire that can be administered and answere
     $minOccurs named minOccurs 0..1 MS and
     $maxOccurs named maxOccurs 0..1 MS and
     $mimeType named mimeType 0..* MS and
-    $maxSize named maxSize 0..1 MS
+    $maxSize named maxSize 0..1 MS and
+    $itemControl named itemControl 0..1 and
+    $sliderStepValue named sliderStepValue 0..1 and
+    $choiceOrientation named choiceOrientation 0..1 and
+    $keyboard named keyboard 0..1 and
+    $itemMedia named itemMedia 0..1 and
+    $openLabel named openLabel 0..1 and
+    $shortText named shortText 0..1 and
+    $supportHyperlink named supportHyperlink 0..* and
+    $usageMode named usageMode 0..1 and
+    $regex named regex 0..1 and
+    $entryFormat named entryFormat 0..1
+* item.text.extension contains $renderingMarkdown named markdown 0..1
 * item.extension[variable].valueExpression.name 1..1 MS
 * item.answerOption.extension contains
     $optionExclusive named optionExclusive 0..1 MS and
-    $itemWeight named itemWeight 0..1 MS
+    $itemWeight named itemWeight 0..1 MS and
+    $optionPrefix named optionPrefix 0..1
 * item.answerOption.valueCoding.extension contains
     $itemWeight named itemWeight 0..1 MS
 

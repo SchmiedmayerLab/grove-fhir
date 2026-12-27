@@ -41,6 +41,231 @@
           "answerBoolean": true
         }
       ]
+    },
+    {
+      "linkId": "more",
+      "text": "More",
+      "type": "group",
+      "item": [
+        {
+          "linkId": "age",
+          "text": "Age",
+          "type": "integer"
+        },
+        {
+          "linkId": "height",
+          "text": "Height",
+          "type": "decimal"
+        },
+        {
+          "linkId": "born",
+          "text": "Born",
+          "type": "date"
+        },
+        {
+          "linkId": "onset",
+          "text": "Onset",
+          "type": "dateTime"
+        },
+        {
+          "linkId": "wake",
+          "text": "Wake",
+          "type": "time"
+        },
+        {
+          "linkId": "note",
+          "text": "Note",
+          "type": "text"
+        },
+        {
+          "linkId": "weight",
+          "text": "Weight",
+          "type": "quantity"
+        },
+        {
+          "linkId": "site",
+          "text": "Site",
+          "type": "url"
+        },
+        {
+          "linkId": "color",
+          "text": "Color",
+          "type": "open-choice",
+          "answerOption": [
+            {
+              "valueCoding": {
+                "system": "https://example.org/colors",
+                "code": "red",
+                "display": "Red"
+              }
+            }
+          ]
+        },
+        {
+          "linkId": "if-age",
+          "text": "If age",
+          "type": "string",
+          "enableWhen": [
+            {
+              "question": "age",
+              "operator": ">=",
+              "answerDecimal": 17.5
+            }
+          ]
+        },
+        {
+          "linkId": "if-height",
+          "text": "If height",
+          "type": "string",
+          "enableWhen": [
+            {
+              "question": "height",
+              "operator": ">",
+              "answerInteger": 180
+            }
+          ]
+        },
+        {
+          "linkId": "if-born",
+          "text": "If born",
+          "type": "string",
+          "enableWhen": [
+            {
+              "question": "born",
+              "operator": "<",
+              "answerDate": "2024-02-29"
+            }
+          ]
+        },
+        {
+          "linkId": "if-onset",
+          "text": "If onset",
+          "type": "string",
+          "enableWhen": [
+            {
+              "question": "onset",
+              "operator": ">",
+              "answerDateTime": "2026-12-02T09:00:00Z"
+            }
+          ]
+        },
+        {
+          "linkId": "if-wake",
+          "text": "If wake",
+          "type": "string",
+          "enableWhen": [
+            {
+              "question": "wake",
+              "operator": "<=",
+              "answerTime": "09:00:00"
+            }
+          ]
+        },
+        {
+          "linkId": "if-note",
+          "text": "If note",
+          "type": "string",
+          "enableWhen": [
+            {
+              "question": "note",
+              "operator": "!=",
+              "answerString": "None"
+            }
+          ]
+        },
+        {
+          "linkId": "if-weight",
+          "text": "If weight",
+          "type": "string",
+          "enableWhen": [
+            {
+              "question": "weight",
+              "operator": ">=",
+              "answerQuantity": {
+                "value": 80,
+                "system": "http://unitsofmeasure.org",
+                "code": "kg"
+              }
+            }
+          ]
+        },
+        {
+          "linkId": "if-site",
+          "text": "If site",
+          "type": "string",
+          "enableWhen": [
+            {
+              "question": "site",
+              "operator": "exists",
+              "answerBoolean": true
+            }
+          ]
+        },
+        {
+          "linkId": "if-color",
+          "text": "If color",
+          "type": "string",
+          "enableWhen": [
+            {
+              "question": "color",
+              "operator": "=",
+              "answerCoding": {
+                "system": "https://example.org/colors",
+                "code": "red"
+              }
+            }
+          ]
+        },
+        {
+          "linkId": "if-other-color",
+          "text": "If other color",
+          "type": "string",
+          "enableWhen": [
+            {
+              "question": "color",
+              "operator": "=",
+              "answerString": "Teal"
+            }
+          ]
+        },
+        {
+          "linkId": "if-born-later",
+          "text": "If born later",
+          "type": "string",
+          "enableWhen": [
+            {
+              "question": "born",
+              "operator": ">=",
+              "answerDate": "2024-03-01"
+            }
+          ]
+        },
+        {
+          "linkId": "size",
+          "text": "Size",
+          "type": "choice",
+          "answerOption": [
+            {
+              "valueString": "small"
+            },
+            {
+              "valueString": "large"
+            }
+          ]
+        },
+        {
+          "linkId": "if-size",
+          "text": "If size",
+          "type": "string",
+          "enableWhen": [
+            {
+              "question": "size",
+              "operator": "=",
+              "answerString": "small"
+            }
+          ]
+        }
+      ]
     }
   ]
 }

@@ -11,4 +11,4 @@ WARNING: StructureDefinition/grove-questionnaire: StructureDefinition.snapshot.e
 
 # The standard mimeType extension inherits a computable binding-definition link to BCP 13. The extension package does not ship that external document as a FHIR canonical resource.
 WARNING: StructureDefinition/grove-questionnaire: StructureDefinition.snapshot.element[35].binding.extension[0].value.ofType(canonical): A definition could not be found for Canonical URL 'http://www.rfc-editor.org/bcp/bcp13.txt'
-WARNING: StructureDefinition/grove-questionnaire: StructureDefinition.snapshot.element[83].binding.extension[0].value.ofType(canonical): A definition could not be found for Canonical URL 'http://www.rfc-editor.org/bcp/bcp13.txt'
+WARNING: StructureDefinition/grove-questionnaire: StructureDefinition.snapshot.element[84].binding.extension[0].value.ofType(canonical): A definition could not be found for Canonical URL 'http://www.rfc-editor.org/bcp/bcp13.txt'

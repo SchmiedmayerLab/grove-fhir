@@ -5,7 +5,13 @@
     "valid/questionnaire-conditions.json",
     "valid/questionnaire-expressions.json",
     "valid/questionnaire-typed-constraints.json",
+    "valid/questionnaire-presentation.json",
     "valid/questionnaire-response.json"
+  ],
+  "warnings": [
+    {"id": "questionnaire-ucum-coding-display", "base": "valid/questionnaire-typed-constraints.json", "expectedRule": "qg-ucum-display-1", "expectedPath": "Questionnaire.item[1].extension[2].valueCoding", "mutation": {"op": "add", "path": "/item/1/extension/2/valueCoding/display", "value": "kilogram"}},
+    {"id": "questionnaire-ucum-include-concept-display", "base": "valid/questionnaire-presentation.json", "expectedRule": "qg-ucum-display-1", "expectedPath": "Questionnaire.contained[0].compose.include[0].concept[0]", "mutation": {"op": "replace", "path": "/contained/0/compose/include/0", "value": {"system": "http://unitsofmeasure.org", "concept": [{"code": "%", "display": "percent"}]}}},
+    {"id": "questionnaire-ucum-expansion-display", "base": "valid/questionnaire-presentation.json", "expectedRule": "qg-ucum-display-1", "expectedPath": "Questionnaire.contained[0].expansion.contains[0].contains[0]", "mutation": {"op": "add", "path": "/contained/0/expansion", "value": {"timestamp": "2026-01-01", "contains": [{"abstract": true, "display": "Metric", "contains": [{"system": "http://unitsofmeasure.org", "code": "mm[Hg]", "display": "mmHg"}]}]}}}
   ],
   "invalid": [
     {
@@ -76,6 +82,278 @@
             }
           }
         ]
+      }
+    },
+    {
+      "id": "questionnaire-condition-answer-type",
+      "base": "valid/questionnaire-conditions.json",
+      "expectedRule": "qg-enable-condition-1",
+      "mutation": {
+        "op": "replace",
+        "path": "/item/1/enableWhen/0",
+        "value": {
+          "question": "show-detail",
+          "operator": "=",
+          "answerString": "true"
+        }
+      }
+    },
+    {
+      "id": "questionnaire-condition-number-type",
+      "base": "valid/questionnaire-conditions.json",
+      "expectedRule": "qg-enable-condition-1",
+      "mutation": {
+        "op": "replace",
+        "path": "/item/1/enableWhen/0",
+        "value": {
+          "question": "age",
+          "operator": "=",
+          "answerString": "18"
+        }
+      }
+    },
+    {
+      "id": "questionnaire-condition-date-type",
+      "base": "valid/questionnaire-conditions.json",
+      "expectedRule": "qg-enable-condition-1",
+      "mutation": {
+        "op": "replace",
+        "path": "/item/1/enableWhen/0",
+        "value": {
+          "question": "born",
+          "operator": "=",
+          "answerDateTime": "2026-12-02"
+        }
+      }
+    },
+    {
+      "id": "questionnaire-condition-open-choice-type",
+      "base": "valid/questionnaire-conditions.json",
+      "expectedRule": "qg-enable-condition-1",
+      "mutation": {
+        "op": "replace",
+        "path": "/item/1/enableWhen/0",
+        "value": {
+          "question": "color",
+          "operator": "=",
+          "answerInteger": 1
+        }
+      }
+    },
+    {
+      "id": "questionnaire-condition-url-type",
+      "base": "valid/questionnaire-conditions.json",
+      "expectedRule": "qg-enable-condition-1",
+      "mutation": {
+        "op": "replace",
+        "path": "/item/1/enableWhen/0",
+        "value": {
+          "question": "site",
+          "operator": "=",
+          "answerString": "https://example.org"
+        }
+      }
+    },
+    {
+      "id": "questionnaire-condition-exists-without-boolean",
+      "base": "valid/questionnaire-conditions.json",
+      "expectedRule": "qg-enable-condition-1",
+      "mutation": {
+        "op": "replace",
+        "path": "/item/1/enableWhen/0",
+        "value": {
+          "question": "age",
+          "operator": "exists",
+          "answerInteger": 1
+        }
+      }
+    },
+    {
+      "id": "questionnaire-condition-order-of-strings",
+      "base": "valid/questionnaire-conditions.json",
+      "expectedRule": "qg-enable-condition-1",
+      "mutation": {
+        "op": "replace",
+        "path": "/item/1/enableWhen/0",
+        "value": {
+          "question": "note",
+          "operator": ">",
+          "answerString": "a"
+        }
+      }
+    },
+    {
+      "id": "questionnaire-condition-coding-without-code",
+      "base": "valid/questionnaire-conditions.json",
+      "expectedRule": "qg-enable-condition-1",
+      "mutation": {
+        "op": "replace",
+        "path": "/item/1/enableWhen/0",
+        "value": {
+          "question": "color",
+          "operator": "=",
+          "answerCoding": {
+            "system": "https://example.org/colors",
+            "display": "Red"
+          }
+        }
+      }
+    },
+    {
+      "id": "questionnaire-condition-quantity-without-value",
+      "base": "valid/questionnaire-conditions.json",
+      "expectedRule": "qg-enable-condition-1",
+      "mutation": {
+        "op": "replace",
+        "path": "/item/1/enableWhen/0",
+        "value": {
+          "question": "weight",
+          "operator": "=",
+          "answerQuantity": {
+            "system": "http://unitsofmeasure.org",
+            "code": "kg"
+          }
+        }
+      }
+    },
+    {
+      "id": "questionnaire-condition-quantity-comparator",
+      "base": "valid/questionnaire-conditions.json",
+      "expectedRule": "qg-enable-condition-1",
+      "mutation": {
+        "op": "replace",
+        "path": "/item/1/enableWhen/0",
+        "value": {
+          "question": "weight",
+          "operator": "=",
+          "answerQuantity": {
+            "value": 80,
+            "system": "http://unitsofmeasure.org",
+            "code": "kg",
+            "comparator": "<"
+          }
+        }
+      }
+    },
+    {
+      "id": "questionnaire-condition-unit-code-without-system",
+      "base": "valid/questionnaire-conditions.json",
+      "expectedRule": "qg-enable-condition-1",
+      "mutation": {
+        "op": "replace",
+        "path": "/item/1/enableWhen/0",
+        "value": {
+          "question": "weight",
+          "operator": "=",
+          "answerQuantity": {
+            "value": 80,
+            "code": "kg"
+          }
+        }
+      }
+    },
+    {
+      "id": "questionnaire-condition-date-that-does-not-exist",
+      "base": "valid/questionnaire-conditions.json",
+      "expectedRule": "qg-enable-condition-1",
+      "mutation": {
+        "op": "replace",
+        "path": "/item/1/enableWhen/0",
+        "value": {
+          "question": "born",
+          "operator": "=",
+          "answerDate": "2026-02-29"
+        }
+      }
+    },
+    {
+      "id": "questionnaire-condition-integer-beside-string-options",
+      "base": "valid/questionnaire-conditions.json",
+      "expectedRule": "qg-enable-condition-1",
+      "mutation": {
+        "op": "replace",
+        "path": "/item/1/enableWhen/0",
+        "value": {
+          "question": "size",
+          "operator": "=",
+          "answerInteger": 1
+        }
+      }
+    },
+    {
+      "id": "questionnaire-condition-coding-beside-string-options",
+      "base": "valid/questionnaire-conditions.json",
+      "expectedRule": "qg-enable-condition-1",
+      "mutation": {
+        "op": "replace",
+        "path": "/item/1/enableWhen/0",
+        "value": {
+          "question": "size",
+          "operator": "=",
+          "answerCoding": {
+            "system": "https://example.org/colors",
+            "code": "red"
+          }
+        }
+      }
+    },
+    {
+      "id": "questionnaire-condition-order-of-booleans",
+      "base": "valid/questionnaire-conditions.json",
+      "expectedRule": "qg-enable-condition-1",
+      "mutation": {
+        "op": "replace",
+        "path": "/item/1/enableWhen/0",
+        "value": {
+          "question": "show-detail",
+          "operator": ">=",
+          "answerBoolean": true
+        }
+      }
+    },
+    {
+      "id": "questionnaire-condition-order-of-codings",
+      "base": "valid/questionnaire-conditions.json",
+      "expectedRule": "qg-enable-condition-1",
+      "mutation": {
+        "op": "replace",
+        "path": "/item/1/enableWhen/0",
+        "value": {
+          "question": "color",
+          "operator": "<",
+          "answerCoding": {
+            "system": "https://example.org/colors",
+            "code": "red"
+          }
+        }
+      }
+    },
+    {
+      "id": "questionnaire-condition-time-type",
+      "base": "valid/questionnaire-conditions.json",
+      "expectedRule": "qg-enable-condition-1",
+      "mutation": {
+        "op": "replace",
+        "path": "/item/1/enableWhen/0",
+        "value": {
+          "question": "wake",
+          "operator": "=",
+          "answerString": "09:00:00"
+        }
+      }
+    },
+    {
+      "id": "questionnaire-condition-date-time-that-does-not-exist",
+      "base": "valid/questionnaire-conditions.json",
+      "expectedRule": "qg-enable-condition-1",
+      "mutation": {
+        "op": "replace",
+        "path": "/item/1/enableWhen/0",
+        "value": {
+          "question": "onset",
+          "operator": ">",
+          "answerDateTime": "2026-04-31T09:00:00Z"
+        }
       }
     },
     {
@@ -217,6 +495,16 @@
       }
     },
     {
+      "id": "questionnaire-quantity-bound-comparator",
+      "base": "valid/questionnaire-typed-constraints.json",
+      "expectedRule": "qg-quantity-comparator-1",
+      "mutation": {
+        "op": "add",
+        "path": "/item/1/extension/0/valueQuantity/comparator",
+        "value": ">="
+      }
+    },
+    {
       "id": "questionnaire-unit-placement",
       "base": "valid/questionnaire.json",
       "expectedRule": "qg-unit-1",
@@ -285,6 +573,89 @@
         "path": "/item/3/extension/0/valueInteger",
         "value": 3
       }
+    },
+    {
+      "id": "questionnaire-regex-placement",
+      "base": "valid/questionnaire-presentation.json",
+      "expectedRule": "qg-regex-1",
+      "mutation": {
+        "op": "add",
+        "path": "/item/1/extension/-",
+        "value": {"url": "http://hl7.org/fhir/StructureDefinition/regex", "valueString": "[0-9]"}
+      }
+    },
+    {
+      "id": "questionnaire-slider-step-placement",
+      "base": "valid/questionnaire-presentation.json",
+      "expectedRule": "qg-presentation-1",
+      "mutation": {
+        "op": "add",
+        "path": "/item/0/extension/-",
+        "value": {"url": "http://hl7.org/fhir/StructureDefinition/questionnaire-sliderStepValue", "valueInteger": 1}
+      }
+    },
+    {
+      "id": "questionnaire-choice-orientation-placement",
+      "base": "valid/questionnaire-presentation.json",
+      "expectedRule": "qg-presentation-1",
+      "mutation": {
+        "op": "add",
+        "path": "/item/0/extension/-",
+        "value": {"url": "http://hl7.org/fhir/StructureDefinition/questionnaire-choiceOrientation", "valueCode": "horizontal"}
+      }
+    },
+    {
+      "id": "questionnaire-open-label-placement",
+      "base": "valid/questionnaire-presentation.json",
+      "expectedRule": "qg-presentation-1",
+      "mutation": {
+        "op": "add",
+        "path": "/item/0/extension/-",
+        "value": {"url": "http://hl7.org/fhir/uv/sdc/StructureDefinition/sdc-questionnaire-openLabel", "valueString": "Other"}
+      }
+    },
+    {
+      "id": "questionnaire-weight-in-contained-value-set",
+      "base": "valid/questionnaire-presentation.json",
+      "expectedRule": "qg-weight-1",
+      "mutation": {
+        "op": "add",
+        "path": "/contained/0/compose/include/0/concept/0/extension",
+        "value": [{"url": "http://hl7.org/fhir/StructureDefinition/itemWeight", "valueDecimal": 1}]
+      }
+    },
+    {
+      "id": "questionnaire-contained-value-set-ambiguous",
+      "base": "valid/questionnaire-presentation.json",
+      "expectedRule": "qg-contained-value-set-1",
+      "mutation": {"op": "remove", "path": "/contained/1/version"}
+    },
+    {
+      "id": "questionnaire-hidden-required-without-value",
+      "base": "valid/questionnaire-expressions.json",
+      "expectedRule": "qg-hidden-required-1",
+      "mutation": {"op": "remove", "path": "/item/1/extension/1"}
+    },
+    {
+      "id": "questionnaire-hidden-group-with-required-child",
+      "base": "valid/questionnaire.json",
+      "expectedRule": "qg-hidden-required-1",
+      "mutation": {
+        "op": "add",
+        "path": "/item/-",
+        "value": {
+          "extension": [{"url": "http://hl7.org/fhir/StructureDefinition/questionnaire-usageMode", "valueCode": "display"}],
+          "linkId": "follow-up",
+          "type": "group",
+          "item": [{"linkId": "follow-up-note", "text": "Follow-up note", "type": "string", "required": true}]
+        }
+      }
+    },
+    {
+      "id": "questionnaire-contained-value-sets-without-versions",
+      "base": "valid/questionnaire-presentation.json",
+      "expectedRule": "qg-contained-value-set-1",
+      "mutation": {"op": "replace", "path": "/contained", "value": [{"resourceType": "ValueSet", "id": "contact-times", "url": "https://example.org/fhir/ValueSet/contact-times", "status": "active", "compose": {"include": [{"system": "https://example.org/fhir/CodeSystem/contact-time", "concept": [{"code": "morning", "display": "Morning"}, {"code": "evening", "display": "Evening"}]}]}}, {"resourceType": "ValueSet", "id": "contact-times-v2", "url": "https://example.org/fhir/ValueSet/contact-times", "status": "active", "compose": {"include": [{"system": "https://example.org/fhir/CodeSystem/contact-time", "concept": [{"code": "morning", "display": "Morning"}, {"code": "afternoon", "display": "Afternoon"}, {"code": "evening", "display": "Evening"}]}]}}]}
     },
     {
       "id": "questionnaire-style-sensitive",
