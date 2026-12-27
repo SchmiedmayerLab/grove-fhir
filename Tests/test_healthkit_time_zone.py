@@ -230,8 +230,14 @@ class HealthKitOwnTimeZoneTests(unittest.TestCase):
                 raise healthkit_metadata.zoneinfo.ZoneInfoNotFoundError(name)
             return real(name)
 
-        with mock.patch.object(healthkit_metadata.zoneinfo, "ZoneInfo", side_effect=without_links):
+        with (
+            mock.patch.object(healthkit_metadata.zoneinfo, "ZoneInfo", side_effect=without_links),
+            mock.patch.object(healthkit_metadata.zoneinfo, "available_timezones", return_value={"UTC", "Mars/Olympus"}),
+        ):
+            self.check(None, {"valueString": "Mars/Olympus"}, DOWNLOAD)
+            self.check("known IANA", None, DOWNLOAD, zone="Mars/Olympus")
             for name, local in (("US/Pacific", "2026-08-18T09:41:07.000-07:00"), ("GMT+0", DOWNLOAD), ("EST", "2026-08-18T11:41:07.000-05:00")):
+                self.check(None, None, local, zone=name)
                 self.check("can state", {"valueString": name}, local)
 
     def test_other_names_give_no_offset(self) -> None:
