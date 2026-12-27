@@ -7,11 +7,13 @@
 
 from __future__ import annotations
 
+from datetime import datetime, timedelta, timezone
 from decimal import Decimal, InvalidOperation
 from typing import Any
 from urllib.parse import urlsplit
+import zoneinfo
 
-from .context import CATALOG_ROOT
+from .context import CATALOG_ROOT, HEALTHKIT_CLINICAL_RECORD_PROFILE
 from .diagnostics import ProducerValidationError
 from .io import read_json
 from .payloads import parse_fhir_instant
@@ -19,6 +21,7 @@ from .references import extensions_with_url
 
 # The runtime key that HKMetadataKeyTimeZone holds, as the mapping's runtime key table records it.
 TIME_ZONE_KEY = "HKTimeZone"
+_EPOCH = datetime(1970, 1, 1, tzinfo=timezone.utc)
 
 
 def validate_healthkit_metadata(resource: dict[str, Any], label: str) -> None:
@@ -63,8 +66,6 @@ def validate_healthkit_metadata(resource: dict[str, Any], label: str) -> None:
             fail("keys must be nonempty and unique")
         if key in contract["excludedKeys"]:
             fail(f"must not carry {key}, which the writer-record identity represents")
-        if key == TIME_ZONE_KEY and _is_clinical_record(resource):
-            fail(f"must not carry {TIME_ZONE_KEY} on a clinical record; the source document time carries it")
         try:
             ordered_key = key.encode("utf-8", errors="strict")
         except UnicodeError:
@@ -107,10 +108,80 @@ def validate_healthkit_metadata(resource: dict[str, Any], label: str) -> None:
                 fail("quantity unit must be nonempty")
 
 
-def _is_clinical_record(resource: dict[str, Any]) -> bool:
-    """A clinical record, whose time zone belongs to the source document time."""
+def validate_healthkit_clinical_time_zones(
+    resources: list[dict[str, Any]],
+    resources_by_full_url: dict[str, dict[str, Any]],
+    label: str,
+) -> None:
+    """Admit HKTimeZone in a clinical record's metadata only where its source document time cannot state it.
+
+    The record's conversion Provenance carries the time, so only a Bundle can be judged. A record without a source
+    document time no longer shows its dates; that no Period could state them stays the producer's assertion.
+    """
+    catalog = read_json(CATALOG_ROOT / "healthkit-adapter.json")
+    for provenance in resources:
+        if catalog["conversionProvenanceProfile"] not in _profiles(provenance):
+            continue
+        period = _source_document_period(provenance, catalog["sourceDocumentTimeExtension"]["url"])
+        if period is None:
+            continue
+        for target in provenance["target"]:
+            document = resources_by_full_url.get(target.get("reference"))
+            if document is None or HEALTHKIT_CLINICAL_RECORD_PROFILE not in _profiles(document):
+                continue
+            stated = _metadata_value(document, catalog["metadataExtension"]["url"], TIME_ZONE_KEY)
+            if stated is None:
+                continue
+            if period.get("_start") or period.get("_end"):
+                reason = "must not repeat the time zone that its source document time states"
+            elif _can_state_zone(stated, period):
+                reason = "must not carry a time zone that its source document time can state"
+            elif any(not period[endpoint].endswith(("Z", "+00:00")) for endpoint in ("start", "end")):
+                reason = "keeps the time zone only beside a source document time in UTC"
+            else:
+                continue
+            raise ProducerValidationError(f"{label} HealthKit clinical record metadata {TIME_ZONE_KEY} {reason}")
+
+
+def _can_state_zone(entry: dict[str, Any], period: dict[str, Any]) -> bool:
+    """Whether the zone is a known IANA name that gives both endpoints a FHIR date-time."""
+    known = zoneinfo.available_timezones()
+    if not known:
+        raise ProducerValidationError("no IANA time zone database is available to check a time zone")
+    name = entry.get("valueString")
+    if name not in known:
+        return False
+    zone = zoneinfo.ZoneInfo(name)
+    for endpoint in ("start", "end"):
+        milliseconds = parse_fhir_instant(period[endpoint], f"source document time {endpoint}")
+        try:
+            offset = (_EPOCH + timedelta(seconds=int(milliseconds // 1000))).astimezone(zone).utcoffset()
+        except OverflowError:
+            return False
+        if offset % timedelta(minutes=1) or abs(offset) > timedelta(hours=14):
+            return False
+    return True
+
+
+def _source_document_period(provenance: dict[str, Any], url: str) -> dict[str, Any] | None:
+    for entity in provenance["entity"]:
+        for extension in extensions_with_url(entity, url):
+            return next(member["valuePeriod"] for member in extension["extension"] if member["url"] == "period")
+    return None
+
+
+def _metadata_value(resource: dict[str, Any], url: str, key: str) -> dict[str, Any] | None:
+    for container in extensions_with_url(resource, url):
+        for entry in container["extension"]:
+            key_child, value = entry["extension"]
+            if key_child["valueString"] == key:
+                return value
+    return None
+
+
+def _profiles(resource: dict[str, Any]) -> list[Any]:
     profiles = resource.get("meta", {}).get("profile", [])
-    return isinstance(profiles, list) and "https://grovealliance.org/fhir/healthkit/StructureDefinition/healthkit-clinical-record-document" in profiles
+    return profiles if isinstance(profiles, list) else []
 
 
 def _nonempty(value: Any) -> bool:

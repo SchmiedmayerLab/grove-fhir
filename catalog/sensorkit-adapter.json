@@ -438,7 +438,7 @@
             "rule": "Emit exactly one SensorKitValueCS coding, guided or unguided. Per-voltage flags and native session state remain in the required Recording Document."
           }
         ],
-        "admissionRule": "All batches form one complete uniform series at the exact reported frequency, one exact lead orientation is retained, and no voltage sample is omitted. The duration ends at the final sample instant: final batch offset + (final batch sample count - 1) / frequency. Non-uniform, incomplete, mixed-lead, or inconsistent input fails closed.",
+        "admissionRule": "A session whose session state, frequency, lead or guidance changes between voltage samples is several records: one for each longest run of consecutive voltage samples without such a change, each a source record of its own under the identity rules. All batches of a record form one complete uniform series at the exact reported frequency, one exact lead orientation is retained, and no voltage sample is omitted. The duration ends at the final sample instant: final batch offset + (final batch sample count - 1) / frequency. Non-uniform, incomplete, mixed-lead, or inconsistent input fails closed.",
         "graphContract": {
           "requiredResources": [
             "sensorkit-ecg-observation",
