@@ -259,6 +259,7 @@ A record is never refused because this zone or these dates cannot be stated:
 | The zone is not a known IANA name, or no Period in it can state the dates, for example because its offset has seconds or exceeds 14 hours, but a Period in UTC can | in UTC, without a `timezone` extension | kept |
 | No Period can state the dates in the zone or in UTC, because the end is before the start or a year is outside 0001 to 9999 | left out | kept |
 
+A kept `HKTimeZone` follows the rules of every other [source metadata](#withheld-metadata) entry, so a value that the typed extension cannot carry is withheld.
 The `HKTimeZone` of a CDA document is the zone of the creating app, which does not describe the time the document states: the period uses UTC without a `timezone` extension, and the key remains [source metadata](#supported-healthkit-metadata).
 When no Period in UTC can state the dates of a CDA document, its source document time is left out as well.
 Never copy these dates into `DocumentReference.context.period`, `DocumentReference.date`, or the embedded source bytes.
