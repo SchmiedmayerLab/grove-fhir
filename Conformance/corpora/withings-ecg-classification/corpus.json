@@ -1,0 +1,22 @@
+{
+  "schemaVersion": 0,
+  "purpose": "The result of the Withings electrocardiogram check for atrial fibrillation. The official Validator must accept the control and no-diagnosis.json, and reject a value Withings does not document and an Observation that does not name the Withings algorithm. The opaque identities are published test vectors.",
+  "profile": [
+    "https://grovealliance.org/fhir/withings/StructureDefinition/withings-ecg-classification",
+    "https://grovealliance.org/fhir/withings/StructureDefinition/withings-observation"
+  ],
+  "control": "control.json",
+  "cases": [
+    {
+      "path": "undocumented-result.json",
+      "expectedBinding": "https://grovealliance.org/fhir/withings/ValueSet/withings-ecg-classification",
+      "alsoRejected": [
+        "Unknown code '14'"
+      ]
+    },
+    {
+      "path": "algorithm-missing.json",
+      "expectedRequired": "Observation.method"
+    }
+  ]
+}

@@ -528,7 +528,7 @@ Description: "The 221 source-type identifiers the iPhoneOS 27.2 SDK baseline (Xc
 * #HKQuantityTypeIdentifierDistanceWheelchair "Wheelchair Distance" "The HealthKit HKQuantityTypeIdentifierDistanceWheelchair source type. Grove converts it to grove-mobile-distance."
 * #HKQuantityTypeIdentifierDistanceWheelchair ^property[0].code = #documentation
 * #HKQuantityTypeIdentifierDistanceWheelchair ^property[0].valueString = "https://developer.apple.com/documentation/healthkit/hkquantitytypeidentifier/distancewheelchair"
-* #HKQuantityTypeIdentifierElectrodermalActivity "Electrodermal Activity" "The HealthKit HKQuantityTypeIdentifierElectrodermalActivity source type. Grove converts it to grove-mobile-electrodermal-activity."
+* #HKQuantityTypeIdentifierElectrodermalActivity "Electrodermal Activity" "The HealthKit HKQuantityTypeIdentifierElectrodermalActivity source type. Grove converts it to healthkit-electrodermal-activity."
 * #HKQuantityTypeIdentifierElectrodermalActivity ^property[0].code = #documentation
 * #HKQuantityTypeIdentifierElectrodermalActivity ^property[0].valueString = "https://developer.apple.com/documentation/healthkit/hkquantitytypeidentifier/electrodermalactivity"
 * #HKQuantityTypeIdentifierEnvironmentalAudioExposure "Environmental Audio Exposure" "The HealthKit HKQuantityTypeIdentifierEnvironmentalAudioExposure source type. Grove converts it to healthkit-environmental-audio-exposure."

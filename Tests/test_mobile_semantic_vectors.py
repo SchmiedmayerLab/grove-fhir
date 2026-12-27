@@ -125,7 +125,7 @@ class MobileSemanticVectorTests(unittest.TestCase):
                     "adapters": ["google-health-api", "oura", "withings"],
                     "precision": "source",
                     "rounding": "none",
-                    "rule": "Preserve each exact source instant and its supplied numeric UTC offset, including fractional seconds. Do not round provider effective times to milliseconds. Insignificant trailing zero digits may be normalized without changing the instant.",
+                    "rule": "Preserve each exact source instant and its supplied numeric UTC offset, including fractional seconds. Do not round provider effective times to milliseconds. Write the fraction digits as the source states them, including trailing zeros.",
                 },
             },
         )

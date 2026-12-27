@@ -595,13 +595,6 @@
           "classification": "example"
         },
         {
-          "fshName": "GroveMobileElectrodermalActivityExample",
-          "fshType": "Instance",
-          "resourceType": "Observation",
-          "id": "GroveMobileElectrodermalActivityExample",
-          "classification": "example"
-        },
-        {
           "fshName": "GroveMobileExchangeApplicationExample",
           "fshType": "Instance",
           "resourceType": "Device",
@@ -1355,13 +1348,6 @@
           "fshType": "Profile",
           "resourceType": "StructureDefinition",
           "id": "grove-mobile-distance",
-          "classification": "definition"
-        },
-        {
-          "fshName": "GroveMobileElectrodermalActivity",
-          "fshType": "Profile",
-          "resourceType": "StructureDefinition",
-          "id": "grove-mobile-electrodermal-activity",
           "classification": "definition"
         },
         {
@@ -3255,6 +3241,13 @@
           "classification": "example"
         },
         {
+          "fshName": "HealthkitElectrodermalActivityExample",
+          "fshType": "Instance",
+          "resourceType": "Observation",
+          "id": "HealthkitElectrodermalActivityExample",
+          "classification": "example"
+        },
+        {
           "fshName": "HealthkitEnvironmentalAudioExposureExample",
           "fshType": "Instance",
           "resourceType": "Observation",
@@ -4127,6 +4120,13 @@
           "fshType": "Profile",
           "resourceType": "StructureDefinition",
           "id": "healthkit-date-of-birth",
+          "classification": "definition"
+        },
+        {
+          "fshName": "HealthkitElectrodermalActivity",
+          "fshType": "Profile",
+          "resourceType": "StructureDefinition",
+          "id": "healthkit-electrodermal-activity",
           "classification": "definition"
         },
         {
@@ -5901,17 +5901,17 @@
       "canonical": "https://grovealliance.org/fhir/withings",
       "artifacts": [
         {
-          "fshName": "WithingsAtrialFibrillationNotificationEcgCS",
+          "fshName": "WithingsAlgorithmCS",
           "fshType": "CodeSystem",
           "resourceType": "CodeSystem",
-          "id": "withings-atrial-fibrillation-notification-ecg",
+          "id": "withings-algorithm",
           "classification": "definition"
         },
         {
-          "fshName": "WithingsAtrialFibrillationNotificationPpgCS",
+          "fshName": "WithingsEcgClassificationCS",
           "fshType": "CodeSystem",
           "resourceType": "CodeSystem",
-          "id": "withings-atrial-fibrillation-notification-ppg",
+          "id": "withings-ecg-classification",
           "classification": "definition"
         },
         {
@@ -5922,24 +5922,17 @@
           "classification": "definition"
         },
         {
+          "fshName": "WithingsWorkoutCategoryCS",
+          "fshType": "CodeSystem",
+          "resourceType": "CodeSystem",
+          "id": "withings-workout-category",
+          "classification": "definition"
+        },
+        {
           "fshName": "WithingsApplicationExample",
           "fshType": "Instance",
           "resourceType": "Device",
           "id": "WithingsApplicationExample",
-          "classification": "example"
-        },
-        {
-          "fshName": "WithingsAtrialFibrillationNotificationEcgExample",
-          "fshType": "Instance",
-          "resourceType": "Observation",
-          "id": "WithingsAtrialFibrillationNotificationEcgExample",
-          "classification": "example"
-        },
-        {
-          "fshName": "WithingsAtrialFibrillationNotificationPpgExample",
-          "fshType": "Instance",
-          "resourceType": "Observation",
-          "id": "WithingsAtrialFibrillationNotificationPpgExample",
           "classification": "example"
         },
         {
@@ -5975,6 +5968,13 @@
           "fshType": "Instance",
           "resourceType": "Observation",
           "id": "WithingsCorrectedQtIntervalExample",
+          "classification": "example"
+        },
+        {
+          "fshName": "WithingsEcgClassificationExample",
+          "fshType": "Instance",
+          "resourceType": "Observation",
+          "id": "WithingsEcgClassificationExample",
           "classification": "example"
         },
         {
@@ -6055,18 +6055,11 @@
           "classification": "example"
         },
         {
-          "fshName": "WithingsAtrialFibrillationNotificationEcg",
-          "fshType": "Profile",
-          "resourceType": "StructureDefinition",
-          "id": "withings-atrial-fibrillation-notification-ecg",
-          "classification": "definition"
-        },
-        {
-          "fshName": "WithingsAtrialFibrillationNotificationPpg",
-          "fshType": "Profile",
-          "resourceType": "StructureDefinition",
-          "id": "withings-atrial-fibrillation-notification-ppg",
-          "classification": "definition"
+          "fshName": "WithingsWorkoutExample",
+          "fshType": "Instance",
+          "resourceType": "Observation",
+          "id": "WithingsWorkoutExample",
+          "classification": "example"
         },
         {
           "fshName": "WithingsBodyFatMass",
@@ -6080,6 +6073,13 @@
           "fshType": "Profile",
           "resourceType": "StructureDefinition",
           "id": "withings-corrected-qt-interval",
+          "classification": "definition"
+        },
+        {
+          "fshName": "WithingsEcgClassification",
+          "fshType": "Profile",
+          "resourceType": "StructureDefinition",
+          "id": "withings-ecg-classification",
           "classification": "definition"
         },
         {
@@ -6160,17 +6160,10 @@
           "classification": "definition"
         },
         {
-          "fshName": "WithingsAtrialFibrillationNotificationEcgVS",
+          "fshName": "WithingsEcgClassificationVS",
           "fshType": "ValueSet",
           "resourceType": "ValueSet",
-          "id": "withings-atrial-fibrillation-notification-ecg",
-          "classification": "definition"
-        },
-        {
-          "fshName": "WithingsAtrialFibrillationNotificationPpgVS",
-          "fshType": "ValueSet",
-          "resourceType": "ValueSet",
-          "id": "withings-atrial-fibrillation-notification-ppg",
+          "id": "withings-ecg-classification",
           "classification": "definition"
         },
         {
@@ -6178,6 +6171,13 @@
           "fshType": "ValueSet",
           "resourceType": "ValueSet",
           "id": "withings-measurement",
+          "classification": "definition"
+        },
+        {
+          "fshName": "WithingsWorkoutCategoryVS",
+          "fshType": "ValueSet",
+          "resourceType": "ValueSet",
+          "id": "withings-workout-category",
           "classification": "definition"
         }
       ]
@@ -6223,6 +6223,13 @@
           "classification": "example"
         },
         {
+          "fshName": "OuraWorkoutExample",
+          "fshType": "Instance",
+          "resourceType": "Observation",
+          "id": "OuraWorkoutExample",
+          "classification": "example"
+        },
+        {
           "fshName": "OuraCardiovascularAge",
           "fshType": "Profile",
           "resourceType": "StructureDefinition",
@@ -6258,6 +6265,13 @@
       "canonical": "https://grovealliance.org/fhir/google-health",
       "artifacts": [
         {
+          "fshName": "GoogleHealthExerciseTypeCS",
+          "fshType": "CodeSystem",
+          "resourceType": "CodeSystem",
+          "id": "google-health-exercise-type",
+          "classification": "definition"
+        },
+        {
           "fshName": "GoogleHealthMeasurementCS",
           "fshType": "CodeSystem",
           "resourceType": "CodeSystem",
@@ -6286,6 +6300,13 @@
           "classification": "example"
         },
         {
+          "fshName": "GoogleHealthWorkoutExample",
+          "fshType": "Instance",
+          "resourceType": "Observation",
+          "id": "GoogleHealthWorkoutExample",
+          "classification": "example"
+        },
+        {
           "fshName": "GoogleHealthDailyRestingHeartRate",
           "fshType": "Profile",
           "resourceType": "StructureDefinition",
@@ -6297,6 +6318,13 @@
           "fshType": "Profile",
           "resourceType": "StructureDefinition",
           "id": "google-health-observation",
+          "classification": "definition"
+        },
+        {
+          "fshName": "GoogleHealthExerciseTypeVS",
+          "fshType": "ValueSet",
+          "resourceType": "ValueSet",
+          "id": "google-health-exercise-type",
           "classification": "definition"
         },
         {

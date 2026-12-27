@@ -192,7 +192,7 @@ class MeasurementProfileProjectionTests(unittest.TestCase):
     def test_generated_profiles_are_current(self) -> None:
         code, output = self.run_renderer(ROOT, "--check")
         self.assertEqual(code, 0, output)
-        self.assertIn("223 emitted, 0 parity-checked, problems=0", output)
+        self.assertIn("222 emitted, 0 parity-checked, problems=0", output)
 
     def test_root_controls_shared_value_set_example_sources(self) -> None:
         with tempfile.TemporaryDirectory() as directory:
@@ -384,7 +384,6 @@ class MeasurementProfileProjectionTests(unittest.TestCase):
         ).read_text(encoding="utf-8")
         self.assertIn("* valueQuantity.value ^minValueDecimal = 0", mobile)
         self.assertIn("* valueQuantity.value ^maxValueDecimal = 100", mobile)
-        self.assertIn("(value.ofType(Quantity).value mod 1) = 0", mobile)
         self.assertIn("* valueQuantity.value ^minValueDecimal = -1", healthkit)
         self.assertIn("* valueQuantity.value ^maxValueDecimal = 1", healthkit)
         self.assertIn("(value.ofType(Quantity).value mod 1) = 0", healthkit)
@@ -437,7 +436,38 @@ class MeasurementProfileProjectionTests(unittest.TestCase):
             reviews_path.write_text(json.dumps(reviews, indent=2), encoding="utf-8")
             code, output = self.run_renderer(root, "--check")
             self.assertEqual(code, 2, output)
-            self.assertIn("no approved terminology review entry", output)
+            self.assertIn("no approved or pending terminology review entry", output)
+
+    def test_a_pending_review_entry_generates_but_refuses_a_release(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            root = self.make_fixture(Path(directory))
+            path = root / "mobile/input/data/terminology-reviews.json"
+            reviews = json.loads(path.read_text(encoding="utf-8"))
+            for entry in reviews["entries"].values():
+                entry["status"] = "approved"
+            path.write_text(json.dumps(reviews, indent=2), encoding="utf-8")
+            self.assertEqual(self.run_renderer(root)[0], 0)
+            self.assertEqual(self.run_renderer(root, "--check", "--require-approval")[0], 0)
+            reviews["entries"]["heart-rate"]["status"] = "pending-owner-approval"
+            path.write_text(json.dumps(reviews, indent=2), encoding="utf-8")
+            self.assertEqual(self.run_renderer(root, "--check")[0], 0)
+            code, output = self.run_renderer(root, "--check", "--require-approval")
+            self.assertEqual(code, 2, output)
+            self.assertIn("1 terminology review entries wait for the owner's approval: heart-rate", output)
+            reviews["entries"]["heart-rate"]["status"] = "drafted"
+            path.write_text(json.dumps(reviews, indent=2), encoding="utf-8")
+            self.assertEqual(self.run_renderer(root, "--check")[0], 2)
+
+    def test_no_pending_review_entry_reads_as_approved(self) -> None:
+        entries = json.loads(
+            (ROOT / "mobile/input/data/terminology-reviews.json").read_text(encoding="utf-8")
+        )["entries"]
+        for name, entry in entries.items():
+            if entry["status"] == "pending-owner-approval":
+                with self.subTest(entry=name):
+                    self.assertFalse(
+                        set(entry) & {"approvedBy", "approvedOn", "reviewedOn", "reviewRef", "ratification"}
+                    )
 
     def test_emitted_profile_may_not_stay_hand_written(self) -> None:
         with tempfile.TemporaryDirectory() as directory:

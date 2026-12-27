@@ -47,11 +47,17 @@ Description: "Every admitted result code of the Menstruation Period measurement.
 * ^experimental = false
 * include codes from system HealthConnectMenstruationPeriodCS
 
+Invariant: health-connect-basal-metabolic-rate-value-domain-1
+Description: "A populated Basal Metabolic Rate value is >= 0."
+Expression: "value.empty() or (value.ofType(Quantity).value >= 0)"
+Severity: #error
+
 Profile: HealthConnectBasalMetabolicRate
 Parent: HealthConnectObservation
 Id: health-connect-basal-metabolic-rate
 Title: "Basal Metabolic Rate"
 Description: "The basal metabolic rate as a power, normalized to UCUM kilocalories per day. Only Health Connect evidences it (BasalMetabolicRateRecord), so it stays in the Health Connect adapter guide; it is never relabeled as resting metabolic rate or as an energy total."
+* obeys health-connect-basal-metabolic-rate-value-domain-1
 * code = HealthConnectMeasurementCS#basal-metabolic-rate
 * code from HealthConnectMeasurementVS (required)
 * effective[x] only dateTime
@@ -62,12 +68,19 @@ Description: "The basal metabolic rate as a power, normalized to UCUM kilocalori
 * valueQuantity.system = $ucum (exactly)
 * valueQuantity.code 1..1 MS
 * valueQuantity.code = #kcal/d (exactly)
+* valueQuantity.value ^minValueDecimal = 0
+
+Invariant: health-connect-dietary-energy-from-fat-value-domain-1
+Description: "A populated Health Connect Dietary Energy from Fat value is >= 0."
+Expression: "value.empty() or (value.ofType(Quantity).value >= 0)"
+Severity: #error
 
 Profile: HealthConnectDietaryEnergyFromFat
 Parent: HealthConnectObservation
 Id: health-connect-dietary-energy-from-fat
 Title: "Health Connect Dietary Energy from Fat"
 Description: "Health Connect-only energy from fat consumed during an exact effective Period, normalized to UCUM kilocalories; HealthKit has no counterpart identifier."
+* obeys health-connect-dietary-energy-from-fat-value-domain-1
 * code = HealthConnectMeasurementCS#dietary-energy-from-fat
 * code from HealthConnectMeasurementVS (required)
 * effective[x] only Period
@@ -79,12 +92,19 @@ Description: "Health Connect-only energy from fat consumed during an exact effec
 * valueQuantity.system = $ucum (exactly)
 * valueQuantity.code 1..1 MS
 * valueQuantity.code = #kcal (exactly)
+* valueQuantity.value ^minValueDecimal = 0
+
+Invariant: health-connect-dietary-fat-trans-value-domain-1
+Description: "A populated Health Connect Dietary Trans Fat value is >= 0."
+Expression: "value.empty() or (value.ofType(Quantity).value >= 0)"
+Severity: #error
 
 Profile: HealthConnectDietaryFatTrans
 Parent: HealthConnectObservation
 Id: health-connect-dietary-fat-trans
 Title: "Health Connect Dietary Trans Fat"
 Description: "Health Connect-only trans fat mass consumed during an exact effective Period, normalized to UCUM grams; HealthKit has no trans-fat dietary identifier."
+* obeys health-connect-dietary-fat-trans-value-domain-1
 * code = HealthConnectMeasurementCS#dietary-fat-trans
 * code from HealthConnectMeasurementVS (required)
 * effective[x] only Period
@@ -96,12 +116,19 @@ Description: "Health Connect-only trans fat mass consumed during an exact effect
 * valueQuantity.system = $ucum (exactly)
 * valueQuantity.code 1..1 MS
 * valueQuantity.code = #g (exactly)
+* valueQuantity.value ^minValueDecimal = 0
+
+Invariant: health-connect-dietary-fat-unsaturated-value-domain-1
+Description: "A populated Health Connect Dietary Unsaturated Fat value is >= 0."
+Expression: "value.empty() or (value.ofType(Quantity).value >= 0)"
+Severity: #error
 
 Profile: HealthConnectDietaryFatUnsaturated
 Parent: HealthConnectObservation
 Id: health-connect-dietary-fat-unsaturated
 Title: "Health Connect Dietary Unsaturated Fat"
 Description: "Health Connect-only total unsaturated fat mass consumed during an exact effective Period, normalized to UCUM grams; HealthKit has no combined unsaturated-fat identifier and the value cannot be derived when the mono and poly fields are null."
+* obeys health-connect-dietary-fat-unsaturated-value-domain-1
 * code = HealthConnectMeasurementCS#dietary-fat-unsaturated
 * code from HealthConnectMeasurementVS (required)
 * effective[x] only Period
@@ -113,12 +140,19 @@ Description: "Health Connect-only total unsaturated fat mass consumed during an 
 * valueQuantity.system = $ucum (exactly)
 * valueQuantity.code 1..1 MS
 * valueQuantity.code = #g (exactly)
+* valueQuantity.value ^minValueDecimal = 0
+
+Invariant: health-connect-dietary-folic-acid-value-domain-1
+Description: "A populated Health Connect Dietary Folic Acid value is >= 0."
+Expression: "value.empty() or (value.ofType(Quantity).value >= 0)"
+Severity: #error
 
 Profile: HealthConnectDietaryFolicAcid
 Parent: HealthConnectObservation
 Id: health-connect-dietary-folic-acid
 Title: "Health Connect Dietary Folic Acid"
 Description: "Health Connect-only synthetic folic acid mass consumed during an exact effective Period, normalized to UCUM micrograms; distinct from total folate."
+* obeys health-connect-dietary-folic-acid-value-domain-1
 * code = HealthConnectMeasurementCS#dietary-folic-acid
 * code from HealthConnectMeasurementVS (required)
 * effective[x] only Period
@@ -130,6 +164,7 @@ Description: "Health Connect-only synthetic folic acid mass consumed during an e
 * valueQuantity.system = $ucum (exactly)
 * valueQuantity.code 1..1 MS
 * valueQuantity.code = #ug (exactly)
+* valueQuantity.value ^minValueDecimal = 0
 
 Profile: HealthConnectElevationGained
 Parent: HealthConnectObservation
@@ -161,11 +196,17 @@ Description: "One user-recorded menstruation period interval. Health Connect rec
 * valueCodeableConcept 1..1 MS
 * valueCodeableConcept from HealthConnectMenstruationPeriodVS (required)
 
+Invariant: health-connect-step-cadence-value-domain-1
+Description: "A populated Step Cadence value is >= 0."
+Expression: "value.empty() or (value.ofType(Quantity).value >= 0)"
+Severity: #error
+
 Profile: HealthConnectStepCadence
 Parent: HealthConnectObservation
 Id: health-connect-step-cadence
 Title: "Step Cadence"
 Description: "The instantaneous rate of steps taken, normalized to UCUM steps per minute using the allowlisted {steps} annotation. It is distinct from cycling cadence (crank revolutions) and from the shared step-count total (a Period sum, not a rate)."
+* obeys health-connect-step-cadence-value-domain-1
 * code = HealthConnectMeasurementCS#step-cadence
 * code from HealthConnectMeasurementVS (required)
 * effective[x] only dateTime
@@ -176,12 +217,19 @@ Description: "The instantaneous rate of steps taken, normalized to UCUM steps pe
 * valueQuantity.system = $ucum (exactly)
 * valueQuantity.code 1..1 MS
 * valueQuantity.code = #{steps}/min (exactly)
+* valueQuantity.value ^minValueDecimal = 0
+
+Invariant: health-connect-total-energy-value-domain-1
+Description: "A populated Total Energy Burned value is >= 0."
+Expression: "value.empty() or (value.ofType(Quantity).value >= 0)"
+Severity: #error
 
 Profile: HealthConnectTotalEnergy
 Parent: HealthConnectObservation
 Id: health-connect-total-energy
 Title: "Total Energy Burned"
 Description: "Total energy expenditure - basal plus active - during an exact effective Period, normalized to UCUM kilocalories. It overlaps the shared active-energy and basal-energy measurements by definition and is therefore never emitted alongside a decomposition for the same interval by the same producer."
+* obeys health-connect-total-energy-value-domain-1
 * code = HealthConnectMeasurementCS#total-energy-burned
 * code from HealthConnectMeasurementVS (required)
 * effective[x] only Period
@@ -193,6 +241,7 @@ Description: "Total energy expenditure - basal plus active - during an exact eff
 * valueQuantity.system = $ucum (exactly)
 * valueQuantity.code 1..1 MS
 * valueQuantity.code = #kcal (exactly)
+* valueQuantity.value ^minValueDecimal = 0
 
 Instance: HealthConnectBasalMetabolicRateExample
 InstanceOf: HealthConnectBasalMetabolicRate

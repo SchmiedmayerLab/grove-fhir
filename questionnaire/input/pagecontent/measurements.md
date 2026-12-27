@@ -59,7 +59,8 @@ Unit semantics originate in the Questionnaire; a form filler must not invent the
 | `integer`, `decimal` | One fixed `questionnaire-unit` | The answer remains numeric, and extraction applies the declared unit to the Observation value. |
 
 The form filler presents the declared units and preserves the selected coded unit in the response.
-A unit option is a Coding, so its display must be one the code system publishes: UCUM `mm[Hg]` displays as `mm[Hg]`, never as `mmHg`.
+A unit option is a Coding, so its display must be one the code system publishes.
+UCUM defines no display of its own, and [FHIR uses the UCUM code directly as the display](https://hl7.org/fhir/R4/ucum.html): `mm[Hg]` displays as `mm[Hg]`, never as `mmHg`, and `/min` as `/min`, never as `beats/minute`.
 The response answer repeats that selected display, and the projection then normalizes it to the `quantity.unit` its measurement records in [`catalog/measurement-catalog.json`](https://grovealliance.org/fhir/catalog/measurement-catalog.json); no Grove profile fixes `Quantity.unit`, so the catalog is the only authority for it.
 The coded unit and the value are carried through untouched.
 An item without a usable unit declaration cannot safely target a measurement profile that fixes a unit.

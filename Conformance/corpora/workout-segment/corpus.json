@@ -1,0 +1,15 @@
+{
+  "schemaVersion": 0,
+  "purpose": "One child of a HealthKit workout. An activity segment states a shared workout activity and an event segment states a structural code, each beside the exact HealthKit code. The official Validator must accept the control, an activity segment, and event.json, and reject a value that has only the exact HealthKit code. The opaque identities are published test vectors.",
+  "profile": [
+    "https://grovealliance.org/fhir/mobile/StructureDefinition/grove-mobile-workout-segment",
+    "https://grovealliance.org/fhir/healthkit/StructureDefinition/healthkit-observation"
+  ],
+  "control": "control.json",
+  "cases": [
+    {
+      "path": "shared-code-missing.json",
+      "expectedBinding": "https://grovealliance.org/fhir/mobile/ValueSet/grove-workout-segment-type"
+    }
+  ]
+}

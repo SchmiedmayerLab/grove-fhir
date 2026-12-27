@@ -37,7 +37,7 @@ Description: "An already-obtained Withings weight measurement conforming to both
 * identifier[sourceOutput].value = "v0:test-key:1:o1JFl3RamhVtTNUEAxW6NaBt6DyJdnqmXWuEuZqgw8g"
 * status = #final
 * category = http://terminology.hl7.org/CodeSystem/observation-category#vital-signs "Vital Signs"
-* code = $loinc#29463-7 "Body weight"
+* code = $loinc#29463-7
 * subject = Reference(WithingsPatientExample)
 * effectiveDateTime = "2026-08-19T10:30:00-07:00"
 * valueQuantity = 72.5 'kg' "kg"
@@ -55,13 +55,13 @@ Description: "One Withings measure group converted to one blood-pressure panel u
 * identifier[sourceOutput].value = "v0:test-key:1:pQmb1oYp20fwShbyX9zldMlTaFAFcbhNbfxCnu_gL6Q"
 * status = #final
 * category = http://terminology.hl7.org/CodeSystem/observation-category#vital-signs "Vital Signs"
-* code = http://loinc.org#85354-9 "Blood pressure panel with all children optional"
+* code = http://loinc.org#85354-9
 * subject = Reference(WithingsPatientExample)
 * effectiveDateTime = "2026-08-20T07:45:00-07:00"
 * effectiveDateTime.extension[timezone].valueCode = #America/Los_Angeles
-* component[0].code = http://loinc.org#8480-6 "Systolic blood pressure"
+* component[0].code = http://loinc.org#8480-6
 * component[0].valueQuantity = 118 'mm[Hg]' "mmHg"
-* component[1].code = http://loinc.org#8462-4 "Diastolic blood pressure"
+* component[1].code = http://loinc.org#8462-4
 * component[1].valueQuantity = 76 'mm[Hg]' "mmHg"
 * extension[providerSourceType].valueCode = #withings/getmeas:9+10
 
@@ -82,3 +82,22 @@ Description: "The one conversion Provenance of the record whose output is the gr
 * entity.what.identifier.type = $groveIdentifierRole#source-record "Source record"
 * entity.what.identifier.system = "https://study.example.org/fhir/NamingSystem/grove-provider-record-v0/test-key/1"
 * entity.what.identifier.value = "v0:test-key:1:hLs7ljU3fw_38iQ8d8ZZYSwX0za7TE42EwXnhhf5iII"
+
+Instance: WithingsWorkoutExample
+InstanceOf: WithingsObservation
+Usage: #example
+Title: "Withings Workout"
+Description: "An already-obtained Withings workout with the shared activity first and the exact provider type second."
+* meta.profile[+] = "https://grovealliance.org/fhir/mobile/StructureDefinition/grove-mobile-workout"
+* identifier[sourceRecord].system = "https://study.example.org/fhir/NamingSystem/grove-provider-record-v0/test-key/1"
+* identifier[sourceRecord].value = "v0:test-key:1:rypPb_NFE1zPlHIHHGcAlpKxXoq0ADFe0-bw-2OBSE0"
+* identifier[sourceOutput].system = "https://study.example.org/fhir/NamingSystem/grove-provider-output-v0/test-key/1"
+* identifier[sourceOutput].value = "v0:test-key:1:6mkt561KBi-wPaHr21QcHcoQsWGYSCaPckVsiHaN8Wc"
+* status = #final
+* code = https://grovealliance.org/fhir/mobile/CodeSystem/grove-mobile-measurement#workout "Workout session"
+* subject = Reference(WithingsPatientExample)
+* effectivePeriod.start = "2026-08-20T07:00:00-07:00"
+* effectivePeriod.end = "2026-08-20T07:45:00-07:00"
+* valueCodeableConcept.coding[0] = https://grovealliance.org/fhir/mobile/CodeSystem/grove-workout-activity#running
+* valueCodeableConcept.coding[1] = WithingsWorkoutCategoryCS#498
+* extension[providerSourceType].valueCode = #withings/getworkouts:interval

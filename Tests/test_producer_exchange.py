@@ -510,9 +510,10 @@ class ProducerExchangeTests(ProducerValidationTestCase):
             "https://grovealliance.org/fhir/healthkit/StructureDefinition/"
             "healthkit-state-of-mind"
         )
+        gad7 = "https://grovealliance.org/fhir/healthkit/StructureDefinition/healthkit-gad7-assessment"
         for profile, values in (
             (body_fat, (0, Decimal("23.5"), 100)),
-            (step_count, (0, 12)),
+            (step_count, (0, 12, 1.5)),
             (state_of_mind, (-1, 0, 1)),
         ):
             for value in values:
@@ -545,9 +546,10 @@ class ProducerExchangeTests(ProducerValidationTestCase):
             (body_fat, -0.1, "inclusive minimum 0"),
             (body_fat, 100.1, "inclusive maximum 100"),
             (step_count, -1, "inclusive minimum 0"),
-            (step_count, 1.5, "must be an integer"),
+            (gad7, 7.5, "must be an integer"),
             (state_of_mind, -1.1, "inclusive minimum -1"),
             (state_of_mind, 1.1, "inclusive maximum 1"),
+            (body_fat, "23.5", "must be a number"),
         ):
             with self.subTest(profile=profile, value=value), self.assertRaisesRegex(
                 diagnostics.ProducerValidationError, message
@@ -555,6 +557,81 @@ class ProducerExchangeTests(ProducerValidationTestCase):
                 profile_validation.validate_quantity_value_domain(
                     {"valueQuantity": {"value": value}}, "Observation/test", profile
                 )
+
+    def test_ecg_classification_cases_agree_with_the_official_validator(self) -> None:
+        root = ROOT / "Conformance/corpora/withings-ecg-classification"
+        for name, message in (
+            ("control", None),
+            ("no-diagnosis", None),
+            ("undocumented-result", "must state a result code"),
+            ("algorithm-missing", "must state the method ecg-atrial-fibrillation"),
+        ):
+            resource = json.loads((root / f"{name}.json").read_text(encoding="utf-8"))
+            with self.subTest(case=name):
+                if message is None:
+                    exchange_bundle.validate_resource_profile_claims(resource, "Observation/test")
+                    profile_validation.validate_active_observation_profile_claim(resource, "Observation/test", None)
+                    continue
+                with self.assertRaisesRegex(diagnostics.ProducerValidationError, message):
+                    profile_validation.validate_active_observation_profile_claim(resource, "Observation/test", None)
+
+    def test_workout_segment_cases_agree_with_the_official_validator(self) -> None:
+        root = ROOT / "Conformance/corpora/workout-segment"
+        for name, refused in (("control", False), ("event", False), ("shared-code-missing", True)):
+            resource = json.loads((root / f"{name}.json").read_text(encoding="utf-8"))
+            with self.subTest(case=name):
+                if not refused:
+                    exchange_bundle.validate_resource_profile_claims(resource, "Observation/test")
+                    profile_validation.validate_active_observation_profile_claim(resource, "Observation/test", None)
+                    continue
+                with self.assertRaisesRegex(diagnostics.ProducerValidationError, "must state a result code"):
+                    profile_validation.validate_active_observation_profile_claim(resource, "Observation/test", None)
+
+    def test_every_catalog_result_code_is_admitted(self) -> None:
+        """A measurement admits the codes of its own result system and of each additional binding."""
+        for profile, measurement in context.MEASUREMENT_BY_PROFILE.items():
+            if not measurement.get("allowedValues"):
+                continue
+            method = measurement.get("method")
+            bindings = [
+                {"system": measurement["resultCodeSystem"], "allowedValues": measurement["allowedValues"]},
+                *(measurement.get("additionalResultBindings") or []),
+            ]
+            for binding in bindings:
+                for code in (*binding["allowedValues"], "not-a-listed-code"):
+                    resource = {"valueCodeableConcept": {"coding": [{"system": binding["system"], "code": code}]}}
+                    if method:
+                        system = method.get("system", profile_validation.AGGREGATION_METHOD_SYSTEM)
+                        resource["method"] = {"coding": [{"system": system, "code": method["code"]}]}
+                    with self.subTest(measurement=measurement["id"], system=binding["system"], code=code):
+                        if code in binding["allowedValues"]:
+                            profile_validation.validate_coded_result(resource, "Observation/test", profile)
+                            continue
+                        with self.assertRaisesRegex(diagnostics.ProducerValidationError, "must state a result code"):
+                            profile_validation.validate_coded_result(resource, "Observation/test", profile)
+
+    def test_value_domain_cases_agree_with_the_official_validator(self) -> None:
+        """The producer check accepts and refuses the same files as the fixture lane."""
+        root = ROOT / "Conformance/corpora/measurement-value-domains"
+        rejected = {case["path"] for case in json.loads((root / "corpus.json").read_text(encoding="utf-8"))["cases"]}
+        for path in sorted(root.glob("*.json")):
+            if path.name == "corpus.json":
+                continue
+            resource = json.loads(path.read_text(encoding="utf-8"), parse_float=Decimal)
+            with self.subTest(case=path.name):
+                try:
+                    for profile in resource["meta"]["profile"]:
+                        profile_validation.validate_quantity_value_domain(resource, "Observation/test", profile)
+                except diagnostics.ProducerValidationError as error:
+                    self.assertIn(path.name, rejected)
+                    self.assertEqual(error.diagnostic["code"], "mobile-output.quantity-value-domain")
+                    if "component" in resource:
+                        self.assertEqual(
+                            error.diagnostic["location"],
+                            f"Observation.component[{1 if path.name == 'negative-pressure.json' else 0}].valueQuantity.value",
+                        )
+                else:
+                    self.assertNotIn(path.name, rejected)
 
     def test_manifest_cannot_hide_an_extra_direct_grove_profile(self) -> None:
         manifest = json.loads(self.example.read_text(encoding="utf-8"))

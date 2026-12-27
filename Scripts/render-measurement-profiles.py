@@ -14,7 +14,7 @@ FSH file; one with emit false must match its hand-written block in
 mobile/input/fsh/profiles.fsh byte for byte, so the projection is proven
 against the shipped profiles before any cutover.
 
-Generation is review-gated: a measurement without an approved entry in
+Generation is review-gated: a measurement without an approved or pending entry in
 mobile/input/data/terminology-reviews.json whose digest matches the current
 terminology projection is refused with exit code 2.
 
@@ -521,7 +521,7 @@ def render_profile(
     )
     if method:
         lines.append("* method 1..1 MS")
-        lines.append(f"* method = {method_cs}#{method['code']}")
+        lines.append(f"* method = {method.get('system', method_cs)}#{method['code']}")
     elif measurement.get("methodChoice"):
         lines.append("* method 1..1 MS")
         lines.append(f"* method from {method_vs} (required)")
@@ -597,7 +597,10 @@ def render_profile(
             if component.get("quantity"):
                 lines.extend(
                     quantity_rules(
-                        f"component[{slice_name}].", component["quantity"], False
+                        f"component[{slice_name}].",
+                        component["quantity"],
+                        False,
+                        component["quantity"].get("valueDomain"),
                     )
                 )
             elif component.get("valueSet"):
@@ -1030,6 +1033,10 @@ def render_example(
             else "https://grovealliance.org/fhir/mobile/CodeSystem/grove-aggregation-method"
         )
         lines.append(f"* method = {method_system}#{method}")
+    elif owner_key in PROVIDER_OWNERS and measurement.get("method"):
+        fixed = measurement["method"]
+        system = fixed.get("system", "https://grovealliance.org/fhir/mobile/CodeSystem/grove-aggregation-method")
+        lines.append(f'* method = {system}#{fixed["code"]} "{fixed["display"]}"')
     lines.extend(example_result_lines(measurement, root))
     return "\n".join(lines) + "\n"
 
@@ -1051,7 +1058,9 @@ def example_code(measurement: dict, owner: dict) -> str:
     if code["system"] == LOINC:
         display = code.get("display")
         return f"$loinc#{code['code']}" + (f' "{display}"' if display else "")
-    return f"{owner['codeSystem']}#{code['code']}"
+    # A provider output states the display the catalog gives its measurement code.
+    shown = f' "{code["display"]}"' if measurement.get("owner") in PROVIDER_OWNERS else ""
+    return f"{owner['codeSystem']}#{code['code']}{shown}"
 
 
 def example_required_coding_lines(measurement: dict) -> list[str]:
@@ -1263,6 +1272,7 @@ def example_result_lines(measurement: dict, root: Path) -> list[str]:
     that also counted swimming strokes.
     """
     kind = measurement.get("valueKind", "quantity")
+    owner_key = measurement.get("owner", "mobile")
     lines: list[str] = []
     if kind == "grouping":
         # A panel example must carry a member: the profile requires one, and an example without
@@ -1273,7 +1283,9 @@ def example_result_lines(measurement: dict, root: Path) -> list[str]:
         lines.append(f"* valueQuantity = {example_quantity(measurement['quantity'])}")
     elif kind == "codeableConcept":
         system, code, display = coded_example(measurement, root)
-        lines.append(f'* valueCodeableConcept = {system}#{code} "{display}"')
+        # A provider output states no display on a result coding.
+        shown = "" if owner_key in PROVIDER_OWNERS else f' "{display}"'
+        lines.append(f"* valueCodeableConcept = {system}#{code}{shown}")
     elif kind == "dateTime":
         lines.append(f'* valueDateTime = "{measurement["example"]}"')
     components = measurement.get("components", [])
@@ -1396,7 +1408,13 @@ def render_mobile_code_allowlist(measurements: list[dict]) -> str:
     return "\n".join(lines) + "\n"
 
 
-def render_code_set(name: str, terminology_id: str, title: str, codes: list) -> str:
+# A pending entry has a current digest and no approval; a release build refuses it.
+REVIEW_STATUSES = {"approved", "pending-owner-approval"}
+
+
+def render_code_set(
+    name: str, terminology_id: str, title: str, codes: list, copyright_text: str | None = None
+) -> str:
     lines = [
         f"CodeSystem: {name}CS",
         f"Id: {terminology_id}",
@@ -1406,6 +1424,8 @@ def render_code_set(name: str, terminology_id: str, title: str, codes: list) -> 
         "* ^caseSensitive = true",
         "* ^content = #complete",
     ]
+    if copyright_text:
+        lines.append(f'* ^copyright = "{copyright_text}"')
     for code in codes:
         lines.append(f'* #{code["code"]} "{code["display"]}" "{code["definition"]}"')
     lines.append("")
@@ -1430,6 +1450,7 @@ def render_result_terminology(measurement: dict) -> list[str]:
                 measurement["valueSet"].rsplit("/", 1)[1],
                 measurement["title"],
                 measurement["resultCodes"],
+                measurement.get("resultCopyright"),
             )
         )
     for component in measurement.get("components") or []:
@@ -1457,6 +1478,11 @@ def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--check", action="store_true")
     parser.add_argument("--root", type=Path, default=REPOSITORY_ROOT)
+    parser.add_argument(
+        "--require-approval",
+        action="store_true",
+        help="refuse a review entry that waits for the owner's approval, as a release build does",
+    )
     arguments = parser.parse_args()
     layout = Layout(arguments.root.resolve())
     contract = example_contract(layout.root)
@@ -1488,14 +1514,17 @@ def main() -> int:
     measurements = catalog["measurements"]
     by_id = {measurement["id"]: measurement for measurement in measurements}
 
+    pending: list[str] = []
     for measurement in measurements:
         entry = reviews.get(measurement["id"])
-        if entry is None or entry.get("status") != "approved":
+        if entry is None or entry.get("status") not in REVIEW_STATUSES:
             print(
-                f"{measurement['id']}: no approved terminology review entry; "
+                f"{measurement['id']}: no approved or pending terminology review entry; "
                 "generation refused"
             )
             return 2
+        if arguments.require_approval and entry["status"] != "approved":
+            pending.append(measurement["id"])
         digest = projection_digest(measurement)
         if entry.get("digest") != digest:
             print(
@@ -1504,6 +1533,10 @@ def main() -> int:
                 "generation refused"
             )
             return 2
+
+    if pending:
+        print(f"{len(pending)} terminology review entries wait for the owner's approval: {', '.join(pending)}")
+        return 2
 
     problems = 0
     emitted: dict[str, list[str]] = {}

@@ -70,7 +70,6 @@
         "grove-mobile-dietary-vitamin-k",
         "grove-mobile-dietary-zinc",
         "grove-mobile-distance",
-        "grove-mobile-electrodermal-activity",
         "grove-mobile-exchange-bundle",
         "grove-mobile-flights-climbed",
         "grove-mobile-fluid-intake",
@@ -214,6 +213,7 @@
         "healthkit-date-of-birth",
         "healthkit-ecg-average-heart-rate-observation",
         "healthkit-ecg-observation",
+        "healthkit-electrodermal-activity",
         "healthkit-environmental-audio-exposure",
         "healthkit-environmental-audio-exposure-notification",
         "healthkit-environmental-sound-reduction",
@@ -374,10 +374,9 @@
         "org.grovealliance.fhir.sensor#0.10.0"
       ],
       "profiles": [
-        "withings-atrial-fibrillation-notification-ecg",
-        "withings-atrial-fibrillation-notification-ppg",
         "withings-body-fat-mass",
         "withings-corrected-qt-interval",
+        "withings-ecg-classification",
         "withings-extracellular-water-mass",
         "withings-intracellular-water-mass",
         "withings-muscle-mass",

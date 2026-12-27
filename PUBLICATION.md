@@ -68,7 +68,7 @@ This is the complete language-neutral contract input for producer CI, not a sele
 
 ## Standard FHIR publication
 
-**Release Publication** (`.github/workflows/deployment.yml`) is manually dispatched from the default branch with a bare numeric version, for example `0.9.0`. The version must match every guide and `catalog/release-manifest.json`. `dryRun` defaults to `true`; a dry run uploads a review artifact and creates no tag or GitHub Release.
+**Release Publication** (`.github/workflows/deployment.yml`) is manually dispatched from the default branch with a bare numeric version, for example `0.9.0`. The version must match every guide and `catalog/release-manifest.json`, and no entry of `mobile/input/data/terminology-reviews.json` may wait for approval. `dryRun` defaults to `true`; a dry run uploads a review artifact and creates no tag or GitHub Release.
 
 When the website app is configured, both dry runs and real releases first authenticate with an Actions-write token restricted to `grove-website` and verify access to its active `pages.yml` workflow. This separate job executes no repository code and dispatches nothing. Invalid credentials or missing workflow access stop the release before the guide build; the notification job still authenticates again after publication.
 

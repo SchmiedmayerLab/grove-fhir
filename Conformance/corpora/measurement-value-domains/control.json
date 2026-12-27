@@ -1,0 +1,67 @@
+{
+  "resourceType": "Observation",
+  "id": "control",
+  "meta": {
+    "profile": [
+      "https://grovealliance.org/fhir/mobile/StructureDefinition/grove-mobile-body-weight"
+    ]
+  },
+  "code": {
+    "coding": [
+      {
+        "code": "29463-7",
+        "system": "http://loinc.org",
+        "display": "Body weight"
+      }
+    ]
+  },
+  "identifier": [
+    {
+      "type": {
+        "coding": [
+          {
+            "code": "source-record",
+            "system": "https://grovealliance.org/fhir/mobile/CodeSystem/grove-identifier-role"
+          }
+        ]
+      },
+      "system": "https://study.example.org/fhir/NamingSystem/grove-source-record-v0/test-key/1",
+      "value": "v0:test-key:1:7lzhOmmKmafAWGACCH0NQSIFrryjPDGysIFmrg1_s8o"
+    },
+    {
+      "type": {
+        "coding": [
+          {
+            "code": "source-output",
+            "system": "https://grovealliance.org/fhir/mobile/CodeSystem/grove-identifier-role"
+          }
+        ]
+      },
+      "system": "https://study.example.org/fhir/NamingSystem/grove-source-output-v0/test-key/1",
+      "value": "v0:test-key:1:fHSbttO2vnRwctsGiMr8ecXvWQOj5SdMWrTa--ZPLI4"
+    }
+  ],
+  "category": [
+    {
+      "coding": [
+        {
+          "code": "vital-signs",
+          "system": "http://terminology.hl7.org/CodeSystem/observation-category",
+          "display": "Vital Signs"
+        }
+      ]
+    }
+  ],
+  "valueQuantity": {
+    "system": "http://unitsofmeasure.org",
+    "code": "kg",
+    "value": 0,
+    "unit": "kg"
+  },
+  "status": "final",
+  "subject": {
+    "reference": "Patient/participant-001"
+  },
+  "effectiveDateTime": "2026-08-20T08:40:00-07:00",
+  "issued": "2026-08-20T15:40:02Z"
+}

@@ -23,6 +23,10 @@ from .payloads import validate_inline_recording_payload, validate_recording_atta
 from .references import complete_identifier, extensions_with_url
 
 
+AGGREGATION_METHOD_SYSTEM = "https://grovealliance.org/fhir/mobile/CodeSystem/grove-aggregation-method"
+HEALTH_CONNECT_MEASUREMENTS = read_json(CATALOG_ROOT / "health-connect-adapter.json")["adapterMeasurements"]
+
+
 def validate_writer_record_revision(resource: dict[str, Any], label: str) -> None:
     """Validate source-neutral and adapter-specific writer revision semantics."""
     identifiers = resource.get("identifier", [])
@@ -112,49 +116,93 @@ def adapter_profile_contract() -> tuple[set[str], set[str]]:
     adapters = set(claims["observationAdapterClaim"]["adapterProfiles"])
     return semantic, adapters
 
+def validate_result_contract(resource: dict[str, Any], label: str, semantic_profile: str) -> None:
+    """Enforce what the catalog states about the result of one claimed measurement."""
+    validate_quantity_value_domain(resource, label, semantic_profile)
+    validate_coded_result(resource, label, semantic_profile)
+
+
+def validate_coded_result(resource: dict[str, Any], label: str, semantic_profile: str) -> None:
+    """Admit only listed result codes, and require the method a measurement fixes."""
+    measurement = MEASUREMENT_BY_PROFILE.get(semantic_profile) or {}
+
+    def codings(element: str) -> list[tuple[Any, Any]]:
+        concept = resource.get(element)
+        stated = concept.get("coding") if isinstance(concept, dict) else None
+        return [(coding.get("system"), coding.get("code")) for coding in stated or [] if isinstance(coding, dict)]
+
+    if measurement.get("allowedValues") and "valueCodeableConcept" in resource:
+        admitted = {measurement["resultCodeSystem"]: measurement["allowedValues"]}
+        admitted |= {
+            binding["system"]: binding["allowedValues"]
+            for binding in measurement.get("additionalResultBindings") or []
+        }
+        results = [(system, code) for system, code in codings("valueCodeableConcept") if system in admitted]
+        if not results or any(code not in admitted[system] for system, code in results):
+            raise ProducerValidationError(
+                f"{label} {measurement['id']} must state a result code its measurement admits"
+            )
+    method = measurement.get("method")
+    if method and (method.get("system", AGGREGATION_METHOD_SYSTEM), method["code"]) not in codings("method"):
+        raise ProducerValidationError(
+            f"{label} {measurement['id']} must state the method {method['code']}"
+        )
+
+
 def validate_quantity_value_domain(
     resource: dict[str, Any], label: str, semantic_profile: str
 ) -> None:
-    """Enforce a reviewed representational domain without inventing clinical ranges."""
-    measurement = MEASUREMENT_BY_PROFILE.get(semantic_profile)
-    quantity_contract = measurement.get("quantity") if measurement else None
-    domain = (
-        quantity_contract.get("valueDomain")
-        if isinstance(quantity_contract, dict)
-        else None
+    """Enforce the reviewed representational domains of a result and its components.
+
+    The domains invent no clinical range.
+    """
+    measurement = MEASUREMENT_BY_PROFILE.get(semantic_profile) or next(
+        (row for row in HEALTH_CONNECT_MEASUREMENTS if row["profile"] == semantic_profile), None
     )
-    if not isinstance(domain, dict):
+    if not measurement:
         return
-    quantity = resource.get("valueQuantity")
-    if not isinstance(quantity, dict) or quantity.get("value") is None:
+    validate_quantity(resource.get("valueQuantity"), measurement.get("quantity"), label, "valueQuantity", measurement["id"])
+    contracts = {
+        (component["system"], component["code"]): component
+        for component in measurement.get("components") or []
+    }
+    components = resource.get("component")
+    for index, component in enumerate(components if isinstance(components, list) else []):
+        if not isinstance(component, dict):
+            continue
+        for coding in (component.get("code") or {}).get("coding") or []:
+            contract = contracts.get((coding.get("system"), coding.get("code")))
+            if contract:
+                validate_quantity(
+                    component.get("valueQuantity"), contract.get("quantity"), label,
+                    f"component[{index}].valueQuantity", f"{measurement['id']} {contract['id']}",
+                )
+
+
+def validate_quantity(quantity: Any, contract: Any, label: str, path: str, name: str) -> None:
+    """Enforce the domain one catalog quantity states."""
+    domain = contract.get("valueDomain") if isinstance(contract, dict) else None
+    if not isinstance(domain, dict) or not isinstance(quantity, dict) or quantity.get("value") is None:
         return
     entry_match = re.search(r"entry\[([0-9]+)\]", label)
-    location = (
-        f"Bundle.entry[{entry_match.group(1)}].resource.valueQuantity.value"
-        if entry_match is not None
-        else "Observation.valueQuantity.value"
-    )
+    prefix = f"Bundle.entry[{entry_match.group(1)}].resource" if entry_match is not None else "Observation"
 
     def domain_failure(message: str) -> ProducerValidationError:
         return contract_failure(
-            "mobile-output.quantity-value-domain", location, message
+            "mobile-output.quantity-value-domain", f"{prefix}.{path}.value", f"{label}.{path}.value {message}"
         )
 
     raw_value = quantity["value"]
     if isinstance(raw_value, bool) or not isinstance(raw_value, (int, float, Decimal)):
-        raise domain_failure(f"{label}.valueQuantity.value must be a number")
+        raise domain_failure("must be a number")
     try:
         value = Decimal(str(raw_value))
     except InvalidOperation as error:
-        raise domain_failure(
-            f"{label}.valueQuantity.value is not a finite decimal"
-        ) from error
+        raise domain_failure("is not a finite decimal") from error
     if not value.is_finite():
-        raise domain_failure(
-            f"{label}.valueQuantity.value is not a finite decimal"
-        )
-    for name, lower in (("minimum", True), ("maximum", False)):
-        boundary = domain.get(name)
+        raise domain_failure("is not a finite decimal")
+    for bound, lower in (("minimum", True), ("maximum", False)):
+        boundary = domain.get(bound)
         if not isinstance(boundary, dict):
             continue
         expected = Decimal(str(boundary["value"]))
@@ -165,16 +213,10 @@ def validate_quantity_value_domain(
             else value < expected
         )
         if not admitted:
-            relation = "minimum" if lower else "maximum"
             qualifier = "inclusive" if boundary["inclusive"] else "exclusive"
-            raise domain_failure(
-                f"{label}.valueQuantity.value violates the {qualifier} {relation} "
-                f"{boundary['value']} for {measurement['id']}"
-            )
+            raise domain_failure(f"violates the {qualifier} {bound} {boundary['value']} for {name}")
     if domain["integerOnly"] and value != value.to_integral_value():
-        raise domain_failure(
-            f"{label}.valueQuantity.value must be an integer for {measurement['id']}"
-        )
+        raise domain_failure(f"must be an integer for {name}")
 
 def validate_adapter_profile_claim(
     resource: dict[str, Any],
@@ -236,13 +278,13 @@ def validate_active_observation_profile_claim(
         claims["healthKitSingleProfileObservationClaims"]["profiles"]
     )
     if len(direct) == 1 and direct <= healthkit_single:
-        validate_quantity_value_domain(resource, label, next(iter(direct)))
+        validate_result_contract(resource, label, next(iter(direct)))
         return
     health_connect_exclusive = set(
         claims["healthConnectPlatformExclusiveClaims"]["profiles"]
     )
     if len(direct) == 1 and direct <= health_connect_exclusive:
-        validate_quantity_value_domain(resource, label, next(iter(direct)))
+        validate_result_contract(resource, label, next(iter(direct)))
         return
     platform_exclusive = set(claims["sensorKitPlatformExclusiveClaims"]["profiles"])
     if len(direct) == 1 and direct <= platform_exclusive:
@@ -276,7 +318,7 @@ def validate_active_observation_profile_claim(
                 f"{label} provider-owned semantic profile must be paired with "
                 f"{expected_provider_adapter}"
             )
-    validate_quantity_value_domain(resource, label, semantic_profile)
+    validate_result_contract(resource, label, semantic_profile)
     if adapters and len(adapters) != 1:
         raise ProducerValidationError(
             f"{label} active Observation must claim at most one adapter profile"

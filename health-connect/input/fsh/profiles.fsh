@@ -131,6 +131,7 @@ Description: "A Health Connect BloodGlucoseRecord with explicit whole-blood spec
 * value[x] 1..1 MS
 * value[x] only Quantity
 * valueQuantity.value 1..1 MS
+* valueQuantity.value ^minValueDecimal = 0
 * valueQuantity.comparator 0..0
 * valueQuantity.system 1..1 MS
 * valueQuantity.system = $ucum (exactly)
@@ -148,6 +149,7 @@ Description: "A Health Connect BloodGlucoseRecord with explicit capillary-blood 
 * value[x] 1..1 MS
 * value[x] only Quantity
 * valueQuantity.value 1..1 MS
+* valueQuantity.value ^minValueDecimal = 0
 * valueQuantity.comparator 0..0
 * valueQuantity.system 1..1 MS
 * valueQuantity.system = $ucum (exactly)
@@ -165,6 +167,7 @@ Description: "A Health Connect BloodGlucoseRecord with explicit serum or plasma 
 * value[x] 1..1 MS
 * value[x] only Quantity
 * valueQuantity.value 1..1 MS
+* valueQuantity.value ^minValueDecimal = 0
 * valueQuantity.comparator 0..0
 * valueQuantity.system 1..1 MS
 * valueQuantity.system = $ucum (exactly)
@@ -182,6 +185,7 @@ Description: "A Health Connect BloodGlucoseRecord with explicit interstitial-flu
 * value[x] 1..1 MS
 * value[x] only Quantity
 * valueQuantity.value 1..1 MS
+* valueQuantity.value ^minValueDecimal = 0
 * valueQuantity.comparator 0..0
 * valueQuantity.system 1..1 MS
 * valueQuantity.system = $ucum (exactly)

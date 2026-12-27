@@ -298,6 +298,12 @@ class ReleaseWorkflowTests(unittest.TestCase):
             encoding="utf-8"
         )
 
+    def test_a_release_refuses_terminology_that_waits_for_approval(self) -> None:
+        gate = "render-measurement-profiles.py --check --require-approval"
+        for source in (self.workflow, self.build_release):
+            self.assertLess(source.index(gate), source.index("npm run pages:build:parallel"))
+        self.assertNotIn(gate, self.build_workflow)
+
     def test_online_builds_wait_for_the_terminology_server(self) -> None:
         offline, online = self.build_guides.split('if [[ "$offline_build" == "true" ]]; then\n    publisher_arguments')[1].split("  else\n", 1)
         self.assertNotIn("wait_for_terminology_server", offline)

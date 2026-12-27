@@ -39,9 +39,12 @@ ROOT = Path(__file__).resolve().parent.parent
 MANIFEST = ROOT / "Conformance/fixture-validator-manifest.json"
 GROVE_CANONICAL_PREFIX = "https://grovealliance.org/fhir/"
 NEGATIVE_CORPUS_KEYS = {"schemaVersion", "purpose", "profile", "control", "cases"}
-NEGATIVE_CASE_EXPECTATIONS = {"expectedInvariant", "expectedBinding", "expectedRequired", "expectedFixed"}
+NEGATIVE_CASE_EXPECTATIONS = {
+    "expectedInvariant", "expectedBinding", "expectedRequired", "expectedFixed", "expectedMinimum",
+}
 REQUIRED_BINDING_FAILURE = "a coding from this value set is required"
 REQUIRED_ELEMENT_FAILURE = "minimum required = 1, but only found 0"
+MINIMUM_VALUE_FAILURE = "value is less than permitted minimum value of"
 
 
 def load_manifest(path: Path) -> dict[str, Any]:
@@ -132,16 +135,19 @@ def declared_resources(manifest: dict[str, Any]) -> list[tuple[Path, list[str]]]
     return resources
 
 
-def corpus_member(directory: PurePosixPath, value: Any, label: str, profile: str) -> Path:
-    """One Observation of a negative corpus, claiming exactly the corpus profile."""
+def corpus_member(directory: PurePosixPath, value: Any, label: str, profiles: list[str]) -> Path:
+    """One resource of a negative corpus, claiming no profile the corpus does not declare."""
     path = ROOT / relative_path(value, label, directory)
     if not path.is_file():
         raise ProducerValidationError(f"{label} is not a regular file")
     resource = read_json(path)
     if not isinstance(resource, dict) or not isinstance(resource.get("resourceType"), str):
         raise ProducerValidationError(f"{label} is not a FHIR resource")
-    if resource.get("meta", {}).get("profile") != [profile]:
-        raise ProducerValidationError(f"{label} must claim exactly {profile}")
+    claimed = resource.get("meta", {}).get("profile")
+    if len(profiles) == 1 and claimed != profiles:
+        raise ProducerValidationError(f"{label} must claim exactly {profiles[0]}")
+    if not isinstance(claimed, list) or not claimed or not set(claimed) <= set(profiles):
+        raise ProducerValidationError(f"{label} must claim only profiles its corpus declares")
     return path
 
 
@@ -165,10 +171,13 @@ def declared_negative_corpora(manifest: dict[str, Any]) -> list[dict[str, Any]]:
                 + ", ".join(sorted(NEGATIVE_CORPUS_KEYS))
                 + " at schemaVersion 0"
             )
-        profile = corpus["profile"]
-        if not isinstance(profile, str) or not profile.startswith(GROVE_CANONICAL_PREFIX):
-            raise ProducerValidationError(f"{label}.profile must be a Grove canonical URL")
-        control = corpus_member(relative.parent, corpus["control"], f"{label}.control", profile)
+        # One profile, or a list when the members of the corpus claim different ones.
+        profiles = corpus["profile"] if isinstance(corpus["profile"], list) else [corpus["profile"]]
+        if not profiles or any(
+            not isinstance(profile, str) or not profile.startswith(GROVE_CANONICAL_PREFIX) for profile in profiles
+        ):
+            raise ProducerValidationError(f"{label}.profile must be Grove canonical URLs")
+        control = corpus_member(relative.parent, corpus["control"], f"{label}.control", profiles)
         cases: list[dict[str, Any]] = []
         if not isinstance(corpus["cases"], list) or not corpus["cases"]:
             raise ProducerValidationError(f"{label}.cases must name at least one case")
@@ -182,7 +191,7 @@ def declared_negative_corpora(manifest: dict[str, Any]) -> list[dict[str, Any]]:
             ):
                 raise ProducerValidationError(
                     f"{case_label} must declare path, exactly one of expectedInvariant, "
-                    "expectedBinding, expectedRequired or expectedFixed, and at most alsoRejected"
+                    "expectedBinding, expectedRequired, expectedFixed or expectedMinimum, and at most alsoRejected"
                 )
             also_rejected = case.get("alsoRejected", [])
             expectation = next(iter(set(case) & NEGATIVE_CASE_EXPECTATIONS))
@@ -195,7 +204,7 @@ def declared_negative_corpora(manifest: dict[str, Any]) -> list[dict[str, Any]]:
                 raise ProducerValidationError(
                     f"{case_label} expectations must be nonempty strings"
                 )
-            case_path = corpus_member(relative.parent, case["path"], f"{case_label}.path", profile)
+            case_path = corpus_member(relative.parent, case["path"], f"{case_label}.path", profiles)
             if case_path == control or any(case_path == other["path"] for other in cases):
                 raise ProducerValidationError(f"{case_label}.path repeats a corpus member")
             cases.append({**case, "path": case_path})
@@ -211,6 +220,8 @@ def expected_rejections(case: dict[str, Any]) -> list[tuple[str, ...]]:
         expected = [(f"{case['expectedRequired']}: {REQUIRED_ELEMENT_FAILURE}",)]
     elif "expectedFixed" in case:
         expected = [(f"but is fixed to '{case['expectedFixed']}' in the profile",)]
+    elif "expectedMinimum" in case:
+        expected = [(f"{MINIMUM_VALUE_FAILURE} DecimalType[{case['expectedMinimum']}]",)]
     else:
         expected = [(case["expectedBinding"], REQUIRED_BINDING_FAILURE)]
     expected.extend((fragment,) for fragment in case.get("alsoRejected", []))

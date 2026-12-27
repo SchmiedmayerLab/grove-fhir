@@ -7,24 +7,24 @@ WARNING: 2: An HTML fragment from the set [cross-version-analysis.xhtml, cross-v
 WARNING: 4: The HTML fragment 'globals-table.xhtml' is not included anywhere in the produced implementation guide
 
 # Grove has no assigned stable OID root. Canonical URLs are the authoritative identifiers; inventing OIDs would create unstable aliases.
-WARNING: Resource: The resource CodeSystem/withings-atrial-fibrillation-notification-ecg should have an OID assigned to cater for possible use with OID based terminology systems e.g. CDA usage (OIDs are easy to assign - see https://build.fhir.org/ig/FHIR/ig-guidance/oids.html)
-WARNING: Resource: The resource CodeSystem/withings-atrial-fibrillation-notification-ppg should have an OID assigned to cater for possible use with OID based terminology systems e.g. CDA usage (OIDs are easy to assign - see https://build.fhir.org/ig/FHIR/ig-guidance/oids.html)
+WARNING: Resource: The resource CodeSystem/withings-algorithm should have an OID assigned to cater for possible use with OID based terminology systems e.g. CDA usage (OIDs are easy to assign - see https://build.fhir.org/ig/FHIR/ig-guidance/oids.html)
+WARNING: Resource: The resource CodeSystem/withings-ecg-classification should have an OID assigned to cater for possible use with OID based terminology systems e.g. CDA usage (OIDs are easy to assign - see https://build.fhir.org/ig/FHIR/ig-guidance/oids.html)
 WARNING: Resource: The resource CodeSystem/withings-measurement should have an OID assigned to cater for possible use with OID based terminology systems e.g. CDA usage (OIDs are easy to assign - see https://build.fhir.org/ig/FHIR/ig-guidance/oids.html)
-WARNING: Resource: The resource ValueSet/withings-atrial-fibrillation-notification-ecg should have an OID assigned to cater for possible use with OID based terminology systems e.g. CDA usage (OIDs are easy to assign - see https://build.fhir.org/ig/FHIR/ig-guidance/oids.html)
-WARNING: Resource: The resource ValueSet/withings-atrial-fibrillation-notification-ppg should have an OID assigned to cater for possible use with OID based terminology systems e.g. CDA usage (OIDs are easy to assign - see https://build.fhir.org/ig/FHIR/ig-guidance/oids.html)
+WARNING: Resource: The resource CodeSystem/withings-workout-category should have an OID assigned to cater for possible use with OID based terminology systems e.g. CDA usage (OIDs are easy to assign - see https://build.fhir.org/ig/FHIR/ig-guidance/oids.html)
+WARNING: Resource: The resource ValueSet/withings-ecg-classification should have an OID assigned to cater for possible use with OID based terminology systems e.g. CDA usage (OIDs are easy to assign - see https://build.fhir.org/ig/FHIR/ig-guidance/oids.html)
 WARNING: Resource: The resource ValueSet/withings-measurement should have an OID assigned to cater for possible use with OID based terminology systems e.g. CDA usage (OIDs are easy to assign - see https://build.fhir.org/ig/FHIR/ig-guidance/oids.html)
+WARNING: Resource: The resource ValueSet/withings-workout-category should have an OID assigned to cater for possible use with OID based terminology systems e.g. CDA usage (OIDs are easy to assign - see https://build.fhir.org/ig/FHIR/ig-guidance/oids.html)
 
 # The annotation names what the dimensionless number counts. UCUM ignores it when comparing units, which is correct: the value is a count, not a physical quantity.
 WARNING: Observation/WithingsNerveHealthScoreExample: Observation.value.ofType(Quantity): UCUM Codes that contain human readable annotations like {score} can be misleading (e.g. they are ignored when comparing units). Best Practice is not to depend on annotations in the UCUM code, so this usage should be checked
 WARNING: Observation/WithingsVisceralFatIndexExample: Observation.value.ofType(Quantity): UCUM Codes that contain human readable annotations like {score} can be misleading (e.g. they are ignored when comparing units). Best Practice is not to depend on annotations in the UCUM code, so this usage should be checked
 
 # The Withings API identifies no responsible performer for these measurements, and the Patient is never inferred as one.
-WARNING: Observation/WithingsAtrialFibrillationNotificationEcgExample: Observation: Best Practice Recommendation: In general, all observations should have a performer
-WARNING: Observation/WithingsAtrialFibrillationNotificationPpgExample: Observation: Best Practice Recommendation: In general, all observations should have a performer
 WARNING: Observation/WithingsBloodPressureExample: Observation: Best Practice Recommendation: In general, all observations should have a performer
 WARNING: Observation/WithingsBodyFatMassExample: Observation: Best Practice Recommendation: In general, all observations should have a performer
 WARNING: Observation/WithingsBodyWeightExample: Observation: Best Practice Recommendation: In general, all observations should have a performer
 WARNING: Observation/WithingsCorrectedQtIntervalExample: Observation: Best Practice Recommendation: In general, all observations should have a performer
+WARNING: Observation/WithingsEcgClassificationExample: Observation: Best Practice Recommendation: In general, all observations should have a performer
 WARNING: Observation/WithingsExtracellularWaterMassExample: Observation: Best Practice Recommendation: In general, all observations should have a performer
 WARNING: Observation/WithingsIntracellularWaterMassExample: Observation: Best Practice Recommendation: In general, all observations should have a performer
 WARNING: Observation/WithingsMuscleMassExample: Observation: Best Practice Recommendation: In general, all observations should have a performer
@@ -35,3 +35,4 @@ WARNING: Observation/WithingsQrsDurationExample: Observation: Best Practice Reco
 WARNING: Observation/WithingsQtIntervalExample: Observation: Best Practice Recommendation: In general, all observations should have a performer
 WARNING: Observation/WithingsVascularAgeExample: Observation: Best Practice Recommendation: In general, all observations should have a performer
 WARNING: Observation/WithingsVisceralFatIndexExample: Observation: Best Practice Recommendation: In general, all observations should have a performer
+WARNING: Observation/WithingsWorkoutExample: Observation: Best Practice Recommendation: In general, all observations should have a performer

@@ -1,0 +1,63 @@
+{
+  "resourceType": "Observation",
+  "id": "descent",
+  "meta": {
+    "profile": [
+      "https://grovealliance.org/fhir/health-connect/StructureDefinition/health-connect-elevation-gained"
+    ]
+  },
+  "code": {
+    "coding": [
+      {
+        "code": "elevation-gained",
+        "system": "https://grovealliance.org/fhir/health-connect/CodeSystem/health-connect-measurement"
+      }
+    ]
+  },
+  "extension": [
+    {
+      "url": "https://grovealliance.org/fhir/health-connect/StructureDefinition/health-connect-record-type",
+      "valueCode": "ElevationGainedRecord"
+    }
+  ],
+  "identifier": [
+    {
+      "type": {
+        "coding": [
+          {
+            "system": "https://grovealliance.org/fhir/mobile/CodeSystem/grove-identifier-role",
+            "code": "source-record"
+          }
+        ]
+      },
+      "system": "https://study.example.org/fhir/NamingSystem/grove-source-record-v0/test-key/1",
+      "value": "v0:test-key:1:7lzhOmmKmafAWGACCH0NQSIFrryjPDGysIFmrg1_s8o"
+    },
+    {
+      "type": {
+        "coding": [
+          {
+            "system": "https://grovealliance.org/fhir/mobile/CodeSystem/grove-identifier-role",
+            "code": "source-output"
+          }
+        ]
+      },
+      "system": "https://study.example.org/fhir/NamingSystem/grove-source-output-v0/test-key/1",
+      "value": "v0:test-key:1:fHSbttO2vnRwctsGiMr8ecXvWQOj5SdMWrTa--ZPLI4"
+    }
+  ],
+  "valueQuantity": {
+    "system": "http://unitsofmeasure.org",
+    "code": "m",
+    "value": -35
+  },
+  "status": "final",
+  "subject": {
+    "reference": "Patient/participant-001"
+  },
+  "effectivePeriod": {
+    "start": "2026-08-19T00:00:00-07:00",
+    "end": "2026-08-20T00:00:00-07:00"
+  },
+  "issued": "2026-08-20T08:00:00Z"
+}
