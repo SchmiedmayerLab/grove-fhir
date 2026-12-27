@@ -27,6 +27,8 @@ TIME_ZONE_KEY = "HKTimeZone"
 TIMEZONE_EXTENSION = "http://hl7.org/fhir/StructureDefinition/timezone"
 HEALTHKIT_PROFILES = "https://grovealliance.org/fhir/healthkit/StructureDefinition/"
 _EPOCH = datetime(1970, 1, 1, tzinfo=timezone.utc)
+_FIRST_SECOND = (datetime(1, 1, 1, tzinfo=timezone.utc) - _EPOCH) // timedelta(seconds=1)
+_LAST_SECOND = (datetime(9999, 12, 31, 23, 59, 59, tzinfo=timezone.utc) - _EPOCH) // timedelta(seconds=1)
 
 
 def validate_healthkit_metadata(resource: dict[str, Any], label: str) -> None:
@@ -164,31 +166,37 @@ def _validate_time_zone(
     resource: dict[str, Any], endpoints: list[tuple[Any, Any]], label: str, time: str
 ) -> None:
     """Hold a `time` to the zone it names, or to the offset that an HKTimeZone kept in the metadata gives."""
-    names = [
-        extension.get("valueCode")
+    named = [
+        [
+            extension.get("valueCode")
+            for extension in extensions_with_url(element if isinstance(element, dict) else {}, TIMEZONE_EXTENSION)
+        ]
         for _, element in endpoints
-        for extension in extensions_with_url(element if isinstance(element, dict) else {}, TIMEZONE_EXTENSION)
     ]
+    names = [name for endpoint in named for name in endpoint]
     if any(not isinstance(name, str) or name not in _known_zones() for name in names):
         raise ProducerValidationError(f"{label} {time} must name a known IANA time zone")
-    if names and (len(names) != len(endpoints) or len(set(names)) != 1):
+    if names and (len(named[0]) != 1 or any(endpoint != named[0] for endpoint in named)):
         raise ProducerValidationError(f"{label} {time} must name its time zone on every endpoint with the same name")
     catalog = read_json(CATALOG_ROOT / "healthkit-adapter.json")
     kept = _metadata_value(resource, catalog["metadataExtension"]["url"], TIME_ZONE_KEY)
     if kept is None or not endpoints:
         return
     instants = [parse_fhir_instant(instant, f"{label} {time}") for instant, _ in endpoints]
+    rounded = instants
     if HEALTHKIT_ECG_PROFILE not in _profiles(resource):  # Only a waveform states exact instants.
-        instants = [round_mobile_epoch_milliseconds(instant) for instant in instants]
+        rounded = [round_mobile_epoch_milliseconds(instant) for instant in instants]
     name = kept.get("valueString")
-    offsets = _offsets(name, instants, catalog["timeZoneNames"])
+    rules = catalog["timeZoneNames"]
+    offsets = _offsets(name, rounded, rules)
+    written = [_written_offset(instant, f"{label} {time}") for instant, _ in endpoints]
     if names:
         reason = f"must not repeat the time zone that its {time} states"
     elif offsets is not None and name in _known_zones():
         reason = f"must not carry a time zone that its {time} can state"
-    elif offsets is None and any(_written_offset(instant) for instant, _ in endpoints):
-        reason = f"gives no offset, so its {time} must be in UTC"
-    elif offsets is not None and offsets != [_written_offset(instant) for instant, _ in endpoints]:
+    elif offsets is None and any(written):
+        reason = f"gives no local time, so its {time} must be in UTC"
+    elif offsets is not None and written != _offsets(name, instants, rules):
         reason = f"gives another offset than its {time}"
     else:
         return
@@ -212,7 +220,10 @@ def _offsets(name: Any, instants: list[Decimal], rules: dict[str, Any]) -> list[
     if not isinstance(name, str):
         return None
     if name in _known_zones() or name in rules["abbreviations"]:
-        zone: tzinfo = zoneinfo.ZoneInfo(rules["abbreviations"].get(name, name))
+        identifier = rules["abbreviations"].get(name, name)
+        if identifier not in _known_zones():
+            raise ProducerValidationError(f"the IANA time zone database has no {identifier}")
+        zone: tzinfo = zoneinfo.ZoneInfo(identifier)
     elif re.fullmatch(rules["offsetPattern"], name):
         digits = name[4:].replace(":", "")
         hours, minutes = (digits[:-2], digits[-2:]) if len(digits) > 2 else (digits, "0")
@@ -221,20 +232,24 @@ def _offsets(name: Any, instants: list[Decimal], rules: dict[str, Any]) -> list[
         return None
     offsets = []
     for instant in instants:
-        try:
-            offset = (_EPOCH + timedelta(seconds=math.floor(instant / 1000))).astimezone(zone).utcoffset()
-        except OverflowError:
-            return None
+        seconds = math.floor(instant) // 1000
+        # A local date can lie in a year whose UTC date Python cannot hold; the offset is the same a day further in.
+        inside = min(max(seconds, _FIRST_SECOND + 86400), _LAST_SECOND - 86400)
+        offset = (_EPOCH + timedelta(seconds=inside)).astimezone(zone).utcoffset()
         if offset % timedelta(minutes=1) or abs(offset) > timedelta(hours=14):
+            return None
+        if not _FIRST_SECOND <= seconds + offset // timedelta(seconds=1) <= _LAST_SECOND:
             return None
         offsets.append(offset)
     return offsets
 
 
-def _written_offset(instant: str) -> timedelta:
+def _written_offset(instant: str, label: str) -> timedelta:
     if instant.endswith("Z"):
         return timedelta()
     sign, hours, minutes = instant[-6], int(instant[-5:-3]), int(instant[-2:])
+    if minutes > 59 or hours * 60 + minutes > 14 * 60:
+        raise ProducerValidationError(f"{label} must write its offset as a FHIR date-time does")
     return (-1 if sign == "-" else 1) * timedelta(hours=hours, minutes=minutes)
 
 

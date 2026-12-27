@@ -35,6 +35,8 @@ LOCAL_TIMES = (
     ("GMT-03:30", "2026-08-18T13:11:07.000-03:30", None),
     ("GMT+14:00", "2026-08-19T06:41:07.000+14:00", None),
     ("UTC+00", DOWNLOAD, None),
+    ("GMT-1", "9999-12-31T23:30:00.000-01:00", None),
+    ("GMT+1", "0001-01-01T00:15:00.000+01:00", None),
 )
 LOS_ANGELES = {"valueString": "America/Los_Angeles"}
 
@@ -200,6 +202,7 @@ class HealthKitOwnTimeZoneTests(unittest.TestCase):
             self.check(None, {"valueString": name}, start, end)
         for name, start, end in (
             ("PST", DOWNLOAD, None),
+            ("PST", "2026-03-08T02:59:59.9996-07:00", None),
             ("PST", "2026-08-18T08:41:07.000-08:00", None),
             ("PST", "2026-11-01T01:59:59.999-07:00", "2026-11-01T02:00:00.000-07:00"),
             ("CST", "2026-08-19T00:41:07.000+08:00", None),
@@ -211,6 +214,18 @@ class HealthKitOwnTimeZoneTests(unittest.TestCase):
                     ProducerValidationError, "another offset"
                 ):
                     healthkit_metadata.validate_healthkit_own_time_zone(output(kind, {"valueString": name}, start, end), kind)
+
+    def test_an_offset_that_no_fhir_date_time_writes_is_refused(self) -> None:
+        self.check("must write its offset", {"valueString": "GMT+0530"}, "2026-08-18T22:11:07.000+04:90")
+
+    def test_an_ecg_waveform_keeps_its_side_of_a_clock_change(self) -> None:
+        waveform = output("period", {"valueString": "PST"}, "2026-03-08T01:59:59.9999999999999999999-08:00")
+        waveform["meta"]["profile"] = [HEALTHKIT + "healthkit-ecg-observation"]
+        healthkit_metadata.validate_healthkit_own_time_zone(waveform, "waveform")
+
+    def test_a_database_without_the_zone_of_an_abbreviation_admits_nothing(self) -> None:
+        with mock.patch.object(healthkit_metadata, "_known_zones", return_value={"UTC"}):
+            self.check("has no America/Los_Angeles", {"valueString": "PST"}, DOWNLOAD)
 
     def test_other_names_give_no_offset(self) -> None:
         # Foundation reads BST as Bangladesh and AST as Alaska, and knows no identifier EDT.
@@ -263,12 +278,14 @@ class HealthKitOwnTimeZoneTests(unittest.TestCase):
 
     def test_a_period_names_one_zone_on_both_endpoints(self) -> None:
         for kind in ("period", "recording"):
-            for change in ("absent", "different"):
+            for change in ("absent", "different", "repeated"):
                 resource = output(kind, None, DOWNLOAD, zone="America/Los_Angeles")
                 period = resource["effectivePeriod"] if kind == "period" else resource["context"]["period"]
                 period["_end"] = copy.deepcopy(period["_end"])
-                if change == "absent":
+                if change != "different":
                     del period["_end"]
+                    if change == "repeated":
+                        period["_start"] = {"extension": period["_start"]["extension"] * 2}
                 else:
                     period["_end"]["extension"][0]["valueCode"] = "America/Vancouver"
                 with self.subTest(kind=kind, change=change), self.assertRaisesRegex(ProducerValidationError, "every endpoint"):

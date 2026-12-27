@@ -256,11 +256,11 @@ A record is never refused because this zone or these dates cannot be stated:
 | Clinical record that carries `HKTimeZone` | Source document time | `HKTimeZone` in source metadata |
 |---|---|---|
 | A known IANA name, and a Period in that zone can state the dates | in that zone, with its name in the `timezone` extension on both endpoints | not carried |
-| An offset name, `PST` or `CST`, and a Period with the offset it gives can state the dates | with that offset, without a `timezone` extension | kept |
+| No IANA name, but an offset name, `PST` or `CST`, and a Period with the offset it gives can state the dates | with that offset, without a `timezone` extension | kept |
 | Neither applies, but a Period in UTC can state the dates | in UTC, without a `timezone` extension | kept |
 | No Period can state the dates, because the end is before the start or a year is outside 0001 to 9999 | left out | kept |
 
-A clinical record whose source document time is in UTC because it carries no `HKTimeZone`, or one that gives no offset, reports `mobile-omission.source-offset` like every other HealthKit record.
+A clinical record whose source document time is in UTC because it carries no `HKTimeZone`, or one that gives the dates no local Period, reports `mobile-omission.source-offset` like every other HealthKit record.
 The code covers neither a source document time that is left out nor a CDA document, whose period is always in UTC.
 
 A kept `HKTimeZone` follows the rules of every other [source metadata](#withheld-metadata) entry, so a value that the typed extension cannot carry is withheld.

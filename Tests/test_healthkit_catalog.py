@@ -982,7 +982,7 @@ class HealthKitCatalogTests(unittest.TestCase):
         self.assertEqual(
             reasons["mobile-omission.source-offset"],
             "The source supplies an instant without a UTC offset or a time-zone name that gives "
-            "one, so the producer serializes it in UTC and attaches no timezone extension.",
+            "it a local date-time, so the producer serializes it in UTC and attaches no timezone extension.",
         )
         self.assertEqual(
             reasons["mobile-omission.unmodeled-metadata"],
