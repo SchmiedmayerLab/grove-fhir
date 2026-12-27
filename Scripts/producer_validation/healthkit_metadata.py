@@ -17,7 +17,7 @@ import zoneinfo
 from .context import CATALOG_ROOT, HEALTHKIT_CLINICAL_RECORD_PROFILE
 from .diagnostics import ProducerValidationError
 from .io import read_json
-from .payloads import parse_fhir_instant
+from .payloads import parse_fhir_instant, round_mobile_epoch_milliseconds
 from .references import extensions_with_url
 
 # The runtime key that HKMetadataKeyTimeZone holds, as the mapping's runtime key table records it.
@@ -164,7 +164,9 @@ def _can_state_zone(entry: dict[str, Any], period: dict[str, Any]) -> bool:
         return False
     zone = zoneinfo.ZoneInfo(name)
     for endpoint in ("start", "end"):
-        milliseconds = parse_fhir_instant(period[endpoint], f"source document time {endpoint}")
+        milliseconds = round_mobile_epoch_milliseconds(
+            parse_fhir_instant(period[endpoint], f"source document time {endpoint}")
+        )
         try:
             offset = (_EPOCH + timedelta(seconds=math.floor(milliseconds / 1000))).astimezone(zone).utcoffset()
         except OverflowError:

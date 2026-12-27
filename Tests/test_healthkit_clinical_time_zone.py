@@ -84,6 +84,7 @@ class HealthKitClinicalTimeZoneTests(unittest.TestCase):
             "current": (LOS_ANGELES, DOWNLOAD, None),
             "link": ({"valueString": "US/Pacific"}, DOWNLOAD, None),
             "largest offset": ({"valueString": "Pacific/Kiritimati"}, DOWNLOAD, None),
+            "rounded to the start of standard time": (LOS_ANGELES, "1883-11-18T19:59:59.9996Z", None),
             "start of standard time": (LOS_ANGELES, "1883-11-18T20:00:00.000Z", None),
             "last statable local time": (LOS_ANGELES, "9999-12-31T23:59:59.000Z", None),
         }
