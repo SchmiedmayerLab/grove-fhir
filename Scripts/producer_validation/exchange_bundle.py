@@ -51,7 +51,7 @@ from .identity import (
     expected_entry_full_url, identifier_role, selected_entry_identifier,
     typed_resource_identifiers, validate_governed_source_identifiers,
 )
-from .healthkit_metadata import validate_healthkit_metadata
+from .healthkit_metadata import validate_healthkit_clinical_time_zones, validate_healthkit_metadata
 from .io import CanonicalJSONError, canonical_bytes, lossless_tree, read_json
 from .profiles import (
     codeable_concept_codings,
@@ -1246,6 +1246,7 @@ def validate_exchange_bundle(
             entry_resources, resources_by_full_url, label
         )
         validate_adapter_provenance_graph(entry_resources, resources_by_full_url, label)
+        validate_healthkit_clinical_time_zones(entry_resources, resources_by_full_url, label)
     else:
         if not retractions or transforms or unclassified:
             raise contract_failure(
