@@ -117,6 +117,7 @@ class HealthKitClinicalTimeZoneTests(unittest.TestCase):
                 self.assertIsNone(refusal(bundle(metadata, None)))
 
     def test_a_missing_time_zone_database_admits_nothing(self) -> None:
+        healthkit_metadata._known_zones.cache_clear()
         with mock.patch.object(healthkit_metadata.zoneinfo, "available_timezones", return_value=set()):
             self.assertRegex(
                 refusal(bundle({"valueString": "Mars/Olympus"}, DOWNLOAD)) or "", "no IANA time zone database"
