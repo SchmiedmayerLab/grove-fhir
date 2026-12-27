@@ -15,10 +15,10 @@ from typing import Any
 from urllib.parse import urlsplit
 import zoneinfo
 
-from .context import CATALOG_ROOT, HEALTHKIT_CLINICAL_RECORD_PROFILE
+from .context import CATALOG_ROOT, HEALTHKIT_CLINICAL_RECORD_PROFILE, HEALTHKIT_ECG_PROFILE
 from .diagnostics import ProducerValidationError
 from .io import read_json
-from .payloads import parse_fhir_instant
+from .payloads import parse_fhir_instant, round_mobile_epoch_milliseconds
 from .references import extensions_with_url
 
 # The runtime key that HKMetadataKeyTimeZone holds, as the mapping's runtime key table records it.
@@ -178,6 +178,8 @@ def _validate_time_zone(
     if stated is None or not endpoints:
         return
     instants = [parse_fhir_instant(instant, f"{label} {time}") for instant, _ in endpoints]
+    if HEALTHKIT_ECG_PROFILE not in _profiles(resource):  # Only a waveform states exact instants.
+        instants = [round_mobile_epoch_milliseconds(instant) for instant in instants]
     if names:
         reason = f"must not repeat the time zone that its {time} states"
     elif _can_state_zone(stated, instants):

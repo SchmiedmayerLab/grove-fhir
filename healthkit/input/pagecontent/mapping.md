@@ -260,7 +260,7 @@ A record is never refused because this zone or these dates cannot be stated:
 | No Period can state the dates in the zone or in UTC, because the end is before the start or a year is outside 0001 to 9999 | left out | kept |
 
 A clinical record whose source document time is in UTC because it carries no `HKTimeZone`, or one that cannot be stated, reports `mobile-omission.source-offset` like every other HealthKit record.
-The code does not cover a source document time that is left out.
+The code covers neither a source document time that is left out nor a CDA document, whose period is always in UTC.
 
 A kept `HKTimeZone` follows the rules of every other [source metadata](#withheld-metadata) entry, so a value that the typed extension cannot carry is withheld.
 The `HKTimeZone` of a CDA document is the zone of the creating app, which does not describe the time the document states: the period uses UTC without a `timezone` extension, and the key remains [source metadata](#supported-healthkit-metadata).

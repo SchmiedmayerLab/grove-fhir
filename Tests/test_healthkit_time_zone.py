@@ -84,6 +84,7 @@ class HealthKitClinicalTimeZoneTests(unittest.TestCase):
             "current": (LOS_ANGELES, DOWNLOAD, None),
             "link": ({"valueString": "US/Pacific"}, DOWNLOAD, None),
             "largest offset": ({"valueString": "Pacific/Kiritimati"}, DOWNLOAD, None),
+            "rounded to the start of standard time": (LOS_ANGELES, "1883-11-18T19:59:59.9996Z", None),
             "start of standard time": (LOS_ANGELES, "1883-11-18T20:00:00.000Z", None),
             "last statable local time": (LOS_ANGELES, "9999-12-31T23:59:59.000Z", None),
         }
@@ -172,14 +173,36 @@ class HealthKitOwnTimeZoneTests(unittest.TestCase):
         self.check(None, LOS_ANGELES, "1874-01-01T00:00:00.000Z")
         self.check("in UTC", {"valueString": "Mars/Olympus"}, "2026-08-18T09:41:07.000-07:00")
 
-    def test_every_endpoint_is_judged_at_its_exact_instant(self) -> None:
-        # Los Angeles leaves its offset with seconds at 20:00:00Z; an ECG states instants below a millisecond.
-        before, after = "1883-11-18T19:59:59.9996Z", "1883-11-18T20:00:00.0056Z"
+    def test_every_output_is_judged_at_its_own_time(self) -> None:
+        # Los Angeles leaves its offset with seconds at 20:00:00Z, so a session can lack a zone its later segment states.
+        before, after = "1883-11-18T19:00:00.000Z", "1883-11-18T20:00:00.000Z"
         for kind in ("period", "recording"):
             with self.subTest(kind):
                 healthkit_metadata.validate_healthkit_own_time_zone(output(kind, LOS_ANGELES, before, after), kind)
                 with self.assertRaisesRegex(ProducerValidationError, "can state"):
                     healthkit_metadata.validate_healthkit_own_time_zone(output(kind, LOS_ANGELES, after, after), kind)
+
+    def test_only_an_ecg_waveform_is_judged_below_a_millisecond(self) -> None:
+        start, end = "1883-11-18T19:59:59.9996Z", "1883-11-18T20:00:00.0056Z"
+        waveform, average = (output("period", LOS_ANGELES, start, end) for _ in range(2))
+        waveform["meta"]["profile"] = [HEALTHKIT + "healthkit-ecg-observation"]
+        average["meta"]["profile"] = [HEALTHKIT + "healthkit-ecg-average-heart-rate-observation"]
+        healthkit_metadata.validate_healthkit_own_time_zone(waveform, "waveform")
+        for name, resource in (("average", average), ("recording", output("recording", LOS_ANGELES, start, end))):
+            with self.subTest(name), self.assertRaisesRegex(ProducerValidationError, "can state"):
+                healthkit_metadata.validate_healthkit_own_time_zone(resource, name)
+
+    def test_heartbeat_series_and_routes_follow_the_same_rule(self) -> None:
+        for source_type in CATALOG["recordingPeriod"]["sourceTypes"]:
+            for metadata, refused in (({"valueString": "Mars/Olympus"}, False), (LOS_ANGELES, True)):
+                resource = output("recording", metadata, DOWNLOAD)
+                resource["extension"][-1]["valueCode"] = source_type
+                with self.subTest(source_type=source_type, metadata=metadata):
+                    if refused:
+                        with self.assertRaisesRegex(ProducerValidationError, "can state"):
+                            healthkit_metadata.validate_healthkit_own_time_zone(resource, source_type)
+                    else:
+                        healthkit_metadata.validate_healthkit_own_time_zone(resource, source_type)
 
     def test_a_period_names_one_zone_on_both_endpoints(self) -> None:
         for kind in ("period", "recording"):
