@@ -250,14 +250,18 @@ HealthKit stores the `effectiveTime` of a CDA document as both sample dates, in 
 It reads a value without an offset as UTC, so a day without a time is midnight UTC of that day, and keeps the dates of the app only when it cannot read the value.
 
 The period states both endpoints as complete date-times with an offset under the [time rules](#values-units-and-time), and equal endpoints are admitted.
-The `HKTimeZone` of a clinical record maps to the `timezone` extension on both endpoints and is not repeated in source metadata; without one, neither endpoint carries a `timezone` extension.
+The `HKTimeZone` of a clinical record follows the [time rules](#values-units-and-time), for both endpoints together.
 A record is never refused because this zone or these dates cannot be stated:
 
 | Clinical record that carries `HKTimeZone` | Source document time | `HKTimeZone` in source metadata |
 |---|---|---|
-| A Period in the zone can state the dates | in that zone, with its name on both endpoints | not carried |
-| The zone is not a known IANA name, or no Period in it can state the dates, for example because its offset has seconds or exceeds 14 hours, but a Period in UTC can | in UTC, without a `timezone` extension | kept |
-| No Period can state the dates in the zone or in UTC, because the end is before the start or a year is outside 0001 to 9999 | left out | kept |
+| A known IANA name, and a Period in that zone can state the dates | in that zone, with its name in the `timezone` extension on both endpoints | not carried |
+| No IANA name, but an offset name, `PST` or `CST`, and a Period with the offset it gives can state the dates | with that offset, without a `timezone` extension | kept |
+| Neither applies, but a Period in UTC can state the dates | in UTC, without a `timezone` extension | kept |
+| No Period can state the dates, because the end is before the start or a year is outside 0001 to 9999 | left out | kept |
+
+A clinical record whose source document time is in UTC because it carries no `HKTimeZone`, or one that gives the dates no local Period, reports `mobile-omission.source-offset` like every other HealthKit record.
+The code covers neither a source document time that is left out nor a CDA document, whose period is always in UTC.
 
 A kept `HKTimeZone` follows the rules of every other [source metadata](#withheld-metadata) entry, so a value that the typed extension cannot carry is withheld.
 The `HKTimeZone` of a CDA document is the zone of the creating app, which does not describe the time the document states: the period uses UTC without a `timezone` extension, and the key remains [source metadata](#supported-healthkit-metadata).
@@ -306,9 +310,24 @@ Use `effectiveDateTime` for a point result.
 Use `effectivePeriod` when HealthKit supplies a start and end that define an interval. Preserve fractional seconds and the numeric offset.
 Where the selected profile admits only `dateTime`, an interval sample states its `startDate` as `effectiveDateTime` and withholds its `endDate`.
 The two heart rate variability profiles differ here although HealthKit samples both alike: SDNN was reviewed as a result its sources timestamp and admits only `dateTime`, while the later RMSSD review admits a Period as well.
-Map an available IANA time-zone name to the standard FHIR `timezone` extension on the corresponding date-time value.
+A time-zone name never costs a record, and its value decides how the time is written:
 
-For an `HKHeartbeatSeriesSample` or `HKWorkoutRoute`, set `DocumentReference.context.period` to the sample's `startDate` and `endDate`. Both endpoints use the same millisecond precision, half-even rounding, numeric-offset and IANA `timezone` rules as Observation effective times. Preserve the complete source interval, including equal endpoints; reject reversed or unrepresentable periods and invalid supplied time-zone names. Without a source time zone, serialize the endpoints in UTC without inventing a zone name. Do not substitute the conversion instant in `DocumentReference.date` for the recording period. A time zone represented on this period is not repeated in source metadata.
+| `HKTimeZone` | Time | FHIR `timezone` extension | `HKTimeZone` in source metadata | `mobile-omission.source-offset` |
+|---|---|---|---|---|
+| A known IANA name, which includes `EST`, `MST` and `HST` | with the zone's offset at that instant | the name, on each date-time value | not carried | not reported |
+| No IANA name, but an offset name, `PST` or `CST` | with the offset the name gives at that instant | none | kept | not reported |
+| Any other value, or none | in UTC | none | kept when present | reported |
+
+- A known IANA name is a zone or a link of the IANA time zone database, in the edition the producer uses, including links such as `US/Pacific` and `GMT+0`.
+- An offset name is `GMT` or `UTC`, a sign, and the hours with one or two digits, then optionally a colon and two digits of minutes; two digits of hours can omit the colon. Examples are `GMT-7`, `UTC-07`, `GMT-0700` and `UTC+5:30`. A plus sign lies east of UTC, and the largest offset is 14 hours.
+- `PST` gives the offset of `America/Los_Angeles` and `CST` that of `America/Chicago`, each with daylight saving time at that instant.
+- No other abbreviation gives an offset. Foundation reads `BST`, for example, as the time in Bangladesh, where a British app means British Summer Time.
+- Names are compared character for character. `timeZoneNames` in [`catalog/healthkit-adapter.json`](https://grovealliance.org/fhir/catalog/healthkit-adapter.json) holds the pattern of the offset names and the abbreviations.
+- A name that gives the time, or one endpoint of a Period, no FHIR date-time counts as any other value, for example because its offset at that instant has seconds.
+
+Dates that no FHIR date-time in UTC can state either still refuse the record, because it cannot be stated without its time.
+
+For an `HKHeartbeatSeriesSample` or `HKWorkoutRoute`, set `DocumentReference.context.period` to the sample's `startDate` and `endDate`. Both endpoints use the same millisecond precision, half-even rounding, numeric-offset and time-zone rules as Observation effective times. Preserve the complete source interval, including equal endpoints; reject reversed periods and dates that no FHIR date-time can state. Do not substitute the conversion instant in `DocumentReference.date` for the recording period. A time zone that the `timezone` extension names on this period is not repeated in source metadata.
 
 Provider-issued clinical documents preserve their original bytes. Do not infer a clinical service period from import or conversion timestamps. The sample dates of a clinical record or CDA document sample belong to the [source document time](#clinical-fhir-records) extension and never to the document; that section also states where the `HKTimeZone` of a clinical record belongs.
 
@@ -354,8 +373,9 @@ This section does not apply to an `HKCorrelationTypeIdentifierFood` correlation,
 
 Use the correlation's `HKMetadataKeyTimeZone` when it carries one, and consult no object's.
 Otherwise consult every object's, and an object that does not carry one abstains: when at least one object carries one and every object that carries one carries the same name, compared character for character, use that name as if the correlation carried it.
-When no object carries one, or two objects carry different names, even a link and its target such as `US/Pacific` and `America/Los_Angeles`, the record supplies no time-zone name: serialize the effective value in UTC without a `timezone` extension and report `mobile-omission.source-offset`.
-Refuse the record with `mobile-input.unsupported-source-value` when an object's consulted value is not a valid IANA time-zone name, even when other objects carry a valid one.
+When no object carries one, when two objects carry different names, even a link and its target such as `US/Pacific` and `America/Los_Angeles`, or when an object's value is neither a known IANA name nor one that gives an offset under the [time rules](#values-units-and-time), even when other objects carry one, the record supplies no time-zone name: serialize the effective value in UTC without a `timezone` extension and report `mobile-omission.source-offset`.
+A name that gives the effective value no FHIR date-time counts as none in the same way.
+The correlation's own name stays source metadata where the time rules keep it, and an object's name never moves there.
 
 When the correlation states `HKMetadataKeyWasUserEntered`, its value decides as the [capture-mode rule](#capture-mode-and-performer) defines, whatever its objects state.
 Otherwise set `manual-entry` when there is at least one object and every object states `true`, and omit it when any object states `false` or nothing.
@@ -538,7 +558,7 @@ Use the clinical, device and other structured mappings in this guide first. The 
 
 | Runtime key | SDK constant | Source types | Element |
 |---|---|---|---|
-| `HKTimeZone` | `HKMetadataKeyTimeZone` | every type with an Observation output; heartbeat series, workout routes and clinical records | the `timezone` extension on each `effective[x]`, recording `context.period` or [source document time](#clinical-fhir-records) endpoint, as the [time rules](#values-units-and-time) define; a clinical record keeps the key as source metadata when its source document time [cannot state the zone](#clinical-fhir-records) |
+| `HKTimeZone` | `HKMetadataKeyTimeZone` | every type with an Observation output; heartbeat series, workout routes and clinical records | the `timezone` extension on each `effective[x]`, recording `context.period` or [source document time](#clinical-fhir-records) endpoint, as the [time rules](#values-units-and-time) define; the key stays source metadata when that time does not name the zone |
 | `HKWasUserEntered` | `HKMetadataKeyWasUserEntered` | every type with an Observation output | the `grove-recording-method` extension, `manual-entry` when the key states `true`, as the [capture-mode rule](#capture-mode-and-performer) defines |
 | `HKMetadataKeySyncIdentifier` | `HKMetadataKeySyncIdentifier` | every type with an Observation or document output | the `writer-record` Identifier and, when disclosed, the [readable sync identifier](#readable-sync-identifier), as the [revision rules](#logical-identity-and-revisions) define |
 | `HKMetadataKeySyncVersion` | `HKMetadataKeySyncVersion` | every type with an Observation or document output | the Grove Writer Record Version extension beside the `writer-record` Identifier |

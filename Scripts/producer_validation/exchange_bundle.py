@@ -51,7 +51,9 @@ from .identity import (
     expected_entry_full_url, identifier_role, selected_entry_identifier,
     typed_resource_identifiers, validate_governed_source_identifiers,
 )
-from .healthkit_metadata import validate_healthkit_clinical_time_zones, validate_healthkit_metadata
+from .healthkit_metadata import (
+    validate_healthkit_clinical_time_zones, validate_healthkit_metadata, validate_healthkit_own_time_zone,
+)
 from .io import CanonicalJSONError, canonical_bytes, lossless_tree, read_json
 from .profiles import (
     codeable_concept_codings,
@@ -161,6 +163,7 @@ def validate_resource_profile_claims(
     validate_clinical_record_attachment(resource, label)
     validate_healthkit_source_type(resource, label)
     validate_healthkit_metadata(resource, label)
+    validate_healthkit_own_time_zone(resource, label)
     validate_healthkit_source_document_time(resource, label)
     validate_healthkit_ecg_contract(resource, label)
     validate_health_connect_source_type(resource, label)

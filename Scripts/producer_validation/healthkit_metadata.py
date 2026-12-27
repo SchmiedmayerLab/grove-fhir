@@ -7,15 +7,21 @@
 
 from __future__ import annotations
 
-from datetime import datetime, timedelta, timezone
+from datetime import datetime, timedelta, timezone, tzinfo
 from decimal import Decimal, InvalidOperation
 import functools
 import math
+import re
 from typing import Any
 from urllib.parse import urlsplit
 import zoneinfo
 
-from .context import CATALOG_ROOT, HEALTHKIT_CLINICAL_RECORD_PROFILE
+from .context import (
+    CATALOG_ROOT,
+    HEALTHKIT_CLINICAL_RECORD_PROFILE,
+    HEALTHKIT_ECG_AVERAGE_HEART_RATE_PROFILE,
+    HEALTHKIT_ECG_PROFILE,
+)
 from .diagnostics import ProducerValidationError
 from .io import read_json
 from .payloads import parse_fhir_instant, round_mobile_epoch_milliseconds
@@ -23,7 +29,11 @@ from .references import extensions_with_url
 
 # The runtime key that HKMetadataKeyTimeZone holds, as the mapping's runtime key table records it.
 TIME_ZONE_KEY = "HKTimeZone"
+TIMEZONE_EXTENSION = "http://hl7.org/fhir/StructureDefinition/timezone"
+HEALTHKIT_PROFILES = "https://grovealliance.org/fhir/healthkit/StructureDefinition/"
 _EPOCH = datetime(1970, 1, 1, tzinfo=timezone.utc)
+_FIRST_SECOND = (datetime(1, 1, 1, tzinfo=timezone.utc) - _EPOCH) // timedelta(seconds=1)
+_LAST_SECOND = (datetime(9999, 12, 31, 23, 59, 59, tzinfo=timezone.utc) - _EPOCH) // timedelta(seconds=1)
 
 
 def validate_healthkit_metadata(resource: dict[str, Any], label: str) -> None:
@@ -42,7 +52,7 @@ def validate_healthkit_metadata(resource: dict[str, Any], label: str) -> None:
     profiles = resource.get("meta", {}).get("profile", [])
     if resource.get("resourceType") not in contract["resourceTypes"] or not any(
         isinstance(profile, str)
-        and profile.startswith("https://grovealliance.org/fhir/healthkit/StructureDefinition/")
+        and profile.startswith(HEALTHKIT_PROFILES)
         for profile in profiles
     ):
         fail("requires a HealthKit output profile")
@@ -131,24 +141,77 @@ def validate_healthkit_clinical_time_zones(
             document = resources_by_full_url.get(target.get("reference"))
             if document is None or HEALTHKIT_CLINICAL_RECORD_PROFILE not in _profiles(document):
                 continue
-            for endpoint in ("_start", "_end"):
-                for extension in (period.get(endpoint) or {}).get("extension", []):
-                    if extension["valueCode"] not in _known_zones():
-                        raise ProducerValidationError(
-                            f"{label} HealthKit source document time must name a known IANA time zone"
-                        )
-            stated = _metadata_value(document, catalog["metadataExtension"]["url"], TIME_ZONE_KEY)
-            if stated is None:
-                continue
-            if period.get("_start") or period.get("_end"):
-                reason = "must not repeat the time zone that its source document time states"
-            elif _can_state_zone(stated, period):
-                reason = "must not carry a time zone that its source document time can state"
-            elif any(not period[endpoint].endswith(("Z", "+00:00")) for endpoint in ("start", "end")):
-                reason = "keeps the time zone only beside a source document time in UTC"
-            else:
-                continue
-            raise ProducerValidationError(f"{label} HealthKit clinical record metadata {TIME_ZONE_KEY} {reason}")
+            _validate_time_zone(document, _endpoints(period), f"{label} HealthKit clinical record", "source document time")
+
+
+def validate_healthkit_own_time_zone(resource: dict[str, Any], label: str) -> None:
+    """Hold the time zone of an Observation or recording to its own time, or to metadata where that cannot state it."""
+    catalog = read_json(CATALOG_ROOT / "healthkit-adapter.json")
+    if not any(str(profile).startswith(HEALTHKIT_PROFILES) for profile in _profiles(resource)):
+        return
+    if resource.get("resourceType") == "Observation":
+        time = resource.get("effectivePeriod")
+        endpoints = _endpoints(time) if isinstance(time, dict) else []
+        if "effectiveDateTime" in resource:
+            endpoints = [(resource["effectiveDateTime"], resource.get("_effectiveDateTime"))]
+        name = "effective time"
+    elif resource.get("resourceType") == "DocumentReference" and any(
+        extension.get("valueCode") in catalog["recordingPeriod"]["sourceTypes"]
+        for extension in extensions_with_url(resource, catalog["sourceTypeExtension"]["url"])
+    ):
+        context = resource.get("context")
+        time = context.get("period") if isinstance(context, dict) else None
+        endpoints, name = _endpoints(time) if isinstance(time, dict) else [], "recording period"
+    else:
+        return
+    _validate_time_zone(resource, endpoints, f"{label} HealthKit", name)
+
+
+def _validate_time_zone(
+    resource: dict[str, Any], endpoints: list[tuple[Any, Any]], label: str, time: str
+) -> None:
+    """Hold a `time` to the zone it names, or to the offset that an HKTimeZone kept in the metadata gives."""
+    named = [
+        [
+            extension.get("valueCode")
+            for extension in extensions_with_url(element if isinstance(element, dict) else {}, TIMEZONE_EXTENSION)
+        ]
+        for _, element in endpoints
+    ]
+    names = [name for endpoint in named for name in endpoint]
+    if any(not isinstance(name, str) or name not in _known_zones() for name in names):
+        raise ProducerValidationError(f"{label} {time} must name a known IANA time zone")
+    if names and (len(named[0]) != 1 or any(endpoint != named[0] for endpoint in named)):
+        raise ProducerValidationError(f"{label} {time} must name its time zone on every endpoint with the same name")
+    catalog = read_json(CATALOG_ROOT / "healthkit-adapter.json")
+    kept = _metadata_value(resource, catalog["metadataExtension"]["url"], TIME_ZONE_KEY)
+    if kept is None or not endpoints:
+        return
+    instants = [parse_fhir_instant(instant, f"{label} {time}") for instant, _ in endpoints]
+    rounded = instants
+    # An ECG waveform states exact instants, and its average heart rate the same period.
+    ecg = (HEALTHKIT_ECG_PROFILE, HEALTHKIT_ECG_AVERAGE_HEART_RATE_PROFILE)
+    if not any(profile in ecg for profile in _profiles(resource)):
+        rounded = [round_mobile_epoch_milliseconds(instant) for instant in instants]
+    name = kept.get("valueString")
+    rules = catalog["timeZoneNames"]
+    offsets = _offsets(name, rounded, rules)
+    written = [_written_offset(instant, f"{label} {time}") for instant, _ in endpoints]
+    if names:
+        reason = f"must not repeat the time zone that its {time} states"
+    elif offsets is not None and name in _known_zones():
+        reason = f"must not carry a time zone that its {time} can state"
+    elif offsets is None and any(written):
+        reason = f"gives no local time, so its {time} must be in UTC"
+    elif offsets is not None and not written == offsets == _offsets(name, instants, rules):
+        reason = f"gives another offset than its {time}"
+    else:
+        return
+    raise ProducerValidationError(f"{label} metadata {TIME_ZONE_KEY} {reason}")
+
+
+def _endpoints(period: dict[str, Any]) -> list[tuple[Any, Any]]:
+    return [(period[name], period.get(f"_{name}")) for name in ("start", "end") if name in period]
 
 
 @functools.cache  # Listing the names reads the whole time zone database.
@@ -159,23 +222,42 @@ def _known_zones() -> set[str]:
     return known
 
 
-def _can_state_zone(entry: dict[str, Any], period: dict[str, Any]) -> bool:
-    """Whether the zone is a known IANA name that gives both endpoints a FHIR date-time."""
-    name = entry.get("valueString")
-    if name not in _known_zones():
-        return False
-    zone = zoneinfo.ZoneInfo(name)
-    for endpoint in ("start", "end"):
-        milliseconds = round_mobile_epoch_milliseconds(
-            parse_fhir_instant(period[endpoint], f"source document time {endpoint}")
-        )
-        try:
-            offset = (_EPOCH + timedelta(seconds=math.floor(milliseconds / 1000))).astimezone(zone).utcoffset()
-        except OverflowError:
-            return False
+def _offsets(name: Any, instants: list[Decimal], rules: dict[str, Any]) -> list[timedelta] | None:
+    """The offset that the name gives at every instant, in epoch milliseconds, or None where a FHIR date-time cannot."""
+    if not isinstance(name, str):
+        return None
+    if name in _known_zones() or name in rules["abbreviations"]:
+        identifier = rules["abbreviations"].get(name, name)
+        if identifier not in _known_zones():
+            raise ProducerValidationError(f"the IANA time zone database has no {identifier}")
+        zone: tzinfo = zoneinfo.ZoneInfo(identifier)
+    elif re.fullmatch(rules["offsetPattern"], name):
+        digits = name[4:].replace(":", "")
+        hours, minutes = (digits[:-2], digits[-2:]) if len(digits) > 2 else (digits, "0")
+        zone = timezone((-1 if name[3] == "-" else 1) * timedelta(hours=int(hours), minutes=int(minutes)))
+    else:
+        return None
+    offsets = []
+    for instant in instants:
+        seconds = math.floor(instant) // 1000
+        # A local date can lie in a year whose UTC date Python cannot hold; the offset is the same a day further in.
+        inside = min(max(seconds, _FIRST_SECOND + 86400), _LAST_SECOND - 86400)
+        offset = (_EPOCH + timedelta(seconds=inside)).astimezone(zone).utcoffset()
         if offset % timedelta(minutes=1) or abs(offset) > timedelta(hours=14):
-            return False
-    return True
+            return None
+        if not _FIRST_SECOND <= seconds + offset // timedelta(seconds=1) <= _LAST_SECOND:
+            return None
+        offsets.append(offset)
+    return offsets
+
+
+def _written_offset(instant: str, label: str) -> timedelta:
+    if instant.endswith("Z"):
+        return timedelta()
+    sign, hours, minutes = instant[-6], int(instant[-5:-3]), int(instant[-2:])
+    if minutes > 59 or hours * 60 + minutes > 14 * 60:
+        raise ProducerValidationError(f"{label} must write its offset as a FHIR date-time does")
+    return (-1 if sign == "-" else 1) * timedelta(hours=hours, minutes=minutes)
 
 
 def _source_document_period(provenance: dict[str, Any], url: str) -> dict[str, Any] | None:
