@@ -9,6 +9,7 @@ from __future__ import annotations
 
 from datetime import datetime, timedelta, timezone
 from decimal import Decimal, InvalidOperation
+import functools
 import math
 from typing import Any
 from urllib.parse import urlsplit
@@ -150,6 +151,7 @@ def validate_healthkit_clinical_time_zones(
             raise ProducerValidationError(f"{label} HealthKit clinical record metadata {TIME_ZONE_KEY} {reason}")
 
 
+@functools.cache  # Listing the names reads the whole time zone database.
 def _known_zones() -> set[str]:
     known = zoneinfo.available_timezones()
     if not known:
