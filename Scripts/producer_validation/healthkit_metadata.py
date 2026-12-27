@@ -16,7 +16,12 @@ from typing import Any
 from urllib.parse import urlsplit
 import zoneinfo
 
-from .context import CATALOG_ROOT, HEALTHKIT_CLINICAL_RECORD_PROFILE, HEALTHKIT_ECG_PROFILE
+from .context import (
+    CATALOG_ROOT,
+    HEALTHKIT_CLINICAL_RECORD_PROFILE,
+    HEALTHKIT_ECG_AVERAGE_HEART_RATE_PROFILE,
+    HEALTHKIT_ECG_PROFILE,
+)
 from .diagnostics import ProducerValidationError
 from .io import read_json
 from .payloads import parse_fhir_instant, round_mobile_epoch_milliseconds
@@ -184,7 +189,9 @@ def _validate_time_zone(
         return
     instants = [parse_fhir_instant(instant, f"{label} {time}") for instant, _ in endpoints]
     rounded = instants
-    if HEALTHKIT_ECG_PROFILE not in _profiles(resource):  # Only a waveform states exact instants.
+    # An ECG waveform states exact instants, and its average heart rate the same period.
+    ecg = (HEALTHKIT_ECG_PROFILE, HEALTHKIT_ECG_AVERAGE_HEART_RATE_PROFILE)
+    if not any(profile in ecg for profile in _profiles(resource)):
         rounded = [round_mobile_epoch_milliseconds(instant) for instant in instants]
     name = kept.get("valueString")
     rules = catalog["timeZoneNames"]
@@ -196,7 +203,7 @@ def _validate_time_zone(
         reason = f"must not carry a time zone that its {time} can state"
     elif offsets is None and any(written):
         reason = f"gives no local time, so its {time} must be in UTC"
-    elif offsets is not None and written != _offsets(name, instants, rules):
+    elif offsets is not None and not written == offsets == _offsets(name, instants, rules):
         reason = f"gives another offset than its {time}"
     else:
         return

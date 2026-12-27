@@ -203,6 +203,7 @@ class HealthKitOwnTimeZoneTests(unittest.TestCase):
         for name, start, end in (
             ("PST", DOWNLOAD, None),
             ("PST", "2026-03-08T02:59:59.9996-07:00", None),
+            ("PST", "2026-03-08T01:59:59.9996-08:00", None),
             ("PST", "2026-08-18T08:41:07.000-08:00", None),
             ("PST", "2026-11-01T01:59:59.999-07:00", "2026-11-01T02:00:00.000-07:00"),
             ("CST", "2026-08-19T00:41:07.000+08:00", None),
@@ -254,15 +255,16 @@ class HealthKitOwnTimeZoneTests(unittest.TestCase):
                 with self.assertRaisesRegex(ProducerValidationError, "can state"):
                     healthkit_metadata.validate_healthkit_own_time_zone(output(kind, LOS_ANGELES, after, after), kind)
 
-    def test_only_an_ecg_waveform_is_judged_below_a_millisecond(self) -> None:
+    def test_only_an_ecg_is_judged_below_a_millisecond(self) -> None:
         start, end = "1883-11-18T19:59:59.9996Z", "1883-11-18T20:00:00.0056Z"
-        waveform, average = (output("period", LOS_ANGELES, start, end) for _ in range(2))
-        waveform["meta"]["profile"] = [HEALTHKIT + "healthkit-ecg-observation"]
-        average["meta"]["profile"] = [HEALTHKIT + "healthkit-ecg-average-heart-rate-observation"]
-        healthkit_metadata.validate_healthkit_own_time_zone(waveform, "waveform")
-        for name, resource in (("average", average), ("recording", output("recording", LOS_ANGELES, start, end))):
-            with self.subTest(name), self.assertRaisesRegex(ProducerValidationError, "can state"):
-                healthkit_metadata.validate_healthkit_own_time_zone(resource, name)
+        for profile in ("healthkit-ecg-observation", "healthkit-ecg-average-heart-rate-observation"):
+            resource = output("period", LOS_ANGELES, start, end)
+            resource["meta"]["profile"] = [HEALTHKIT + profile]
+            with self.subTest(profile):
+                healthkit_metadata.validate_healthkit_own_time_zone(resource, profile)
+        for kind in ("period", "recording"):
+            with self.subTest(kind), self.assertRaisesRegex(ProducerValidationError, "can state"):
+                healthkit_metadata.validate_healthkit_own_time_zone(output(kind, LOS_ANGELES, start, end), kind)
 
     def test_heartbeat_series_and_routes_follow_the_same_rule(self) -> None:
         for source_type in CATALOG["recordingPeriod"]["sourceTypes"]:

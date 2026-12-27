@@ -318,6 +318,7 @@ A time-zone name never costs a record, and its value decides how the time is wri
 | No IANA name, but an offset name, `PST` or `CST` | with the offset the name gives at that instant | none | kept | not reported |
 | Any other value, or none | in UTC | none | kept when present | reported |
 
+- A known IANA name is a zone or a link of the IANA time zone database, in the edition the producer uses, including links such as `US/Pacific` and `GMT+0`.
 - An offset name is `GMT` or `UTC`, a sign, and the hours with one or two digits, then optionally a colon and two digits of minutes; two digits of hours can omit the colon. Examples are `GMT-7`, `UTC-07`, `GMT-0700` and `UTC+5:30`. A plus sign lies east of UTC, and the largest offset is 14 hours.
 - `PST` gives the offset of `America/Los_Angeles` and `CST` that of `America/Chicago`, each with daylight saving time at that instant.
 - No other abbreviation gives an offset. Foundation reads `BST`, for example, as the time in Bangladesh, where a British app means British Summer Time.
