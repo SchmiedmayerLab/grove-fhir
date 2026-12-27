@@ -140,13 +140,6 @@ class HealthKitClinicalTimeZoneTests(unittest.TestCase):
             with self.subTest(metadata=metadata):
                 self.assertIsNone(refusal(bundle(metadata, None)))
 
-    def test_a_missing_time_zone_database_admits_nothing(self) -> None:
-        healthkit_metadata._known_zones.cache_clear()
-        with mock.patch.object(healthkit_metadata.zoneinfo, "available_timezones", return_value=set()):
-            self.assertRegex(
-                refusal(bundle({"valueString": "Mars/Olympus"}, DOWNLOAD)) or "", "no IANA time zone database"
-            )
-
 
 HEALTHKIT = "https://grovealliance.org/fhir/healthkit/StructureDefinition/"
 
@@ -217,7 +210,8 @@ class HealthKitOwnTimeZoneTests(unittest.TestCase):
                     healthkit_metadata.validate_healthkit_own_time_zone(output(kind, {"valueString": name}, start, end), kind)
 
     def test_an_offset_that_no_fhir_date_time_writes_is_refused(self) -> None:
-        self.check("must write its offset", {"valueString": "GMT+0530"}, "2026-08-18T22:11:07.000+04:90")
+        for offset in ("+04:90", "+14:01", "-15:00"):
+            self.check("not an exact offset-bearing dateTime", {"valueString": "GMT+0530"}, "2026-08-18T22:11:07.000" + offset)
 
     def test_an_ecg_waveform_keeps_its_side_of_a_clock_change(self) -> None:
         waveform = output("period", {"valueString": "PST"}, "2026-03-08T01:59:59.9999999999999999999-08:00")
@@ -225,8 +219,20 @@ class HealthKitOwnTimeZoneTests(unittest.TestCase):
         healthkit_metadata.validate_healthkit_own_time_zone(waveform, "waveform")
 
     def test_a_database_without_the_zone_of_an_abbreviation_admits_nothing(self) -> None:
-        with mock.patch.object(healthkit_metadata, "_known_zones", return_value={"UTC"}):
+        with mock.patch.object(healthkit_metadata.zoneinfo, "ZoneInfo", side_effect=healthkit_metadata.zoneinfo.ZoneInfoNotFoundError):
             self.check("has no America/Los_Angeles", {"valueString": "PST"}, DOWNLOAD)
+
+    def test_a_link_is_known_on_a_system_that_lacks_it(self) -> None:
+        real = healthkit_metadata.zoneinfo.ZoneInfo
+
+        def without_links(name: str) -> Any:
+            if name in ("US/Pacific", "GMT+0", "EST"):
+                raise healthkit_metadata.zoneinfo.ZoneInfoNotFoundError(name)
+            return real(name)
+
+        with mock.patch.object(healthkit_metadata.zoneinfo, "ZoneInfo", side_effect=without_links):
+            for name, local in (("US/Pacific", "2026-08-18T09:41:07.000-07:00"), ("GMT+0", DOWNLOAD), ("EST", "2026-08-18T11:41:07.000-05:00")):
+                self.check("can state", {"valueString": name}, local)
 
     def test_other_names_give_no_offset(self) -> None:
         # Foundation reads BST as Bangladesh and AST as Alaska, and knows no identifier EDT.
