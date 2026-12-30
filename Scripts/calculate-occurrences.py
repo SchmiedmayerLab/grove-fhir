@@ -154,23 +154,23 @@ def number(value: Any) -> Fraction:
     return Fraction(value)
 
 
-def exact_number(text: str) -> int | Decimal | str:
-    """A number with all of its digits. One that is too large or too small for any schedule stays a text.
+def exact_number(text: str) -> int | Decimal | None:
+    """A number with all of its digits, or None if it is too large or too small for any field.
 
-    So only the version that contains it is unsupported, and the calculation goes on for all others.
+    No field allows None, so only the resource that contains it is unsupported.
     """
     try:
         value = Decimal(text)
     except InvalidOperation:
-        return text
+        return None
     if not value.is_finite() or abs(value.adjusted()) > 100:
-        return text
+        return None
     return int(value) if text.removeprefix("-").isdigit() else value
 
 
 def parse_json(text: str) -> Any:
     """Parses JSON without rounding its numbers, as conformance.md requires."""
-    return json.loads(text, parse_float=exact_number, parse_int=exact_number, parse_constant=str)
+    return json.loads(text, parse_float=exact_number, parse_int=exact_number, parse_constant=exact_number)
 
 
 def read_date(value: Any) -> date:
@@ -255,7 +255,7 @@ def check_duration(repeat: Json) -> None:
     need(("duration" in repeat) == ("durationUnit" in repeat))
     if "duration" in repeat:
         need("timeOfDay" in repeat and matching(repeat["durationUnit"]) in SECONDS)
-        need(0 < number(repeat["duration"]) * SECONDS[repeat["durationUnit"]] < LARGEST)
+        need(Fraction(1, 1000) <= number(repeat["duration"]) * SECONDS[repeat["durationUnit"]] < LARGEST)
 
 
 def read_schedule(version: Json, task: TaskIdentifier) -> Schedule:

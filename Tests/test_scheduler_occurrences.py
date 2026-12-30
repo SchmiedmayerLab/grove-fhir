@@ -62,6 +62,15 @@ class SchedulerOccurrenceTests(unittest.TestCase):
                     {"occurrences": expected, "reported": ["ServiceRequest/broken"]},
                 )
 
+    def test_a_number_is_never_read_as_a_text(self) -> None:
+        resources = next(case for case in CASES if case["name"] == "every-day-of-the-week")["resources"]
+        text = json.dumps(resources)
+        title = json.dumps(resources[0]["code"]["text"])
+        for number in ("5", "2.5", "1e309", "1" + "0" * 309, "Infinity"):
+            with self.subTest(number=number[:30]):
+                broken = MODULE.parse_json(text.replace(f'"text": {title}', f'"text": {number}', 1))
+                self.assertEqual(MODULE.calculate(broken, "2027-01-01", "2027-03-01")["occurrences"], [])
+
     def test_the_ids_of_the_example_versions_are_calculated(self) -> None:
         source = (ROOT / "scheduler/input/fsh/examples.fsh").read_text(encoding="utf-8")
         versions = [

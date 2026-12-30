@@ -25,7 +25,7 @@ A schedule is one of these. It has no other fields than those in the table and i
 - **`boundsPeriod`** is the active period. `start` is required. Both dates are complete and included. While the version is `active`, `end` is the end of the schedule, if there is one.
 - **`timeOfDay`** lists the local times on each due date, from `00:00:00` to `23:59:59`, without fractions of a second. Without it, an occurrence takes the whole day.
 - **The day of the month** is the standard extension `http://hl7.org/fhir/StructureDefinition/timing-dayOfMonth` on `repeat`, with a `valuePositiveInt` from 1 to 31.
-- **`duration`** with `durationUnit` (`s`, `min` or `h`) says how long an occurrence lasts. The two are only used together, and only in a schedule with a `timeOfDay`. Without them, an occurrence lasts until the end of its date.
+- **`duration`** with `durationUnit` (`s`, `min` or `h`) says how long an occurrence lasts, from one millisecond to less than 2147483647 seconds. The two are only used together, and only in a schedule with a `timeOfDay`. Without them, an occurrence lasts until the end of its date.
 - **`period`** is a positive whole number.
 - **`frequency`** is the number of occurrences in one period: the number of days in `dayOfWeek`, or 1 without them, multiplied by the number of times in `timeOfDay`, or 1 without them.
 - **`dayOfWeek` and `timeOfDay`** contain nothing twice.

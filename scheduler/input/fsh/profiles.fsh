@@ -37,9 +37,9 @@ Severity: #error
 Expression: "period.empty() or (period >= 1 and period <= 2147483647 and period.toString().matches('^[0-9]+([.]0+)?$'))"
 
 Invariant: grove-scheduler-schedule-6
-Description: "A duration is a positive number of seconds, minutes or hours, below 2147483647 seconds, and only a schedule with a time of day has one."
+Description: "A duration is a number of seconds, minutes or hours, at least one millisecond and below 2147483647 seconds, and only a schedule with a time of day has one."
 Severity: #error
-Expression: "(duration.empty() and durationUnit.empty()) or (duration > 0 and timeOfDay.exists() and durationUnit in ('s' | 'min' | 'h') and duration * iif(durationUnit = 'h', 3600, iif(durationUnit = 'min', 60, 1)) < 2147483647)"
+Expression: "(duration.empty() and durationUnit.empty()) or (timeOfDay.exists() and durationUnit in ('s' | 'min' | 'h') and duration * iif(durationUnit = 'h', 3600, iif(durationUnit = 'min', 60, 1)) >= 0.001 and duration * iif(durationUnit = 'h', 3600, iif(durationUnit = 'min', 60, 1)) < 2147483647)"
 
 Invariant: grove-scheduler-schedule-7
 Description: "Only a task that is due once has triggers. It then has no start date, and names every task once."
