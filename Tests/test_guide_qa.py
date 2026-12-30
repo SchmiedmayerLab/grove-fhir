@@ -280,6 +280,7 @@ class GuideQATests(unittest.TestCase):
             "providers",
             "questionnaire",
             "study",
+            "scheduler",
         ):
             errors = {
                 message

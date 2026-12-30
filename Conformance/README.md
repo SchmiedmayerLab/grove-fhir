@@ -53,7 +53,7 @@ It sends the three normative positive bases—the active Bundle of two records t
 ## Every committed fixture
 
 `Conformance/fixture-validator-manifest.json` is the all-fixtures lane.
-A guide's own worked examples are validated by the IG Publisher during its build and audited by `Scripts/check-guide-qa.py`; the fixtures under `Conformance/`, `questionnaire/fixtures/`, and `study/fixtures/` are the ones no guide build ever sees.
+A guide's own worked examples are validated by the IG Publisher during its build and audited by `Scripts/check-guide-qa.py`; the fixtures under `Conformance/`, `questionnaire/fixtures/`, `study/fixtures/`, and `scheduler/fixtures/` are the ones no guide build ever sees.
 The QA audit requires explicit nonnegative integer error, warning and hint counts; missing or malformed counts are not evidence of a clean build.
 
 ```sh
@@ -64,7 +64,8 @@ python3 Scripts/validate-fixtures.py \
   --package sensor=sensor/output/package.tgz \
   --package clinical-records=clinical-records/output/package.tgz \
   --package healthkit=healthkit/output/package.tgz \
-  --package study=study/output/package.tgz
+  --package study=study/output/package.tgz \
+  --package scheduler=scheduler/output/package.tgz
 ```
 
 Every JSON file beneath the declared roots is either validated here or excluded with a stated reason, so a fixture cannot be added without being classified.
@@ -77,6 +78,8 @@ The lane requires the control to pass and each case to fail for exactly the inva
 `Conformance/corpora/healthkit-ecg-symptoms` is its fifth: a HealthKit ECG with a present symptoms status whose symptom samples could not be read, stated as exactly one `hasMember` entry with only the `data-absent-reason` extension, code `unknown`; the lane requires the Validator to accept that control and to reject, through `healthkit-ecg-symptom-state-1`, the reason on a `none` status, beside a symptom member, on a member that also identifies a symptom, as a second data-absent member, with a `display`, and with any other code.
 `study/fixtures/structural/questionnaire-task` is its sixth: a completed questionnaire occurrence Task whose cases each break the Grove Study Questionnaire Task profile, or the Grove Study Task profile it derives from, for one named reason, including a pending status, a result link that disagrees with the status, a reversed or date-only performance window, and unpinned canonicals.
 `study/fixtures/structural/task` is its seventh: an assigned welcome occurrence Task that claims only the Grove Study Task profile, whose cases break that profile with an output on a ready Task, a missing participant, and a Period input without an end that is not the performance window.
+`scheduler/fixtures/structural/task-version` is its eighth: a task that is due every other Monday, whose cases break the Grove Scheduler Task Version profile or one of its extensions, for example with a frequency that doesn't match the days and times, a start date beside a trigger, or a local time with fractions.
+`scheduler/fixtures/structural/occurrence-record` is its ninth: a completed occurrence whose cases break the Grove Scheduler Occurrence Record profile, for example without the time of the completion, or for an occurrence that is still open. `scheduler/fixtures/structural/accepted` holds valid resources that the guide's examples don't show, such as a version from a server.
 
 ## Positive and negative corpus
 
@@ -92,6 +95,9 @@ Its derived exports deliberately have new identities and omit the other study's 
 `study/fixtures/graph` holds the study task delivery sequences: a single-arm daily check-in with its definitions and, per case, the deliveries a receiver applies in order with the outcome or graph rules expected for each.
 It covers assignment and completion, exact replay, conflicting reuse of an occurrence identifier, same-time occurrences, re-enrollment, a corrected result, a second completion, and responses that are profile-valid but name another participant, another instrument version, a pending status, a time outside the window, or a version the result link does not reach.
 Every delivery is in the official fixture lane; `Scripts/validate-study-graph.py` applies the cases and `Tests/test_study_graph.py` checks every expectation.
+
+`scheduler/fixtures/occurrences` holds the shared cases for calculating occurrences: the stored resources of one user, some of them deliberately invalid, and the occurrences that every platform has to calculate from them.
+They aren't FHIR resources. `Scripts/calculate-occurrences.py` is the reference implementation, and `Tests/test_scheduler_occurrences.py` checks it against every case.
 
 `Conformance/corpora/mobile-exchange` is the normative producer corpus for the Mobile exchange graph.
 Its positive bases cover one active Bundle of two records that share their content-addressed nodes, each record one conversion Provenance, keyed by its record version, with the outputs it targets; and one dedicated retraction Bundle in each target form: one names the prior primary output through an exact typed target, and one names the whole source record through its sole, untyped source-record target.

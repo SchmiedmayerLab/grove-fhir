@@ -24,12 +24,13 @@ excludedDirs:
   - oura/input/pagecontent
   - google-health/input/pagecontent
   - study/input/pagecontent
+  - scheduler/input/pagecontent
 ignorePatterns:
   - pattern: '^doc:.*$'
   - pattern: '^http://localhost.*$'
   # These routes are introduced by this pull request and are verified in the assembled
   # Pages artifact. They become live when the change is deployed from the default branch.
-  - pattern: '^https://schmiedmayerlab\.github\.io/grove-fhir/(fhir/)?(mobile|healthkit|health-connect|questionnaire|sensor|sensorkit|providers|clinical-records|study)(/.*)?$'
+  - pattern: '^https://schmiedmayerlab\.github\.io/grove-fhir/(fhir/)?(mobile|healthkit|health-connect|questionnaire|sensor|sensorkit|providers|clinical-records|study|scheduler)(/.*)?$'
 replacementPatterns:
   - pattern: '(.*)#gh-dark-mode-only'
     replacement: '$1'

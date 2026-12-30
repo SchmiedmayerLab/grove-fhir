@@ -136,7 +136,7 @@ def main() -> int:
         failures.append("release manifest guide sources must be unique")
     if sources != [
         "mobile", "questionnaire", "sensor", "clinical-records", "sensorkit", "healthkit",
-        "health-connect", "providers", "withings", "oura", "google-health", "study",
+        "health-connect", "providers", "withings", "oura", "google-health", "study", "scheduler",
     ]:
         failures.append("release manifest guide order or membership is not canonical")
 

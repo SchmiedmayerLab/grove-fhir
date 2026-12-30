@@ -79,6 +79,12 @@
       "canonicalPath": "study",
       "aliases": [],
       "representativeResource": "StructureDefinition/grove-study-task"
+    },
+    {
+      "source": "scheduler",
+      "canonicalPath": "scheduler",
+      "aliases": [],
+      "representativeResource": "StructureDefinition/grove-scheduler-task-version"
     }
   ],
   "retiredPreviewPaths": [

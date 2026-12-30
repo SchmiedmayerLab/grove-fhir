@@ -124,6 +124,22 @@ class FixtureValidatorLaneTests(unittest.TestCase):
         }
         with self.assertRaisesRegex(lane.ProducerValidationError, "did not reject"):
             lane.reject_negative_case(binding, {"issue": [invariant]})
+        code = {
+            "path": Path("draft.json"),
+            "expectedCodeBinding": "https://grovealliance.org/fhir/scheduler/ValueSet/grove-scheduler-version-status",
+        }
+        outside = [
+            {"severity": "error", "code": "code-invalid", "details": {"text": text}}
+            for text in (
+                f"The System URI could not be determined for the code 'draft' in the ValueSet '{code['expectedCodeBinding']}'",
+                f"The value provided ('draft') was not found in the value set 'Version Status' ({code['expectedCodeBinding']})",
+            )
+        ]
+        lane.reject_negative_case(code, {"issue": outside})
+        with self.assertRaisesRegex(lane.ProducerValidationError, "did not reject"):
+            lane.reject_negative_case(code, {"issue": [invariant]})
+        with self.assertRaisesRegex(lane.ProducerValidationError, "undeclared reason"):
+            lane.reject_negative_case(code, {"issue": [*outside, invariant]})
         required = {
             "path": Path("reason-without-dose.json"),
             "expectedRequired": "Observation.value[x]",

@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 0,
+  "purpose": "One completed occurrence per way to break the Grove Scheduler Occurrence Record profile or its extension. The official Validator must accept the control and reject each case for exactly the declared reason.",
+  "profile": "https://grovealliance.org/fhir/scheduler/StructureDefinition/grove-scheduler-occurrence-record",
+  "control": "control.json",
+  "cases": [
+    {"path": "completed-without-a-time.json", "expectedInvariant": "grove-scheduler-record-completion-1"},
+    {"path": "focus-without-a-version.json", "expectedInvariant": "grove-scheduler-record-focus-1"},
+    {"path": "completed-on-a-date.json", "expectedInvariant": "grove-scheduler-instant-1"},
+    {"path": "occurrence-time-with-fractions.json", "expectedInvariant": "grove-scheduler-time-1", "alsoRejected": ["is not a valid time"]},
+    {"path": "occurrence-without-a-day.json", "expectedInvariant": "grove-scheduler-date-1"},
+    {"path": "open-occurrence.json", "expectedCodeBinding": "https://grovealliance.org/fhir/scheduler/ValueSet/grove-scheduler-record-status"},
+    {"path": "without-an-occurrence.json", "expectedRequired": "Task.extension", "alsoRejected": ["a matching slice is required, but not found"]},
+    {"path": "without-the-task.json", "expectedRequired": "Task.focus.identifier"},
+    {"path": "without-the-user.json", "expectedRequired": "Task.for"}
+  ]
+}

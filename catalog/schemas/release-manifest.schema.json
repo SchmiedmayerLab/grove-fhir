@@ -48,8 +48,8 @@
     },
     "guides": {
       "type": "array",
-      "minItems": 12,
-      "maxItems": 12,
+      "minItems": 13,
+      "maxItems": 13,
       "uniqueItems": true,
       "items": {
         "type": "object",
@@ -77,7 +77,8 @@
           {"properties": {"source": {"const": "withings"}, "packageId": {"const": "org.grovealliance.fhir.withings"}, "canonical": {"const": "https://grovealliance.org/fhir/withings"}}},
           {"properties": {"source": {"const": "oura"}, "packageId": {"const": "org.grovealliance.fhir.oura"}, "canonical": {"const": "https://grovealliance.org/fhir/oura"}}},
           {"properties": {"source": {"const": "google-health"}, "packageId": {"const": "org.grovealliance.fhir.google-health"}, "canonical": {"const": "https://grovealliance.org/fhir/google-health"}}},
-          {"properties": {"source": {"const": "study"}, "packageId": {"const": "org.grovealliance.fhir.study"}, "canonical": {"const": "https://grovealliance.org/fhir/study"}}}
+          {"properties": {"source": {"const": "study"}, "packageId": {"const": "org.grovealliance.fhir.study"}, "canonical": {"const": "https://grovealliance.org/fhir/study"}}},
+          {"properties": {"source": {"const": "scheduler"}, "packageId": {"const": "org.grovealliance.fhir.scheduler"}, "canonical": {"const": "https://grovealliance.org/fhir/scheduler"}}}
         ]
       }
     },
