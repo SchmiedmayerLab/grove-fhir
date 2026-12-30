@@ -71,6 +71,11 @@ class SchedulerOccurrenceTests(unittest.TestCase):
                 broken = MODULE.parse_json(text.replace(f'"text": {title}', f'"text": {number}', 1))
                 self.assertEqual(MODULE.calculate(broken, "2027-01-01", "2027-03-01")["occurrences"], [])
 
+    def test_a_version_without_a_valid_id_has_none(self) -> None:
+        for identifier in (None, 5, "two words", ["a"]):
+            with self.subTest(identifier=identifier):
+                self.assertEqual(MODULE.read_version({"resourceType": "ServiceRequest", "id": identifier}).id, "")
+
     def test_the_ids_of_the_example_versions_are_calculated(self) -> None:
         source = (ROOT / "scheduler/input/fsh/examples.fsh").read_text(encoding="utf-8")
         versions = [

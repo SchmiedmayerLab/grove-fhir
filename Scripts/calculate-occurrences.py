@@ -360,7 +360,7 @@ def read_supported_schedule(version: Json) -> Schedule:
 
 def read_version(resource: Json) -> Version:
     return Version(
-        id=str(resource.get("id", "")),
+        id=readable(lambda version: matching(version.get("id"), ID), resource) or "",
         task=readable(read_task, resource),
         is_withdrawn=resource.get("status") == WITHDRAWN,
         active_period=readable(read_active_period, resource) or range(0),
