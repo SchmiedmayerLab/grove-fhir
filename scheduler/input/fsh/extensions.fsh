@@ -56,6 +56,7 @@ Context: Timing.repeat
 * extension[task].valueIdentifier.system obeys grove-scheduler-uri-1
 * extension[task].valueIdentifier.value 1..1 MS
 * extension[task].valueIdentifier.value obeys grove-scheduler-key-1
+* extension[task].valueIdentifier.id 0..0
 * extension[task].valueIdentifier.extension 0..0
 * extension[task].valueIdentifier.use 0..0
 * extension[task].valueIdentifier.type 0..0

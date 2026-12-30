@@ -45,6 +45,18 @@ class SchedulerOccurrenceTests(unittest.TestCase):
                 self.assertEqual(len(result["occurrences"]), len(case["occurrences"]))
                 self.assertEqual(sorted(result["reported"]), sorted(case["reported"]))
 
+    def test_a_number_out_of_range_only_affects_its_own_version(self) -> None:
+        resources = next(case for case in CASES if case["name"] == "every-day-of-the-week")["resources"]
+        expected = MODULE.calculate(resources, "2027-01-01", "2027-03-01")["occurrences"]
+        self.assertTrue(expected)
+        for number in ("1e1000000", "1e-1000000", "1e999999999", "Infinity", "NaN"):
+            broken = json.loads(json.dumps(resources[0]))
+            broken |= {"id": "broken", "identifier": [{"system": "https://example.org/other", "value": "x"}]}
+            broken["occurrenceTiming"]["repeat"]["period"] = Decimal(number)
+            with self.subTest(number=number):
+                result = MODULE.calculate([*resources, broken], "2027-01-01", "2027-03-01")
+                self.assertEqual(result, {"occurrences": expected, "reported": ["ServiceRequest/broken"]})
+
     def test_the_ids_of_the_example_versions_are_calculated(self) -> None:
         source = (ROOT / "scheduler/input/fsh/examples.fsh").read_text(encoding="utf-8")
         versions = [

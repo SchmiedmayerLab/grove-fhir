@@ -27,7 +27,7 @@ from dataclasses import dataclass
 from datetime import date, timedelta
 from decimal import Decimal
 from fractions import Fraction
-from math import floor, inf
+from math import floor, inf, isfinite
 from typing import Any
 
 GUIDE = "https://grovealliance.org/fhir/scheduler/StructureDefinition/grove-scheduler-"
@@ -149,7 +149,10 @@ def whole_number(value: Any, smallest: int, largest: int = LARGEST) -> int:
 
 def number(value: Any) -> Fraction:
     """The exact value of a number. A float has already lost digits, so the caller parses decimals as Decimal."""
-    need(isinstance(value, int | float | Decimal) and not isinstance(value, bool) and abs(value) < inf)
+    need(isinstance(value, int | float | Decimal) and not isinstance(value, bool) and isfinite(value))
+    if isinstance(value, Decimal):
+        # No number in a schedule is that large or small, and a fraction would need all of its digits.
+        need(abs(value.adjusted()) < 1000)
     return Fraction(value)
 
 
