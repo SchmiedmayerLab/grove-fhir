@@ -47,6 +47,7 @@ Here, the user can still complete earlier occurrences of the version, as far as 
 
 Each status changes at most once.
 Everything else stays as it was written, also fields that a reader doesn't know.
+The exception is `meta`, which belongs to the server that stores the resource.
 Nothing is deleted, except when all data of a user is deleted.
 
 A server that several devices write to has to refuse every other change.

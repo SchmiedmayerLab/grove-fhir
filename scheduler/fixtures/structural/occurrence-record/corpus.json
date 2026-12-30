@@ -6,6 +6,7 @@
   "cases": [
     {"path": "completed-without-a-time.json", "expectedInvariant": "grove-scheduler-record-completion-1"},
     {"path": "focus-without-a-version.json", "expectedInvariant": "grove-scheduler-record-focus-1"},
+    {"path": "completed-in-a-leap-second.json", "expectedInvariant": "grove-scheduler-instant-1"},
     {"path": "completed-on-a-date.json", "expectedInvariant": "grove-scheduler-instant-1"},
     {"path": "occurrence-time-with-fractions.json", "expectedInvariant": "grove-scheduler-time-1", "alsoRejected": ["is not a valid time"]},
     {"path": "occurrence-without-a-day.json", "expectedInvariant": "grove-scheduler-date-1"},

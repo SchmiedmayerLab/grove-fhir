@@ -13,12 +13,15 @@ import importlib.util
 import json
 import re
 import unittest
+from decimal import Decimal
 from pathlib import Path
 from typing import Any
 
 
 ROOT = Path(__file__).resolve().parents[1]
-CASES = json.loads((ROOT / "scheduler/fixtures/occurrences/cases.json").read_text(encoding="utf-8"))["cases"]
+CASES = json.loads(
+    (ROOT / "scheduler/fixtures/occurrences/cases.json").read_text(encoding="utf-8"), parse_float=Decimal
+)["cases"]
 SPEC = importlib.util.spec_from_file_location(
     "calculate_occurrences", ROOT / "Scripts/calculate-occurrences.py"
 )

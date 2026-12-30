@@ -26,6 +26,8 @@ An open occurrence has no record.
 | `lastModified` | yes | When the record last changed. It isn't before `authoredOn` |
 | `output` | no | References to the results |
 
+A point in time never has a leap second, such as 23:59:60, because many platforms can't read it.
+
 The occurrence needs an extension because a FHIR `dateTime` with a time also needs an offset from UTC, and an occurrence has none.
 
 ### Status of an occurrence

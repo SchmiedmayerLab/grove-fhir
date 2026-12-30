@@ -31,6 +31,7 @@ A schedule is one of these. It has no other fields than those in the table and i
 - **`dayOfWeek` and `timeOfDay`** contain nothing twice.
 
 A schedule that ends after a number of occurrences is written with the date of its last one in `boundsPeriod.end`.
+It can only end after a whole date, so if a due date has several times, the number is a multiple of them.
 `count` isn't used for this: it would count from the start of the active period, so every new version would have to store how many are left.
 
 This is every third month on the 15th, or on the last day of a month that is shorter than the day:
@@ -111,7 +112,7 @@ The [trigger](StructureDefinition-grove-scheduler-trigger.html) extension on `re
 
 - A task that has triggers is due once for each time that the user completes or skips one of them. [Tasks that follow others](occurrences.html#tasks-that-follow-others) defines on which day.
 - It has a `count` of 1 and no start date.
-- It has one trigger for each task that it follows, and names no task twice.
+- It has one trigger for each task that it follows, and names no task twice. The identifier of the other task only has a `system` and a `value`.
 - A task can name itself, with at least one day in between. Each occurrence then leads to the next one.
 
 The standard extension `relative-date` isn't used.

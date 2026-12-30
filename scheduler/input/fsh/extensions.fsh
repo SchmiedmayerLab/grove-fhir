@@ -17,9 +17,9 @@ Severity: #error
 Expression: "toString().matches('^([01][0-9]|2[0-3]):[0-5][0-9]:[0-5][0-9]$')"
 
 Invariant: grove-scheduler-instant-1
-Description: "The point in time has a time and an offset from UTC."
+Description: "The point in time has a time and an offset from UTC, and no leap second."
 Severity: #error
-Expression: "toString().matches('T[^Z+-]+(Z|[+-][0-9]{2}:[0-9]{2})$')"
+Expression: "toString().matches('T[0-9]{2}:[0-9]{2}:[0-5][0-9]([.][0-9]+)?(Z|[+-][0-9]{2}:[0-9]{2})$')"
 
 Invariant: grove-scheduler-uri-1
 Description: "The URI only contains ASCII characters that need no escaping. Some platforms escape others when they read them, and two devices would then see different URIs."
@@ -56,6 +56,11 @@ Context: Timing.repeat
 * extension[task].valueIdentifier.system obeys grove-scheduler-uri-1
 * extension[task].valueIdentifier.value 1..1 MS
 * extension[task].valueIdentifier.value obeys grove-scheduler-key-1
+* extension[task].valueIdentifier.extension 0..0
+* extension[task].valueIdentifier.use 0..0
+* extension[task].valueIdentifier.type 0..0
+* extension[task].valueIdentifier.period 0..0
+* extension[task].valueIdentifier.assigner 0..0
 * extension[days] ^short = "The number of days in between"
 * extension[days].value[x] only unsignedInt
 

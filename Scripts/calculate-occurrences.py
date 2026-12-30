@@ -6,6 +6,7 @@ every occurrence in a range of dates together with the resources that a reader h
 comments name the page of the guide that a rule is from. It was written from the guide alone.
 
 It works with JSON and doesn't check whether a resource is valid FHIR R4 in the fields that the guide doesn't use.
+Of a statusReason, it only returns the text, as "reason".
 
 Usage: calculate-occurrences.py <file with a JSON list of resources> <first date> <last date>
 """
@@ -24,6 +25,7 @@ from collections import defaultdict
 from collections.abc import Callable
 from dataclasses import dataclass
 from datetime import date, timedelta
+from decimal import Decimal
 from fractions import Fraction
 from math import floor, inf
 from typing import Any
@@ -42,7 +44,8 @@ LARGEST = 2_147_483_647
 # The patterns are the ones of the invariants in the profiles, and of the data types in FHIR R4.
 DATE = r"[0-9]{4}-[0-9]{2}-[0-9]{2}"
 TIME = r"(?:[01][0-9]|2[0-3]):[0-5][0-9]:[0-5][0-9]"
-INSTANT = rf"({DATE})T([01][0-9]|2[0-3]):([0-5][0-9]):([0-5][0-9]|60)(\.[0-9]+)?(?:Z|([+-])([0-9]{{2}}):([0-5][0-9]))"
+OFFSET = r"([+-])(0[0-9]|1[0-3]|14(?=:00)):([0-5][0-9])"  # FHIR allows up to 14:00.
+INSTANT = rf"({DATE})T([01][0-9]|2[0-3]):([0-5][0-9]):([0-5][0-9])(\.[0-9]+)?(?:Z|{OFFSET})"
 URI = r"[!#-;=?-Z_a-z~]+"
 KEY = r"[!-~]+"
 ID = r"[A-Za-z0-9.-]{1,64}"
@@ -145,7 +148,8 @@ def whole_number(value: Any, smallest: int, largest: int = LARGEST) -> int:
 
 
 def number(value: Any) -> Fraction:
-    need(isinstance(value, int | float) and not isinstance(value, bool) and abs(value) < inf)
+    """The exact value of a number. A float has already lost digits, so the caller parses decimals as Decimal."""
+    need(isinstance(value, int | float | Decimal) and not isinstance(value, bool) and abs(value) < inf)
     return Fraction(value)
 
 
@@ -541,7 +545,7 @@ def main() -> None:
     if len(sys.argv) != 4:
         sys.exit(__doc__)
     with open(sys.argv[1], encoding="utf-8") as file:
-        resources = json.load(file)
+        resources = json.load(file, parse_float=Decimal)
     print(json.dumps(calculate(resources, sys.argv[2], sys.argv[3]), indent=2, ensure_ascii=False))
 
 

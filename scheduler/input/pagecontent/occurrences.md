@@ -55,7 +55,7 @@ All records with the same three belong to it, no matter which version they point
 [The status of an occurrence](records.html#status-of-an-occurrence) follows from them.
 
 - **A record without an occurrence.** A completed or skipped record can name a date and time for which no version creates an occurrence, for example because the task has moved since. It is then an occurrence of its own, which lasts until the end of its date. A `failed` record isn't shown in this case.
-- **The title.** A completed occurrence is shown with the title and the instructions of the version that its completion points to, because this is what the user saw. This also applies if that version is unsupported, or has the status `entered-in-error`. If it is missing or has no readable title, it is the version that creates the occurrence, then the one that applies on that date, and then, of all versions with a title, the one that applies on the latest date. If there is none, it is the value of the task identifier. A skipped occurrence that no version creates is shown in the same way, with the version that the record points to which [decides about it](records.html#status-of-an-occurrence).
+- **The title.** A completed occurrence is shown with the title and the instructions of the version that its completion points to, because this is what the user saw. This also applies if that version is unsupported, or has the status `entered-in-error`. If it is missing, if it [can't be assigned](#all-versions-of-a-task) to this task, or if it has no readable title, it is the version that creates the occurrence, then the one that applies on that date, and then, of all versions with a title, the one that applies on the latest date. If there is none, it is the value of the task identifier. A skipped occurrence that no version creates is shown in the same way, with the version that the record points to which [decides about it](records.html#status-of-an-occurrence).
 - **Everything else,** such as the category, comes from the same version as the title. If that one is unsupported, it comes from the version that creates the occurrence.
 
 An occurrence is *missed* if it is over and still open.
@@ -99,7 +99,7 @@ Without this exception, it would be due on 9 January, before the one that the us
 
 A trigger leads to at most one occurrence of a task.
 In the rules below, the versions of a task include those with the status `entered-in-error`, although they never apply.
-An unsupported version names no trigger.
+An unsupported version names no trigger, also if it has the status `entered-in-error`.
 
 Each version that names the trigger would put it on a day `P`.
 This is `C + days`, or the first day of the version's active period if that is later.
@@ -124,5 +124,5 @@ A new version changes that to 7 days on 10 February, and no version applies from
 | 26 February | 1 April | No version applies on 5 March. The next one applies from 1 April |
 
 Two triggers that lead to the same date lead to one occurrence, because it has the same identity.
-If a trigger is taken back, an open occurrence that it led to disappears.
+If a trigger is taken back, an open occurrence that it led to disappears, unless another trigger leads to it too.
 One that was already completed or skipped stays.
