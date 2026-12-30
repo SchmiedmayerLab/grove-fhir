@@ -20,7 +20,7 @@ This page describes its fields, except for the schedule, which has [its own page
 | `code.text` | yes | The title |
 | `patientInstruction` | no | The instructions |
 | `language` | no | The language of the title and the instructions, without their translations |
-| `category` | no | What kind of task this is, for example to show an icon |
+| `category` | no | What kind of task this is, for example to show an icon. If there are several, the first one that has both a system and a code counts. |
 | `subject` | yes | The user, by a literal reference |
 | `occurrenceTiming` | yes | The [schedule](schedules.html) and the active period |
 | `replaces` | when there is one | The version that this one replaces |
@@ -113,5 +113,6 @@ Every value has a key, and either a simple value or JSON:
 | anything else, such as an object, a list, an empty text, or a number with more digits | `json`: the JSON as a `valueString`, without spaces, and with the names of each object sorted by their UTF-8 bytes |
 
 - Two values are the same if they mean the same. The order of the names in an object doesn't matter, and neither does how a number is written. Texts are compared character by character.
+- An application must not attach numbers beyond about 10^100, or closer to 0 than 10^-100, because platforms store them differently.
 - The values are written after all other extensions, sorted by their keys, so that all devices write the same resource.
 - A value never changes when a task is due. A reader therefore leaves out a value that it doesn't understand, and still uses the version.
