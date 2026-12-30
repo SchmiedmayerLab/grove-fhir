@@ -161,7 +161,7 @@ def exact_number(text: str) -> int | Decimal | None:
     """
     try:
         value = Decimal(text)
-    except InvalidOperation:
+    except (InvalidOperation, ValueError):  # Some builds of Python only convert up to 4300 digits.
         return None
     if not value.is_finite() or abs(value.adjusted()) > 100:
         return None
