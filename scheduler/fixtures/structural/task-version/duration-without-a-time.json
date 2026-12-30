@@ -1,99 +1,14 @@
 {
   "resourceType": "ServiceRequest",
   "id": "6a1f0d6c0c1f4a53b1b36f6ef2c0a001",
-  "meta": {
-    "profile": [
-      "https://grovealliance.org/fhir/scheduler/StructureDefinition/grove-scheduler-task-version"
-    ]
-  },
-  "extension": [
-    {
-      "url": "https://grovealliance.org/fhir/scheduler/StructureDefinition/grove-scheduler-registration",
-      "extension": [
-        {
-          "url": "set",
-          "valueUri": "https://example.org/my-app/task-sets/main"
-        },
-        {
-          "url": "run",
-          "valuePositiveInt": 1
-        },
-        {
-          "url": "revision",
-          "valueUnsignedInt": 5
-        },
-        {
-          "url": "version",
-          "valueId": "6a1f0d6c0c1f4a53b1b36f6ef2c0a001"
-        }
-      ]
-    },
-    {
-      "url": "https://grovealliance.org/fhir/scheduler/StructureDefinition/grove-scheduler-completion-policy",
-      "valueCode": "same-day"
-    },
-    {
-      "url": "https://grovealliance.org/fhir/scheduler/StructureDefinition/grove-scheduler-reminder",
-      "valueBoolean": true
-    },
-    {
-      "url": "https://grovealliance.org/fhir/scheduler/StructureDefinition/grove-scheduler-value",
-      "extension": [
-        {
-          "url": "key",
-          "valueString": "device"
-        },
-        {
-          "url": "value",
-          "valueString": "cuff"
-        }
-      ]
-    }
-  ],
-  "identifier": [
-    {
-      "system": "https://example.org/my-app/tasks",
-      "value": "bp"
-    }
-  ],
+  "meta": {"profile": ["https://grovealliance.org/fhir/scheduler/StructureDefinition/grove-scheduler-task-version"]},
+  "extension": [{"url": "https://grovealliance.org/fhir/scheduler/StructureDefinition/grove-scheduler-registration", "extension": [{"url": "set", "valueUri": "https://example.org/my-app/task-sets/main"}, {"url": "run", "valuePositiveInt": 1}, {"url": "revision", "valueUnsignedInt": 5}, {"url": "version", "valueId": "6a1f0d6c0c1f4a53b1b36f6ef2c0a001"}]}, {"url": "https://grovealliance.org/fhir/scheduler/StructureDefinition/grove-scheduler-completion-policy", "valueCode": "same-day"}, {"url": "https://grovealliance.org/fhir/scheduler/StructureDefinition/grove-scheduler-reminder", "valueBoolean": true}, {"url": "https://grovealliance.org/fhir/scheduler/StructureDefinition/grove-scheduler-value", "extension": [{"url": "key", "valueString": "device"}, {"url": "value", "valueString": "cuff"}]}],
+  "identifier": [{"system": "https://example.org/my-app/tasks", "value": "bp"}],
   "status": "active",
   "intent": "order",
-  "category": [
-    {
-      "coding": [
-        {
-          "system": "https://grovealliance.org/fhir/scheduler/CodeSystem/grove-scheduler-task-category",
-          "code": "measurement"
-        }
-      ]
-    }
-  ],
-  "code": {
-    "text": "Measure your blood pressure"
-  },
-  "subject": {
-    "reference": "Patient/example"
-  },
-  "occurrenceTiming": {
-    "repeat": {
-      "extension": [
-        {
-          "url": "https://grovealliance.org/fhir/scheduler/StructureDefinition/grove-scheduler-start",
-          "valueDate": "2026-01-05"
-        }
-      ],
-      "boundsPeriod": {
-        "start": "2026-12-27"
-      },
-      "frequency": 1,
-      "period": 2,
-      "periodUnit": "wk",
-      "dayOfWeek": [
-        "mon"
-      ],
-      "duration": 1,
-      "durationUnit": "h"
-    }
-  },
+  "category": [{"coding": [{"system": "https://grovealliance.org/fhir/scheduler/CodeSystem/grove-scheduler-task-category", "code": "measurement"}]}],
+  "code": {"text": "Measure your blood pressure"},
+  "subject": {"reference": "Patient/example"},
+  "occurrenceTiming": {"repeat": {"extension": [{"url": "https://grovealliance.org/fhir/scheduler/StructureDefinition/grove-scheduler-start", "valueDate": "2026-01-05"}], "boundsPeriod": {"start": "2026-12-27"}, "frequency": 1, "period": 2, "periodUnit": "wk", "dayOfWeek": ["mon"], "duration": 1, "durationUnit": "h"}},
   "authoredOn": "2026-12-27T17:30:00+01:00"
 }

@@ -1,62 +1,15 @@
 {
   "resourceType": "ServiceRequest",
   "id": "server-bp-2",
-  "meta": {
-    "profile": [
-      "https://grovealliance.org/fhir/scheduler/StructureDefinition/grove-scheduler-task-version"
-    ]
-  },
-  "extension": [
-    {
-      "url": "https://grovealliance.org/fhir/scheduler/StructureDefinition/grove-scheduler-reminder",
-      "valueTime": "07:30:00"
-    }
-  ],
-  "identifier": [
-    {
-      "system": "https://example.org/my-app/tasks",
-      "value": "bp"
-    }
-  ],
+  "meta": {"profile": ["https://grovealliance.org/fhir/scheduler/StructureDefinition/grove-scheduler-task-version"]},
+  "extension": [{"url": "https://grovealliance.org/fhir/scheduler/StructureDefinition/grove-scheduler-reminder", "valueTime": "07:30:00"}],
+  "identifier": [{"system": "https://example.org/my-app/tasks", "value": "bp"}],
   "status": "active",
   "intent": "order",
-  "category": [
-    {
-      "coding": [
-        {
-          "system": "https://example.org/my-app/categories",
-          "code": "hydration"
-        }
-      ]
-    }
-  ],
-  "code": {
-    "text": "Measure your blood pressure"
-  },
-  "subject": {
-    "reference": "Patient/example"
-  },
-  "occurrenceTiming": {
-    "repeat": {
-      "extension": [
-        {
-          "url": "http://hl7.org/fhir/StructureDefinition/timing-dayOfMonth",
-          "valuePositiveInt": 31
-        }
-      ],
-      "boundsPeriod": {
-        "start": "2027-01-10",
-        "end": "2027-12-31"
-      },
-      "frequency": 1,
-      "period": 3,
-      "periodUnit": "mo"
-    }
-  },
+  "category": [{"coding": [{"system": "https://example.org/my-app/categories", "code": "hydration"}]}],
+  "code": {"text": "Measure your blood pressure"},
+  "subject": {"reference": "Patient/example"},
+  "occurrenceTiming": {"repeat": {"extension": [{"url": "http://hl7.org/fhir/StructureDefinition/timing-dayOfMonth", "valuePositiveInt": 31}], "boundsPeriod": {"start": "2027-01-10", "end": "2027-12-31"}, "frequency": 1, "period": 3, "periodUnit": "mo"}},
   "authoredOn": "2026-12-27T17:30:00+01:00",
-  "replaces": [
-    {
-      "reference": "ServiceRequest/6a1f0d6c0c1f4a53b1b36f6ef2c0a001"
-    }
-  ]
+  "replaces": [{"reference": "ServiceRequest/6a1f0d6c0c1f4a53b1b36f6ef2c0a001"}]
 }
