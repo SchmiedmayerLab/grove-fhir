@@ -6447,6 +6447,202 @@
           "classification": "definition"
         }
       ]
+    },
+    {
+      "source": "scheduler",
+      "packageId": "org.grovealliance.fhir.scheduler",
+      "canonical": "https://grovealliance.org/fhir/scheduler",
+      "artifacts": [
+        {
+          "fshName": "GroveSchedulerCompletionPolicyCS",
+          "fshType": "CodeSystem",
+          "resourceType": "CodeSystem",
+          "id": "grove-scheduler-completion-policy",
+          "classification": "definition"
+        },
+        {
+          "fshName": "GroveSchedulerTaskCategoryCS",
+          "fshType": "CodeSystem",
+          "resourceType": "CodeSystem",
+          "id": "grove-scheduler-task-category",
+          "classification": "definition"
+        },
+        {
+          "fshName": "GroveSchedulerCompletionPolicy",
+          "fshType": "Extension",
+          "resourceType": "StructureDefinition",
+          "id": "grove-scheduler-completion-policy",
+          "classification": "definition"
+        },
+        {
+          "fshName": "GroveSchedulerEndedBy",
+          "fshType": "Extension",
+          "resourceType": "StructureDefinition",
+          "id": "grove-scheduler-ended-by",
+          "classification": "definition"
+        },
+        {
+          "fshName": "GroveSchedulerMigratedFrom",
+          "fshType": "Extension",
+          "resourceType": "StructureDefinition",
+          "id": "grove-scheduler-migrated-from",
+          "classification": "definition"
+        },
+        {
+          "fshName": "GroveSchedulerOccurrence",
+          "fshType": "Extension",
+          "resourceType": "StructureDefinition",
+          "id": "grove-scheduler-occurrence",
+          "classification": "definition"
+        },
+        {
+          "fshName": "GroveSchedulerRegistration",
+          "fshType": "Extension",
+          "resourceType": "StructureDefinition",
+          "id": "grove-scheduler-registration",
+          "classification": "definition"
+        },
+        {
+          "fshName": "GroveSchedulerReminder",
+          "fshType": "Extension",
+          "resourceType": "StructureDefinition",
+          "id": "grove-scheduler-reminder",
+          "classification": "definition"
+        },
+        {
+          "fshName": "GroveSchedulerStart",
+          "fshType": "Extension",
+          "resourceType": "StructureDefinition",
+          "id": "grove-scheduler-start",
+          "classification": "definition"
+        },
+        {
+          "fshName": "GroveSchedulerTrigger",
+          "fshType": "Extension",
+          "resourceType": "StructureDefinition",
+          "id": "grove-scheduler-trigger",
+          "classification": "definition"
+        },
+        {
+          "fshName": "GroveSchedulerValue",
+          "fshType": "Extension",
+          "resourceType": "StructureDefinition",
+          "id": "grove-scheduler-value",
+          "classification": "definition"
+        },
+        {
+          "fshName": "GroveSchedulerCompletedRecordExample",
+          "fshType": "Instance",
+          "resourceType": "Task",
+          "id": "5f0c7a52-3c0e-4b0e-9d59-0a4b1f6f7f11",
+          "classification": "example"
+        },
+        {
+          "fshName": "GroveSchedulerCurrentVersionExample",
+          "fshType": "Instance",
+          "resourceType": "ServiceRequest",
+          "id": "143a3f3d88904c9034ca652a5761069a",
+          "classification": "example"
+        },
+        {
+          "fshName": "GroveSchedulerEndedVersionExample",
+          "fshType": "Instance",
+          "resourceType": "ServiceRequest",
+          "id": "5047e86f8ef0427fb4d9e1e73dd57821",
+          "classification": "example"
+        },
+        {
+          "fshName": "GroveSchedulerFollowUpExample",
+          "fshType": "Instance",
+          "resourceType": "ServiceRequest",
+          "id": "efe5901d0032adb865cb3c6b1816e2e6",
+          "classification": "example"
+        },
+        {
+          "fshName": "GroveSchedulerMedicationExample",
+          "fshType": "Instance",
+          "resourceType": "ServiceRequest",
+          "id": "9c6f4f16d3d6d3c543d9fa970227c795",
+          "classification": "example"
+        },
+        {
+          "fshName": "GroveSchedulerMigratedRecordExample",
+          "fshType": "Instance",
+          "resourceType": "Task",
+          "id": "0a4b1f6f-7f11-4b0e-9d59-5f0c7a523c0e",
+          "classification": "example"
+        },
+        {
+          "fshName": "GroveSchedulerSkippedRecordExample",
+          "fshType": "Instance",
+          "resourceType": "Task",
+          "id": "c1b7a0de-52b1-4a55-8d53-6a3f0f5f9a20",
+          "classification": "example"
+        },
+        {
+          "fshName": "GroveSchedulerUndoneRecordExample",
+          "fshType": "Instance",
+          "resourceType": "Task",
+          "id": "9a7d0f3b-1c55-4f0e-b0a1-7f1f2f0c6d42",
+          "classification": "example"
+        },
+        {
+          "fshName": "GroveSchedulerUserExample",
+          "fshType": "Instance",
+          "resourceType": "Patient",
+          "id": "GroveSchedulerUserExample",
+          "classification": "example"
+        },
+        {
+          "fshName": "GroveSchedulerWalkExample",
+          "fshType": "Instance",
+          "resourceType": "ServiceRequest",
+          "id": "b4868705ab271238199993e4e85c5714",
+          "classification": "example"
+        },
+        {
+          "fshName": "GroveSchedulerOccurrenceRecord",
+          "fshType": "Profile",
+          "resourceType": "StructureDefinition",
+          "id": "grove-scheduler-occurrence-record",
+          "classification": "definition"
+        },
+        {
+          "fshName": "GroveSchedulerTaskVersion",
+          "fshType": "Profile",
+          "resourceType": "StructureDefinition",
+          "id": "grove-scheduler-task-version",
+          "classification": "definition"
+        },
+        {
+          "fshName": "GroveSchedulerCompletionPolicyVS",
+          "fshType": "ValueSet",
+          "resourceType": "ValueSet",
+          "id": "grove-scheduler-completion-policy",
+          "classification": "definition"
+        },
+        {
+          "fshName": "GroveSchedulerRecordStatusVS",
+          "fshType": "ValueSet",
+          "resourceType": "ValueSet",
+          "id": "grove-scheduler-record-status",
+          "classification": "definition"
+        },
+        {
+          "fshName": "GroveSchedulerTaskCategoryVS",
+          "fshType": "ValueSet",
+          "resourceType": "ValueSet",
+          "id": "grove-scheduler-task-category",
+          "classification": "definition"
+        },
+        {
+          "fshName": "GroveSchedulerVersionStatusVS",
+          "fshType": "ValueSet",
+          "resourceType": "ValueSet",
+          "id": "grove-scheduler-version-status",
+          "classification": "definition"
+        }
+      ]
     }
   ]
 }

@@ -31,6 +31,7 @@ EXPECTED_GUIDE_SOURCES = (
     "google-health",
     "questionnaire",
     "study",
+    "scheduler",
 )
 MOBILE_ADAPTER_SOURCES = (
     "sensor",

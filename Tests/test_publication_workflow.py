@@ -225,7 +225,7 @@ class PublicationStagingTests(unittest.TestCase):
 
     def fixture(self, root: Path):
         guides = [{'source': name, 'canonicalPath': name, 'aliases': []}
-                  for name in ('mobile', 'questionnaire', 'sensor', 'clinical-records', 'healthkit', 'study')]
+                  for name in ('mobile', 'questionnaire', 'sensor', 'clinical-records', 'healthkit', 'study', 'scheduler')]
         config = {'schemaVersion': 0, 'releaseMode': 'ci-build-only', 'guides': guides,
                   'canonicalBaseUrl': 'https://example.org/fhir',
                   'previewBaseUrl': 'https://example.org/dev', 'sourceRepository': 'https://github.com/example/repo'}

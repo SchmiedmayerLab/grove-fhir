@@ -5,7 +5,8 @@
   "roots": [
     "Conformance",
     "questionnaire/fixtures",
-    "study/fixtures"
+    "study/fixtures",
+    "scheduler/fixtures"
   ],
   "packages": [
     {
@@ -37,6 +38,11 @@
     {
       "alias": "study",
       "packageId": "org.grovealliance.fhir.study",
+      "version": "0.10.0"
+    },
+    {
+      "alias": "scheduler",
+      "packageId": "org.grovealliance.fhir.scheduler",
       "version": "0.10.0"
     }
   ],
@@ -202,7 +208,13 @@
     {"path": "study/fixtures/graph/deliveries/second-completion.json", "profiles": []},
     {"path": "study/fixtures/graph/deliveries/wrong-component-revision.json", "profiles": []},
     {"path": "study/fixtures/graph/deliveries/wrong-instrument-version.json", "profiles": []},
-    {"path": "study/fixtures/graph/deliveries/wrong-subject.json", "profiles": []}
+    {"path": "study/fixtures/graph/deliveries/wrong-subject.json", "profiles": []},
+    {"path": "scheduler/fixtures/structural/accepted/version-from-a-server.json", "profiles": ["https://grovealliance.org/fhir/scheduler/StructureDefinition/grove-scheduler-task-version"]},
+    {"path": "scheduler/fixtures/structural/accepted/version-copied-with-its-registration.json", "profiles": ["https://grovealliance.org/fhir/scheduler/StructureDefinition/grove-scheduler-task-version"]},
+    {"path": "scheduler/fixtures/structural/accepted/version-that-never-applied.json", "profiles": ["https://grovealliance.org/fhir/scheduler/StructureDefinition/grove-scheduler-task-version"]},
+    {"path": "scheduler/fixtures/structural/accepted/record-with-an-absolute-focus.json", "profiles": ["https://grovealliance.org/fhir/scheduler/StructureDefinition/grove-scheduler-occurrence-record"]},
+    {"path": "scheduler/fixtures/structural/accepted/record-closed-by-a-server.json", "profiles": ["https://grovealliance.org/fhir/scheduler/StructureDefinition/grove-scheduler-occurrence-record"]},
+    {"path": "scheduler/fixtures/structural/accepted/record-from-an-earlier-scheduler.json", "profiles": ["https://grovealliance.org/fhir/scheduler/StructureDefinition/grove-scheduler-occurrence-record"]}
   ],
   "negativeCorpora": [
     "Conformance/corpora/mobile-profile-invariants/corpus.json",
@@ -211,7 +223,9 @@
     "Conformance/corpora/healthkit-source-document-time/corpus.json",
     "Conformance/corpora/healthkit-ecg-symptoms/corpus.json",
     "study/fixtures/structural/questionnaire-task/corpus.json",
-    "study/fixtures/structural/task/corpus.json"
+    "study/fixtures/structural/task/corpus.json",
+    "scheduler/fixtures/structural/task-version/corpus.json",
+    "scheduler/fixtures/structural/occurrence-record/corpus.json"
   ],
   "excluded": [
     {
@@ -281,6 +295,10 @@
     {
       "path": "study/fixtures/graph/cases.json",
       "reason": "Graph cases: each names its deliveries in order and the outcome or graph rules expected for each; checked by Tests/test_study_graph.py, not a FHIR resource."
+    },
+    {
+      "path": "scheduler/fixtures/occurrences/cases.json",
+      "reason": "Occurrence cases: each names the stored resources of a user, some of them deliberately invalid, and the occurrences that follow from them; checked by Tests/test_scheduler_occurrences.py, not a FHIR resource."
     },
     {
       "path": "questionnaire/fixtures/validator/validator-expectations.json",

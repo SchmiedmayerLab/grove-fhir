@@ -46,10 +46,12 @@ The package graph is:
 | `org.grovealliance.fhir.oura` | Oura-exclusive mappings; depends on Mobile, Sensor, and the Connected Provider Adapter |
 | `org.grovealliance.fhir.google-health` | Google Health API-exclusive mappings; depends on Mobile, Sensor, and the Connected Provider Adapter |
 | `org.grovealliance.fhir.study` | Study protocols, assigned task occurrences, and their accepted questionnaire results; depends on Questionnaire |
+| `org.grovealliance.fhir.scheduler` | Scheduled tasks, how their occurrences are calculated, and records of what the user has done; independent of the other packages |
 
 Use the [HealthKit adapter](https://schmiedmayerlab.github.io/grove-fhir/healthkit/), [Health Connect adapter](https://schmiedmayerlab.github.io/grove-fhir/health-connect/), [Sensor and waveform guide](https://schmiedmayerlab.github.io/grove-fhir/sensor/), [Clinical Records guide](https://schmiedmayerlab.github.io/grove-fhir/clinical-records/), [SensorKit adapter](https://schmiedmayerlab.github.io/grove-fhir/sensorkit/), or [connected-provider adapter](https://schmiedmayerlab.github.io/grove-fhir/providers/) for the applicable already-obtained source data.
 Use the [Questionnaire Exchange guide](https://schmiedmayerlab.github.io/grove-fhir/questionnaire/) to publish instruments and exchange their responses.
 Use the [Study Exchange guide](https://schmiedmayerlab.github.io/grove-fhir/study/) to exchange the task occurrences a study assigns and the responses that complete them.
+Use the [Scheduler guide](https://schmiedmayerlab.github.io/grove-fhir/scheduler/) to store the tasks of an application and what its user has done, for several devices and platforms.
 Adapter packages define mappings and conformance; they do not fetch provider or platform data, authenticate to provider APIs, or prescribe persistence behavior.
 
 ## Development

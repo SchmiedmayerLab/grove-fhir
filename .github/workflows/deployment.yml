@@ -198,7 +198,8 @@ jobs:
             --package sensor=sensor/output/package.tgz \
             --package clinical-records=clinical-records/output/package.tgz \
             --package healthkit=healthkit/output/package.tgz \
-            --package study=study/output/package.tgz
+            --package study=study/output/package.tgz \
+            --package scheduler=scheduler/output/package.tgz
       - name: Verify the assembled site
         run: >-
           python3 Scripts/check-publication.py

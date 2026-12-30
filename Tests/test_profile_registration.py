@@ -28,6 +28,7 @@ GUIDES = (
     "google-health",
     "questionnaire",
     "study",
+    "scheduler",
 )
 
 

@@ -39,8 +39,12 @@ ROOT = Path(__file__).resolve().parent.parent
 MANIFEST = ROOT / "Conformance/fixture-validator-manifest.json"
 GROVE_CANONICAL_PREFIX = "https://grovealliance.org/fhir/"
 NEGATIVE_CORPUS_KEYS = {"schemaVersion", "purpose", "profile", "control", "cases"}
-NEGATIVE_CASE_EXPECTATIONS = {"expectedInvariant", "expectedBinding", "expectedRequired"}
+NEGATIVE_CASE_EXPECTATIONS = {
+    "expectedInvariant", "expectedBinding", "expectedCodeBinding", "expectedRequired",
+}
 REQUIRED_BINDING_FAILURE = "a coding from this value set is required"
+# A code element has no system, so the Validator reports a value outside its value set in other words, and in two messages.
+CODE_BINDING_FAILURES = ("was not found in the value set", "The System URI could not be determined")
 REQUIRED_ELEMENT_FAILURE = "minimum required = 1, but only found 0"
 
 
@@ -181,8 +185,8 @@ def declared_negative_corpora(manifest: dict[str, Any]) -> list[dict[str, Any]]:
                 or set(case) - NEGATIVE_CASE_EXPECTATIONS - {"path", "alsoRejected"}
             ):
                 raise ProducerValidationError(
-                    f"{case_label} must declare path, exactly one of expectedInvariant, "
-                    "expectedBinding or expectedRequired, and at most alsoRejected"
+                    f"{case_label} must declare path, exactly one of expectedInvariant, expectedBinding, "
+                    "expectedCodeBinding or expectedRequired, and at most alsoRejected"
                 )
             also_rejected = case.get("alsoRejected", [])
             expectation = next(iter(set(case) & NEGATIVE_CASE_EXPECTATIONS))
@@ -209,6 +213,8 @@ def expected_rejections(case: dict[str, Any]) -> list[tuple[str, ...]]:
         expected = [(f"Constraint failed: {case['expectedInvariant']}:",)]
     elif "expectedRequired" in case:
         expected = [(f"{case['expectedRequired']}: {REQUIRED_ELEMENT_FAILURE}",)]
+    elif "expectedCodeBinding" in case:
+        expected = [(case["expectedCodeBinding"], failure) for failure in CODE_BINDING_FAILURES]
     else:
         expected = [(case["expectedBinding"], REQUIRED_BINDING_FAILURE)]
     expected.extend((fragment,) for fragment in case.get("alsoRejected", []))

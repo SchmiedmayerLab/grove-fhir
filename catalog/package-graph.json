@@ -441,6 +441,19 @@
         "grove-study-questionnaire-task",
         "grove-study-task"
       ]
+    },
+    {
+      "source": "scheduler",
+      "packageId": "org.grovealliance.fhir.scheduler",
+      "canonical": "https://grovealliance.org/fhir/scheduler",
+      "dependencies": [
+        "hl7.terminology.r4#7.5.0",
+        "hl7.fhir.uv.extensions.r4#5.4.0"
+      ],
+      "profiles": [
+        "grove-scheduler-occurrence-record",
+        "grove-scheduler-task-version"
+      ]
     }
   ]
 }

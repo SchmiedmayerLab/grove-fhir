@@ -44,6 +44,7 @@ NORMATIVE_CORPUS_ROOTS = (
     "questionnaire/fixtures/pairs",
     "questionnaire/fixtures/validator",
     "study/fixtures",
+    "scheduler/fixtures",
 )
 
 

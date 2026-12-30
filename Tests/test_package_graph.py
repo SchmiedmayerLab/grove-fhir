@@ -47,6 +47,7 @@ class PackageGraphTests(unittest.TestCase):
                 "oura",
                 "google-health",
                 "study",
+                "scheduler",
             ],
         )
         self.assertEqual(len(sources), len(set(sources)))

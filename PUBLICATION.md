@@ -35,6 +35,7 @@ Default-branch builds replace one reader-facing preview for each package:
 | `org.grovealliance.fhir.oura` | `/oura/ci-build/` |
 | `org.grovealliance.fhir.google-health` | `/google-health/ci-build/` |
 | `org.grovealliance.fhir.study` | `/study/ci-build/` |
+| `org.grovealliance.fhir.scheduler` | `/scheduler/ci-build/` |
 
 These paths are relative to `https://schmiedmayerlab.github.io/grove-fhir`.
 Versionless aliases are previews, not canonical resource URLs and not immutable release history. `publication/config.json` is the sole route inventory; `npm run pages:build` and `Scripts/check-publication.py` verify it.

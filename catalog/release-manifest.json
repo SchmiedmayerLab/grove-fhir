@@ -155,6 +155,15 @@
         "hl7.fhir.uv.extensions.r4#5.4.0",
         "org.grovealliance.fhir.questionnaire#0.10.0"
       ]
+    },
+    {
+      "source": "scheduler",
+      "packageId": "org.grovealliance.fhir.scheduler",
+      "canonical": "https://grovealliance.org/fhir/scheduler",
+      "directDependencies": [
+        "hl7.terminology.r4#7.5.0",
+        "hl7.fhir.uv.extensions.r4#5.4.0"
+      ]
     }
   ],
   "normativeCatalogs": [

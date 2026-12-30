@@ -70,6 +70,10 @@ class DraftGuideSelectionTests(unittest.TestCase):
             MODULE.select(["study/fixtures/graph/cases.json"]),
             ["questionnaire", "study"],
         )
+        self.assertEqual(
+            MODULE.select(["scheduler/fixtures/occurrences/cases.json"]),
+            ["scheduler"],
+        )
 
     def test_shared_build_or_unknown_catalog_change_builds_all(self) -> None:
         all_guides = [
@@ -85,6 +89,7 @@ class DraftGuideSelectionTests(unittest.TestCase):
             "oura",
             "google-health",
             "study",
+            "scheduler",
         ]
         self.assertEqual(MODULE.select(["Scripts/build-guides.sh"]), all_guides)
         self.assertEqual(MODULE.select(["catalog/profile-claims.json"]), all_guides)
