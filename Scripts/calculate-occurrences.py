@@ -25,9 +25,10 @@ from collections import defaultdict
 from collections.abc import Callable
 from dataclasses import dataclass
 from datetime import date, timedelta
-from decimal import Decimal
+from decimal import Decimal, InvalidOperation
 from fractions import Fraction
-from math import floor, inf, isfinite
+from math import floor, inf
+from pathlib import Path
 from typing import Any
 
 GUIDE = "https://grovealliance.org/fhir/scheduler/StructureDefinition/grove-scheduler-"
@@ -148,12 +149,28 @@ def whole_number(value: Any, smallest: int, largest: int = LARGEST) -> int:
 
 
 def number(value: Any) -> Fraction:
-    """The exact value of a number. A float has already lost digits, so the caller parses decimals as Decimal."""
-    need(isinstance(value, int | float | Decimal) and not isinstance(value, bool) and isfinite(value))
-    if isinstance(value, Decimal):
-        # No number in a schedule is that large or small, and a fraction would need all of its digits.
-        need(abs(value.adjusted()) < 1000)
+    """The exact value of a number that parse_json() has read."""
+    need(isinstance(value, int | Decimal) and not isinstance(value, bool))
     return Fraction(value)
+
+
+def exact_number(text: str) -> int | Decimal | str:
+    """A number with all of its digits. One that is too large or too small for any schedule stays a text.
+
+    So only the version that contains it is unsupported, and the calculation goes on for all others.
+    """
+    try:
+        value = Decimal(text)
+    except InvalidOperation:
+        return text
+    if not value.is_finite() or abs(value.adjusted()) > 100:
+        return text
+    return int(value) if text.removeprefix("-").isdigit() else value
+
+
+def parse_json(text: str) -> Any:
+    """Parses JSON without rounding its numbers, as conformance.md requires."""
+    return json.loads(text, parse_float=exact_number, parse_int=exact_number, parse_constant=str)
 
 
 def read_date(value: Any) -> date:
@@ -547,8 +564,7 @@ def calculate(resources: list[Any], first: str, last: str) -> Json:
 def main() -> None:
     if len(sys.argv) != 4:
         sys.exit(__doc__)
-    with open(sys.argv[1], encoding="utf-8") as file:
-        resources = json.load(file, parse_float=Decimal)
+    resources = parse_json(Path(sys.argv[1]).read_text(encoding="utf-8"))
     print(json.dumps(calculate(resources, sys.argv[2], sys.argv[3]), indent=2, ensure_ascii=False))
 
 

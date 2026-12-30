@@ -13,20 +13,17 @@ import importlib.util
 import json
 import re
 import unittest
-from decimal import Decimal
 from pathlib import Path
 from typing import Any
 
 
 ROOT = Path(__file__).resolve().parents[1]
-CASES = json.loads(
-    (ROOT / "scheduler/fixtures/occurrences/cases.json").read_text(encoding="utf-8"), parse_float=Decimal
-)["cases"]
 SPEC = importlib.util.spec_from_file_location(
     "calculate_occurrences", ROOT / "Scripts/calculate-occurrences.py"
 )
 MODULE = importlib.util.module_from_spec(SPEC)
 SPEC.loader.exec_module(MODULE)
+CASES = MODULE.parse_json((ROOT / "scheduler/fixtures/occurrences/cases.json").read_text(encoding="utf-8"))["cases"]
 
 
 class SchedulerOccurrenceTests(unittest.TestCase):
@@ -49,13 +46,21 @@ class SchedulerOccurrenceTests(unittest.TestCase):
         resources = next(case for case in CASES if case["name"] == "every-day-of-the-week")["resources"]
         expected = MODULE.calculate(resources, "2027-01-01", "2027-03-01")["occurrences"]
         self.assertTrue(expected)
-        for number in ("1e1000000", "1e-1000000", "1e999999999", "Infinity", "NaN"):
-            broken = json.loads(json.dumps(resources[0]))
-            broken |= {"id": "broken", "identifier": [{"system": "https://example.org/other", "value": "x"}]}
-            broken["occurrenceTiming"]["repeat"]["period"] = Decimal(number)
-            with self.subTest(number=number):
-                result = MODULE.calculate([*resources, broken], "2027-01-01", "2027-03-01")
-                self.assertEqual(result, {"occurrences": expected, "reported": ["ServiceRequest/broken"]})
+        other = {"id": "broken", "identifier": [{"system": "https://example.org/other", "value": "x"}]}
+        text = json.dumps([*resources, {**resources[0], **other}])
+        numbers = (
+            "1e1000000", "1e-1000000", "1e1000000000000000000", "1e-1000000000000000000", "1" + "0" * 309,
+            "1" + "0" * 5000, "0." + "0" * 5000 + "1", "-1", "0", "Infinity", "NaN", "null", '"1"',
+        )
+        start = text.rindex('"period": ') + len('"period": ')
+        end = min(text.index(mark, start) for mark in ",}")
+        for number in numbers:
+            with self.subTest(number=number[:30]):
+                broken = MODULE.parse_json(text[:start] + number + text[end:])
+                self.assertEqual(
+                    MODULE.calculate(broken, "2027-01-01", "2027-03-01"),
+                    {"occurrences": expected, "reported": ["ServiceRequest/broken"]},
+                )
 
     def test_the_ids_of_the_example_versions_are_calculated(self) -> None:
         source = (ROOT / "scheduler/input/fsh/examples.fsh").read_text(encoding="utf-8")

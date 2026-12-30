@@ -39,7 +39,10 @@ It reports a warning, not an error, if a registration names another resource (`g
 
 FHIR libraries often drop fields that FHIR doesn't define.
 In a schedule, this could go unnoticed and show a task on wrong days, for example if a server writes `daysOfWeek` instead of `dayOfWeek`.
-A reader compares the schedule that its library has read with the stored one.
+A reader compares the schedule that its library has read with the stored one, and parses decimals without rounding them.
+
+The Validator accepts an `id` or an extension on a single field of a schedule, such as `_timeOfDay`, also inside the start and the triggers.
+A writer never writes one, and for a reader, the version is [unsupported](#unsupported-resources).
 
 #### Validation of a user's resources
 
