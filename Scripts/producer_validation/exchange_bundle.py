@@ -55,6 +55,7 @@ from .healthkit_metadata import (
     validate_healthkit_clinical_time_zones, validate_healthkit_metadata, validate_healthkit_own_time_zone,
 )
 from .io import CanonicalJSONError, canonical_bytes, lossless_tree, read_json
+from .payloads import validate_source_periods
 from .profiles import (
     codeable_concept_codings,
     validate_active_adapter_only_output_profile_claim,
@@ -177,6 +178,7 @@ def validate_resource_profile_claims(
     validate_sensorkit_quantity_domains(resource, label)
     validate_sensor_contract(resource, label)
     validate_recording_format(resource, label)
+    validate_source_periods(resource, label)
 
 
 def _extension_identifiers(resource: dict[str, Any], url: str) -> list[Any]:

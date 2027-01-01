@@ -6,7 +6,7 @@
 #
 # SPDX-License-Identifier: MIT
 #
-"""The offline terminology gate over the pinned LOINC and UCUM tables.
+"""The offline terminology gate over the pinned LOINC, UCUM and MDC excerpts.
 
 Guides build with -tx n/a, so nothing checks codes at build time; this gate is
 the deterministic replacement. It fails when a catalog or FSH source uses a
@@ -19,6 +19,7 @@ PROPERTY of the code it quantifies.
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 import re
 import sys
@@ -50,10 +51,62 @@ def collect_codings(value: object, where: str, loinc: list, ucum: list) -> None:
             collect_codings(child, f"{where}[{index}]", loinc, ucum)
 
 
+def check_device_versions(catalog: dict, raw: bytes | None = None) -> None:
+    """Verify the three English labels offline and optionally replay both PHD expansions."""
+    policy = catalog["deviceVersion"]
+    source = policy["source"]
+    system = catalog["system"]
+    codes = {code for profile in policy["profiles"].values() for code in profile["slices"].values()}
+    rows = catalog["concepts"]
+    expected = [[system, code, rows[code]["display"]] for code in sorted(codes)]
+    projection = json.dumps(expected, separators=(",", ":")).encode()
+    if (any(rows[code]["status"] != "verified" for code in codes)
+            or hashlib.sha256(projection).hexdigest() != source["projectionSHA256"]):
+        raise ValueError("MDC device version projection changed")
+    if raw is None:
+        return
+    if hashlib.sha256(raw).hexdigest() != source["sha256"]:
+        raise ValueError("PHD expansions digest changed")
+    bundle = json.loads(raw)
+    if bundle["resourceType"] != "Bundle" or bundle["type"] != "collection":
+        raise ValueError("expected the PHD expansion bundle")
+    identifiers = []
+    for entry in bundle["entry"]:
+        value_set = entry["resource"]
+        if value_set.get("url") != source["valueSet"]:
+            continue
+        if (value_set["resourceType"] != "ValueSet" or value_set["status"] != "active"
+                or value_set["version"] != source["version"]):
+            raise ValueError("unexpected MDC ValueSet release")
+        expansion = value_set["expansion"]
+        identifiers.append(expansion["identifier"])
+        for name, key, value in (
+            ("used-codesystem", "valueUri", system + "|" + policy["edition"]),
+            ("displayLanguage", "valueCode", policy["language"]),
+        ):
+            matches = [p for p in expansion["parameter"] if p["name"] == name]
+            if matches != [{"name": name, key: value}]:
+                raise ValueError(f"missing, ambiguous or changed MDC {name}")
+        members = expansion["contains"]
+        if (expansion["offset"] != 0 or expansion["total"] != len(members)
+                or len({m["code"] for m in members}) != len(members)
+                or any(set(m) != {"system", "code", "display"} or m["system"] != system for m in members)):
+            raise ValueError("incomplete, ambiguous or unexpected MDC expansion")
+        actual = sorted([system, m["code"], m["display"]] for m in members if m["code"] in codes)
+        if actual != expected:
+            raise ValueError("MDC expansion disagrees with catalog")
+    if len(set(identifiers)) != 2 or sorted(identifiers) != sorted(source["expansionIdentifiers"]):
+        raise ValueError("missing, duplicate or changed MDC expansion identifier")
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--root", type=Path, default=REPOSITORY_ROOT)
-    root = parser.parse_args().root.resolve()
+    parser.add_argument("--mdc-stdin", action="store_true", help="verify the pinned PHD expansions.json on stdin")
+    args = parser.parse_args()
+    root = args.root.resolve()
+    check_device_versions(load(root, "iso-11073-10101-concepts.json"),
+                          sys.stdin.buffer.read() if args.mdc_stdin else None)
     concepts = load(root, "loinc-concepts.json")
     annotations = load(root, "ucum-annotations.json")["annotations"]
     table = UcumTable(load(root, "ucum-units.json"))

@@ -10,12 +10,16 @@
 set -euo pipefail
 
 offline=false
-if [[ "${1:-}" == "--offline" ]]; then
+list_bootstrap=false
+if [[ "${1:-}" == "--list-bootstrap-packages" ]]; then
+  list_bootstrap=true
+  shift
+elif [[ "${1:-}" == "--offline" ]]; then
   offline=true
   shift
 fi
-if (( $# > 1 )); then
-  echo "Usage: $0 [--offline] [tools-directory]" >&2
+if (( $# > 1 )) || [[ "$list_bootstrap" == "true" && $# != 0 ]]; then
+  echo "Usage: $0 [--offline] [tools-directory] | --list-bootstrap-packages" >&2
   exit 2
 fi
 
@@ -69,6 +73,13 @@ readonly FHIR_PACKAGE_ARCHIVES=(
   "hl7.terminology.r5|7.5.0|cabae9ff7828c05173369bd2244ab6eabafe19d65b02c140a76638c1f3a56bf9"
 )
 
+# The public inventory is the same checked-in pin array used to download packages.
+# Each line is packageId|version|sha256; no cache creation, downloads or Node are needed.
+if [[ "$list_bootstrap" == "true" ]]; then
+  printf '%s\n' "${FHIR_PACKAGE_ARCHIVES[@]}" | LC_ALL=C sort
+  exit 0
+fi
+
 mkdir -p "$TOOLS_DIRECTORY" "$FHIR_PACKAGE_CACHE"
 
 download_and_verify() {
@@ -107,6 +118,16 @@ download_and_verify() {
   mv "$temporary_file" "$destination"
 }
 
+verify_timezone_catalog() {
+  local specification timezone_wheel timezone_url timezone_sha256 timezone_extension
+  specification=$(python3 -B "$REPOSITORY_ROOT/Scripts/producer_validation/timezone_catalog.py" --bootstrap-pin)
+  IFS='|' read -r timezone_wheel timezone_url timezone_sha256 timezone_extension <<< "$specification"
+  download_and_verify "$timezone_url" "$TOOLS_DIRECTORY/$timezone_wheel" "$timezone_sha256"
+  python3 -B "$REPOSITORY_ROOT/Scripts/producer_validation/timezone_catalog.py" --check \
+    --wheel "$TOOLS_DIRECTORY/$timezone_wheel" \
+    --extension-package "$TOOLS_DIRECTORY/$timezone_extension"
+}
+
 download_and_verify \
   "https://github.com/HL7/fhir-ig-publisher/releases/download/${PUBLISHER_VERSION}/publisher.jar" \
   "$TOOLS_DIRECTORY/publisher.jar" \
@@ -136,3 +157,6 @@ for package_specification in "${FHIR_PACKAGE_ARCHIVES[@]}"; do
     --cache-root "$FHIR_PACKAGE_CACHE" \
     "$package_archive"
 done
+
+# Both bootstrap modes verify the catalog from the actual pinned public inputs before guide QA.
+verify_timezone_catalog

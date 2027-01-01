@@ -263,8 +263,13 @@ Connected-provider outputs from Google Health, Oura and Withings preserve the ex
 Their fraction digits are written as the source states them, including trailing zeros.
 The machine-readable rules and adapter overrides are in `catalog/measurement-catalog.json#effectiveCanonicalization`.
 Every `effectiveDateTime` and `effectivePeriod` bound states a time of day and an offset: the numeric UTC offset the source supplies, otherwise UTC, never an invented one; a calendar date alone is invalid.
+Compare represented Period endpoints on the UTC timeline using all written fractional digits, including when the endpoints carry different offsets.
+The end must be at or after the start; step-count and wheelchair-push-count profiles require a positive duration.
+Refuse a pair of full dateTime bounds if exact comparison cannot be established, including unsupported leap-second values.
+The producer and exchange conformance checks enforce this chronology in addition to the FHIR Validator.
 This rule does not apply to Sensor or ECG `SampledData`, whose exact Decimal timing contract is defined by the Sensor guide.
-When the source also supplies an IANA time-zone name, attach the standard `timezone` extension; the name must agree with the offset at that instant.
+When the source also supplies an IANA time-zone name, attach the standard `timezone` extension (5.4.0); the name must agree with the offset at that instant, using the IANA edition pinned in `catalog/timezone-catalog.json`.
+Accept exact Zone and Link names from that edition and preserve the supplied name.
 A receiver takes the instant from the offset.
 It accepts a record whose time-zone name gives another offset at that instant, because its time-zone rules can be older than the producer's, and reports a warning that names the zone, the written offset and the edition of its time-zone rules.
 

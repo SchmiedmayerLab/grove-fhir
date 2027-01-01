@@ -154,9 +154,9 @@ jobs:
       - uses: ruby/setup-ruby@v1
         with:
           # eventmachine 1.2.7, which Jekyll requires, does not compile with Ruby 4.1.
-          ruby-version: "4.0"
+          ruby-version: "4.0.10"
           bundler-cache: false
-          bundler: latest
+          bundler: "4.0.23"
       - uses: actions/cache@v6
         with:
           path: |
@@ -171,6 +171,8 @@ jobs:
           bundle config set --local bin "$GITHUB_WORKSPACE/.build/bin"
           bundle install --jobs 4 --retry 3
           ./Scripts/download-fhir-tools.sh "$GITHUB_WORKSPACE/.build/fhir-tools"
+          git status --short --untracked-files=all
+          test -z "$(git status --porcelain=v1 --untracked-files=all)"
       - name: Replay the verified closure and build in the offline lane
         env:
           GROVE_TX_OFFLINE: "1"

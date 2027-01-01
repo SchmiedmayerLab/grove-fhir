@@ -179,6 +179,10 @@ for guide in "${guides[@]}"; do
       "$guide_package_directory"
     )
   fi
+  if [[ "$offline_build" == "true" && "${GROVE_CAPTURE_GUIDE_INPUTS:-0}" == "1" ]]; then
+    python3 "$REPOSITORY_ROOT/Scripts/guide_package_inputs.py" \
+      --cache "$FHIR_PACKAGE_CACHE" --guide "$guide" --before
+  fi
   (
     cd "$guide"
     GROVE_FHIR_TOOL_HOME="$FHIR_TOOL_HOME" \

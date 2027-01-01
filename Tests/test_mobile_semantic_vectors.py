@@ -125,7 +125,7 @@ class MobileSemanticVectorTests(unittest.TestCase):
                     "adapters": ["google-health-api", "oura", "withings"],
                     "precision": "source",
                     "rounding": "none",
-                    "rule": "Preserve each exact source instant and its supplied numeric UTC offset, including fractional seconds. Do not round provider effective times to milliseconds. Write the fraction digits as the source states them, including trailing zeros.",
+                    "rule": "Preserve each exact source instant and its supplied numeric UTC offset, including fractional seconds. Do not round provider effective times to milliseconds. Write the fraction digits as the source states them, including trailing zeros. Compare represented Period endpoints on the UTC timeline at their full written fractional precision; the end must not precede the start, and profiles requiring nonzero duration retain that requirement. Refuse a pair of full dateTime bounds if exact comparison cannot be established, including unsupported leap-second values.",
                 },
             },
         )

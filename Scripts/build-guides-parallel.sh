@@ -21,8 +21,12 @@ set -euo pipefail
 
 REPOSITORY_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 readonly REPOSITORY_ROOT
-readonly WARM_HOME="$REPOSITORY_ROOT/.build/fhir-home"
 readonly WAVE_ROOT="$REPOSITORY_ROOT/.build/parallel-homes"
+WARM_HOME="$REPOSITORY_ROOT/.build/fhir-home"
+if [[ "${GROVE_TX_OFFLINE:-0}" == "1" ]]; then
+  WARM_HOME="$WAVE_ROOT/seed"
+fi
+readonly WARM_HOME
 
 # The waves come from Scripts/guide-build-plan.py, which derives them from each guide's own
 # dependencies. Writing them here as well would be a second place to forget when a guide is added.
@@ -34,15 +38,18 @@ if pgrep -f "publisher.jar" > /dev/null 2>&1; then
   exit 2
 fi
 
-"$REPOSITORY_ROOT/Scripts/build-guides.sh" --bootstrap-only
+rm -rf "$WAVE_ROOT"
+mkdir -p "$WAVE_ROOT"
+GROVE_FHIR_HOME_OVERRIDE="$WARM_HOME" "$REPOSITORY_ROOT/Scripts/build-guides.sh" --bootstrap-only
 
 if [[ ! -d "$WARM_HOME/.fhir/packages" ]]; then
   echo "error: the bootstrap left no package cache at $WARM_HOME" >&2
   exit 2
 fi
 
-rm -rf "$WAVE_ROOT"
-mkdir -p "$WAVE_ROOT"
+if [[ "${GROVE_TX_OFFLINE:-0}" == "1" ]]; then
+  python3 "$REPOSITORY_ROOT/Scripts/guide_package_inputs.py" --cache "$WARM_HOME/.fhir/packages"
+fi
 
 build_one() {
   local guide="$1"
@@ -56,8 +63,12 @@ build_one() {
       rm -rf "$home/.fhir"
       cp -R "$WARM_HOME/.fhir" "$home/.fhir"
     fi
-    GROVE_SKIP_BOOTSTRAP=1 GROVE_FHIR_HOME_OVERRIDE="$home" \
+    GROVE_SKIP_BOOTSTRAP=1 GROVE_FHIR_HOME_OVERRIDE="$home" GROVE_CAPTURE_GUIDE_INPUTS=1 \
       "$REPOSITORY_ROOT/Scripts/build-guides.sh" "$guide"
+    if [[ "${GROVE_TX_OFFLINE:-0}" == "1" ]]; then
+      python3 "$REPOSITORY_ROOT/Scripts/guide_package_inputs.py" \
+        --cache "$home/.fhir/packages" --guide "$guide"
+    fi
     rm -rf "$home"
   } > "$WAVE_ROOT/$guide.log" 2>&1
 }

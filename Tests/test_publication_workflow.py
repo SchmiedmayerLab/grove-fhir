@@ -9,6 +9,7 @@ import hashlib
 import importlib.util
 import io
 import json
+import shutil
 import subprocess
 import tarfile
 import tempfile
@@ -26,13 +27,35 @@ STAGE = importlib.util.module_from_spec(SPEC)
 SPEC.loader.exec_module(STAGE)
 
 
-def package(path: Path, metadata: dict) -> None:
+def package(path: Path, metadata: dict, release_label: str | None = None) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
+    files = {"package.json": metadata}
+    if release_label is not None:
+        package_id = metadata["name"]
+        filename = f"ImplementationGuide-{package_id}.json"
+        files[filename] = {
+            "resourceType": "ImplementationGuide",
+            "id": package_id,
+            "packageId": package_id,
+            "url": f"https://example.org/fhir/ImplementationGuide/{package_id}",
+            "status": "draft",
+            "definition": {"extension": [{
+                "url": "http://hl7.org/fhir/tools/StructureDefinition/ig-parameter",
+                "extension": [
+                    {"url": "code", "valueCode": "releaselabel"},
+                    {"url": "value", "valueString": release_label},
+                ],
+            }]},
+        }
+        files[".index.json"] = {"index-version": 2, "files": [{
+            "filename": filename, "resourceType": "ImplementationGuide", "id": package_id,
+        }]}
     with tarfile.open(path, "w:gz") as archive:
-        payload = json.dumps(metadata).encode()
-        member = tarfile.TarInfo("package/package.json")
-        member.size = len(payload)
-        archive.addfile(member, io.BytesIO(payload))
+        for name, value in files.items():
+            payload = json.dumps(value).encode()
+            member = tarfile.TarInfo(f"package/{name}")
+            member.size = len(payload)
+            archive.addfile(member, io.BytesIO(payload))
 
 
 class DevelopmentBannerTests(unittest.TestCase):
@@ -233,32 +256,48 @@ class PublicationStagingTests(unittest.TestCase):
         STAGE.write_json(root / 'publication/release.json', {'status': 'draft', 'sequence': 'Releases',
                          'description': 'Example', 'previousPublication': None})
         STAGE.write_json(root / 'publication/publish-setup.json', {'website': {'url': config['canonicalBaseUrl']}})
-        STAGE.write_json(root / 'catalog/release-manifest.json', {'releaseVersion': '0.9.0', 'toolchain': {'igPublisher': {'version': '3.0.3'}}})
+        release_path = root / 'catalog/release-manifest.json'
+        entries = [{'source': guide['source'], 'packageId': f"org.grovealliance.fhir.{guide['source']}",
+                    'directDependencies': []} for guide in guides]
+        STAGE.write_json(release_path, {'releaseVersion': '0.9.0', 'guides': entries,
+                         'toolchain': {'igPublisher': {'version': '3.0.3'}}})
         history = root / f'.build/publication-tools/history-{STAGE.HISTORY_REVISION}.tar.gz'
         history.parent.mkdir(parents=True)
         with tarfile.open(history, 'w:gz') as tar:
             item = tarfile.TarInfo('upstream/history.template')
             item.size = 4
             tar.addfile(item, io.BytesIO(b'test'))
-        for guide in guides:
-            name = guide['source']
+        output = root / '.build/release'
+        output.mkdir()
+        receipts = []
+        manifest_hash = STAGE.CHECK.digest(release_path)
+        for entry in entries:
+            name, package_id = entry['source'], entry['packageId']
             (root / name / 'input/fsh').mkdir(parents=True)
             (root / name / 'input/fsh/example.fsh').write_text('Profile: Example')
             (root / name / 'sushi-config.yaml').write_text('releaseLabel: ci-build\n')
-            package(root / name / 'output/package.tgz', {'name': f'org.grovealliance.fhir.{name}',
-                    'version': '0.9.0', 'title': name, 'canonical': f'https://example.org/fhir/{name}'})
-        output = root / '.build/release'
-        output.mkdir()
+            source = root / name / 'output/package.tgz'
+            package(source, {'name': package_id, 'version': '0.9.0', 'title': name,
+                    'canonical': f'https://example.org/fhir/{name}', 'url': f'https://example.org/fhir/{name}/0.9.0',
+                    'fhirVersions': ['4.0.1'], 'dependencies': {}}, release_label='ci-build')
+            shutil.copyfile(source, output / f'{package_id}-0.9.0.tgz')
+            qa_json = output / f'{package_id}-0.9.0-qa.json'
+            qa_html = output / f'{package_id}-0.9.0-qa.html'
+            qa_json.write_text('{}')
+            qa_html.write_text('source QA')
+            receipts.append({'guide': name, 'sourceRevision': 'a' * 40, 'releaseManifestSha256': manifest_hash,
+                             'seedArchiveSHA256': {}, 'seedArchiveContent': {}, 'content': {}, 'dependencies': {},
+                             'sushi': [], 'packageSHA256': STAGE.CHECK.digest(source),
+                             'qaJsonSHA256': STAGE.CHECK.digest(qa_json), 'qaHtmlSHA256': STAGE.CHECK.digest(qa_html)})
         names = ('grove-fhir-machine-contracts-0.9.0.tar.gz', 'machine-contract-index-0.9.0.json',
                  'release-manifest-0.9.0.json', 'mobile-semantic-snapshot-0.9.0.json')
         for name in names:
             (output / name).write_text('{}')
         STAGE.write_json(output / 'build-provenance-0.9.0.json', {
             'sourceRevision': 'a'*40, 'releaseVersion': '0.9.0',
-            'releaseManifestSha256': STAGE.CHECK.digest(root / 'catalog/release-manifest.json')})
-        names += ('build-provenance-0.9.0.json',)
+            'releaseManifestSha256': manifest_hash, 'dependencyBootstrap': {'guidePackageInputs': receipts}})
         (output / 'SHA256SUMS').write_text(''.join(
-            f"{STAGE.CHECK.digest(output / name)}  {name}\n" for name in names))
+            f"{STAGE.CHECK.digest(path)}  {path.name}\n" for path in sorted(output.iterdir())))
         return guides, config, history, output
 
     def test_staging_invokes_standard_publisher_and_packages_validated_output(self):
@@ -269,6 +308,14 @@ class PublicationStagingTests(unittest.TestCase):
 
             def run(command, **kwargs):
                 calls.append(command)
+                if command[0].endswith('/download-fhir-tools.sh'):
+                    home = Path(kwargs['env']['GROVE_FHIR_HOME_OVERRIDE'])
+                    (home / '.fhir/packages').mkdir(parents=True)
+                if command[0] == 'node' and Path(command[1]).name == 'cache-fhir-package.cjs':
+                    published_archive = Path(command[-1])
+                    metadata = STAGE.CHECK.package_metadata(published_archive)
+                    identity = f"{metadata['name']}#{metadata['version']}"
+                    STAGE.checked_extract(published_archive, Path(command[3]) / identity)
                 if 'Scripts/fhir_package_semantic_snapshot.py' in command:
                     Path(command[command.index('--output') + 1]).write_text('{"published":true}')
                 if '-go-publish' in command:
@@ -286,8 +333,8 @@ class PublicationStagingTests(unittest.TestCase):
                     published = web / name / '0.9.0'
                     metadata = STAGE.CHECK.package_metadata(source / 'output/package.tgz')
                     metadata['url'] = request['path']
-                    package(published / 'package.tgz', metadata)
-                    package(web / name / 'package.tgz', metadata)
+                    package(published / 'package.tgz', metadata, release_label='draft')
+                    package(web / name / 'package.tgz', metadata, release_label='draft')
                     (web / name / 'index.html').write_text('<html><body><!--ReleaseHeader--><p id="publish-box">Published</p><!--EndReleaseHeader--></body></html>')
                     (web / name / 'qa.json').write_text('{}')
                     (web / name / 'qa.html').write_text('QA')
@@ -298,13 +345,20 @@ class PublicationStagingTests(unittest.TestCase):
                         'version': '0.9.0', 'path': request['path'], 'current': True}]})
                 return subprocess.CompletedProcess(command, 0)
 
+            def installed_content(_root, _manifest, cache, archives):
+                return {}, {identity: STAGE.cache_content(cache)[identity] for identity in archives}
+
             with mock.patch.object(STAGE, 'ROOT', root), \
                  mock.patch.object(STAGE, 'HISTORY_SHA256', hashlib.sha256(history.read_bytes()).hexdigest()), \
                  mock.patch.object(STAGE.PLAN, 'waves', return_value=[[g['source'] for g in guides]]), \
+                 mock.patch.object(STAGE, 'selections', return_value={'sushi': []}) as selections, \
+                 mock.patch.object(STAGE, 'verify_installed_packages', side_effect=installed_content), \
                  mock.patch.object(STAGE.subprocess, 'check_output', side_effect=lambda cmd, **kw: 'a'*40 if 'rev-parse' in cmd else '[[]]' if cmd[0] == 'gh' else ''), \
                  mock.patch.object(STAGE.subprocess, 'run', side_effect=run):
                 archive = STAGE.stage(output=root / '.build/publication-release', evidence=output, publication_date='2026-11-13')
             self.assertEqual(len([c for c in calls if '-go-publish' in c]), len(guides))
+            self.assertEqual(selections.call_count, len(guides))
+            self.assertTrue(all(call.kwargs == {'builds': 2} for call in selections.call_args_list))
             self.assertEqual(json.loads((archive.parent / 'mobile-semantic-snapshot-0.9.0.json').read_text()),
                              {"published": True})
             self.assertTrue(any('Scripts/validate-questionnaire-fhir.py' in c for c in calls))

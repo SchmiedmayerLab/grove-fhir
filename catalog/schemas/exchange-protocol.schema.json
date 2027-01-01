@@ -461,9 +461,51 @@
     "entryIdentity": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["selection", "resourceIdentifierPriority", "provenanceKey", "contextSnapshotRoles", "fullUrl"],
+      "required": ["selection", "resourceIdentifierPriority", "provenanceKey", "contextSnapshotRoles", "fullUrl", "identifierTypeBinding"],
       "properties": {
         "selection": { "$ref": "#/$defs/nonempty" },
+        "identifierTypeBinding": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["r4Element", "strength", "valueSet", "corePackageSHA256", "codingSystem", "noApplicableMember", "resourceCopies"],
+          "properties": {
+            "r4Element": { "const": "Extension.value[x].type" },
+            "strength": { "const": "extensible" },
+            "valueSet": { "const": "http://hl7.org/fhir/ValueSet/identifier-type|4.0.1" },
+            "corePackageSHA256": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+            "codingSystem": { "const": "https://grovealliance.org/fhir/mobile/CodeSystem/grove-identifier-role" },
+            "noApplicableMember": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["source-output", "device-snapshot", "context-snapshot", "record-version"],
+              "properties": {
+                "source-output": { "$ref": "#/$defs/nonempty" },
+                "device-snapshot": { "$ref": "#/$defs/nonempty" },
+                "context-snapshot": { "$ref": "#/$defs/nonempty" },
+                "record-version": { "$ref": "#/$defs/nonempty" }
+              }
+            },
+            "resourceCopies": {
+              "const": {
+                "lifecycle": "active",
+                "entryKeyMatch": "exact-unextended-single-coding-identifier",
+                "locationsByRole": {
+                  "source-output": [{ "r4Element": "Observation.identifier.type" }],
+                  "device-snapshot": [{ "r4Element": "Device.identifier.type" }],
+                  "context-snapshot": [
+                    { "r4Element": "PlanDefinition.identifier.type" },
+                    { "r4Element": "ResearchStudy.identifier.type" },
+                    { "r4Element": "ResearchSubject.identifier.type" }
+                  ],
+                  "record-version": [{
+                    "r4Element": "Provenance.extension.value[x].type",
+                    "extension": "https://grovealliance.org/fhir/mobile/StructureDefinition/grove-record-version"
+                  }]
+                }
+              }
+            }
+          }
+        },
         "resourceIdentifierPriority": {
           "type": "array",
           "minItems": 1,

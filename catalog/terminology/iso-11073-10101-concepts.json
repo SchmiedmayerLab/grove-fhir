@@ -7,6 +7,47 @@
     "verifiedOn": "2026-08-29",
     "method": "Each system, code, and label was cross-checked against the cited HL7 FHIR R4 or HL7 Personal Health Device R4 material. This closed excerpt supports deterministic offline validation; it is not a republication of the ISO/IEEE terminology."
   },
+  "deviceVersion": {
+    "r4Path": "Device.version.type.coding",
+    "edition": "2024-12-05",
+    "language": "en",
+    "producerRequiresVersion": true,
+    "versionlessDisplayCheck": "exact-match-only",
+    "profiles": {
+      "https://grovealliance.org/fhir/mobile/StructureDefinition/grove-recording-device": {
+        "role": "recording-device",
+        "slices": {
+          "hardwareVersion": "531974",
+          "softwareVersion": "531975",
+          "firmwareVersion": "531976"
+        }
+      },
+      "https://grovealliance.org/fhir/mobile/StructureDefinition/grove-application-device": {
+        "role": "application",
+        "slices": {
+          "applicationVersion": "531975"
+        }
+      },
+      "https://grovealliance.org/fhir/healthkit/StructureDefinition/healthkit-application-device": {
+        "role": "application",
+        "slices": {
+          "applicationVersion": "531975"
+        }
+      }
+    },
+    "source": {
+      "url": "https://hl7.org/fhir/uv/phd/2.0.1/expansions.json",
+      "sha256": "30dc0fe88fcfffdb5345fca19e6e1dacd616351200f0fc52fceeb9f8885925df",
+      "valueSet": "http://hl7.org/fhir/uv/phd/ValueSet/MDCDeviceVersionTypes",
+      "version": "2.0.1",
+      "expansionIdentifiers": [
+        "urn:uuid:61459e3c-a39c-4397-9b2f-9cc56b0f437a",
+        "urn:uuid:5966e78d-222a-4a9f-9b6d-867f47e35cb4"
+      ],
+      "projectionSHA256": "7da690840bf08b34f9de4e4970bec5100d6c3108344c177a852d4d98c13b397d",
+      "terms": "https://hl7.org/fhir/R4/mdc.html"
+    }
+  },
   "concepts": {
     "131329": {
       "display": "MDC_ECG_ELEC_POTL_I",
@@ -21,17 +62,17 @@
     "531974": {
       "display": "MDC_ID_PROD_SPEC_HW",
       "status": "verified",
-      "source": "https://hl7.org/fhir/uv/phd/STU1/PhdDeviceProfile.html"
+      "source": "https://hl7.org/fhir/uv/phd/2.0.1/en/ValueSet-MDCDeviceVersionTypes.html"
     },
     "531975": {
       "display": "MDC_ID_PROD_SPEC_SW",
       "status": "verified",
-      "source": "https://hl7.org/fhir/uv/phd/STU1/PhdDeviceProfile.html"
+      "source": "https://hl7.org/fhir/uv/phd/2.0.1/en/ValueSet-MDCDeviceVersionTypes.html"
     },
     "531976": {
       "display": "MDC_ID_PROD_SPEC_FW",
       "status": "verified",
-      "source": "https://hl7.org/fhir/uv/phd/STU1/PhdDeviceProfile.html"
+      "source": "https://hl7.org/fhir/uv/phd/2.0.1/en/ValueSet-MDCDeviceVersionTypes.html"
     }
   }
 }

@@ -16,14 +16,16 @@ import io
 import json
 import math
 import re
-from datetime import datetime, timezone
-from decimal import Decimal, InvalidOperation, ROUND_HALF_EVEN, localcontext
+from datetime import datetime
+from decimal import Decimal, InvalidOperation, ROUND_FLOOR, ROUND_HALF_EVEN, localcontext
 from typing import Any
 
 from .context import (
-    CATALOG_ROOT, FHIR_INSTANT, SAMPLED_DATA_SEPARATOR, SAMPLED_DATA_SEQUENCE,
+    CATALOG_ROOT, FHIR_INSTANT, MEASUREMENT_BY_PROFILE, PACKAGE_GRAPH,
+    SAMPLED_DATA_SEPARATOR, SAMPLED_DATA_SEQUENCE,
 )
 from .diagnostics import ProducerValidationError, contract_failure
+from .timezone_catalog import PinnedTimezones, TimezoneContractError
 
 
 CSV_ENCODING = json.loads(
@@ -33,6 +35,16 @@ CSV_NUMBER = re.compile(CSV_ENCODING["numberPattern"])
 CSV_INTEGER = re.compile(CSV_ENCODING["integerPattern"])
 
 
+def fhir_offset_minutes(offset: str, label: str) -> int:
+    """Convert an offset from the FHIR instant grammar to signed whole minutes."""
+    if offset == "Z":
+        return 0
+    hours, minutes = int(offset[1:3]), int(offset[4:6])
+    if hours > 14 or minutes > 59 or (hours == 14 and minutes != 0):
+        raise ProducerValidationError(f"{label} has a UTC offset outside the R4 range ±14:00")
+    return (-1 if offset[0] == "-" else 1) * (hours * 60 + minutes)
+
+
 def parse_fhir_instant(value: Any, label: str) -> Decimal:
     """Return exact epoch milliseconds without truncating fractional seconds."""
     if not isinstance(value, str):
@@ -40,22 +52,104 @@ def parse_fhir_instant(value: Any, label: str) -> Decimal:
     match = FHIR_INSTANT.fullmatch(value)
     if match is None:
         raise ProducerValidationError(f"{label} is not an exact offset-bearing dateTime")
-    offset = "+00:00" if match.group("offset") == "Z" else match.group("offset")
+    if int(match.group("time")[:2]) > 23:
+        raise ProducerValidationError(f"{label} is not a valid dateTime: hour must be 00–23")
+    offset_minutes = fhir_offset_minutes(match.group("offset"), label)
     try:
-        parsed = datetime.fromisoformat(
-            f"{match.group('date')}T{match.group('time')}{offset}"
-        )
-    except ValueError as error:
+        parsed = datetime.fromisoformat(f"{match.group('date')}T{match.group('time')}")
+        whole = parsed - datetime(1970, 1, 1)
+    except (OverflowError, ValueError) as error:
         raise ProducerValidationError(f"{label} is not a valid dateTime") from error
-    if parsed.tzinfo is None or parsed.utcoffset() is None:
-        raise ProducerValidationError(f"{label} must carry a UTC offset")
-    epoch = datetime(1970, 1, 1, tzinfo=timezone.utc)
-    whole = parsed - epoch
-    seconds = whole.days * 86_400 + whole.seconds
+    # The represented UTC instant can fall outside datetime's year range at a valid
+    # local boundary. Compute whole epoch seconds arithmetically without astimezone.
+    seconds = whole.days * 86_400 + whole.seconds - offset_minutes * 60
     fraction_text = match.group("fraction") or "0"
     with localcontext() as context:
         context.prec = len(str(abs(seconds))) + len(fraction_text) + 3
         return (Decimal(seconds) + Decimal(f"0.{fraction_text}")) * 1000
+
+def validate_timezone_offset(value: Any, name: str, zones: PinnedTimezones, label: str) -> None:
+    """Compare a FHIR offset with the pinned zone at the exact represented instant."""
+    milliseconds = parse_fhir_instant(value, label)
+    # TZif changes offsets at whole UTC seconds. Use the floor, including before the epoch,
+    # without converting arbitrary source fractions through a float or a microsecond datetime.
+    with localcontext() as context:
+        context.prec = max(28, len(milliseconds.as_tuple().digits) + 3)
+        second = int((milliseconds / 1000).to_integral_value(rounding=ROUND_FLOOR))
+    minutes = fhir_offset_minutes("Z" if value.endswith("Z") else value[-6:], label)
+    try:
+        zones.require_offset(name, second, minutes)
+    except TimezoneContractError as error:
+        raise ProducerValidationError(f"{label}: {error}") from error
+
+
+# The signed package graph enumerates the profiles whose source-time policy this kit owns.
+SOURCE_PROFILES = frozenset(
+    f"{package['canonical']}/StructureDefinition/{profile}"
+    for package in PACKAGE_GRAPH["packages"]
+    for profile in package["profiles"]
+)
+STRICT_EFFECTIVE_PERIOD_PROFILES = frozenset(
+    profile for profile, measurement in MEASUREMENT_BY_PROFILE.items()
+    if measurement["id"] in {"step-count", "wheelchair-push-count"}
+)
+
+
+def validate_period_order(period: Any, label: str, *, strict: bool = False) -> None:
+    """Compare both written dateTime bounds at full source precision.
+
+    Absent and partial bounds remain subject to ordinary FHIR Period validation.
+    A pair of full dateTime bounds must be exactly comparable.
+    """
+    if not isinstance(period, dict):
+        return
+    start_value, end_value = period.get("start"), period.get("end")
+    if not all(isinstance(value, str) and "T" in value for value in (start_value, end_value)):
+        return
+    start = parse_fhir_instant(start_value, f"{label}.start")
+    end = parse_fhir_instant(end_value, f"{label}.end")
+    if end < start:
+        raise ProducerValidationError(f"{label}.end must not precede start at full source precision")
+    if strict and end == start:
+        raise ProducerValidationError(f"{label} must have positive duration at full source precision")
+
+
+def validate_source_periods(resource: dict[str, Any], label: str) -> None:
+    """Enforce chronology on the source intervals of guide-profiled clinical records.
+
+    This does not walk arbitrary extension values or embedded clinical payloads. The separately
+    specified HealthKit source-document and ECG periods already have exact checks.
+    """
+    meta = resource.get("meta")
+    profiles = meta.get("profile", []) if isinstance(meta, dict) else []
+    claimed = {profile for profile in profiles if isinstance(profile, str)} if isinstance(profiles, list) else set()
+    if not claimed.intersection(SOURCE_PROFILES):
+        return
+    resource_type = resource.get("resourceType")
+    if resource_type in {"Observation", "MedicationAdministration", "MedicationStatement"}:
+        validate_period_order(
+            resource.get("effectivePeriod"),
+            f"{label}.effectivePeriod",
+            strict=resource_type == "Observation" and bool(claimed & STRICT_EFFECTIVE_PERIOD_PROFILES),
+        )
+        if resource_type == "Observation":
+            # SensorKit visit arrival and departure windows are represented as component.valuePeriod.
+            components = resource.get("component")
+            if isinstance(components, list):
+                for index, component in enumerate(components):
+                    if isinstance(component, dict):
+                        validate_period_order(component.get("valuePeriod"), f"{label}.component[{index}].valuePeriod")
+    elif resource_type == "DocumentReference":
+        context = resource.get("context")
+        if isinstance(context, dict):
+            validate_period_order(context.get("period"), f"{label}.context.period")
+    elif resource_type == "Provenance":
+        validate_period_order(resource.get("occurredPeriod"), f"{label}.occurredPeriod")
+    elif resource_type == "Specimen":
+        collection = resource.get("collection")
+        if isinstance(collection, dict):
+            validate_period_order(collection.get("collectedPeriod"), f"{label}.collection.collectedPeriod")
+
 
 def round_mobile_epoch_milliseconds(value: Decimal) -> Decimal:
     """Round an exact epoch-millisecond value to a millisecond, ties to even."""
