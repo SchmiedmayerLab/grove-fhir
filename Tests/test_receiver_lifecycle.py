@@ -179,6 +179,7 @@ class ReceiverLifecycleTests(unittest.TestCase):
         # Codes registered for rules the pinned text already stated elsewhere.
         registered = {
             "mobile-exchange.device-role", "mobile-output.source-identifier-cap", "mobile-output.source-type-profile",
+            "mobile-retraction.literal-assembler",
         }
         self.assertEqual({rule["code"] for rule in diagnostics} & registered, registered)
         diagnostics[:] = [rule for rule in diagnostics if rule["code"] not in registered]

@@ -166,6 +166,11 @@
       "emittedBy": "client"
     },
     {
+      "code": "mobile-retraction.literal-assembler",
+      "reason": "A retraction Provenance names its assembler with a literal reference to the application Device of the same Bundle.",
+      "emittedBy": "conformance-kit"
+    },
+    {
       "code": "mobile-retraction.no-clinical-copy",
       "reason": "A retraction Bundle contains its retraction Provenances and the Device snapshots their agents reach, never a copied or mutilated clinical resource.",
       "emittedBy": "conformance-kit"

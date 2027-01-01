@@ -1,9 +1,13 @@
 {
   "schemaVersion": 0,
-  "purpose": "One retraction with its application and host Devices, whose cases name the host as assembler, name an assembler the Bundle does not carry, and add a Device nothing references. The opaque identities are published test vectors and are not recomputed for the changed content; Tests/test_mobile_graph_rules.py recomputes them and applies the producer check to the same files.",
+  "purpose": "One retraction with its application and host Devices, whose cases name the host as assembler, name an assembler the Bundle does not carry, name the assembler only logically, and add a Device nothing references. The opaque identities are published test vectors and are not recomputed for the changed content; Tests/test_mobile_graph_rules.py recomputes them and applies the producer check to the same files.",
   "profile": "https://grovealliance.org/fhir/mobile/StructureDefinition/grove-mobile-retraction-bundle",
   "control": "control.json",
   "cases": [
+    {
+      "path": "assembler-logical.json",
+      "expectedInvariant": "grove-retraction-literal-assembler-1"
+    },
     {
       "path": "assembler-is-host.json",
       "expectedInvariant": "grove-exchange-application-device-1"

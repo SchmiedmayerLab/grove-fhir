@@ -46,6 +46,7 @@ REFUSED = {
         "provider-document-without-profile": "mobile-output.adapter-source-marker",
     },
     "mobile-retraction-graph": {
+        "assembler-logical": "mobile-retraction.literal-assembler",
         "assembler-is-host": "mobile-exchange.device-role",
         "assembler-missing": "mobile-exchange.resolved-reference",
         "recording-device-unused": "mobile-support.connected",

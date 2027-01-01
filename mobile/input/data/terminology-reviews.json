@@ -9,7 +9,7 @@
     "mobile/input/fsh/terminology.fsh",
     "mobile/input/fsh/profiles.fsh"
   ],
-  "groundTruthDigest": "sha256:29e9ddfb0aae83cc2b5b5916ecd9df94d121fbc0bfe3ff3db5921193778ba2e2",
+  "groundTruthDigest": "sha256:071f5d9a963aa70e0db0428a005a282155c69ad782711d9692df17d4660fe283",
   "valueDomainReview": {
     "status": "approved",
     "preparedOn": "2026-12-24",
@@ -5681,6 +5681,15 @@
       "status": "approved",
       "review": "Approved by the repository owner (P. Schmiedmayer) with the exact codes and digests of this record.",
       "approvedOn": "2026-12-26"
+    },
+    {
+      "from": "sha256:29e9ddfb0aae83cc2b5b5916ecd9df94d121fbc0bfe3ff3db5921193778ba2e2",
+      "to": "sha256:071f5d9a963aa70e0db0428a005a282155c69ad782711d9692df17d4660fe283",
+      "baseCommit": "7094f5b",
+      "change": "Added the grove-retraction-literal-assembler-1 invariant to the retraction Bundle profile, which requires every retraction assembler to be a literal reference; no terminology changes.",
+      "measurementImpact": "None. The change is confined to that Bundle invariant; no measurement code, binding, or per-measurement digest changes.",
+      "status": "pending-owner-approval",
+      "review": "Pending the repository owner's review of the retraction assembler rule."
     }
   ]
 }

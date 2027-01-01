@@ -76,6 +76,11 @@ Description: "A retraction exchange Bundle contains at least one Provenance, one
 Expression: "entry.resource.ofType(Provenance).exists() and entry.resource.ofType(Provenance).all(activity.coding.where(system = 'https://grovealliance.org/fhir/mobile/CodeSystem/grove-lifecycle-event').count() = 1 and activity.coding.where(system = 'https://grovealliance.org/fhir/mobile/CodeSystem/grove-lifecycle-event' and code = 'source-record-retracted').count() = 1 and activity.coding.where(system = 'http://terminology.hl7.org/CodeSystem/iso-21089-lifecycle').empty()) and entry.resource.all($this is Provenance or $this is Device)"
 Severity: #error
 
+Invariant: grove-retraction-literal-assembler-1
+Description: "Every retraction Provenance names its assembler with a literal reference, which the Bundle resolves to its application Device."
+Expression: "entry.resource.ofType(Provenance).all(agent.where(type.coding.where(system = 'http://terminology.hl7.org/CodeSystem/provenance-participant-type' and code = 'assembler').exists()).all(who.reference.hasValue()))"
+Severity: #error
+
 Invariant: grove-exchange-target-distinct-1
 Description: "No two Provenance targets in one exchange Bundle name the same entry, so every output is targeted by exactly one Provenance."
 Expression: "entry.resource.ofType(Provenance).target.reference.isDistinct()"
@@ -535,7 +540,7 @@ Parent: Bundle
 Id: grove-mobile-retraction-bundle
 Title: "Grove Mobile Retraction Bundle"
 Description: "One upload of one or more retraction records of one subject: one retraction Provenance per retracted source record, each keyed by its record-retraction key, plus the shared application Device that assembled them and its host. It never mixes with active records and never copies or mutilates the prior clinical outputs."
-* obeys grove-exchange-full-url-1 and grove-exchange-entry-identity-1 and grove-retraction-bundle-provenance-1 and grove-exchange-contained-resource-1 and grove-retraction-direct-profile-1 and grove-exchange-reference-resolution-1 and grove-exchange-device-connected-1 and grove-exchange-application-device-1
+* obeys grove-exchange-full-url-1 and grove-exchange-entry-identity-1 and grove-retraction-bundle-provenance-1 and grove-exchange-contained-resource-1 and grove-retraction-direct-profile-1 and grove-exchange-reference-resolution-1 and grove-exchange-device-connected-1 and grove-exchange-application-device-1 and grove-retraction-literal-assembler-1
 * identifier 0..1
 * identifier ^short = "Optional untyped transport id; it names no record and enters no identity"
 * identifier.type 0..0

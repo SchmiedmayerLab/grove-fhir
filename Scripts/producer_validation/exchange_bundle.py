@@ -705,6 +705,28 @@ def validate_retraction_references(
                 raise provenance_reference_failure(entry_index, reference_path, label)
 
 
+def validate_retraction_assemblers(
+    retractions: list[tuple[int, dict[str, Any]]], label: str
+) -> None:
+    """Require each retraction assembler to be a literal reference, so it names the Bundle's application Device."""
+    for index, provenance in retractions:
+        for agent in provenance.get("agent", []):
+            if not isinstance(agent, dict) or "type" not in agent:
+                continue
+            codings = codeable_concept_codings(agent["type"], f"{label} entry[{index}] agent.type")
+            is_assembler = any(
+                coding.get("system") == PARTICIPANT_TYPE_SYSTEM and coding.get("code") == "assembler"
+                for coding in codings
+            )
+            who = agent.get("who")
+            if is_assembler and not (isinstance(who, dict) and isinstance(who.get("reference"), str)):
+                raise contract_failure(
+                    "mobile-retraction.literal-assembler",
+                    f"Bundle.entry[{index}].resource.agent",
+                    f"{label} entry[{index}] retraction assembler must be a literal reference",
+                )
+
+
 def validate_retraction_records(
     retractions: list[tuple[int, dict[str, Any]]], label: str
 ) -> None:
@@ -1261,6 +1283,7 @@ def validate_exchange_bundle(
                 "and no transform",
             )
         validate_retraction_records(retractions, label)
+        validate_retraction_assemblers(retractions, label)
         validate_retraction_references(retractions, entry_resources, full_url_by_index, label)
         validate_connected(
             retractions, frozenset({"Device"}), full_url_by_index, resources_by_full_url, label
